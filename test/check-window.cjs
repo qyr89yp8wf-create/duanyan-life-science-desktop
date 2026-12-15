@@ -15,6 +15,10 @@ module.exports=async(win,dir)=>{
  const restart=fs.existsSync(path.join(dir,'export.txt'));
  if(!restart){
   await click('[data-add-group]');
+  await wait("document.querySelector('#project-editor[open]')");
+  await click('#project-editor [data-folder-pick]');
+  await wait("document.querySelector('#groupName').value==='测试项目'");
+  await click('#project-editor [type=submit]');
   await wait("document.querySelector('[title=\"sample.csv\"]')");
   await click('[title="sample.csv"]');
   await wait("document.querySelector('#desk pre')?.innerText.includes('A,42')");

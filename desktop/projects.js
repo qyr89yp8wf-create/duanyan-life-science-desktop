@@ -51,27 +51,8 @@ function groupChoices(name,options,current){
     '<label title="'+key+'"><input type="radio" name="'+name+'" aria-label="'+key+'" value="'+key+'" '+(current===key?'checked':'')+'><span>'+
     (icon?mvSvg(value,19):'<i style="background:'+value+'"></i>')+'</span></label>').join('')+'</fieldset>';
 }
-function editChatGroup(group=null,session=null){
-  modal(group?'编辑项目':'新建项目',
-    '<label class="field"><span class="label">项目名称</span><input class="input" id="groupName" maxlength="40" value="'+esc(group?.name||'')+'"></label>'+groupChoices('groupIcon',groupIconPaths,group?.icon||'文件夹')+groupChoices('groupColor',groupColors,group?.color||'靛蓝'),
-    group?'保存':'创建',()=>{
-      const name=document.getElementById('groupName').value.trim();
-      if(!name){toast('请输入项目名称');return false}
-      if(chatGroups.some(g=>g!==group && g.name===name)){toast('项目名称已存在');return false}
-      const icon=document.querySelector('#dlg [name="groupIcon"]:checked').value;
-      const color=document.querySelector('#dlg [name="groupColor"]:checked').value;
-      if(group){Object.assign(group,{name,icon,color});queueMicrotask(render);}
-      else{
-        const created={id:crypto.randomUUID(),name,icon,color,members:[],folded:false,pinned:false};
-        chatGroups.push(created);
-        if(session)assignChatGroup(session.id,created);
-      }
-      saveChatGroups();
-    });
-}
-
 function chooseChatGroup(session){
-  if(!chatGroups.length)return window.deskProjects.choose(null,session);
+  if(!chatGroups.length)return window.deskProjects.edit(null,session);
   const options=chatGroups.map(g=>'<option value="'+esc(g.id)+'" '+(g.members.includes(session.id)?'selected':'')+'>'+esc(g.name)+'</option>');
   modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">独立对话</option>'+options.join('')+'</select></label>','移动',()=>{
     const target=document.getElementById('groupTarget').value;
@@ -81,12 +62,10 @@ function chooseChatGroup(session){
 }
 
 function groupOptions(button,g){
-  const actions=[['pin',g.pinned?'取消置顶':'置顶'],['open',g.root?'项目文件':'关联文件夹'],...(g.root?[['detach','解除文件夹关联']]:[]),['edit','编辑项目'],['remove','移除项目']];
-  const icons={pin:'M8 3h8l-1 6 3 4H6l3-4z M12 13v8',detach:groupIconPaths.文件夹,open:'M3 7V5h6l2 2h9v3 M3 10h18l-3 9H3z',edit:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',remove:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13'};
+  const actions=[['pin',g.pinned?'取消置顶':'置顶'],['edit','编辑项目'],['remove','移除项目']];
+  const icons={pin:'M8 3h8l-1 6 3 4H6l3-4z M12 13v8',edit:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',remove:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13'};
   menu(button,actions.map(([key,label])=>'<button type="button" class="menu-i group-menu-item'+(key==='remove'?' is-danger':'')+'" data-pick="'+key+'">'+mvSvg(icons[key],16)+'<span class="nm">'+label+'</span></button>').join(''),action=>{
-    if(action==='open')return window.deskProjects.files(g);
-    if(action==='detach')return window.deskProjects.detach(g);
-    if(action==='edit')return editChatGroup(g);
+    if(action==='edit')return window.deskProjects.edit(g);
     if(action==='remove'){
       return modal('移除项目','<p>「'+esc(g.name)+'」中的对话将保留在独立对话中，磁盘文件不会删除。</p>','移除',()=>{
         window.deskProjects.remove(g);
@@ -120,9 +99,9 @@ function paintChatGroups(){
   const sorted=[...chatGroups].sort((a,b)=>Number(b.pinned)-Number(a.pinned));
   const expand=sorted.length>0 && sorted.every(g=>g.folded);
   const foldLabel=expand?'展开所有项目':'折叠所有项目';
-  host.innerHTML='<div class="group-bar"><span class="lbl">本地项目</span><button type="button" data-add-group title="选择文件夹新建项目" aria-label="选择文件夹新建项目">＋</button>'+
+  host.innerHTML='<div class="group-bar"><span class="lbl">本地项目</span><button type="button" data-add-group title="新建项目" aria-label="新建项目">＋</button>'+
     (sorted.length?'<button type="button" data-fold-groups title="'+foldLabel+'" aria-label="'+foldLabel+'">'+(expand?'↗':'↙')+'</button>':'')+'</div>';
-  host.querySelector('[data-add-group]').onclick=()=>window.deskProjects.choose();
+  host.querySelector('[data-add-group]').onclick=()=>window.deskProjects.edit();
   const fold=host.querySelector('[data-fold-groups]');
   if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
@@ -132,11 +111,11 @@ function paintChatGroups(){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('afterend','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+mvSvg(groupIconPaths[g.icon],16)+'</span>');
     }
-    if(!g.folded){
+    if(!g.folded&&g.root){
       const fileButton=document.createElement('button');
       fileButton.type='button';fileButton.className='desk-files';
-      fileButton.title=g.root?.path||'选择本机目录关联到这个项目';
-      fileButton.innerHTML=mvSvg(groupIconPaths.文件夹,15)+'<span>'+(g.root?'项目文件':'关联文件夹')+'</span>';
+      fileButton.title=g.root.path;
+      fileButton.innerHTML=mvSvg(groupIconPaths.文件夹,15)+'<span>项目文件</span>';
       fileButton.onclick=()=>window.deskProjects.files(g);
       section.append(fileButton);
     }

@@ -1,6 +1,6 @@
-# 端砚生命科学 Desktop v1.1
+# 端砚生命科学 Desktop v1.1.1
 
-[下载 Windows 和 macOS 安装包](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/tag/desktop-v1.1.0)
+[下载 Windows 和 macOS 安装包](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/tag/desktop-v1.1.1)
 
 本仓库是独立的 Electron 桌面工程。Windows 和 macOS 共用项目导航、对话界面、目录管理和文件预览。用户使用说明见 [README.txt](README.txt)。
 
@@ -19,7 +19,7 @@ npm start
 
 ## 自动构建
 
-推送到 main 分支会触发 [Desktop 工作流](.github/workflows/desktop.yml)。从对应的 Actions 运行详情中下载各平台制品。临时构建产物保留 7 天，已上传到 Releases 的安装包单独保留。此工作流无发布和部署权限。
+推送到 main 分支会触发 [Desktop 工作流](.github/workflows/desktop.yml)。从对应的 Actions 运行详情中下载各平台制品。临时构建产物保留 7 天，已上传到 Releases 的安装包单独保留。普通推送只构建测试包，手动运行并勾选发布时才会创建 Release。
 
 ## 实现范围
 
@@ -28,7 +28,3 @@ npm start
 - npm test 在运行机器的原生架构下进行本地目录与双进程重启测试。跨架构产物另做二进制架构、磁盘映像和签名完整性检查。
 - Windows 构建未签名，Mac 构建使用本机临时签名，未获 Apple Developer ID 签名和公证。
 - 模型推理和科研任务仍为界面演示。
-
-## 版本来源
-
-Desktop v1.1 的应用代码与[原版提交](https://github.com/OkraBing/duanyan-life-sciences-2/commit/c1f7cce5990e1ca5059a9b124455f787da253f13)一致。此仓库仅保留桌面端所需文件，沿用[原构建及测试记录](https://github.com/OkraBing/duanyan-life-sciences-2/actions/runs/49476188995)。

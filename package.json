@@ -1,7 +1,7 @@
 {
   "name": "duanyan-desktop",
   "productName": "Duanyan",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "端砚生命科学桌面体验版",
   "private": true,
   "main": "electron/main.cjs",
@@ -26,7 +26,7 @@
       "package.json"
     ],
     "asar": true,
-    "artifactName": "Duanyan-v1.1-${os}-${arch}.${ext}",
+    "artifactName": "Duanyan-v1.1.1-${os}-${arch}.${ext}",
     "mac": {
       "target": [
         "dmg",

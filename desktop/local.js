@@ -49,29 +49,102 @@ function makeGroup(root){
  chatGroups.unshift(g);
  return g;
 }
-async function chooseFolder(group=null,session=null){
- const id=await call('choose');if(!id)return;
+async function pickRoot(){
+ const id=await call('choose');if(!id)return null;
  const root=(await call('projects')).find(r=>r.id===id);
- if(!root)throw Error('无法找到此文件夹，请重新选择。');
- const known=chatGroups.find(g=>g.root?.id===id);
- if(known&&group&&group!==known)return toast('文件夹已关联到「'+known.name+'」，请在该项目中打开');
- const target=known||group||makeGroup(root);
- target.root=root;target.folded=false;
- if(session)assignChatGroup(session.id,target);
- saveChatGroups();refresh();
- if(!session)await openDir(target);
+ if(!root)throw Error('找不到所选文件夹，请重新选择。');
+ return root;
 }
-async function releaseFolder(g,remove){
- if(g.root)await call('forget',g.root.id);
- delete g.root;
- if(remove)chatGroups.splice(chatGroups.indexOf(g),1);
- saveChatGroups();refresh();
+function editProject(group=null,session=null,initial=null){
+ if(document.querySelector('#project-editor[open]'))return;
+ const d=document.createElement('dialog');
+ d.id='project-editor';d.setAttribute('aria-labelledby','project-heading');
+ let root=initial||group?.root||null;
+ const temp=new Set();
+ if(initial)temp.add(initial.id);
+ const oldRoot=group?.root;
+ const oldIcon=group?.icon||'文件夹',oldColor=group?.color||'靛蓝';
+ d.innerHTML='<form><header><h2 id="project-heading">'+(group?'编辑项目':'新建项目')+'</h2><button type="button" data-cancel aria-label="关闭">'+ic('close')+'</button></header>'+
+ '<main><label for="groupName">项目名称</label><div class="project-name"><span></span><input id="groupName" maxlength="40" placeholder="输入项目名称" autocomplete="off"></div>'+
+ groupChoices('groupIcon',groupIconPaths,oldIcon)+groupChoices('groupColor',groupColors,oldColor)+
+ '<div class="project-location"><label>本地文件夹</label><p>可在项目对话中引用这里的文件。更换或移除关联不会改动磁盘文件。</p>'+
+ '<div class="project-path">'+ic('folder')+'<div><b></b><small></small></div><button type="button" data-folder-pick></button><button type="button" data-unlink title="移除关联" aria-label="移除关联">'+ic('close')+'</button></div></div>'+
+ '<div role="alert"></div></main><footer><button type="button" data-cancel>取消</button><button type="submit" value="ok">'+(group?'保存':'创建项目')+'</button></footer></form>';
+ document.body.append(d);
+ const q=s=>d.querySelector(s),input=q('#groupName'),pick=q('[data-folder-pick]'),unlink=q('[data-unlink]'),error=q('[role=alert]'),submit=q('[value=ok]');
+ input.value=group?.name||initial?.name.slice(0,40)||'';
+ let automatic=!group,busy=false;
+ const value=k=>q('[name="'+k+'"]:checked').value;
+ function update(){
+  const icon=value('groupIcon'),color=value('groupColor');
+  const preview=q('.project-name span');
+  preview.innerHTML=mvSvg(groupIconPaths[icon],19);preview.style.color=groupColors[color];
+  q('.project-path b').textContent=root?.name||'未选择文件夹';
+  q('.project-path small').textContent=root?.path||'';
+  q('.project-path small').title=root?.path||'';
+  pick.textContent=root?'更换文件夹':'选择文件夹';
+  unlink.hidden=!root;
+  pick.disabled=busy;
+  submit.disabled=busy||!input.value.trim()||!!(group&&group.name===input.value.trim()&&icon===oldIcon&&color===oldColor&&oldRoot?.id===root?.id);
+ }
+ input.oninput=()=>{automatic=!input.value.trim();error.textContent='';update()};
+ d.onchange=update;
+ d.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>d.close());
+ unlink.onclick=()=>{root=null;error.textContent='';update();pick.focus()};
+ pick.onclick=async()=>{
+  busy=true;error.textContent='';update();
+  try{
+   const chosen=await pickRoot();if(!chosen)return;
+   const existing=chatGroups.find(g=>g!==group&&g.root?.id===chosen.id);
+   if(existing){error.textContent='这个文件夹已在「'+existing.name+'」中使用，请选择其他文件夹。';return}
+   if(!d.open){if(chosen.id!==oldRoot?.id)await call('forget',chosen.id);return}
+   temp.add(chosen.id);root=chosen;
+   if(automatic)input.value=chosen.name.slice(0,40);
+  }catch(e){error.textContent=e.message}
+  finally{busy=false;update();if(d.open)pick.focus()}
+ };
+ d.onclose=()=>{
+  d.remove();
+  for(const id of temp)if(!chatGroups.some(g=>g.root?.id===id))call('forget',id).catch(problem);
+ };
+ q('form').onsubmit=e=>{
+  e.preventDefault();if(submit.disabled)return;
+  const name=input.value.trim();
+  if(chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请换一个名称。';input.focus();return}
+  const target=group||{id:crypto.randomUUID(),members:[],folded:false,pinned:false};
+  Object.assign(target,{name,root});
+  if(!group||oldIcon!==value('groupIcon')||oldColor!==value('groupColor')){
+   target.icon=value('groupIcon');target.color=value('groupColor');
+  }
+  if(!group)chatGroups.unshift(target);
+  if(session)assignChatGroup(session.id,target);
+  if(oldRoot)temp.add(oldRoot.id);
+  if(root?.id!==oldRoot?.id)target.folded=false;
+  saveChatGroups();d.close();refresh();
+  if(!group&&!session){
+   document.querySelector('[data-project-id="'+target.id+'"]')?.scrollIntoView({block:'nearest'});
+   if(root)openDir(target).catch(problem);
+  }
+ };
+ update();d.showModal();input.focus();
+}
+async function chooseFolder(group=null){
+ if(group)return editProject(group);
+ const root=await pickRoot();if(!root)return;
+ const known=chatGroups.find(g=>g.root?.id===root.id);
+ if(known)return openDir(known);
+ editProject(null,null,root);
 }
 window.deskProjects={
- choose:(g,x)=>chooseFolder(g,x).catch(problem),
+ edit:editProject,
  files:g=>{if(document.body.classList.contains('rw-drawer-open'))toggleDrawer(false);openDir(g).catch(problem)},
- remove:g=>releaseFolder(g,true).catch(problem),
- detach:g=>modal('解除文件夹关联','<p>保留「'+esc(g.name)+'」和其中的对话，磁盘文件不会删除。</p>','解除关联',()=>{releaseFolder(g,false).catch(problem)})
+ remove:async g=>{
+  try{
+   if(g.root)await call('forget',g.root.id);
+   chatGroups.splice(chatGroups.indexOf(g),1);
+   saveChatGroups();refresh();
+  }catch(e){problem(e)}
+ }
 };
 const baseComposer=composer;
 composer=function(){
@@ -220,12 +293,13 @@ for(const type of ['dragover','drop'])window.addEventListener(type,e=>{
  if(!e.dataTransfer.types.includes('Files'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(type==='drop'){
+  if(document.querySelector('#project-editor[open]'))return;
   if([...e.dataTransfer.items].some(x=>x.webkitGetAsEntry?.()?.isDirectory))return problem(Error('请通过“打开文件夹”添加项目。'));
   importFiles(e.dataTransfer.files);
  }
 },true);
 window.addEventListener('keydown',e=>{
- if((native?.mac?e.metaKey:e.ctrlKey)&&!e.altKey&&!dialog.open&&['o','s'].includes(e.key.toLowerCase())){
+ if((native?.mac?e.metaKey:e.ctrlKey)&&!e.altKey&&!document.querySelector('dialog[open]')&&['o','s'].includes(e.key.toLowerCase())){
   e.preventDefault();if(e.key.toLowerCase()==='o')perform('choose').catch(problem);
   else if(S.route==='chat'&&convOf().length)perform('save').catch(problem);
  }

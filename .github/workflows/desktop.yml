@@ -1,8 +1,13 @@
-name: Desktop v1.1
+name: Desktop v1.1.1
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish Desktop v1.1.1 after successful builds
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -40,7 +45,7 @@ jobs:
         run: bash test/mac-package.sh ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
-          name: Duanyan-v1.1-${{ matrix.platform }}-${{ matrix.arch }}
+          name: Duanyan-v1.1.1-${{ matrix.platform }}-${{ matrix.arch }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -49,4 +54,42 @@ jobs:
             release/*.zip
             release/*.dmg
             README.txt
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: desktop
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish verified installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=1.1.1
+          tag=desktop-v$version
+          files=()
+          for platform in win-x64.exe mac-arm64.dmg mac-x64.dmg; do
+            file="artifacts/Duanyan-v$version-${platform%.*}/release/Duanyan-v$version-$platform"
+            test -s "$file"
+            files+=("$file")
+          done
+          sha256sum "${files[@]}" | sed 's|  .*/|  |' > SHA256SUMS.txt
+          cat > notes.md <<'END'
+          ## 端砚生命科学 Desktop v1.1.1
+          新建项目时可设置名称、图标与颜色，文件夹可选。通过「··· → 编辑项目」可以更换或解除文件夹关联，原始文件和已有对话保留。
+
+          | 平台 | 下载 |
+          | --- | --- |
+          | Windows 10 / 11 x64 | [安装程序](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.1.1/Duanyan-v1.1.1-win-x64.exe) |
+          | Mac Apple M 系列 | [Apple 芯片版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.1.1/Duanyan-v1.1.1-mac-arm64.dmg) |
+          | Mac Intel | [Intel 版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.1.1/Duanyan-v1.1.1-mac-x64.dmg) |
+
+          本版为体验原型，科研分析仍为演示。Windows 未做开发者签名，macOS 使用临时签名且未经 Apple 公证，系统可能限制启动。
+          END
+          gh release create "$tag" --target "$GITHUB_SHA" --title "端砚生命科学 Desktop v$version · Windows 与 macOS 体验版" --notes-file notes.md --latest "${files[@]}" SHA256SUMS.txt
 
