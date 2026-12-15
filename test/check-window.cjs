@@ -9,9 +9,23 @@ module.exports=async(win,dir)=>{
   throw Error(s+' '+await js("document.body.innerText.slice(-250)"));
  };
  const click=sel=>js('document.querySelector('+JSON.stringify(sel)+').click()');
- await wait("document.querySelector('.desk-strip')");
+ await wait("document.querySelector('[data-desk=project]')");
  assert.equal(await js("typeof require"),'undefined');
  await wait("document.querySelector('#chatGroups').textContent.includes('本地项目')");
+ const request=async(action,id='',rel='',text='')=>{
+  const result=await js('window.desktopAPI.request(...'+JSON.stringify([action,id,rel,text])+')');
+  assert.ok(!result.error,result.error);return result.value;
+ };
+ const ws=await request('workspace');
+ assert.equal(ws.name,'默认项目');
+ const skills=await request('skillList');
+ const skill=path.join(skills.root,'demo');
+ fs.mkdirSync(skill,{recursive:true});fs.writeFileSync(path.join(skill,'SKILL.md'),'# demo');
+ assert.ok((await request('skillList')).items.some(x=>x.id==='demo'));
+ assert.equal(await request('skillRead','demo'),'# demo');
+ await request('skillRemove','demo','',skills.root);
+ assert.ok(!fs.existsSync(skill));
+ console.log('PASS default workspace and skills');
  const restart=fs.existsSync(path.join(dir,'export.txt'));
  if(!restart){
   await click('[data-add-group]');
@@ -26,14 +40,14 @@ module.exports=async(win,dir)=>{
   await click('[data-desk=attach]');
   await wait("document.querySelector('.rw-ref')?.textContent.includes('sample.csv')");
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
-  await wait("document.querySelector('[data-desk=save]')");
-  await click('[data-desk=save]');
+  await wait("document.querySelector('[data-thread-ui=share]')");
+  await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");
   await wait("!document.getElementById('desk-note').hidden");
   assert.match(fs.readFileSync(path.join(dir,'export.txt'),'utf8'),/sample.csv/);
  }else{
-  await wait("document.querySelector('[data-desk=project]')?.textContent.includes('测试项目')");
+  await wait("document.querySelector('.v2-context')?.textContent.includes('测试项目')");
   await wait("document.querySelector('#view').innerText.includes('sample.csv')");
-  await click('[data-desk=project]');
+  await js('window.localProjects()');
   await wait("document.querySelector('[title=\"sample.csv\"]')");
  }
  fs.writeFileSync(path.join(dir,restart?'pass1':'pass0'),'ok');

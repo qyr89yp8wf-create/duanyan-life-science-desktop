@@ -132,7 +132,7 @@ document.addEventListener('click',async event=>{
   }
 });
 function replyToolbar(message,index){
-  const actions=[['copy','复制回复'],['up','有帮助'],['down','没有帮助'],['share','分享回复'],['more','更多操作']];
+  const actions=[['copy','复制回复'],['up','有帮助'],['down','没有帮助'],['more','更多操作']];
   return '<div class="reply-actions" role="group" aria-label="回复操作" data-reply-index="'+index+'">'+actions.map(([key,label])=>{
     const vote=key==='up'||key==='down';
     return '<button type="button" data-reply-action="'+key+'" aria-label="'+label+'" title="'+label+'" '+(vote?'aria-pressed="'+(message.feedback===key)+'"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+(key==='down'?'<g transform="rotate(180 12 12)">'+replyIcons.up+'</g>':replyIcons[key])+'</svg></button>';
@@ -150,9 +150,6 @@ document.addEventListener('click',async e=>{
       message.feedback=message.feedback===action?'':action;
       bar.querySelectorAll('[aria-pressed]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.replyAction===message.feedback)));
       keepSoon();
-    }
-    if(action==='share'){
-      window.openThreadShare?.(Number(bar.dataset.replyIndex));
     }
     if(action==='more')menu(b,'<button class="menu-i" data-pick="feedback">提交反馈</button>',choice=>{
       if(choice==='feedback')openReplyFeedback(b,message);

@@ -11,7 +11,7 @@ customElements.define('hemoglobin-views',class extends HTMLElement {
       section{min-width:0;padding:16px;border:1px solid var(--line-2,#dce1eb);border-radius:var(--r3,12px);background:var(--surface,white)}
       header,footer,.legend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
       h3{font-size:15px;margin:0;font-weight:600}small,footer{color:var(--ink-4,#637087);font-size:12px}footer{margin-top:12px}a{color:var(--m-protein,#40599a)}
-      .row{display:grid;grid-template-columns:6em 1fr;align-items:center;min-height:31px;border-bottom:1px solid var(--line-2,#edf0f5)}
+      .row{display:grid;grid-template-columns:6em minmax(0,1fr);column-gap:var(--s3);align-items:center;min-height:31px;border-bottom:1px solid var(--line-2,#edf0f5)}
       .axis{display:flex;justify-content:space-between;font:11px var(--num,monospace);font-variant-numeric:tabular-nums;color:var(--ink-4,#68748b)}
       .track{position:relative;background:var(--line-2,#f0f2f7);height:8px;border-radius:2px}.track i{position:absolute;height:100%;border-radius:2px;min-width:3px}
       canvas{width:100%;height:260px;display:block;background:var(--surface-2,#f7f8fb);border-radius:8px;touch-action:none;cursor:grab;margin:12px 0}canvas:active{cursor:grabbing}

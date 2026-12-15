@@ -24,12 +24,15 @@ function ccList(){
 }
 function ccDetail(){
   const d=ccDataset(),pair=ccRecords(d).slice(2*ccView.index,2*ccView.index+2),s=pair[0];
-  return page(btn('‹ 返回公共数据集','ccBack','','back')+title(d.name,'CellChain · 虚拟细胞')+
-    '<section class="rw-panel"><p>'+esc(d.desc)+'</p><dl><dt>论文规模</dt><dd>'+d.cases+' 个案例 × 4 种证据条件，共 '+d.instances+' 个实例</dd><dt>数据来源</dt><dd>'+d.source+'</dd><dt>评分方式</dt><dd>'+d.rule+'</dd><dt>文献</dt><dd><a target="_blank" rel="noopener" href="'+ccPaper+'">CellChain · arXiv:2610.16346v2 · 表 2</a></dd></dl></section>'+
-    '<h2>抽样预览</h2>'+hint('自编配对样例 · demo-1 · 2 个案例，每个案例展示 2 种证据条件。正式数据文件与许可待项目方提供。')+
-    '<section class="rw-panel"><div class="cell-controls">'+d.samples.map((_,i)=>btn('案例 '+(i+1),'ccSample',String(i),i===ccView.index?'active':'')).join('')+short(s.case_id)+'</div><h3>'+esc(s.question)+'</h3>'+hint(s.options.map((v,i)=>String.fromCharCode(65+i)+'. '+v).join('　'))+
+  return page(detailHeader(btn('← 返回公共数据集','ccBack','','back'),d.name,'CellChain · 虚拟细胞',
+    btn('下载预览文件','ccDownload',d.key)+btn('引用样例到对话','ccRef',d.key,'primary'))+
+    '<section class="detail-summary"><p>'+esc(d.desc)+'</p><dl><dt>论文规模</dt><dd>'+d.cases+' 个案例 × 4 种证据条件，共 '+d.instances+' 个实例</dd><dt>数据来源</dt><dd>'+d.source+'</dd><dt>评分方式</dt><dd>'+d.rule+'</dd><dt>文献</dt><dd><a target="_blank" rel="noopener" href="'+ccPaper+'">CellChain · arXiv:2610.16346v2 · 表 2</a></dd></dl></section>'+
+    '<section class="detail-samples"><div class="rw-section-head"><h2>抽样预览</h2>'+short(s.case_id)+
+    '<div class="detail-switch" role="group" aria-label="选择案例">'+d.samples.map((_,i)=>'<button type="button" data-rw="ccSample" data-id="'+i+'" aria-pressed="'+(i===ccView.index)+'">案例 '+(i+1)+'</button>').join('')+'</div></div>'+
+    hint('自编样例，每个案例展示 2 种证据条件。正式数据文件与许可待项目方提供。')+
+    '<h3>'+esc(s.question)+'</h3>'+hint(s.options.map((v,i)=>String.fromCharCode(65+i)+'. '+v).join('　'))+
     table(['证据条件','模型可见证据'],pair.map(r=>tr([esc(r.condition),r.evidence.map(e=>esc(e.text)).join('<br>')])))+
-    '<details><summary>查看参考答案与评分说明</summary><p>'+esc(s.reference_answer)+' · '+esc(s.scoring)+'</p></details></section><footer class="rw-actions">'+btn('下载','ccDownload',d.key,'primary')+btn('引用样例到对话','ccRef',d.key)+'</footer>');
+    '<details><summary>查看参考答案与评分说明</summary><p>'+esc(s.reference_answer)+' · '+esc(s.scoring)+'</p></details></section>');
 }
 actions.ccOpen=key=>{ccView.key=key;ccView.index=0;sessionStorage.setItem('cc-subset',key);go('ccdetail');};
 if(ccCatalog.some(d=>d.key===sessionStorage.getItem('cc-subset')))ccView.key=sessionStorage.getItem('cc-subset');

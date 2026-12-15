@@ -90,7 +90,7 @@ document.addEventListener('keydown',e=>{
 },true);
 const mobileHeader=document.createElement('div');mobileHeader.className='rw-mobile';mobileHeader.innerHTML='<button id="rw-menu" data-rw="drawer" aria-expanded="false" aria-controls="side">☰　导航</button><strong>端砚 · 生命科学</strong>';
 document.getElementById('app').prepend(mobileHeader);
-const shade=document.createElement('button');shade.className='rw-shade';shade.dataset.rw='drawer';shade.setAttribute('aria-label','收起导航');document.body.append(shade);
+const shade=document.createElement('button');shade.className='rw-shade';shade.dataset.rw='drawer';shade.setAttribute('aria-label','收起导航');document.getElementById('app').append(shade);
 // The rail and the mobile drawer share navigation, but only desktop uses a saved width.
 function installSidebarResize(){
   const app=document.getElementById('app'),side=document.getElementById('side');
@@ -103,8 +103,9 @@ function installSidebarResize(){
   handle.setAttribute('aria-label','侧栏宽度');
   handle.title='拖动调整侧栏宽度，双击恢复默认宽度';
   side.after(handle);
-  const desktop=matchMedia('(min-width:861px)'),minWidth=200,defaultWidth=232;
-  const maxWidth=()=>Math.max(minWidth,Math.min(480,app.clientWidth-480));
+  const desktop=matchMedia('(min-width:861px)'),minWidth=216,defaultWidth=252;
+  // Keep enough space for both the composer and the output pane.
+  const maxWidth=()=>Math.max(minWidth,Math.min(480,app.clientWidth-(document.body.classList.contains('thread-split')&&innerWidth>870?680:480)));
   const clamp=n=>Math.min(maxWidth(),Math.max(minWidth,Math.round(n)));
   let preferred=LS.get('sidebar_width',defaultWidth);
   if(!Number.isFinite(preferred))preferred=defaultWidth;
@@ -153,6 +154,12 @@ function installSidebarResize(){
     document.getElementById('rw-menu')?.setAttribute('aria-expanded','false');
     apply(preferred);
   }
+  let split=document.body.classList.contains('thread-split');
+  new MutationObserver(()=>{
+    const next=document.body.classList.contains('thread-split');
+    if(split===next)return;
+    split=next;endDrag(false);apply(preferred);
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
   syncMode();
   desktop.addEventListener('change',()=>{syncMode();render();});
   new ResizeObserver(()=>{if(!drag)apply(preferred);}).observe(app);

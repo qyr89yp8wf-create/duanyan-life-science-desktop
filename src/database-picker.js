@@ -1,29 +1,50 @@
-// Resolve records when the picker opens so changes in My Datasets appear immediately.
-function databaseReferenceRows(){
-  const rows=[];
-  for(const [id,d] of Object.entries(runState.collection)){
-    rows.push({category:'个人收藏',detail:[d.summary||d.kind,'v'+d.versions.length].join(' · '),unavailable:(id==='J00153'||id==='source-P69905')&&!d.ready,
-      ref:{id,name:d.name,version:'v'+d.versions.length,body:d.versions.at(-1).body,run:d.run}});
+// Both My Files and the reference dialog read the same output index. Local inputs
+// and bookmarked database records never become output files.
+function conversationDocuments(){
+  const docs=[];
+  for(const project of DB.projects||[]){
+    for(const doc of project.docs||[]){
+      if(doc.sid&&typeof doc.make==='function')docs.push({...doc,key:project.id+':'+doc.key});
+    }
   }
+  for(const [key,d] of Object.entries(runState.collection||{})){
+    if(d.source!=='对话产物'||d.run)continue;
+    const version=d.versions?.at(-1);
+    if(!version?.file)continue;
+    const sid=d.session||conversationSources[key];
+    if(!sid||!SESSIONS.some(s=>s.id===sid))continue;
+    docs.push({key,sid,name:version.file,body:version.body,make:()=>version.body});
+  }
+  return docs;
+}
+function databaseReferenceRows(){
+  const rows=[],hidden=runState.removedFiles||{};
   for(const r of runs()){
     if(!r.artifact&&!count(r,'完成'))continue;
-    rows.push({category:'任务结果',detail:r.name+' · '+r.state,
-      ref:{id:outputId(r),name:r.virtualCell?virtualFile:r.artifact?.file||outputName(r),version:'v1',body:r.artifact?.body,run:r.id}});
+    const id=outputId(r),chat=r.source==='对话分析'||(!!r.session&&!r.batch&&!r.plan&&!r.parent);
+    if(hidden.results?.includes(id)||hidden.chat?.includes(id))continue;
+    const session=r.session||(chat?SESSIONS.find(s=>CONV[s.id]?.some(m=>m.cards?.some(c=>c.run===r.id)))?.id:null);
+    rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+r.state,
+      ref:{id,name:outputName(r),version:'v1',body:r.artifact?.body,run:r.id}});
   }
-  for(const d of runState.imports||[])rows.push({category:'文件导入',detail:'导入文件 · v1',ref:{id:d.id,name:d.name,version:'v1',body:d.body}});
-  for(const ref of fastaExamples)rows.push({category:'文件导入',detail:'FASTA 示例 · v1',ref});
-  rows.push({category:'文件导入',detail:'H5AD · 256 个细胞',ref:tcellReference()});
+  for(const doc of conversationDocuments()){
+    const id='DOC:'+doc.sid+':'+doc.key;
+    if(hidden.chat?.includes(id)||hidden.favorites?.includes(doc.key))continue;
+    if(rows.some(x=>x.session===doc.sid&&x.ref.name===doc.name&&x.ref.run))continue;
+    rows.push({category:'对话产出',session:doc.sid,doc,detail:SESSIONS.find(s=>s.id===doc.sid)?.title||'来源对话',
+      ref:{id,name:doc.name,version:'v1',body:doc.body}});
+  }
   return rows;
 }
 ceMaterialsMenu=function(){
-  const rows=databaseReferenceRows(),categories=['全部','个人收藏','任务结果','文件导入'];
+  const rows=databaseReferenceRows(),categories=['全部','对话产出','任务结果'];
   const existing=new Set((runState.refs[sid()]||[]).map(r=>r.id)),selected=new Map();
   let category='全部';
-  const dialog=formDialog('从数据库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的数据集" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>','引用到对话',()=>{
+  const dialog=formDialog('从数据库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>','引用到对话',()=>{
     if(!selected.size)return;
     const refs=runState.refs[sid()]||=[];
     for(const ref of selected.values())if(!refs.some(r=>r.id===ref.id))refs.push(ref);
-    ensureThread('数据分析草稿');save();go('chat');document.querySelector('#ask')?.focus();
+    save();go('chat');document.querySelector('#ask')?.focus();
   });
   dialog.classList.add('database-picker');
   const search=dialog.querySelector('[data-ref-search]'),nav=dialog.querySelector('.ref-categories'),list=dialog.querySelector('.ref-results'),submit=dialog.querySelector('.primary');

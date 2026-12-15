@@ -211,29 +211,6 @@ const BV_DATASETS=[
 
 function bvById(id){return BV_DATASETS.find(d=>d.id===id)}
 
-/* 挂进数据库。原函数是一整块，从中间改容易误删，所以在它之后包一层。 */
-const bvPrevRefRows=databaseReferenceRows;
-databaseReferenceRows=function(){
-  const rows=bvPrevRefRows();
-  for(const d of BV_DATASETS)
-    rows.push({category:'文件导入',detail:d.fmt+' · '+d.scale,
-      ref:{id:d.id,name:d.name,version:'v1',body:d.body}});
-  return rows;
-};
-const bvPrevDatasetRows=datasetRows;
-datasetRows=function(key){
-  const rows=bvPrevDatasetRows(key);
-  if(key!=='imports')return rows;
-  for(const r of rows){
-    const d=bvById(r.id);if(!d)continue;
-    r.cells[1]=esc(d.fmt);
-    r.cells[3]='内置示例 · '+esc(d.scene==='sleep'?'脑机理':'暗病毒');
-    r.cells[4]='已导入 · 演示数据';
-    r.tools=btn('预览','bvOpen',d.id,'link');
-  }
-  return rows;
-};
-
 /* ── 预览页 ───────────────────────────────────────────────────
    每种格式画它自己的东西。全渲染成一张通用表的话，
    研究员看不出这份文件和上一份有什么不一样。 */
@@ -247,7 +224,6 @@ actions.bvRef=id=>{
   const d=bvById(id);if(!d)return;
   const refs=runState.refs[sid()]||=[];
   if(!refs.some(r=>r.id===d.id))refs.push({id:d.id,name:d.name,version:'v1',body:d.body});
-  ensureThread(d.scene==='sleep'?'脑机理数据分析':'暗病毒数据分析');
   save();go('chat');document.querySelector('#ask')?.focus();
 };
 actions.bvDownload=id=>{
@@ -448,7 +424,7 @@ const BV_VIEW={signal:d=>bvTree(d)+bvSignal(d),psg:d=>bvHypnogram(d)+bvSignal(d)
 
 function bvFileView(){
   const back=btn('‹ 返回我的文件','tcellBack','','link');
-  if(!bvFile)return page(back+hint('请从文件导入选择一份数据。'));
+  if(!bvFile)return page(back+hint('请先选择一份数据。'));
   const d=bvFile;
   return page(back+title(d.name,d.fmt+' · '+d.scale,
       btn('引用到对话','bvRef',d.id,'link')+btn('下载','bvDownload',d.id,'link'))+

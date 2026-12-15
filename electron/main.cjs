@@ -9,6 +9,7 @@ const isMac=process.platform==='darwin';
 const testing=!app.isPackaged&&process.env.DUANYAN_TEST_DIR;
 if(testing)app.setPath('userData',testing);
 protocol.registerSchemesAsPrivileged([{scheme:'duanyan',privileges:{secure:true,standard:true,supportFetchAPI:true}}]);
+const {manage}=require('./workspace.cjs');
 let win,db,lastSaved='',busy=false;
 function saved(file){
   lastSaved=file;
@@ -17,6 +18,9 @@ function saved(file){
 function isApp(url){return url.split('#')[0]===home}
 async function handle({action,id,rel,text}){
   if([action,id,rel,text].some(x=>typeof x!=='string'))throw Error('无效的请求');
+  if(action==='workspace'||action==='storage'||action.startsWith('skill'))return manage(win,action,id,text);
+  if(action==='checkUpdate')return {status:'unconfigured'};
+  if(id==='workspace'&&['list','read','show','save'].includes(action))id=await db.choose((await manage(win,'workspace')).path);
   switch(action){
     case 'projects':return db.projects();
     case 'choose':{
@@ -65,7 +69,7 @@ function configure(){
   });
   ipcMain.handle('desktop',async(e,msg)=>{
     if(e.sender!==win?.webContents||e.senderFrame!==e.sender.mainFrame||!isApp(e.senderFrame.url))return {error:'来源无效'};
-    const modal=['choose','save','forget'].includes(msg.action);
+    const modal=['choose','save','forget','storage','skillInstall','skillRemove'].includes(msg.action);
     if(modal&&busy)return {error:'请先完成当前操作'};
     if(modal)busy=true;
     try{return {value:await handle(msg)}}catch(err){

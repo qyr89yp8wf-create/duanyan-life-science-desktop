@@ -5,7 +5,7 @@ const sceneTools=[
   {key:'resist',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
   {key:'sleep',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
   {key:'lit',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
-  {key:'database',zh:'数据库检索',en:'Database Search',name:'数据库检索',summary:'按关键词查找我的数据集和公共数据库目录中的记录。'}
+  {key:'database',zh:'数据库检索',en:'Database Search',name:'数据库检索',summary:'按关键词查找我的文件和公共数据库目录中的记录。'}
 ];
 S.useTools=(S.useTools||[]).filter(name=>!['证据链检索','eviden','Evidence Search'].includes(name));
 function resolveSceneTool(value){
@@ -92,18 +92,24 @@ function installScenePicker(){
   function open(button,focus){
     const panel=button.nextElementSibling;
     if(!panel.matches(':popover-open'))panel.showPopover();
-    const rect=button.getBoundingClientRect(),h=panel.offsetHeight;
+    const rect=button.getBoundingClientRect();
+    if(panel.querySelector('.skill-options'))panel.style.setProperty('--picker-space',Math.max(rect.top,innerHeight-rect.bottom)-14+'px');
+    const h=panel.offsetHeight;
     const top=rect.bottom+h+6<=innerHeight-8?rect.bottom+5:Math.max(8,rect.top-h-5);
     panel.style.top=top+'px';panel.style.left=Math.max(8,Math.min(rect.left,innerWidth-panel.offsetWidth-8))+'px';
     button.setAttribute('aria-expanded','true');
     panel.ontoggle=()=>button.setAttribute('aria-expanded',String(panel.matches(':popover-open')));
-    if(focus)panel.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    if(focus){
+      const current=panel.querySelector('[aria-pressed="true"]');
+      current?.focus({preventScroll:true});
+      if(current&&panel.querySelector('.skill-options'))current.scrollIntoView({block:'nearest'});
+    }
   }
   document.addEventListener('pointerover',e=>{
     if(e.pointerType==='touch'||!e.target.closest('.rw-picker'))return;
     clearTimeout(timer);
     const button=e.target.closest('.rw-picker-toggle');
-    if(button)open(button,false);
+    if(button&&!button.closest('.rw-home'))open(button,false);
   });
   document.addEventListener('pointerout',e=>{
     const picker=e.target.closest('.rw-picker');
@@ -113,7 +119,7 @@ function installScenePicker(){
   });
   document.addEventListener('click',e=>{
     const button=e.target.closest('.rw-picker-toggle');
-    if(button)open(button,true);
+    if(button){const panel=button.nextElementSibling;if(button.closest('.rw-home')&&panel.matches(':popover-open'))panel.hidePopover();else open(button,true)}
   });
   function dismissOutside(e){
     if(!e.target.closest?.('.rw-picker'))document.querySelector('#rw-tool-choices:popover-open')?.hidePopover();

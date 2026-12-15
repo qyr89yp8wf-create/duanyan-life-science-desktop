@@ -137,6 +137,13 @@ function settingsLayout(current,content){
  const body=document.createElement('div');body.className='settings-content';
  if(page.classList.contains('me'))body.classList.add('me');
  body.append(...page.childNodes);page.append(body);
+ for(const el of body.querySelectorAll('button')){
+   if(el.matches('[data-act=msnew],[data-mvnewkey]')){
+     el.classList.add('btn','btn-pri');el.dataset.button='primary';
+   }else if(current==='settings'&&el.matches('.me-l,.lnk,.btn,.desk-action')){
+     el.classList.remove('lnk','btn-pri','btn-gh');el.classList.add('btn');el.dataset.button='secondary';
+   }else if(el.matches('.alnk,.lnk,.ms-act'))el.dataset.button='text';
+ }
  page.className='page settings-layout'+(MVP?' rw-page':'');
  page.insertAdjacentHTML('afterbegin','<header class="settings-title '+(MVP?'rw-head':'pg-hd')+'"><div><h1>系统设置</h1></div></header>'+
   '<nav class="settings-menu db-tabs is-flat" aria-label="设置分类">'+
@@ -151,7 +158,7 @@ const navigationOriginalPaint=paintNav;
 paintNav=function(force){
  navigationOriginalPaint(force);
  document.querySelectorAll('#side .nav[data-navid], #side .acct-b').forEach(b=>{
-  const label=b.getAttribute('aria-label')||b.querySelector('.nav-tx')?.textContent||b.textContent.trim();
+  const label=b.querySelector('.nav-tx')?.textContent.trim()||b.getAttribute('aria-label')||b.textContent.trim();
   b.setAttribute('aria-label',label);b.removeAttribute('title');
  });
 };

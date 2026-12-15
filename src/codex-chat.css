@@ -128,7 +128,6 @@ body[data-route="chat"] .dock-page :is(h3,h4) {
   font: var(--type-section);
 }
 body[data-route="chat"] #view :is(.thread-file-link,.history-title,.start-scenes button,.start-row button),
-body[data-route="chat"] #side :is(.nav-tx,.history-title),
 body[data-route="chat"] .dock-page :is(p,summary,td,th) {
   font-size: var(--type-body-size);
 }

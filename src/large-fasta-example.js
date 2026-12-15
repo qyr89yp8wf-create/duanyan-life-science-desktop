@@ -32,7 +32,7 @@ function fastaRubricView(entries){
 }
 const fastaQuestion='请比较这三个 FASTA 文件中作物材料的抗病效果，按预测得分从高到低排序。';
 function makeFastaRun(session,name='作物材料抗病效果评分与排序'){
-  const r=record({name,source:'批量执行',session,batch:uid('BATCH'),state:'运行中',scope:'三个 FASTA 文件 · 518 MB · 模拟上传',
+  const r=record({name,source:'批量执行',session,batch:uid('BATCH'),state:'运行中',scope:'三个 FASTA 文件 · 518 MB',
     entries:fastaFiles.map(([name,mb])=>({name,mb,version:'v1',status:'等待',records:null}))});
   r.largeFasta=true;r.tool='CENO';return r;
 }

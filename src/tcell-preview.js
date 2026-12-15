@@ -47,7 +47,7 @@ function cellExplorer(key){
 function tcellPreview(){return page(btn('‹ 返回我的文件','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
 V.tcellpreview=tcellPreview;NAV_PARENT.tcellpreview='data';NAVNAME.tcellpreview='H5AD 预览';NAV_ROUTE.tcellpreview=1;
 actions.tcellOpen=()=>go('tcellpreview');
-actions.tcellBack=()=>{DBT.tab='mine';DBT.section='imports';go('data');};
+actions.tcellBack=()=>{DBT.tab='mine';DBT.section='all';go('data');};
 function updateCellExplorer(el){
   const view=el.closest('[data-cell-view]'),key=view.dataset.cellView,s=cellState(key);
   if(el.dataset.cellStep)s.page+=Number(el.dataset.cellStep);

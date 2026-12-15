@@ -4,11 +4,11 @@
   const tip=document.createElement('div');
   tip.id='control-tooltip';tip.popover='manual';tip.setAttribute('role','tooltip');
   document.body.append(tip);
-  let anchor=null,timer;
+  let anchor=null,timer,last=-1000;
   const titles=new Map(),svgTitles=new Map();
   function close(){
     clearTimeout(timer);
-    if(tip.matches(':popover-open'))tip.hidePopover();
+    if(tip.matches(':popover-open')){last=performance.now();tip.hidePopover()}
     if(anchor){
       const ids=(anchor.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!==tip.id);
       if(ids.length)anchor.setAttribute('aria-describedby',ids.join(' '));else anchor.removeAttribute('aria-describedby');
@@ -26,6 +26,8 @@
     const path=e.composedPath().filter(node=>node instanceof Element);
     const el=path.find(node=>node.matches(controls))||path.find(node=>node===anchor||node.matches('[data-tooltip],[title]:not([title=""])')||(node instanceof SVGElement&&node.querySelector(':scope > title')));
     if(!el){close();return}
+    // The expanded sidebar already shows the full label. Keep icon-only tips.
+    if(el.matches('#side[data-collapsed="0"] .nav[data-navid],#chatGroups .group-name')){close();return}
     if(anchor!==el)close();
     const same=anchor===el;
     anchor=el;
@@ -41,7 +43,8 @@
     // History rows already expose a structured tooltip with the conversation metadata.
     if(el.matches('#mvSidebarHistory [data-history-open]'))return;
     const message=el.matches(controls)?label||graphicLabel:el.dataset.tooltip||titles.get(el)||graphicLabel||label;
-    if(!message)return;
+    if(el.closest('#rw-tool-choices') && ![...el.querySelectorAll('span')].some(n=>n.scrollWidth>n.clientWidth))return;
+    if(!message || (el.closest('.row-action-menu') && message===el.innerText.trim()))return;
     timer=setTimeout(()=>{
       if(!el.isConnected||!el.getClientRects().length)return close();
       tip.textContent=message;tip.showPopover();
@@ -49,7 +52,7 @@
       const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
       tip.style.left=Math.max(6,Math.min(innerWidth-w-6,(r.left+r.right-w)/2))+'px';
       tip.style.top=Math.max(6,r.bottom+h+13<=innerHeight?r.bottom+6:r.top-h-6)+'px';
-    },e.type==='focusin'?100:420);
+    },e.type==='focusin'?0:performance.now()-last<300?0:420);
   }
   function leave(e){if(anchor&&!anchor.contains(e.relatedTarget))close()}
   document.addEventListener('pointerover',schedule,true);

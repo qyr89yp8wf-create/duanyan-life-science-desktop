@@ -1,11 +1,11 @@
-name: Desktop v1.1.1
+name: Desktop v1.2.0
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish Desktop v1.1.1 after successful builds
+        description: Publish Desktop v1.2.0 after successful builds
         type: boolean
         default: false
 permissions:
@@ -45,7 +45,7 @@ jobs:
         run: bash test/mac-package.sh ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
-          name: Duanyan-v1.1.1-${{ matrix.platform }}-${{ matrix.arch }}
+          name: Duanyan-v1.2.0-${{ matrix.platform }}-${{ matrix.arch }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -70,7 +70,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          version=1.1.1
+          version=1.2.0
           tag=desktop-v$version
           files=()
           for platform in win-x64.exe mac-arm64.dmg mac-x64.dmg; do
@@ -80,14 +80,14 @@ jobs:
           done
           sha256sum "${files[@]}" | sed 's|  .*/|  |' > SHA256SUMS.txt
           cat > notes.md <<'END'
-          ## 端砚生命科学 Desktop v1.1.1
-          新建项目时可设置名称、图标与颜色，文件夹可选。通过「··· → 编辑项目」可以更换或解除文件夹关联，原始文件和已有对话保留。
+          ## 端砚生命科学 Desktop v1.2.0
+          同步本地 2.0.7 的项目工作区。支持默认项目、发送后记录对话、技能与插件管理、可选存储位置和多标签预览。自定义技能仅导入 SKILL.md，模型服务未接入。
 
           | 平台 | 下载 |
           | --- | --- |
-          | Windows 10 / 11 x64 | [安装程序](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.1.1/Duanyan-v1.1.1-win-x64.exe) |
-          | Mac Apple M 系列 | [Apple 芯片版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.1.1/Duanyan-v1.1.1-mac-arm64.dmg) |
-          | Mac Intel | [Intel 版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.1.1/Duanyan-v1.1.1-mac-x64.dmg) |
+          | Windows 10 / 11 x64 | [安装程序](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.2.0/Duanyan-v1.2.0-win-x64.exe) |
+          | Mac Apple M 系列 | [Apple 芯片版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.2.0/Duanyan-v1.2.0-mac-arm64.dmg) |
+          | Mac Intel | [Intel 版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.2.0/Duanyan-v1.2.0-mac-x64.dmg) |
 
           本版为体验原型，科研分析仍为演示。Windows 未做开发者签名，macOS 使用临时签名且未经 Apple 公证，系统可能限制启动。
           END

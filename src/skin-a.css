@@ -882,45 +882,6 @@ html[data-mvp-skin] .kard .rw-table th{border-bottom-color:var(--line)}
 html[data-mvp-skin] .dv-plddt-l{stroke:var(--viz,var(--ink-2))}
 
 
-/* ── 33 我的文件：来源筛选器 ────────────────────────────────
-   三个页签合成一个之后，来源变成三颗可叠加的筛选按钮。
-   它们是筛选条件不是导航，所以不用页签的下划线，用低调的胶囊；
-   选中是深一档的底色加一条描边，关掉的那颗整颗变浅——
-   一眼看得出「现在在看哪几类」。 */
-html[data-mvp-skin] .ds-kinds,
-html[data-mvp-skin] .ext-results .dataset-sections{display:flex;gap:6px;flex:0 0 auto}
-/* 综合检索结果上面那条来源筛选用的也是 .dataset-sections。
-   走查量到：选中的「全部」底色 rgb(46,51,58)、字色 rgb(23,26,31)，
-   对比度 1.1:1——那颗按钮上的字根本看不见。
-   它和「我的文件」的来源筛选是同一件事，所以直接共用同一套样子。 */
-html[data-mvp-skin] .ds-kind,
-html[data-mvp-skin] .ext-results .dataset-sections>button{
-  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;
-  border:1px solid var(--line);border-radius:8px;background:var(--surface);
-  font:inherit;font-size:.8125rem;color:var(--ink-4);cursor:pointer;
-  transition:background .12s ease,color .12s ease,border-color .12s ease;
-}
-/* 未选中那两颗继承来的是 #78818F，白底上只有 3.94:1，低于 4.5。
-   压到 --ink-3（6.3:1）。 */
-html[data-mvp-skin] .ext-results .dataset-sections>button{
-  font-size:.8125rem;color:var(--ink-3)!important;
-}
-html[data-mvp-skin] .ext-results .dataset-sections>button[aria-pressed="true"]{color:var(--ink)!important}
-html[data-mvp-skin] .ds-kind .num{
-  font-family:var(--num);font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--ink-4);
-}
-html[data-mvp-skin] .ds-kind:hover,
-html[data-mvp-skin] .ext-results .dataset-sections>button:hover{border-color:var(--ink-4);color:var(--ink-2)}
-html[data-mvp-skin] .ds-kind.on,
-html[data-mvp-skin] .ext-results .dataset-sections>button[aria-pressed="true"]{
-  background:var(--surface-2)!important;border-color:var(--line)!important;
-  color:var(--ink)!important;font-weight:500;
-}
-html[data-mvp-skin] .ds-kind.on .num{color:var(--ink-3)}
-html[data-mvp-skin] .ds-kind:focus-visible,
-html[data-mvp-skin] .ext-results .dataset-sections>button:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
-@media (prefers-reduced-motion:reduce){html[data-mvp-skin] .ds-kind{transition:none}}
-
 /* 合并后的列宽：名称吃掉剩余宽度，其余按内容定死 */
 html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
 html[data-mvp-skin] [data-ds-section="all"] td:nth-child(3){width:6rem}
@@ -974,8 +935,6 @@ html[data-mvp-skin] .ds-bar [data-rw="openFileImport"]{margin-left:auto}
 /* 高度取 32，不是 34：产品里有一条 #view .ctl-dd{height:32px!important}，
    全站的下拉框都是 32。与其跟它打架，不如让工具条里其余控件跟上它——
    下拉框本来就是这类条里最常出现的控件。 */
-html[data-mvp-skin] .ds-kind,
-html[data-mvp-skin] .ext-results .dataset-sections>button{height:32px}
 html[data-mvp-skin] .rw-filters input,
 html[data-mvp-skin] .rw-filters select,
 html[data-mvp-skin] .rw-filters .btn,

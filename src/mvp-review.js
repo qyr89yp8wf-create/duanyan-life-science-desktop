@@ -6,14 +6,18 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出物面板" aria-label="打开产出物面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="share" title="分享对话" aria-label="分享对话" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg></button><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出物面板" aria-label="打开产出物面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
 
 };
 const previousSnap=keepSnap;
-keepSnap=(bodyLimit,sessionLimit)=>previousSnap(bodyLimit,Math.max(sessionLimit,SESSIONS.length));
+keepSnap=(bodyLimit,sessionLimit)=>{
+  const snap=previousSnap(bodyLimit,Math.max(sessionLimit,SESSIONS.length));
+  if(!snap.conv[snap.sid]?.length){snap.sid=null;snap.bind=null}
+  return snap;
+};
 const examples=[['检查一批数据文件','批量检查数据文件的质量'],['比较两次运行结果','比较两次运行结果']];
 function referenceChips(){
-  return (runState.refs[sid()]||[]).map(ref=>'<span class="rw-ref" title="'+esc(ref.id+' · '+ref.version)+'">'+esc(ref.name)+' · '+esc(ref.version)+btn('×','removeRef',ref.id,'quiet')+'</span>').join('');
+  return (runState.refs[sid()]||[]).map(ref=>'<span class="rw-ref" title="'+esc(ref.name+' · '+ref.version)+'"><span>'+esc(ref.name)+' · '+esc(ref.version)+'</span>'+btn('×','removeRef',ref.id,'quiet')+'</span>').join('');
 }
 composer=function(){
   const html=originalComposer();if(S.route!=='chat')return html;
@@ -40,12 +44,24 @@ mvHintHtml=()=>'';mvPaintCalls=()=>{};
 stChatOffer=()=>'';
 mvExpertSel=scenePicker;
 function setDraft(text){
-  runState.active=sid();runState.drafts[sid()]=S.ask=text;
-  if(text&&!SESSIONS.some(x=>x.id===sid())){SESSIONS.unshift({id:sid(),title:text.slice(0,32),at:nowStamp(),groupDraft:true});paintResearchHistory();}
+  S.ask=text;
+  if(!CONV[sid()]?.length)return;
+  runState.active=sid();runState.drafts[sid()]=text;
   saveDrafts();
 }
+// All send paths, including the regular chat composer, append a user message here.
+const appendMessage=push;
+push=function(message){
+  const first=message.role==='me'&&!CONV[sid()]?.length;
+  appendMessage(message);
+  if(!first)return;
+  ensureThread((message.text||'').split('\n引用：')[0].trim().slice(0,40)||'未命名对话');
+  if(typeof commitProject==='function')commitProject(sid());
+  delete runState.refs[sid()];delete runState.drafts[sid()];
+  save();keepNow();
+};
 function acceptMessage(text){
-  ensureThread(text.slice(0,38));const refs=runState.refs[sid()]||[];
+  const refs=runState.refs[sid()]||[];
   push({role:'me',sources:[...refs.map(x=>x.name),...(S.askFiles||[])],text:text+(refs.length?'\n引用：'+refs.map(x=>x.name+' · '+x.id).join('、'):'')});
   delete runState.refs[sid()];setDraft('');
 }
@@ -58,11 +74,11 @@ function searchDatabase(text){
     const hay=[source,name,...fields].join(' ').toLowerCase();
     if(terms.every(term=>hay.includes(term)))matches.push(source+' · '+name);
   }
-  for(const d of ALL_DSETS())collect('我的数据集',d.n||d.name||d.id,[d.id]);
+  for(const {ref,detail} of databaseReferenceRows())collect('我的文件',ref.name,[ref.id,detail]);
   for(const d of ccCatalog)collect('公共数据集','CellChain · '+d.name,[d.desc,d.source,'虚拟细胞']);
-  if(!matches.length)return '我的数据集和本地公共目录快照中没有找到「'+query+'」。可换用数据集名称、编号或关键词。';
+  if(!matches.length)return '我的文件和本地公共目录快照中没有找到「'+query+'」。可换用数据集名称、编号或关键词。';
   const preview=matches.slice(0,10);
-  return '我的数据集和本地公共目录快照共匹配 '+matches.length+' 条'+(preview.length<matches.length?'，以下为前 '+preview.length+' 条':'')+'。\n\n'+preview.join('\n');
+  return '我的文件和本地公共目录快照共匹配 '+matches.length+' 条'+(preview.length<matches.length?'，以下为前 '+preview.length+' 条':'')+'。\n\n'+preview.join('\n');
 }
 // 教学快照固定输入和输出；运行、对话和下载共用快照版本。
 const teachingCases={
@@ -76,7 +92,7 @@ function teachingConfirm(key,parent=''){
 }
 CARD.teachingConfirm=c=>{
   const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);
-  return '<section class="rw-run-card"><small>输入快照 · 本地演示</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看运行','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
+  return '<section class="rw-run-card"><small>输入快照</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看运行','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
 };
 agentSend=function(){
   const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;
@@ -104,7 +120,7 @@ agentSend=function(){
     const r=record({name:text.slice(0,36),source:'对话分析',session:sid(),entries:ready.map(x=>({name:x.name,version:x.version,status:'完成',records:null})),state:ready.length?'已完成':'待补充',scope:ready.map(x=>x.id).join('、')||'等待输入文件'});
     r.format=/报告/.test(text)?'report':/图表|画图/.test(text)?'chart':'table';
     if(/比较.*矩阵/.test(text)&&ready.length<2){r.state='待补充';r.need='需要两份矩阵文件，目前已引用 '+ready.length+' 份。';}
-    push({role:'ai',text:r.need|| (ready.length?'本地演示检查已完成。':'还需要一份输入文件。打开运行可补充演示文件继续。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
+    push({role:'ai',text:r.need|| (ready.length?'已引用文件。':'请选择输入文件。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
   }
   if(refs.length){acceptMessage(text);push({role:'ai',text:'已引用 '+refs.map(x=>x.name).join('、')+'。'+(refs.some(x=>x.catalog)?'当前引用的是公共目录快照，可查看来源和版本。':'可以查看汇总、检查文件质量，或比较两次运行结果。')});save();render();return;}
   setDraft('');const t=document.getElementById('ask');if(t)t.value=text;S.ask=text;originalSend();
@@ -117,7 +133,7 @@ function formDialog(name,html,submit,callback){
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');
-  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查（本地演示）</option></select>')+
+  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
     field('输入清单（每行一个 CSV、TSV 或 TXT 文件名）','<textarea required rows="5" name="items">'+names+'</textarea>'), '预览条目',v=>{
     const all=v.items.split(/\r?\n/).map(n=>n.trim()).filter(Boolean),seen=new Set();
     const list=all.map(n=>{const valid=/\.(csv|tsv|txt)$/i.test(n)&&!seen.has(n);seen.add(n);return {name:n,valid};}),valid=list.filter(e=>e.valid);
@@ -127,7 +143,7 @@ function batchWizard(thread='',text=''){
       if(thread){acceptMessage(text);}
       const r=record({name:v2.name,source:'批量执行',batch:uid('BATCH'),session:thread,entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'});
       r.tool=v.method;
-      if(thread)push({role:'ai',text:'批次已进入本地演示队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
+      if(thread)push({role:'ai',text:'批次已加入队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
       save();if(thread)render();else showRun(r.id);
     });d.querySelector('button.primary').disabled=!valid.length;
   });
@@ -212,7 +228,6 @@ gsIndex=()=>{
  const rows=GS_FEATURES.map(f=>({kind:'功能',key:'f:'+f.id,label:featureNames[f.id],sub:'侧栏入口',open:f.id==='chat'?newChat:()=>go(f.id),feature:f,hay:[featureNames[f.id],...f.alias].join(' ').toLowerCase()}));
  const add=(kind,id,name,sub,open)=>rows.push({kind,key:id,label:name,sub,open,hay:(name+' '+sub).toLowerCase()});
  SESSIONS.filter(s=>!s.arch).forEach(s=>add('对话','s:'+s.id,s.title,s.at,()=>selectThread(s.id)));
- ALL_DSETS().forEach(d=>add('数据集',d.id,d.name||d.n||d.id,d.id,()=>{DBT.tab='mine';go('data');}));
  for(const [id,name] of [['cxg','CZ CELLxGENE Discover'],['scp','scPerturb']])add('数据集','catalog-'+id,name,'公共目录快照',()=>go(id));
  runs().forEach(r=>{add('运行',r.id,r.name,r.id+' · '+r.state,()=>showRun(r.id));if(count(r,'完成'))add('数据集',outputId(r),outputName(r),r.id,()=>openOutput(r));});
  return rows;

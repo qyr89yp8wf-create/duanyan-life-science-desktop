@@ -50,6 +50,13 @@ function installConversationPreview(){
     tip.hidden=true;anchor=null;
   }
   function show(button){
+    const group=button.matches('.group-name')&&chatGroups.find(g=>g.id===button.closest('[data-project-id]')?.dataset.projectId);
+    if(group){
+      if(!button.isConnected||!button.getClientRects().length)return close();
+      const ids=new Set(group.members);
+      const count=SESSIONS.filter(s=>ids.has(s.id)&&!s.arch).length;
+      tip.innerHTML='<h2>'+esc(group.name)+'</h2><dl class="project-summary"><dt>'+count+' 次对话</dt><dd>'+esc(group.root?.path||'未关联文件夹')+'</dd></dl>';
+    }else{
     const s=SESSIONS.find(x=>x.id===button.dataset.historyOpen);
     if(!s||!button.isConnected||!button.getClientRects().length)return close();
     const {tools,tasks,sources,updated}=conversationDetails(s);
@@ -58,6 +65,7 @@ function installConversationPreview(){
     tip.innerHTML='<h2>'+esc(s.title||'未命名对话')+'</h2><dl>'+
       field('使用的工具',tools,'暂无使用记录')+field('关联的任务',tasks,'未关联')+
       field('关联的数据源',sources,'未关联')+'</dl><footer><span>更新时间</span><time>'+esc(updated)+'</time></footer>';
+    }
     tip.hidden=false;tip.scrollTop=0;
     const rect=button.getBoundingClientRect(),edge=side.getBoundingClientRect().right+6;
     const x=Math.max(8,Math.min(edge,innerWidth-tip.offsetWidth-8));
@@ -67,13 +75,13 @@ function installConversationPreview(){
     button.setAttribute('aria-describedby',tip.id);
   }
   function schedule(e){
-    const button=e.target.closest('#mvSidebarHistory [data-history-open]');
-    if(!button || e.pointerType==='touch')return;
+    const button=e.target.closest('#mvSidebarHistory [data-history-open],#chatGroups .group-name');
+    if(!button||button.getAttribute('aria-current')==='page'||e.pointerType==='touch'||e.type==='focusin'&&!button.matches(':focus-visible'))return;
     clearTimeout(timer);
     if(button===anchor&&!tip.hidden)return;
     close();anchor=button;
     if(e.type==='focusin')show(button);
-    else timer=setTimeout(()=>show(button),250);
+    else timer=setTimeout(()=>show(button),480);
   }
   function leave(e){
     if(!anchor || anchor.contains(e.relatedTarget)||tip.contains(e.relatedTarget))return;

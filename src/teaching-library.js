@@ -8,17 +8,6 @@ function collectionView(){
 function collectionRows(rows){
   return rows.length?table(['名称','类型','版本','来源','操作'],rows.map(([id,d])=>tr([btn(d.name,'libraryDetail',id,'link'),esc(d.kind),'v'+d.versions.length,esc(d.source),btn('引用','libraryRef',id)]))):hint('暂无匹配的收藏。');
 }
-function collectTeaching(id){
-  const r=getRun(id);
-  if(!r?.artifact)return;
-  if(!runState.collection[id]){
-    const a=r.artifact;
-    runState.collection[id]={name:a.file,kind:a.file.endsWith('.md')?'解读报告':a.file.endsWith('.csv')?'评分表':(a.id==='CEN-201'||r.teachingMethod==='extend')?'DNA':'蛋白质',tags:'',source:r.name,run:id,versions:[{...a}]};
-    save();
-  }
-  render();toast('已加入我的数据集');
-}
-actions.collectResult=collectTeaching;
 actions.libraryRef=id=>{
   const d=runState.collection[id];addRef({id,name:d.name,version:'v'+d.versions.length,run:d.run,body:d.versions.at(-1).body});
 };
@@ -112,7 +101,7 @@ function advanceTeaching(r){
   if(r.state!=='运行中')return;
   const n=Math.floor((Date.now()-r.started)/1200);
   r.entries.slice(0,n).forEach(e=>{if(e.status==='等待'){
-    if(r.teachingMethod==='score'&&e.name==='WIN-C'&&!r.parent){e.status='失败';e.reason='演示请求超时';}
+    if(r.teachingMethod==='score'&&e.name==='WIN-C'&&!r.parent){e.status='失败';e.reason='请求超时';}
     else e.status='完成';
   }});
   if(!r.entries.some(e=>e.status==='等待'))r.state=r.entries.some(e=>e.status!=='完成')?'部分成功':'已完成';
@@ -144,18 +133,11 @@ const previousOutputPreview=outputPreview;
 outputPreview=function(r,compact){
   if(!r.teachingMethod)return previousOutputPreview(r,compact);
   const all=r.entries.filter(e=>e.status==='完成'),rows=r.scoreOrder?[...all].reverse():all;
-  return '<section class="rw-output"><small>本地演示 · '+esc(r.state)+'</small><h3>'+esc(r.name)+'</h3>'+
-    table(['样本','输入快照','结果','操作'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status),e.status==='完成'?btn(runState.collection[r.id+'/'+r.entries.indexOf(e)]?'已加入':'收藏此项','keepRow',r.id+'/'+r.entries.indexOf(e)):'—'])))+
+  return '<section class="rw-output">'+
+    table(['样本','输入快照','结果'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status)])))+
     (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq.length,e.seq.length-1,e.score])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
-    '<footer>'+btn('下载成功结果','download',r.id)+btn('下载问题清单','issues',r.id)+btn(runState.collection[r.id]?'已加入':'加入我的数据集','collectResult',r.id)+
+    '<footer>'+btn('下载成功结果','download',r.id)+btn('下载问题清单','issues',r.id)+
     (r.entries.some(e=>e.status==='失败')?btn('仅重试失败项','sampleRetry',r.id):'')+'</footer></section>';
-};
-actions.keepRow=id=>{
-  const [runId,index]=id.split('/'),r=getRun(runId),e=r.entries[Number(index)];
-  if(e.status!=='完成')return;
-  const key=runId+'/'+index,a={file:e.name+'.fasta',body:'>'+e.name+'\n'+e.seq+(r.teachingMethod==='extend'?'TACGGTAC':'')};
-  runState.collection[key]||={name:e.name,kind:r.teachingMethod==='protein'?'蛋白质':'DNA',source:r.name,run:r.id,tags:'',versions:[a]};
-  save();render();toast('已加入我的数据集');
 };
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
@@ -282,7 +264,7 @@ CARD.teachingConfirm=c=>{
   if(c.answered)return hint('已完成蛋白质功能解读');
   if(c.key!=='hemoglobin'||runs().some(r=>r.confirmation===c.id))return priorConfirmCard(c);
   const fetched=runState.collection['source-P69905']?.ready;
-  return '<section class="rw-run-card"><small>UniProt · 公共条目快照 v1</small><h3>人血红蛋白 α 链</h3>'+hint('P69905 · 1 条 · 142 aa')+'<a href="'+uniprotSource+'" target="_blank" rel="noopener">原始条目</a><details><summary>预览输入</summary><code style="overflow-wrap:anywhere">'+proteinSnapshot+'</code></details>'+btn(runState.collection['source-P69905']?'已收藏':'收藏链接','bookmarkProtein')+btn(fetched?'已获取':'获取到平台','fetchProtein')+(fetched?btn('开始分析','teachingStart',c.id,'primary'):'')+'</section>';
+  return '<section class="rw-run-card"><small>UniProt · 公共条目快照 v1</small><h3>人血红蛋白 α 链</h3>'+hint('P69905 · 1 条 · 142 aa')+'<a href="'+uniprotSource+'" target="_blank" rel="noopener">原始条目</a><details><summary>预览输入</summary><code style="overflow-wrap:anywhere">'+proteinSnapshot+'</code></details>'+btn(fetched?'已获取':'获取快照','fetchProtein')+(fetched?btn('开始分析','teachingStart',c.id,'primary'):'')+'</section>';
 };
 function proteinSource(ready){
   const id='source-P69905';
@@ -333,57 +315,23 @@ actions.sourceConversation=id=>selectThread(id);
 actions.editFavorite=id=>{
   const item=runState.collection[id];
   if(!item)return;
-  formDialog('编辑收藏',field('名称','<input name="name" required pattern=".*\\S.*" value="'+esc(item.name)+'">')+
-    field('简介','<textarea name="summary" rows="3">'+esc(item.summary??item.kind)+'</textarea>'),'保存',values=>{
-      item.name=values.name.trim();item.summary=values.summary.trim();save();render();
+  const dialog=formDialog('编辑收藏',field('名称','<input name="name" required pattern=".*\\S.*" value="'+esc(item.name)+'">')+
+    field('简介','<textarea name="summary" rows="3">'+esc(item.summary??item.kind)+'</textarea>')+
+    field('标签','<input name="tags" value="'+esc(item.tags||'')+'">')+
+    field('替换文件并新增版本','<input type="file" name="revision" accept=".txt,.md,.csv,.tsv,.fa,.fasta,.fna,.faa">'),'保存',async values=>{
+      if(values.revision.name){
+        try{
+          const body=await values.revision.text();
+          item.versions.push({...item.versions.at(-1),file:values.revision.name,body});
+        }catch{return toast('无法读取文件，未保存更改')}
+      }
+      item.name=values.name.trim();item.tags=values.tags.trim();item.summary=values.summary.trim();save();render();
     });
+  const file=dialog.querySelector('[name=revision]');
+  file.onchange=()=>file.setCustomValidity(file.files[0]?.size>1024*1024?'请选择不超过 1 MB 的文件':'');
 };
 actions.datasetSection=key=>{DBT.section=key;render();};
-actions.openFileImport=()=>document.querySelector('[data-personal-import]')?.click();
-actions.refImported=id=>{
-  const file=runState.imports.find(d=>d.id===id);
-  if(file)addRef({id,name:file.name,version:'v1',body:file.body});
-};
-const personalImportJobs=[];
-function refreshImportProgress(){
-  const body=document.querySelector('[data-desk-imports]');
-  if(body)body.innerHTML=deskImportRows();
-}
-function readPersonalFile(file,job){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onprogress=e=>{job.loaded=e.loaded;refreshImportProgress();};
-    reader.onerror=()=>reject(reader.error);
-    reader.onload=()=>resolve(reader.result);
-    reader.readAsText(file);
-  });
-}
-document.addEventListener('change',async e=>{
-  if(!e.target.matches('[data-personal-import]'))return;
-  const files=[...e.target.files];e.target.value='';
-  if(files.some(f=>f.size>102400||! /\.(txt|csv|tsv|fa|fasta|faa|fna|md)$/i.test(f.name))){toast('请选择 100 KB 以内的文本、表格或 FASTA 文件');return;}
-  await Promise.all(files.map(async file=>{
-    const job={name:file.name,total:file.size,loaded:0,status:'正在导入'};
-    personalImportJobs.unshift(job);refreshImportProgress();
-    try{
-      const body=await readPersonalFile(file,job);
-      (runState.imports??=[]).push({id:uid('file'),name:file.name,body});
-      save();job.loaded=file.size;job.status='已完成';
-    }catch{job.status='导入失败';}
-    refreshImportProgress();
-  }));
-  if(S.route==='data')render();
-});
-userMessageBody=m=>{
-  if(!m.text?.includes(proteinSnapshot))return esc(m.text);
-  const saved=!!runState.collection['pasted-P69905/'+sid()];
-  return esc(m.text).replace(proteinSnapshot,'<span class="sequence-bookmark" tabindex="0"><mark>'+proteinSnapshot+'</mark><button type="button" data-rw="savePastedSequence" '+(saved?'disabled':'')+'>'+(saved?'已收藏':'收藏到我的数据集')+'</button></span>');
-};
-actions.savePastedSequence=()=>{
-  const session=sid(),id='pasted-P69905/'+session;
-  runState.collection[id]||={name:'人血红蛋白 α 链',summary:'人源血红蛋白 α 亚基 · 142 aa',kind:'蛋白质',source:SESSIONS.find(s=>s.id===session)?.title||'来源对话',session,versions:[{file:'P69905.fasta',body:'>P69905\n'+proteinSnapshot}]};
-  save();render();toast('已收藏到我的数据集');
-};
+userMessageBody=m=>esc(m.text);
 const teachingPreviewWithBatch=outputPreview;
 outputPreview=function(r,compact){
   let html=teachingPreviewWithBatch(r,compact);
@@ -478,7 +426,7 @@ CARD.ncbiSource=()=>{
   const d=runState.collection.J00153;
   return '<section class="rw-run-card"><small>GenBank · 公共核酸记录</small><h3>J00153.1</h3><a href="'+fixedNcbi+'" target="_blank" rel="noopener">原始条目</a>'+
     hint(d?.ready?'已解析 · '+d.length+' bp · ENA J00153.1':d?.error||'尚未获取序列')+
-    btn(d?'已收藏':'收藏链接','saveNcbi')+btn(d?.ready?'查看快照':'获取到平台','fetchNcbi')+'</section>';
+    btn(d?.ready?'查看快照':'获取快照','fetchNcbi')+'</section>';
 };
 actions.fetchNcbi=async(id,button)=>{
   const existing=runState.collection.J00153;
@@ -568,6 +516,6 @@ CARD.reviewRun=c=>{
   if(visual)return outputPreview(r)+btn('查看运行','run',r.id,'link');
   const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
   return figures+'<div class="conversation-file-actions"><small>本地演示</small>'+btn(a.file.endsWith('.md')?'下载报告':'下载 FASTA','download',r.id,'link')+
-    btn(runState.collection[r.id]?'已加入':'加入我的数据集','collectResult',r.id,'link')+
+    
     (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看运行','run',r.id,'link')+'</div>';
 };

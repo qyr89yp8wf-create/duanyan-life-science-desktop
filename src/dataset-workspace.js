@@ -1,68 +1,86 @@
-const datasetTabs={favorites:'个人收藏',imports:'文件导入',results:'任务结果'};
+const datasetTabs={chat:'对话产出',results:'任务结果',all:'全部文件'};
 const datasetViews=Object.fromEntries(Object.keys(datasetTabs).map(key=>[key,{query:'',ids:new Set()}]));
-function syncChatImports(){
-  const files=runState.imports||=[];
-  let added=false;
-  for(const [session,messages] of Object.entries(CONV)){
-    messages.forEach((message,index)=>{
-      if(message.role!=='me'||!message.fastaFiles)return;
-      fastaFiles.forEach(([name,mb],slot)=>{
-        const id=['chat-upload',session,index,slot].join(':');
-        if(files.some(f=>f.id===id)||runState.removedFiles?.imports?.includes(id))return;
-        files.push({id,name,session,mb,demoFile:'crop_demo_'+String.fromCharCode(65+slot)+'.fasta',body:'>material_'+String.fromCharCode(65+slot)+' synthetic UI fixture\n'+['ACGT','TGCA','CATG'][slot].repeat(16)+'\n'});added=true;
-      });
-    });
-  }
-  if(added)save();
-}
-syncChatImports();
 function datasetSource(id){
   const session=SESSIONS.find(s=>s.id===id);
   return session?'<a href="#chat" data-rw="sourceConversation" data-id="'+esc(id)+'">'+esc(session.title)+'</a>':'';
 }
 function datasetRows(key){
-  const category=datasetTabs[key];
-  return databaseReferenceRows().filter(row=>row.category===category).map(({ref,detail,unavailable})=>{
-    const {id}=ref,d=key==='favorites'?runState.collection[id]:null;
-    const file=key==='imports'?runState.imports?.find(f=>f.id===id):null;
-    const r=key==='results'?getRun(ref.run):null;
-    const version=d?.versions.at(-1);
-    const name=version?.file||ref.name;
-    const format=name.includes('.')?name.split('.').pop().toUpperCase():'—';
-    const session=file?.session||d?.session||getRun(d?.run)?.session;
-    const source=datasetSource(session);
-    let cells,tools='';
-    if(key==='favorites'){
-      const sequence=version.body?.startsWith('>')?version.body.split('\n').slice(1).join(''):'';
-      cells=[btn(ref.name,'libraryDetail',id,'link'),esc(d.summary||d.kind),sequence?'<code class="dataset-sequence" title="'+esc(sequence)+'">'+esc(sequence)+'</code>':'—',source||esc(d.source||'—')];
-      tools=btn('编辑','editFavorite',id,'link');
-    }else if(key==='imports'){
-      cells=[esc(name),esc(format),esc(ref.version),file?.session?'对话自动导入<br>'+source:'用户手动上传',file?.demoFile?'已导入 · 演示 FASTA':'已导入'];
-      if(id===virtualRef.id)tools=btn('预览','tcellOpen','','link');
-      if(file?.externalSource)cells[3]='综合检索下载 · '+esc(file.externalSource);
-      if(/\.(fa|faa|fna|fasta)$/i.test(name))tools=btn('预览','openSequenceFile',id,'link');
-      if(fastaExamples.some(example=>example.id===id))cells[3]='内置示例';
-    }else{
-      cells=[btn(name,'run',r.id,'link'),btn(r.name?.trim()||'未命名任务','run',r.id,'link'),esc(ref.version),tag(r.state)];
-      tools=btn('预览',r.virtualCell?'run':'output',r.id,'link');
-    }
-    return {id,ref,file,version,r,name,unavailable,cells,tools,search:[id,name,ref.name,detail,d?.tags,d?.source,SESSIONS.find(s=>s.id===session)?.title,format].join(' ').toLowerCase()};
-  });
+  const rows=[];
+  for(const {category,ref,detail,session,doc} of databaseReferenceRows()){
+    const kind=category===datasetTabs.chat?'chat':'results';
+    if(key==='all'?fileKind!=='all'&&fileKind!==kind:key!==kind)continue;
+    const r=ref.run?getRun(ref.run):null;
+    const title=SESSIONS.find(s=>s.id===session)?.title;
+    const source=kind==='chat'&&title?datasetSource(session):r?btn(r.name||'未命名任务','run',r.id,'link'):esc(title||'—');
+    const preview=btn('预览','previewMyFile',kind+':'+ref.id,'link');
+    const extra=kind==='results'?btn('来源任务','run',r.id,'link'):
+      /\.(fa|faa|fna|fasta)$/i.test(ref.name)?btn('定位序列','openSequenceFile',kind+':'+ref.id,'link'):'';
+    rows.push({id:ref.id,ref,doc,r,name:ref.name,source,session,kind,
+      tools:preview+btn('引用到对话','datasetRef',ref.id,'link')+extra,
+      cells:[esc(ref.name),esc(category),esc(skinExt(ref.name)),skin1l(source)],
+      search:[ref.id,ref.name,detail,r?.name,title,category].join(' ').toLowerCase()});
+  }
+  return rows;
 }
+/* 我的文件共用搜索、列表与批量操作，来源单选。 */
+const SKIN_DBKINDS=[['chat','对话产出'],['results','任务结果']];
+let fileKind='all';
+function skin1l(html){
+  const raw=String(html==null?'':html);
+  const plain=raw.replace(/<br\s*\/?>/gi,' · ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(!plain)return '—';
+  return '<span class="ds-1l" title="'+esc(plain)+'">'+raw.replace(/<br\s*\/?>/gi,' · ')+'</span>';
+}
+function skinExt(name){
+  const n=String(name||'');
+  if(/\.(fastq|fq)\.gz$/i.test(n))return 'FASTQ.GZ';
+  return n.includes('.')?n.split('.').pop().toUpperCase():'—';
+}
+function datasetTable(){
+    const view=datasetViews.all,rows=datasetRows('all');
+    const q=view.query.trim().toLowerCase();
+    const visible=rows.filter(r=>r.search.includes(q));
+    for(const id of view.ids)if(!visible.some(r=>r.id===id))view.ids.delete(id);
+    const available=visible.filter(r=>!r.unavailable);
+    const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+
+      (available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
+    const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'"><span>已选 '+view.ids.size+' 项</span>'+
+      [['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
+      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
+    const none=q?hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link'):hint('暂无文件。');
+    return bulk+(visible.length?table([box,'名称','类别','格式','来源','操作'],
+      visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
+        (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
+        '<span class="favorite-actions">'+r.tools+
+        btn('下载','datasetDownload',r.id,'link')+btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none);
+}
+function selectFileKind(k){
+  fileKind=k;
+  datasetViews.all.ids.clear();
+}
+actions.clearFileSearch=()=>{
+  const input=document.querySelector('[data-dataset-search]');
+  input.value='';
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  input.focus();
+};
+actions.dbKind=k=>{
+  if(k===fileKind||!(k==='all'||SKIN_DBKINDS.some(([key])=>key===k)))return;
+  selectFileKind(k);
+  for(const b of document.querySelectorAll('[data-rw="dbKind"]'))b.setAttribute('aria-pressed',String(b.dataset.id===k));
+  refreshDatasetRows();
+};
 function datasetWorkspace(){
-  const key=DBT.section in datasetTabs?DBT.section:'favorites';DBT.section=key;
-  const view=datasetViews[key];
-  const nav='<div class="dataset-sections" role="tablist">'+Object.entries(datasetTabs).map(([k,label])=>'<button role="tab" aria-selected="'+(k===key)+'" data-rw="datasetSection" data-id="'+k+'">'+label+'</button>').join('')+'</div>';
-  return nav+'<div class="rw-filters"><input type="search" data-dataset-search aria-label="搜索'+datasetTabs[key]+'" placeholder="搜索名称、编号或来源" value="'+esc(view.query)+'">'+(key==='imports'?btn('导入文件','openFileImport')+'<input type="file" hidden multiple data-personal-import>':'')+'</div><div data-dataset-body>'+datasetTable(key)+'</div>';
-}
-function datasetTable(key){
-  const view=datasetViews[key],rows=datasetRows(key),visible=rows.filter(r=>r.search.includes(view.query.trim().toLowerCase()));
-  for(const id of view.ids)if(!rows.some(r=>r.id===id))view.ids.delete(id);
-  const available=visible.filter(r=>!r.unavailable);
-  const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+(available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
-  const headers={favorites:['名称','简介','序列','来源'],imports:['文件名称','文件格式','版本','导入来源','状态'],results:['名称','来源运行','版本','状态']};
-  const toolbar='<div class="rw-bulk"><span>已选 '+view.ids.size+' 项</span>'+[['批量引用到对话','datasetRefs'],['批量下载','datasetZip']].map(([label,act])=>'<button class="rw-btn" data-rw="'+act+'" '+(!view.ids.size?'disabled':'')+'>'+label+'</button>').join('')+'</div>';
-  return toolbar+(visible.length?table([box,...headers[key],'操作'],visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+(r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,'<span class="favorite-actions">'+btn('引用到对话','datasetRef',r.id,'link')+r.tools+btn('下载','datasetDownload',r.id,'link')+'</span>']))):hint('暂无匹配记录。'));
+  DBT.section='all';
+  const view=datasetViews.all;
+  const counts=Object.fromEntries(SKIN_DBKINDS.map(([k])=>[k,datasetRows(k).length]));
+  counts.all=Object.values(counts).reduce((a,b)=>a+b,0);
+  const chips='<div class="detail-switch" role="group" aria-label="按文件来源筛选">'+
+    [['all','全部文件'],...SKIN_DBKINDS].map(([k,n])=>'<button type="button" aria-pressed="'+(fileKind===k)+'" data-rw="dbKind" data-id="'+k+'">'+esc(n)+
+      '<span class="num">'+counts[k]+'</span></button>').join('')+'</div>';
+  return '<div class="file-controls">'+chips+'<div class="file-search">'+
+    '<input type="search" data-dataset-search aria-label="搜索我的文件" placeholder="搜索名称、编号或来源" value="'+esc(view.query)+'">'+
+    '</div></div><div data-dataset-body data-ds-section="all">'+datasetTable('all')+'</div>';
 }
 function refreshDatasetRows(){document.querySelector('[data-dataset-body]').innerHTML=datasetTable(DBT.section);}
 document.addEventListener('input',e=>{
@@ -80,7 +98,7 @@ function referenceDatasets(rows){
   if(!rows.length||rows.some(r=>r.unavailable)){toast('请先获取来源快照');return;}
   const refs=runState.refs[sid()]||=[];
   for(const {ref} of rows)if(!refs.some(x=>x.id===ref.id))refs.push(ref);
-  ensureThread('数据分析草稿');save();go('chat');document.querySelector('#ask')?.focus();
+  save();go('chat');document.querySelector('#ask')?.focus();
 }
 actions.datasetRef=id=>referenceDatasets(datasetRows(DBT.section).filter(r=>r.id===id));
 actions.datasetRefs=()=>referenceDatasets(selectedDatasets());
@@ -100,12 +118,15 @@ actions.datasetTask=()=>{
 };
 async function datasetFile(row){
   if(row.unavailable)throw Error('请先获取来源快照');
-  if(row.file?.blobKey)return {name:row.name,blob:await chatFileBlob('readonly',row.file.blobKey)};
-  if(row.file?.demoFile||row.id===virtualRef.id||row.r?.virtualCell){
-    const url=(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+(row.file?.demoFile||row.name);
+  if(row.doc){
+    const body=await row.doc.make();
+    return {name:row.name,blob:body instanceof Blob?body:new Blob([body],{type:row.doc.mime||'text/plain'})};
+  }
+  if(row.r?.virtualCell){
+    const url=(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+row.name;
     const res=await fetch(url);if(!res.ok)throw Error('文件读取失败');return {name:row.name,blob:await res.blob()};
   }
-  return {name:row.name,blob:row.r?outputBlob(row.r):new Blob([row.version?.body??row.file?.body??row.ref.body??''])};
+  return {name:row.name,blob:row.r?outputBlob(row.r):new Blob([row.ref.body??''])};
 }
 actions.datasetDownload=async id=>{
   try{const row=datasetRows(DBT.section).find(r=>r.id===id),f=await datasetFile(row);downloadDatasetBlob(f.blob,f.name);}catch(e){toast(e.message);}
@@ -139,46 +160,7 @@ async function datasetZip(files){
   return new Blob([...entries,...central,end],{type:'application/zip'});
 }
 actions.datasetZip=async()=>{
-  const rows=selectedDatasets(),name=datasetTabs[DBT.section];
+  const rows=selectedDatasets(),name='我的文件';
   try{const files=await Promise.all(rows.map(datasetFile));downloadDatasetBlob(await datasetZip(files),name+'.zip');}
   catch(e){toast(e.message);}
-};
-const pendingChatFiles=new Map();
-function chatFileBlob(mode,key,file){
-  return new Promise((resolve,reject)=>{
-    const req=indexedDB.open('duanyan-chat-attachments',1);
-    req.onupgradeneeded=()=>req.result.createObjectStore('files');
-    req.onerror=()=>reject(Error('无法打开附件存储'));
-    req.onsuccess=()=>{
-      const db=req.result,tx=db.transaction('files',mode),store=tx.objectStore('files');
-      const op=file?store.put(file,key):store.get(key);
-      tx.oncomplete=()=>{db.close();if(file||op.result)resolve(op.result);else reject(Error('未找到附件原文件'));};
-      tx.onabort=()=>{db.close();reject(Error('附件存储失败'));};
-    };
-  });
-}
-document.addEventListener('change',e=>{
-  if(e.target.id!=='askfile')return;
-  const list=pendingChatFiles.get(sid())||[];
-  list.push(...e.target.files);pendingChatFiles.set(sid(),list);
-},true);
-const pushWithDatasetImports=push;
-push=function(message){
-  const session=sid(),pending=pendingChatFiles.get(session);
-  if(message.role==='me'&&pending?.length){
-    const names=[...(S.askFiles||[])];
-    pendingChatFiles.delete(session);
-    for(const file of pending){
-      const i=names.indexOf(file.name);if(i<0)continue;
-      names.splice(i,1);
-      const id=uid('upload');
-      chatFileBlob('readwrite',id,file).then(async()=>{
-        const textFile=file.size<=102400&&/\.(fa|fasta|faa|fna|txt|csv|tsv|md)$/i.test(file.name);
-        const body=textFile?await file.text():undefined;
-        (runState.imports||=[]).push({id,name:file.name,session,blobKey:id,body});save();
-        if(S.route==='data')render();
-      }).catch(e=>toast(e.message));
-    }
-  }
-  return pushWithDatasetImports(message);
 };

@@ -15,7 +15,14 @@ let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
 const saveDrafts=()=>{LS.set('review_drafts',runState.drafts);LS.set('review_active',sid());keepSoon();};
-const save = () => { LS.set('research_runs_v1',runState);LS.set('review_active',runState.active||'');keepSoon(); };
+const save = () => {
+  // Pending attachments belong to the current input only. Preserve real thread drafts.
+  const saved=key=>!!CONV[key]?.length;
+  const active=saved(runState.active)?runState.active:'';
+  const persisted=map=>Object.fromEntries(Object.entries(map).filter(([id])=>saved(id)));
+  LS.set('research_runs_v1',{...runState,active,drafts:persisted(runState.drafts),refs:persisted(runState.refs)});
+  LS.set('review_active',active);keepSoon();
+};
 const remember = () => sessionStorage.setItem('dy_run_view',JSON.stringify(ui));
 const uid = prefix => prefix+'-'+crypto.randomUUID().slice(0,8);
 const sid = () => S.sid || 'new';
@@ -122,7 +129,7 @@ function addRef(ref,thread){
   if(thread)selectThread(thread);
   const key=sid(),refs=runState.refs[key]||(runState.refs[key]=[]);
   if(!refs.some(x=>x.id===ref.id))refs.push(ref);
-  ensureThread('数据分析草稿');save();go('chat');document.getElementById('ask')?.focus();
+  save();go('chat');document.getElementById('ask')?.focus();
 }
 function referenceOutput(r){
   if(!r.session){

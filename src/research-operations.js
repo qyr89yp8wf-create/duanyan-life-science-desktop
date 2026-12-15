@@ -203,20 +203,20 @@ V.watchdetail=()=>{
   const p=runState.plans[ui.watchId]||watchPlans()[0];
   if(!p)return page(btn('返回定时任务','watchList'));
   const records=watchRuns(p);
-  return page(btn('← 返回定时任务','watchList','','back')+title(p.name,stPlan(p)+' · 北京时间',tag(p.enabled?'已启用':'已暂停'))+
-    '<div class="rd-detail"><section class="task-card"><header class="rd-heading"><h2>'+rhIcon('goal')+'研究任务</h2></header><p>'+esc(p.scope)+'</p>'+
+  const actions=btn('编辑','watchEdit',p.id)+btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id)+btn('立即运行','watchNow',p.id,'primary');
+  return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(p.enabled?'已启用':'已暂停'))+
+    '<section class="detail-summary detail-columns"><div><h2>研究任务</h2><p>'+esc(p.scope)+'</p>'+
     '<details class="watch-instructions"><summary>完整执行指令</summary><p>'+esc(p.content)+'</p></details>'+
-    (p.session?btn('来源对话','thread',p.session,'link'):'')+'</section>'+
-    '<section class="task-card"><header class="rd-heading"><h2>'+rhIcon('calendar')+'执行计划</h2></header>'+
-    '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div><div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div></dl>'+(p.until?hint('有效至 '+p.until):'')+
-    '<div class="rd-actions">'+btn('立即运行','watchNow',p.id,'primary')+btn('编辑','watchEdit',p.id)+btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id)+'</div></section></div>'+
+    (p.session?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
+    '<div><h2>执行计划</h2><dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd>'+
+    (p.until?'<dt>有效至</dt><dd>'+esc(p.until)+'</dd>':'')+'</dl></div></section>'+
     '<section><header class="rd-heading"><h2>'+rhIcon('book')+'执行记录 <small>'+records.length+'</small></h2></header>'+
     (records.length?'<div class="rd-records">'+records.map(r=>'<article><div><strong>'+btn(r.artifact.file,'run',r.id,'rd-title')+'</strong><small>'+stamp(r.at)+' · '+esc(r.trigger)+'</small></div>'+tag(r.state)+'</article>').join('')+'</div>':hint('暂无执行记录。'))+'</section>');
 };
 const regularReview=V.runview;
 V.runview=()=>{
   const r=getRun(ui.run);if(!r?.watchReport)return regularReview();
-  return page(btn('← 返回定时任务详情','watchOpen',r.plan,'back')+title(r.name,stamp(r.at)+' · '+r.trigger+' · 本地演示',btn('下载 Markdown','download',r.id))+
+  return page(detailHeader(btn('← 返回定时任务详情','watchOpen',r.plan,'back'),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
     '<article class="rw-panel watch-report">'+r.watchReport.map(([h,t])=>'<section><h2>'+esc(h)+'</h2><p>'+esc(t).replace('https://pubmed.ncbi.nlm.nih.gov/34450029/','<a href="https://pubmed.ncbi.nlm.nih.gov/34450029/" target="_blank" rel="noopener">PubMed 原文条目 ↗</a>')+'</p></section>').join('')+'</article>');
 };
 function deskBatchCard(r){
@@ -229,7 +229,17 @@ function deskBatchCard(r){
     '<progress aria-label="已完成条目" value="'+done+'" max="'+Math.max(total,1)+'"></progress></footer></article>';
 }
 let deskBatchPage=0;
-actions.deskAttention=()=>changeTab('批量任务',[...attentionStates]);
+actions.deskAttention=()=>{
+  const section=document.getElementById('desk-exceptions');
+  if(!section)return;
+  section.querySelector('h2').focus({preventScroll:true});
+  section.scrollIntoView({block:'start',behavior:'instant'});
+};
+function deskExceptions(rows){
+  return '<section id="desk-exceptions" aria-labelledby="desk-exception-title">'+
+    '<header class="rd-heading"><h2 id="desk-exception-title" tabindex="-1">'+rhIcon('bell')+'异常待处理 <small>'+rows.length+'</small></h2></header>'+
+    (rows.length?batchTaskTable(rows):hint('暂无待处理的异常任务。'))+'</section>';
+}
 actions.deskBatchPage=id=>{deskBatchPage=Number(id);render();};
 function deskBatchSection(batches){
   const pages=Math.ceil(batches.length/3);
@@ -245,22 +255,6 @@ function deskBatchSection(batches){
     pager+btn('全部任务','tab','批量任务','link')+'</header>'+
     (pages?'<div class="rd-batch-grid">'+batches.slice(deskBatchPage*3,deskBatchPage*3+3).map(deskBatchCard).join('')+'</div>':hint('暂无批量任务。'))+'</section>';
 }
-function deskImportRows(){
-  const active=personalImportJobs.filter(j=>j.status==='正在导入');
-  const recent=personalImportJobs.filter(j=>j.status!=='正在导入').slice(0,3);
-  const rows=[...active,...recent];
-  if(!rows.length)rows.push({name:'单细胞样本注释.csv',total:81920,loaded:49152,status:'正在导入',example:true});
-  const size=n=>n<1024?n+' B':(n/1024).toFixed(1)+' KB';
-  return rows.map(j=>{
-    const percent=j.status==='已完成'?100:Math.min(99,Math.floor(100*j.loaded/Math.max(1,j.total)));
-    return '<div class="rd-import-row"><strong>'+esc(j.name)+(j.example?' <small>示例</small>':'')+'</strong><span>'+size(j.loaded)+' / '+size(j.total)+'</span><progress aria-label="文件导入进度" max="100" value="'+percent+'"></progress><span>'+percent+'%</span>'+tag(j.status)+'</div>';
-  }).join('');
-}
-function deskImportCard(){
-  return '<section class="rw-panel"><header class="rd-heading"><h2>'+rhIcon('layers')+'文件导入</h2>'+
-    btn('全部文件','openImportedFiles','','link')+'</header>'+
-    '<div data-desk-imports>'+deskImportRows()+'</div></section>';
-}
 V.researchdesk=()=>{
   const batches=runs().filter(r=>r.batch&&!r.parent);
   const active=batches.filter(r=>['排队中','运行中'].includes(r.state));
@@ -270,12 +264,12 @@ V.researchdesk=()=>{
     ['layers','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
   const summary='<div class="rd-summary">'+metrics.map(([icon,label,value])=>{
     const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
-    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link" data-rw="deskAttention">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
+    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
   }).join('')+'</div>';
   const ordered=[...attention,...active,...batches.filter(r=>!attention.includes(r)&&!active.includes(r))];
   return page('<div class="research-desk">'+title('工作台')+summary+
     '<section><header class="rd-heading"><h2>'+rhIcon('calendar')+'定时任务 <small>'+plans.length+'</small></h2>'+
-    btn('管理计划','watchList','','link')+'</header>'+planCards(plans.slice(0,3))+'</section>'+deskBatchSection(ordered)+deskImportCard()+'</div>');
+    btn('管理计划','watchList','','link')+'</header>'+planCards(plans.slice(0,3))+'</section>'+deskBatchSection(ordered)+deskExceptions(attention)+'</div>');
 };
 NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';NAVNAME.watchdetail='定时任务详情';
 function tickWatch(){
@@ -301,7 +295,7 @@ function threadFiles(){
     const index=messages.findIndex(m=>m.cards?.some(c=>c.run===r.id));
     files.push({id:r.id,name:outputName(r),r,index});
   }
-  for(const d of convDocs()){
+  for(const d of conversationDocuments().filter(d=>d.sid===sid())){
     if(!files.some(f=>f.name===d.name))files.push({id:d.key,name:d.name,d,index:messages.findIndex(m=>m.cards?.some(c=>JSON.stringify(c).includes(d.key)))});
   }
   return files;
@@ -352,22 +346,74 @@ document.addEventListener('click',e=>{
   if(link){e.preventDefault();openThreadWorkspace(link.dataset.previewFile);}
   else if(button?.dataset.threadUi==='files')openThreadWorkspace();
   else if(button?.dataset.threadUi==='search')threadSearch();
+  else if(button?.dataset.threadUi==='share')window.openThreadShare();
 });
-window.openThreadShare=index=>{
-  const turns=[...document.querySelectorAll('#view .turn')],messages=turns.map(t=>{
-    const copy=t.cloneNode(true);copy.querySelectorAll('.reply-actions,.cot,button,.reply-tool-labels').forEach(e=>e.remove());
-    return {role:t.classList.contains('turn-me')?'你':'端砚',text:copy.textContent.trim()};
-  });
-  const d=threadDialog('分享对话','thread-share','<main>'+messages.map((m,i)=>'<label><input type="checkbox" data-message="'+i+'" '+(i===index||i===index-1?'checked':'')+'><span><b>'+m.role+'</b><p>'+esc(m.text)+'</p></span></label>').join('')+'</main><footer><label><input type="checkbox" data-all>全选</label><small>任何获得此链接的人登录端砚后可见。</small><button class="btn" data-generate>生成链接</button></footer><output></output>');
-  const items=[...d.querySelectorAll('[data-message]')],all=d.querySelector('[data-all]'),gen=d.querySelector('[data-generate]');
-  const sync=()=>{all.checked=items.every(i=>i.checked);all.indeterminate=!all.checked&&items.some(i=>i.checked);gen.disabled=!items.some(i=>i.checked);d.querySelector('output').replaceChildren();};
-  all.onchange=()=>{items.forEach(i=>i.checked=all.checked);sync();};items.forEach(i=>i.onchange=sync);sync();
-  gen.onclick=async()=>{
-    const key=crypto.randomUUID();localStorage.setItem('thread-share-'+key,JSON.stringify(messages.filter((m,i)=>items[i].checked)));
-    const url=new URL(location.href);url.searchParams.set('shared',key);url.hash='sharedchat';
-    const out=d.querySelector('output');out.innerHTML='<a target="_blank" rel="noopener">打开分享链接</a>';out.firstChild.href=url.href;
-    try{await navigator.clipboard.writeText(url.href);toast('分享链接已复制');}catch{out.append(document.createTextNode(' '+url.href));}
+// Keep the selection independent of the live conversation and of unrelated UI.
+function shareMessages(){
+  const turns=document.querySelectorAll('#view .chat-flow .turn');
+  return convOf().map((m,i)=>{
+    const own=m.role==='me';
+    const body=turns[i]?.querySelector('.turn-b > .turn-p');
+    const text=(own?m.text:body?.innerText||m.text||'')?.trim();
+    return {role:own?'你':'端砚',text,own};
+  }).filter(m=>m.text);
+}
+function shareDocument(rows){
+  const html=rows.map(m=>'<article><h2>'+esc(m.role)+'</h2><p>'+esc(m.text)+'</p></article>').join('');
+  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;"><title>分享对话 · 端砚生命科学</title><style>body{max-width:720px;margin:48px auto;padding:0 24px;font:16px/1.8 system-ui,sans-serif;color:#18222e}h1{font-size:22px}article{padding:18px 0;border-top:1px solid #e4e9ee}h2{font-size:14px;color:#526174;margin:0}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}</style></head><body><h1>端砚 · 生命科学</h1>'+html+'</body></html>';
+}
+window.openThreadShare=()=>{
+  if(document.getElementById('share-dialog'))return;
+  const messages=shareMessages(),opener=document.querySelector('[data-thread-ui=share]');
+  if(!messages.length)return toast('暂无可分享的消息正文');
+  const d=document.createElement('dialog');
+  d.id='share-dialog';d.setAttribute('aria-labelledby','share-heading');
+  const icon=path=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
+  d.innerHTML='<header><h2 id="share-heading">分享对话</h2><button type="button" aria-label="关闭">'+icon('M6 6l12 12M6 18 18 6')+'</button></header>'+
+   '<div class="share-select"><label><input type="checkbox" data-all>全选</label><span aria-live="polite"></span></div>'+
+   '<main>'+messages.map((m,i)=>'<article><label><input type="checkbox" checked data-message="'+i+'" aria-label="选择第 '+(i+1)+' 条消息"><span><strong>'+m.role+'</strong><span class="share-text" id="share-line-'+i+'">'+esc(m.text)+'</span></span></label><button type="button" hidden aria-controls="share-line-'+i+'" aria-expanded="false">展开全文</button></article>').join('')+'</main>'+
+   '<footer><output role="status"></output><button type="button" data-export>'+icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'导出网页</button><button type="button" data-copy>'+icon('M9 9h11v12H9zM15 6V3H4v12h2')+'复制内容</button></footer>';
+  const q=s=>d.querySelector(s),items=Array.from(d.querySelectorAll('[data-message]')),all=q('[data-all]'),copy=q('[data-copy]'),download=q('[data-export]'),status=q('output');
+  const chosen=()=>messages.filter((m,i)=>items[i].checked);
+  function sync(){
+    const n=chosen().length;
+    all.checked=n===items.length;all.indeterminate=n>0&&!all.checked;
+    q('.share-select span').textContent='已选 '+n+' / '+items.length+' 条';
+    copy.disabled=download.disabled=!n;
+    status.textContent=n?'仅分享所选消息正文':'请选择要分享的消息';
+  }
+  d.onchange=e=>{if(e.target===all)items.forEach(i=>i.checked=all.checked);sync()};
+  q('header button').onclick=()=>d.close();
+  d.onclose=()=>{d.remove();opener?.focus({preventScroll:true})};
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(chosen().map(m=>m.role+'\n'+m.text).join('\n\n'));status.textContent='已复制到剪贴板'}
+    catch{status.textContent='复制失败，请检查剪贴板权限'}
   };
+  download.onclick=()=>{
+    const url=URL.createObjectURL(new Blob([shareDocument(chosen())],{type:'text/html;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='端砚对话-'+new Date().toISOString().slice(0,10)+'.html';
+    d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    status.textContent='可用浏览器离线打开';
+  };
+  sync();document.body.appendChild(d);d.showModal();
+  const previews=[...d.querySelectorAll('.share-text')];
+  function measure(){
+    for(const body of previews){
+      const button=body.closest('article').querySelector('button');
+      button.hidden=!body.classList.contains('expanded')&&body.scrollHeight<=body.clientHeight+1;
+    }
+  }
+  previews.forEach(body=>{
+    const btn=body.closest('article').querySelector('button');
+    btn.onclick=()=>{
+      const open=body.classList.toggle('expanded');
+      btn.textContent=open?'收起':'展开全文';btn.setAttribute('aria-expanded',String(open));
+      if(!open)body.closest('article').scrollIntoView({block:'nearest'});
+    };
+  });
+  measure();
+  const observer=new ResizeObserver(measure);observer.observe(q('main'));
+  d.addEventListener('close',()=>observer.disconnect(),{once:true});
 };
 NAV_ROUTE.sharedchat=1;NAVNAME.sharedchat='分享的对话';
 V.sharedchat=()=>{

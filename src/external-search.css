@@ -9,4 +9,6 @@
 .ext-row-actions{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
 .ext-row-actions>*{white-space:nowrap}
 .ext-row-actions .rw-btn.link,.ext-row-actions a{line-height:1.65;color:var(--dry-ink)}
-.ext-row-actions>*:hover{text-decoration:underline}
+.ext-row-actions :is(button,a){text-decoration:none}
+.ext-results .ext-row-actions>[data-rw=extKeep]{min-width:4em;text-align:left}
+.ext-row-actions .row-action-menu :is(button,a){font:var(--type-control);border-radius:var(--action-radius)}

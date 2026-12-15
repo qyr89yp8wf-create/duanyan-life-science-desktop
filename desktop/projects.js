@@ -31,30 +31,41 @@ function saveChatGroups(){
   researchHistoryList();
 }
 
+// A project can be selected before the first message. Never persist that selection as a member.
+let pendingProject=null;
+function projectForChat(id){
+  if(pendingProject?.session===id)return chatGroups.find(g=>g.id===pendingProject.project);
+  return chatGroups.find(g=>g.members.includes(id));
+}
+function commitProject(id){
+  if(pendingProject?.session!==id)return;
+  const group=projectForChat(id);
+  pendingProject=null;
+  if(group){assignChatGroup(id,group);saveChatGroups()}
+}
 function assignChatGroup(sessionId,group){
+  if(!CONV[sessionId]?.length&&!SESSIONS.some(s=>s.id===sessionId)){
+    pendingProject=group?{session:sessionId,project:group.id}:null;
+    if(group)group.folded=false;
+    return;
+  }
   for(const g of chatGroups)g.members=g.members.filter(id=>id!==sessionId);
   if(group){group.members.unshift(sessionId);group.folded=false}
 }
 
-const groupIconPaths={
-  '文件夹':'M3 7V5h6l2 2h10v12H3z',
-  '星标':'m12 3 2.7 5.7 6.3.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.3-.9z',
-  '实验':'M9 3h6 M10 3v6l-6 10q-1 2 2 2h12q3 0 2-2L14 9V3 M7 15h10',
-  '书签':'M6 3h12v18l-6-4-6 4z',
-  '文献':'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4z M12 6v15',
-  '标签':'M3 3h8l10 10-8 8L3 11z M7 7h.1'
-};
+const groupIconPaths=/* PROJECT_SYMBOLS */{};
+const projectIcon=(name,large=false)=>(groupIconPaths[name]||groupIconPaths.文件夹)[large?1:0];
 const groupColors={'墨灰':'#515b69','靛蓝':'#435897','湖蓝':'#28718c','青绿':'#317661','紫色':'#79599b','橙色':'#aa6227'};
 function groupChoices(name,options,current){
   const icon=name==='groupIcon';
   return '<fieldset class="group-choices"><legend>'+(icon?'项目图标':'图标颜色')+'</legend>'+Object.entries(options).map(([key,value])=>
     '<label title="'+key+'"><input type="radio" name="'+name+'" aria-label="'+key+'" value="'+key+'" '+(current===key?'checked':'')+'><span>'+
-    (icon?mvSvg(value,19):'<i style="background:'+value+'"></i>')+'</span></label>').join('')+'</fieldset>';
+    (icon?projectIcon(key,true):'<i style="background:'+value+'"></i>')+'</span></label>').join('')+'</fieldset>';
 }
 function chooseChatGroup(session){
   if(!chatGroups.length)return window.deskProjects.edit(null,session);
   const options=chatGroups.map(g=>'<option value="'+esc(g.id)+'" '+(g.members.includes(session.id)?'selected':'')+'>'+esc(g.name)+'</option>');
-  modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">独立对话</option>'+options.join('')+'</select></label>','移动',()=>{
+  modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">默认项目</option>'+options.join('')+'</select></label>','移动',()=>{
     const target=document.getElementById('groupTarget').value;
     assignChatGroup(session.id,chatGroups.find(g=>g.id===target));queueMicrotask(render);
     saveChatGroups();
@@ -62,12 +73,13 @@ function chooseChatGroup(session){
 }
 
 function groupOptions(button,g){
-  const actions=[['pin',g.pinned?'取消置顶':'置顶'],['edit','编辑项目'],['remove','移除项目']];
+  const actions=[...(g.root?[[ 'files','浏览文件夹' ]]:[]),['pin',g.pinned?'取消置顶':'置顶'],['edit','编辑项目'],['remove','移除项目']];
   const icons={pin:'M8 3h8l-1 6 3 4H6l3-4z M12 13v8',edit:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',remove:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13'};
-  menu(button,actions.map(([key,label])=>'<button type="button" class="menu-i group-menu-item'+(key==='remove'?' is-danger':'')+'" data-pick="'+key+'">'+mvSvg(icons[key],16)+'<span class="nm">'+label+'</span></button>').join(''),action=>{
+  menu(button,actions.map(([key,label])=>'<button type="button" class="menu-i group-menu-item'+(key==='remove'?' is-danger':'')+'" data-pick="'+key+'">'+(key==='files'?projectIcon('文件夹'):mvSvg(icons[key],16))+'<span class="nm">'+label+'</span></button>').join(''),action=>{
+    if(action==='files')return window.deskProjects.files(g);
     if(action==='edit')return window.deskProjects.edit(g);
     if(action==='remove'){
-      return modal('移除项目','<p>「'+esc(g.name)+'」中的对话将保留在独立对话中，磁盘文件不会删除。</p>','移除',()=>{
+      return modal('移除项目','<p>「'+esc(g.name)+'」中的对话将保留在默认项目中，磁盘文件不会删除。</p>','移除',()=>{
         window.deskProjects.remove(g);
       });
     }
@@ -105,26 +117,20 @@ function paintChatGroups(){
   const fold=host.querySelector('[data-fold-groups]');
   if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
-    const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" title="'+esc(g.name)+'"><span aria-hidden="true">'+(g.folded?'▸':'▾')+'</span> '+esc(g.name)+(g.pinned?' · 置顶':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
+    const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',projectForChat(S.sid)===g);
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span></button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
-      mark.insertAdjacentHTML('afterend','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+mvSvg(groupIconPaths[g.icon],16)+'</span>');
+      mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');
     }
-    if(!g.folded&&g.root){
-      const fileButton=document.createElement('button');
-      fileButton.type='button';fileButton.className='desk-files';
-      fileButton.title=g.root.path;
-      fileButton.innerHTML=mvSvg(groupIconPaths.文件夹,15)+'<span>项目文件</span>';
-      fileButton.onclick=()=>window.deskProjects.files(g);
-      section.append(fileButton);
-    }
-    section.querySelector('.group-name').onclick=()=>{g.folded=!g.folded;saveChatGroups()};
+    section.querySelector('.group-name').onclick=()=>{
+      g.folded=!g.folded;saveChatGroups();
+      host.querySelector('[data-project-id="'+g.id+'"] .group-name')?.focus({preventScroll:true});
+    };
     const more=section.querySelector('[data-group-menu]');
     more.onclick=()=>groupOptions(more,g);
     section.querySelector('[data-group-chat]').onclick=()=>{
       newChat();
-      SESSIONS.unshift({id:S.sid,title:'新对话',groupDraft:true,at:nowStamp(),pid:null});
       assignChatGroup(S.sid,g);render();
       saveChatGroups();
       document.getElementById('ask')?.focus();
@@ -133,6 +139,11 @@ function paintChatGroups(){
       const row=rows.get(id);
       if(!row)continue;
       if(!g.folded)section.append(row.cloneNode(true));
+    }
+    if(!g.folded&&!section.querySelector('[data-history-open]')){
+      const empty=document.createElement('div');
+      empty.className='project-empty';empty.textContent='暂无对话';
+      section.append(empty);
     }
     host.append(section);
   }

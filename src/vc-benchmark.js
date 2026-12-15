@@ -89,19 +89,20 @@ function advanceVcBench(r){
   if(r.state==='已完成')r.artifact={file:r.id+'-评测结果.csv',body:[['运行','模型','任务','来源','指标','数值'],...r.entries.map(e=>[r.id,e.model||r.vcBench.model,r.scope,'本地演示',e.name,e.score.toFixed(5)])].map(row=>row.map(csvCell).join(',')).join('\r\n')};
   return previous!==r.state+count(r,'完成');
 }
-function vcReport(r){
+function vcReport(r,showHistory=false){
   const done=count(r,'完成');
-  return page(btn('‹ 返回批量任务','list','','back')+title(r.name,r.batch+' · '+stamp(r.at),tag(r.state))+
-    '<section class="rw-panel"><h2>评测配置</h2><p>外部接入模型　'+esc(r.vcBench.models?.join('、')||r.vcBench.model)+'</p><p>留出任务　'+esc(r.scope)+'　·　'+esc(r.vcBench.version)+'</p></section>'+
+  const links=btn('查看论文榜单','benchRunBoard',r.id,'link')+(r.artifact?btn('下载结果 CSV','download',r.id,'primary'):'');
+  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,r.batch+' · '+stamp(r.at),links,tag(r.state))+
+    '<section class="detail-summary"><h2>评测配置</h2><p>外部接入模型　'+esc(r.vcBench.models?.join('、')||r.vcBench.model)+'</p><p>留出任务　'+esc(r.scope)+'　·　'+esc(r.vcBench.version)+'</p></section>'+
     '<section class="rw-panel"><h2>评测结果预览</h2><p>已完成 '+done+' / '+r.entries.length+' 项。以下数值由本地固定样例计算，不计入论文榜单。</p>'+
     table(['模型','指标','方向','状态','演示结果'],r.entries.map(e=>tr([esc(e.model||r.vcBench.model),esc(e.name),vcMetrics.find(m=>m[0]===e.name)[2],tag(e.status),e.score==null?'—':e.score.toFixed(5)])))+
-    (r.artifact?btn('下载结果 CSV','download',r.id):'')+btn('查看论文榜单','benchRunBoard',r.id,'link')+'</section>');
+    '</section>'+(showHistory?'<h2>执行记录</h2>'+runTable(related('batch',r.batch)):''));
 }
 actions.benchRunBoard=id=>{vcTask=getRun(id).vcBench.task;go('vcbench');};
 const vcPreviousRun=V.runview,vcPreviousBatch=V.batchdetail;
 V.runview=()=>{
   const r=getRun(ui.run);
-  return r?.vcBench?vcReport(r)+page('<h2>执行记录</h2>'+runTable(related('batch',r.batch))):vcPreviousRun();
+  return r?.vcBench?vcReport(r,true):vcPreviousRun();
 };
 V.batchdetail=()=>{const r=related('batch',ui.batch).find(item=>item.vcBench);return r?vcReport(r):vcPreviousBatch();};
 setInterval(()=>{

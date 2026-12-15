@@ -25,7 +25,7 @@ const toolDetailContent={
     overview:'从研究问题出发定位论文，按研究对象、数据来源和方法整理结果，再通过引用查看原文。',
   },
   database:{
-    graphic:['数据目录','个人收藏','文件导入','任务结果'],
+    graphic:['数据目录','综合检索','对话产出','任务结果'],
     overview:'按名称、编号或主题查找已有数据。找到目标记录后可核对版本、预览内容，并引用到当前对话。',
   }
 };
@@ -225,11 +225,13 @@ actions.detailExample=(id,button)=>{
 V.tooldetail=()=>{
   const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0],d=toolDetailContent[t.key];
   const scenes=detailScenarios[t.key],scene=scenes[detailSceneIndex]||scenes[0];
-  return page('<article class="td-sheet"><nav>'+btn('‹ 返回专家工具','toolShelfBack','','back')+btn('添加到对话','chooseTool',t.key,'primary')+'</nav>'+
-    '<header class="td-hero"><div class="td-id"><span class="td-icon">'+toolIcon(t.key)+'</span><div><h1>'+esc(t.zh)+'</h1><p>'+esc(t.en)+'</p><small>'+esc(toolTaxonomy[t.key]?.group||'通用工具')+'</small></div></div>'+detailVisual(d)+'</header>'+
-    '<section><h2>概述</h2><p>'+esc(d.overview)+'</p></section><section><h2>使用场景与输入输出</h2>'+table(['使用场景','输入','输出'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(s.input),esc(s.output)])))+'</section>'+
-    '<section class="td-examples"><header><h2>场景示例对话</h2><small>模拟对话与结果</small></header>'+
-    '<div class="td-scene-switch" role="group" aria-label="选择场景示例">'+scenes.map((s,i)=>'<button type="button" data-rw="detailExample" data-id="'+i+'" aria-controls="td-transcript" aria-pressed="'+(s===scene)+'">'+esc(s.name)+'</button>').join('')+'</div>'+
+  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
+    t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),btn('添加到对话','chooseTool',t.key,'primary'),'',
+    '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
+    '<section class="detail-summary td-overview"><div><h2>概述</h2><p>'+esc(d.overview)+'</p></div>'+detailVisual(d)+'</section>'+
+    '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','输入','输出'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(s.input),esc(s.output)])))+'</section>'+
+    '<section class="td-examples"><header><h2>场景示例对话</h2></header>'+
+    '<div class="td-scene-switch detail-switch" role="group" aria-label="选择场景示例">'+scenes.map((s,i)=>'<button type="button" data-rw="detailExample" data-id="'+i+'" aria-controls="td-transcript" aria-pressed="'+(s===scene)+'">'+esc(s.name)+'</button>').join('')+'</div>'+
     '<div class="chat-flow td-chat" id="td-transcript" role="region" aria-label="'+esc(scene.name)+'示例对话" data-tool="'+t.key+'">'+detailTranscript(scene)+'</div></section></article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;

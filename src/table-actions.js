@@ -67,21 +67,31 @@
     for(const r of rows){
       for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
       r.more.hidden=true;
+    }
+    // Measure in batches. A layout read after every row write reflows the whole view.
+    for(const r of rows){
       r.gap=parseFloat(getComputedStyle(r.host).columnGap)||0;
       r.widths=r.items.map(item=>item.getBoundingClientRect().width);
       const style=getComputedStyle(r.host.closest('td'));
       desired=Math.max(desired,r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2);
     }
-    const width=Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*.22))));
+    const share=table.closest('.ext-results') ? .25 : .22;
+    const width=Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
     table.style.setProperty('--row-action-width',width+'px');
-    for(const r of rows){
-      const available=r.host.clientWidth;
-      if(!available||r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)<=available+1)continue;
-      r.more.hidden=false;
-      let used=r.more.offsetWidth,full=false;
+    // Keep preview and reference aligned across files with different extra actions.
+    const myFiles=!!table.closest('[data-dataset-body]');
+    const overflow=rows.filter(r=>{
+      r.available=r.host.clientWidth;
+      return r.available && ((myFiles&&r.items.length>2)||r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)>r.available+1);
+    });
+    for(const r of overflow)r.more.hidden=false;
+    for(const r of overflow)r.reserve=r.more.offsetWidth;
+    for(const r of overflow){
+      const available=r.available;
+      let used=r.reserve,full=false;
       r.items.forEach((item,i)=>{
         used+=r.widths[i]+r.gap;
-        if(used>available)full=true;
+        if(used>available||(myFiles&&i>=2))full=true;
         if(full)r.menu.append(item);
       });
     }

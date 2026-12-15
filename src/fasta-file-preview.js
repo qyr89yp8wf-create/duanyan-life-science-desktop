@@ -15,7 +15,8 @@ function parseSequenceRecords(text){
 }
 actions.openSequenceFile=async id=>{
   try{
-    const row=datasetRows('imports').find(r=>r.id===id);
+    const [category,...key]=id.split(':');
+    const row=datasetRows(category).find(r=>r.id===key.join(':'));
     const asset=await datasetFile(row);
     const records=parseSequenceRecords(await asset.blob.text());
     if(!records.length){toast('文件中没有可预览的 FASTA 记录');return;}
@@ -29,7 +30,7 @@ function sequenceWindow(seq,start,end,focus){
 }
 function fastaFileView(){
   const back=btn('‹ 返回我的文件','tcellBack','','link');
-  if(!sequenceFile)return page(back+hint('请从文件导入选择一条 FASTA 记录。'));
+  if(!sequenceFile)return page(back+hint('请从我的文件选择一条 FASTA 记录。'));
   const f=sequenceFile,record=f.records[f.index],seq=record.seq;
   const dna=/\.fna$/i.test(f.name)||(!/\.faa$/i.test(f.name)&&/^[ACGTRYSWKMBDHVN.-]+$/.test(seq));
   const kind=dna?'DNA':'蛋白质',unit=dna?'bp':'aa',end=Math.min(seq.length,f.start+599);

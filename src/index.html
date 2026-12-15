@@ -4530,6 +4530,7 @@ function menu(anchor,html,onPick,again){
   let top=r.bottom+6,left=r.left;
   if(top+b.height>innerHeight-10)top=Math.max(10,r.top-b.height-6);
   if(left+b.width>innerWidth-10)left=Math.max(10,innerWidth-b.width-10);
+  m.style.transformOrigin=Math.min(b.width,Math.max(0,r.left+r.width/2-left))+'px '+(top<r.top?'bottom':'top');
   m.style.top=top+'px';m.style.left=left+'px';m.style.visibility='';
   m.querySelectorAll('[data-pick]').forEach(b2=>{b2.setAttribute('role','menuitemradio');
     b2.onclick=()=>{const v=b2.dataset.pick;closeMenu();onPick(v)}});
@@ -7160,7 +7161,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-act="acctna">退出登录</button>')}
   </div></section>
-  <p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　v0.95</p>
+  <p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　Desktop V2</p>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-3.5 4-5 7-5s6 1.5 7 5"/></svg></span>',
@@ -8462,6 +8463,7 @@ function skipAll(){
   render();
 }
 function streamTick(m,then){
+  if(!m._live)return;
   if(m._skip){
     m.text=m._full;
     while(m._q.length)m.cards.push(m._q.shift());
@@ -8480,6 +8482,7 @@ function streamTick(m,then){
     c._skel=1;m.cards.push(c);
     render();scrollEnd();
     setTimeout(()=>{
+      if(!m._live)return;
       c._skel=0;render();scrollEnd();
       /* 淡入动画跑完就把标记去掉，之后的重渲（打字、换页签）不会再放一遍 */
       setTimeout(()=>streamTick(m,then),Math.max(0,STREAM.cardGap-STREAM.skel));
@@ -21165,6 +21168,7 @@ if(MVP){
 /* @include darkvirome-example.js */
 /* @include demo-favorites.js */
 /* @include skin-a.js */
+/* @include file-preview.js */
 /* @include research-operations.js */
 }
 /* @include thread-workspace.js */

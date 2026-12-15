@@ -164,6 +164,18 @@ html body #conversation-preview footer {border-color:var(--tooltip-border)}
 /* Shared action variants. New commands use data-button="primary|secondary|text|icon|danger".
    Legacy component classes map to the same tokens. Navigation and switches retain their selection states. */
 @layer action-controls {
+  html body :is(button,[role=button],a[data-button],a[data-rw],.row-action-strip a,a[data-go],.btn,.lnk,.alnk,.rw-btn,.ms-act,.rh-link,.rh-enter,.db-tab,.kard-more,.ce-inline,.pjn-link,.task-title,.rd-title,.project-update-action,.ms-file-main,.ib-x,summary):hover {
+    text-decoration:none!important;
+    & :is(span,strong,b,em,small,i){text-decoration:none!important}
+  }
+  .settings-content button[data-button=text]:not(.row-action-menu button){
+    font-size:14px!important;min-width:32px!important;min-height:32px!important;padding-inline:4px!important;
+  }
+  .settings-content button:is([data-button=primary],[data-button=secondary]){
+    display:inline-flex!important;align-items:center;justify-content:center;flex:none;white-space:nowrap;
+    border:1px solid var(--action-edge)!important;height:36px!important;min-width:64px!important;
+    padding:0 var(--s3)!important;font:var(--type-control)!important;cursor:pointer;
+  }
   #threadDock .dock-tabs [role=tab],#threadDock .dock-file-row {border-radius:0!important}
   :where(button,[role=button],a[data-button],input[type=button],input[type=submit]):not([role=switch],.rd-switch,.task-switch,.st-switch,[class*="toggle-switch"]) {
     border-radius:var(--action-radius)!important;

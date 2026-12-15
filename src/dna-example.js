@@ -71,17 +71,6 @@ customElements.define('dna-sequence-reader',class extends HTMLElement{
 });
 BARE.dnaContinuation=true;
 CARD.dnaContinuation=c=>'<dna-sequence-reader prefix="'+esc(c.prefix)+'" suffix="'+esc(c.suffix)+'"></dna-sequence-reader>';
-const userTextBeforeDNA=userMessageBody;
-userMessageBody=m=>{
-  if(!m.text?.includes(dnaPrefix))return userTextBeforeDNA(m);
-  const saved=!!runState.collection['pasted-dna/'+sid()];
-  return esc(m.text).replace(dnaPrefix,'<span class="sequence-bookmark" tabindex="0"><mark>'+dnaPrefix+'</mark><button type="button" data-rw="savePastedDNA" '+(saved?'disabled':'')+'>'+(saved?'已收藏':'收藏到我的数据集')+'</button></span>');
-};
-actions.savePastedDNA=()=>{
-  const session=sid(),id='pasted-dna/'+session;
-  runState.collection[id]||={name:'DNA 起始片段',summary:'模拟输入序列 · 100 bp',kind:'DNA',session,source:SESSIONS.find(s=>s.id===session)?.title||'来源对话',versions:[{file:'DNA-input.fasta',body:'>DNA-input\n'+dnaPrefix}]};
-  save();render();toast('已收藏到我的数据集');
-};
 const sendBeforeDNA=agentSend;
 agentSend=function(){
   const text=(document.querySelector('#ask')?.value||S.ask||'').trim();

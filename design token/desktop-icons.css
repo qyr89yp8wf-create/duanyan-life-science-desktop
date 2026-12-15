@@ -1,0 +1,30 @@
+/* Mark only bundled glyphs, leaving user documents, charts and logos untouched. */
+@layer action-controls {
+  html body svg[data-dy-glyph],html body svg[data-dy-glyph] :is(path,rect,circle,line,ellipse,polyline,polygon){
+    stroke-width:var(--dy-icon-stroke)!important;
+    stroke-linecap:var(--dy-icon-cap)!important;
+    stroke-linejoin:var(--dy-icon-join)!important;
+  }
+  html body :is(svg[data-icon="more"],svg[data-icon="stop"],[data-reply-action="more"] svg)[data-dy-glyph],
+  html body [data-reply-action="more"] svg[data-dy-glyph] circle{fill:currentColor!important;stroke:none!important}
+  html body #app :is(.gs-bar,.group-row,.group-custom-icon,.desk-files,.ask-bar .rw-picker-toggle,.ask-bar .dd-ic,.cot-s,.dock-tabs [role="tab"],.dock-close) svg[data-dy-glyph]{
+    width:var(--dy-icon-control)!important;height:var(--dy-icon-control)!important;flex:none!important
+  }
+  html body #app #view :is(.rd-stat,.rw-tool-tile,.quick-research h2)>svg[data-dy-glyph],
+  html body #project-editor :is(.project-name,[name=groupIcon]+span) svg[data-dy-glyph]{
+    width:var(--dy-icon-feature)!important;height:var(--dy-icon-feature)!important
+  }
+  html body #app #view .rd-stat>svg[data-dy-glyph]{box-sizing:content-box!important;padding:10px!important}
+  html body #app #view .rd-card-head>svg[data-dy-glyph]{width:var(--dy-icon-control)!important;height:var(--dy-icon-control)!important;box-sizing:content-box!important;padding:var(--s2)!important}
+  html body #app #view .detail-identity .td-icon>svg[data-dy-glyph]{width:var(--dy-icon-detail)!important;height:var(--dy-icon-detail)!important}
+  html body #app #view .ask-bar .desk-send .stop-mark{display:grid;place-items:center;width:var(--dy-icon-heading);height:var(--dy-icon-heading);background:none!important}
+  html body #app #view .ask-bar .desk-send svg[data-dy-glyph]{width:var(--dy-icon-heading)!important;height:var(--dy-icon-heading)!important}
+  html body #app #side [data-add-group]{display:inline-flex!important;gap:var(--s1);align-items:center;justify-content:center}
+  html body #app svg[data-icon]{vertical-align:middle;flex:none;pointer-events:none}
+  html body svg[data-icon=close]{width:var(--dy-icon-inline)!important;height:var(--dy-icon-inline)!important}
+  html body #app #view .ask-bar [data-desk=project] svg[data-dy-glyph]:last-child{width:var(--dy-icon-caret)!important;height:var(--dy-icon-caret)!important}
+}
+
+html body #app #view .quick-research section>button svg[data-icon=arrow-up-right]{transform:none!important}
+html body #app #view .quick-research h2>button svg[data-dy-glyph]{width:var(--dy-icon-control);height:var(--dy-icon-control)}
+html body #app #side [data-group-menu] svg,html body #app #side .history-more svg{display:block;margin:auto}

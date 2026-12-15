@@ -68,19 +68,15 @@ html body #view .rw-home .rw-settings summary{background:var(--surface)!importan
  html body #view .desk-strip small{order:3;width:100%;text-align:right}
  html body #view .desk-strip .icon{margin-left:auto}
 }
-@media(max-width:960px){
+@media(max-width:870px){
  html body #threadDock{position:fixed;inset:0 0 0 auto;width:min(100vw,var(--dock-size));height:100dvh;z-index:30;box-shadow:var(--sh-3)}
 }
 @media(max-height:640px){#desk .desk-layout{height:51vh}#desk :is(header,footer){padding-block:var(--s2)}}
 
-html body #chatGroups .desk-files{display:flex;align-items:center;gap:var(--s2);margin:2px 0 2px 28px;padding:6px 8px;width:calc(100% - 32px);border:0;border-radius:var(--action-radius);background:transparent;color:var(--ink-3);font:inherit;font-size:.8125rem;cursor:pointer}
-html body #chatGroups .desk-files:hover,html body #chatGroups .desk-files:focus-visible{background:var(--dry-soft);color:var(--dry-ink)}
 html body #chatGroups .desk-current .group-name{color:var(--dry-ink);font-weight:600}
 html body #chatGroups .group-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html[data-mvp-skin] body #mvSidebarHistory #chatGroups [data-add-group],
 html[data-mvp-skin] body #mvSidebarHistory #chatGroups [data-group-chat]{opacity:1!important;color:var(--ink-3)}
 html[data-mvp-skin] body #mvSidebarHistory #chatGroups section .history-item{margin-inline-start:28px!important;margin-left:28px!important;width:calc(100% - 28px)!important}
-html[data-mvp-skin] body #mvSidebarHistory #chatGroups .desk-files{margin-left:28px;padding-inline-start:var(--s2)}
 html[data-mvp-skin] body #mvSidebarHistory #chatGroups :is([data-add-group],[data-group-chat],[data-group-menu],[data-fold-groups]){pointer-events:auto!important}
 html body dialog#project-editor{
  width:min(492px,94vw);max-width:94vw!important;max-height:94vh;box-sizing:border-box;padding:0;

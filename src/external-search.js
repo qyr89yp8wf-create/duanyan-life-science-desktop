@@ -3,7 +3,7 @@
    按 diff 切出来的，逻辑一行没动。
 
    它做三件事：在数据库页加第三个页签「综合检索」，查 UniProtKB 和 NCBI Gene；
-   结果可收藏、下载到文件导入、引用到对话、跳官方详情；
+   结果可收藏、下载到本地、引用到对话、跳官方详情；
    对话里选了这个工具或说「综合检索 / 外部数据库」时，直接在对话里出结果。
 
    接口打不通时退回三条内置快照，并在提示里写明「接口暂不可用」。 */
@@ -21,7 +21,7 @@ const extExamples=[
   extRecord('NCBI Gene','3039','HBA1','Homo sapiens','hemoglobin subunit alpha 1'),
   extRecord('NCBI Gene','3040','HBA2','Homo sapiens','hemoglobin subunit alpha 2')
 ];
-const extState={query:'',rows:[],notes:[],filter:'全部',pending:false,serial:0};
+const extState={saved:false,savedQuery:'',query:'',rows:[],notes:[],filter:'全部',pending:false,serial:0};
 const extCache=new Map(extExamples.map(r=>[r.key,r]));
 const extDownloads=new Set();
 sceneTools.push({key:'externaldb',name:externalName,zh:externalName,en:'External Database Search',scene:'',summary:'检索 UniProtKB、NCBI Gene、ENA 和 NCBI SRA 的公开记录。'});
@@ -96,24 +96,33 @@ async function extSearch(raw){
     try{const rows=await extLookup(source,q);return {rows,note:source+' · 在线 '+rows.length+' 条'};}
     catch{
       const rows=[...extExamples,{...extRecord('ENA','U49845.1','Saccharomyces cerevisiae genomic sequence','Saccharomyces cerevisiae','核酸序列'),sequence:true}].filter(r=>r.source===source&&((q==='human hemoglobin alpha'&&['UniProtKB','NCBI Gene'].includes(source))||[r.id,r.name,r.summary].join(' ').toLowerCase().includes(q.toLowerCase())));
-      return {rows,note:source+' · 接口暂不可用'+(rows.length?'，显示 '+rows.length+' 条示例快照':'，暂无匹配快照')};
+      return {rows:rows.map(r=>({...r,offline:true}))};
     }
   }));
-  return {rows:parts.flatMap(p=>p.rows),notes:parts.map(p=>p.note)};
+  return {rows:parts.flatMap(p=>p.rows),notes:parts.map(p=>p.note).filter(Boolean)};
 }
-function extRows(rows){
+function extRows(rows,mode='search'){
   rows.forEach(r=>extCache.set(r.key,r));
-  return table(['来源','条目 / 编号','物种与摘要','操作'],rows.map(r=>tr([tag(esc(r.source)),esc(r.name)+'<small>'+esc(r.id)+'</small>',esc(r.species)+'<small>'+esc(r.summary)+(r.version?' · 条目版本 '+esc(r.version):'')+'</small>',
-    '<div class="ext-row-actions">'+btn(runState.collection['ext:'+r.key]?'已收藏':'收藏','extKeep',r.key,'link')+
-    btn(runState.imports?.some(f=>f.id==='ext:'+r.key)?'已导入':extDownloads.has(r.key)?'获取中':'下载到文件导入','extDownload',r.key,'link')+
-    btn('下载到本地','extLocal',r.key,'link')+btn('预览','extPreview',r.key,'link')+btn('引用到对话','extRef',r.key,'link')+'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">官方详情 ↗</a></div>'
+  return table(['来源','条目 / 编号','物种与摘要','操作'],rows.map(r=>tr([r.offline?'<span title="本地快照">'+tag(esc(r.source))+'</span>':tag(esc(r.source)),esc(r.name)+'<small>'+esc(r.id)+'</small>',esc(r.species)+'<small>'+esc(r.summary)+(r.version?' · 条目版本 '+esc(r.version):'')+'</small>',
+    '<div class="ext-row-actions">'+(mode==='chat'?'':btn(mode==='saved'?'取消收藏':runState.collection['ext:'+r.key]?'已收藏':'收藏','extKeep',r.key,'link'))+
+    btn(extDownloads.has(r.key)?'获取中':'下载到本地','extLocal',r.key,'link')+btn('预览','extPreview',r.key,'link')+btn('引用到对话','extRef',r.key,'link')+'<a data-button="text" href="'+esc(r.url)+'" target="_blank" rel="noopener">官方详情 ↗</a></div>'
   ])));
 }
+function databaseResults(s){
+  if(s.pending)return hint('正在查询公共数据库…');
+  if(!s.query&&!s.notes.length)return '';
+  const rows=s.rows.filter(r=>s.filter==='全部'||r.source===s.filter);
+  const notes=s.notes.filter(n=>s.filter==='全部'||n.startsWith(s.filter+' · '));
+  return '<section class="rw-panel ext-results"><div class="detail-switch" role="group" aria-label="按数据库来源筛选">'+
+    ['全部',...extSources].map(k=>'<button type="button" aria-pressed="'+(k===s.filter)+'" data-rw="extFilter" data-id="'+k+'">'+k+'</button>').join('')+'</div>'+
+    (notes.length?'<div class="source-status">'+notes.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'')+
+    (rows.length?extRows(rows):hint('暂无匹配结果，可更换来源、关键词或编号。'))+'</section>';
+}
 function externalSearchPage(){
-  const s=extState,rows=s.rows.filter(r=>s.filter==='全部'||r.source===s.filter);
+  const s=extState;
   return '<section class="rw-panel ext-search"><h2>综合检索</h2><form data-ext-form class="rw-filters"><input name="query" type="search" required maxlength="240" aria-label="公共数据库关键词" placeholder="输入基因名、蛋白质编号或官方链接" value="'+esc(s.query)+'"><button class="rw-btn primary">搜索</button></form>'+
     btn('试搜：人血红蛋白 α 链','extExample','','link')+'</section>'+
-    (s.pending?hint('正在查询公共数据库…'):s.notes.length?'<section class="rw-panel ext-results"><div class="dataset-sections" role="group" aria-label="按数据库来源筛选">'+['全部',...extSources].map(k=>'<button aria-pressed="'+(k===s.filter)+'" data-rw="extFilter" data-id="'+k+'">'+k+'</button>').join('')+'</div>'+hint(s.notes.join('　｜　'))+(rows.length?extRows(rows):hint('暂无匹配结果，可更换来源、关键词或编号。'))+'</section>':'');
+    databaseResults(s);
 }
 async function runExternalSearch(query){
   const serial=++extState.serial;
@@ -123,11 +132,55 @@ async function runExternalSearch(query){
 }
 document.addEventListener('submit',e=>{if(e.target.matches('[data-ext-form]')){e.preventDefault();runExternalSearch(e.target.elements.query.value.trim());}});
 actions.extExample=()=>runExternalSearch('人血红蛋白 α 链');
-actions.extFilter=k=>{extState.filter=k;render();};
+actions.extFilter=k=>{
+  if(k===extState.filter)return;
+  extState.filter=k;
+  const results=document.querySelector('.ext-results');
+  if(!results)return render();
+  results.outerHTML=databaseResults(extState);
+  document.querySelector('[data-rw="extFilter"][aria-pressed="true"]')?.focus({preventScroll:true});
+};
+// Only explicit saves from search are bookmarks. Legacy ext: records stored just the URL.
+function savedSearchRows(){
+  return Object.entries(runState.collection).filter(([key])=>key.startsWith('ext:')).map(([key,d])=>{
+    const id=key.slice(4),slash=id.indexOf('/');
+    const row=extCache.get(id)||d.record||extRecord(id.slice(0,slash),id.slice(slash+1),d.name,'',d.summary||'');
+    return {...row,savedAt:d.at||0};
+  }).sort((a,b)=>b.savedAt-a.savedAt);
+}
+function savedSearchButton(){
+  const count=savedSearchRows().length;
+  return '<button type="button" class="rw-btn saved-search" data-button="icon" data-rw="extSaved" data-tooltip="个人收藏" aria-label="个人收藏，'+count+' 条">/* SAVED_SEARCH_STAR */<span>'+count+'</span></button>';
+}
+function savedSearchBody(){
+  const q=extState.savedQuery.toLowerCase().trim(),rows=savedSearchRows();
+  const visible=rows.filter(r=>[r.name,r.id,r.species,r.source,r.summary].join(' ').toLowerCase().includes(q));
+  return visible.length?extRows(visible,'saved'):hint(rows.length?'未找到匹配的收藏。':'暂无收藏。在综合检索结果中点击「收藏」即可保存在这里。');
+}
+function savedSearchPage(){
+  return '<div class="saved-heading"><h2>个人收藏 <small>'+savedSearchRows().length+'</small></h2>'+
+    '<input type="search" aria-label="搜索个人收藏" placeholder="搜索名称、编号或来源" data-saved-query value="'+esc(extState.savedQuery)+'">'+
+    btn('返回检索','extSaved')+'</div><section class="rw-panel ext-results" data-saved-results>'+savedSearchBody()+'</section>';
+}
+actions.extSaved=()=>{
+  if(!extState.saved)extState.draft=document.querySelector('[data-ext-form] input')?.value;
+  extState.saved=!extState.saved;extState.savedQuery='';render();
+  const field=document.querySelector(extState.saved?'[data-saved-query]':'[data-ext-form] input');
+  if(!extState.saved&&extState.draft!=null)field.value=extState.draft;
+  field?.focus();
+};
+document.addEventListener('input',e=>{
+  if(!e.target.matches('[data-saved-query]'))return;
+  extState.savedQuery=e.target.value;
+  document.querySelector('[data-saved-results]').innerHTML=savedSearchBody();
+});
 actions.extKeep=key=>{
   const r=extCache.get(key),id='ext:'+key;
-  if(runState.collection[id]){DBT.tab='mine';DBT.section='favorites';go('data');return;}
-  runState.collection[id]={name:r.name,kind:'公共条目链接',summary:r.source+' · '+r.id,source:r.url,versions:[{file:r.id+'.url',body:r.url}]};save();render();toast('已加入个人收藏');
+  if(!r||S.route!=='data'||DBT.tab!=='external')return;
+  const prior=runState.collection[id];
+  if(prior)delete runState.collection[id];
+  else runState.collection[id]={name:r.name,kind:'公共条目链接',summary:r.source+' · '+r.id,source:r.url,at:Date.now(),record:{...r},versions:[{file:r.id+'.url',body:r.url}]};
+  save();render();toast(prior?'已取消收藏':'已加入个人收藏');
 };
 function fastqFiles(row){
   const sizes=(row.fastq_bytes||'').split(';');
@@ -145,11 +198,8 @@ actions.extPreview=async key=>{
     }catch{box.textContent='文件清单暂不可用，请查看官方条目。';}
   }
 };
-actions.extLocal=key=>extDownloadFile(key,true);
-actions.extDownload=key=>extDownloadFile(key,false);
-async function extDownloadFile(key,local){
-  const r=extCache.get(key),id='ext:'+key;
-  if(!local&&runState.imports?.some(f=>f.id===id)){DBT.tab='mine';DBT.section='imports';go('data');return;}
+actions.extLocal=async key=>{
+  const r=extCache.get(key);
   if(extDownloads.has(key))return;
   extDownloads.add(key);render();
   try{
@@ -163,15 +213,14 @@ async function extDownloadFile(key,local){
       body=await extFetch('https://www.ebi.ac.uk/ena/browser/api/fasta/'+encodeURIComponent(r.id),false);
       if(!body.startsWith('>'))throw Error('FASTA');name=r.id+'.fasta';
     }else{body=JSON.stringify(r,null,2);name=r.id+'.json';}
-    if(local){downloadDatasetBlob(new Blob([body],{type:name.endsWith('.json')?'application/json':'text/plain'}),name);return;}
-    (runState.imports||=[]).push({id,name,body,externalSource:r.source,sourceUrl:r.url,accession:r.id,at:Date.now()});save();toast('已保存到文件导入');
+    downloadDatasetBlob(new Blob([body],{type:name.endsWith('.json')?'application/json':'text/plain'}),name);
   }catch{toast('文件获取失败，请重试');}finally{extDownloads.delete(key);render();}
 };
 actions.extRef=key=>{const r=extCache.get(key);addRef({id:'link:'+key,name:r.source+' · '+r.id,version:'来源链接',body:r.url});};
-actions.extPage=()=>{DBT.tab='external';go('data');};
+actions.extPage=()=>{extState.saved=false;DBT.tab='external';go('data');};
 const extDetail=V.tooldetail;
-V.tooldetail=()=>currentDetailTool==='externaldb'?extDetail().replace('</nav>',btn('打开综合检索','extPage','','link')+btn('查看示例对话','thread','example-external-database','link')+'</nav>'):extDetail();
-CARD.externalResults=c=>hint(c.notes.join('　｜　'))+(c.rows.length?extRows(c.rows):c.notes.includes('检索中…')?'':hint('暂无匹配记录'));
+V.tooldetail=()=>currentDetailTool==='externaldb'?extDetail().replace('<nav class="detail-actions">','<nav class="detail-actions">'+btn('打开综合检索','extPage','','link')+btn('查看示例对话','thread','example-external-database','link')):extDetail();
+CARD.externalResults=c=>c.notes.filter(n=>!n.includes('接口暂不可用')).map(n=>hint(n)).join('')+(c.rows.length?extRows(c.rows,'chat'):c.notes.includes('检索中…')?'':hint('暂无匹配记录'));
 const extHistory='example-external-database';
 const extMessages=CONV[extHistory]||[];
 const hasExternalResult=extMessages.some(m=>m.cards?.some(c=>c.t==='externalResults'&&Array.isArray(c.rows)&&c.rows.length));

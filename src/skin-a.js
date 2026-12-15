@@ -146,7 +146,10 @@ function skinPaint(root){
     if(b.querySelector('.group-custom-icon'))return;
     const name=b.textContent||'';
     const hit=SKIN_GROUP.find(([re])=>re.test(name));
-    if(!hit)return;
+    if(!hit){
+      if(b.querySelector('.project-label'))b.insertAdjacentHTML('afterbegin','<span class="group-custom-icon">'+(typeof projectIcon==='function'?projectIcon('文件夹'):mvSvg(groupIconPaths.文件夹,16))+'</span>');
+      return;
+    }
     if(hit[2])b.classList.add(hit[2]);
     /* 原本开头是一个 ▸/▾ 的 span，图标插在它后面，不动折叠标记 */
     const mark=b.querySelector('span[aria-hidden]');
@@ -180,32 +183,6 @@ if(typeof paintChatGroups==='function'){
 }
 
 
-/* ── 4 数据库页的壳：二级页签和搜索并行，批量条按需出现 ───────
-   只做两处字符串外科手术，不碰 dataset-workspace.js 本体。 */
-if(typeof datasetWorkspace==='function'){
-  const skinPrevWorkspace=datasetWorkspace;
-  datasetWorkspace=function(){
-    const html=skinPrevWorkspace.apply(this,arguments);
-    /* 页签拍平之后，原来那一排二级页签要从 DOM 里拿掉，不能只用 CSS 藏：
-       role=tablist 还在，屏幕阅读器和键盘照样会走到一排看不见的页签。
-       从 .dataset-sections 开头一直删到 .rw-filters 之前。 */
-    return html
-      .replace(/<div class="dataset-sections"[\s\S]*?<div class="rw-filters">/,
-               '<div class="ds-bar"><div class="rw-filters">')
-      .replace('<div data-dataset-body>',
-               '</div><div data-dataset-body data-ds-section="'+(DBT.section||'favorites')+'">');
-  };
-}
-if(typeof datasetTable==='function'){
-  const skinPrevTable=datasetTable;
-  datasetTable=function(key){
-    const html=skinPrevTable.apply(this,arguments);
-    const idle=!(datasetViews[key]&&datasetViews[key].ids.size);
-    return idle?html.replace('<div class="rw-bulk">','<div class="rw-bulk is-idle">'):html;
-  };
-}
-
-
 /* 英文名改成单独一行后，那对全角括号就多余了（行首一个「（」很难看）。 */
 if(typeof catalogToolName==='function'){
   const skinPrevCatalog=catalogToolName;
@@ -223,121 +200,14 @@ if(typeof startGuide==='function'){
 }
 
 
-/* ── 5 数据库页：三个「我的」页签合成「我的文件」，来源改成筛选器 ──
-   原来是五个平级页签：个人收藏 · 文件导入 · 任务结果 · 公共数据集 · 综合检索。
-   前三个说的是同一件事——都是「我这儿的文件」，只是来路不同。
-   来路是文件的一个属性，不是三个不同的地方，所以它该是筛选条件，
-   不该是三个互斥的页签：想看「我所有的 FASTA」时，旧结构要翻三遍。
-
-   合成一个「我的文件」，下面放三个可叠加的来源筛选器（默认全开），
-   列也统一成一套：名称 · 类别 · 格式 · 状态 · 来源。
-   三段原本各有各的列（收藏有序列、结果有运行号），放不进同一张表的那些
-   留在各自的详情里，列表只负责「找到它」。 */
-const SKIN_DBKINDS=[['favorites','个人收藏'],['imports','文件导入'],['results','任务结果']];
-const SKIN_DBF={favorites:true,imports:true,results:true};
-const SKIN_DBNAME=Object.fromEntries(SKIN_DBKINDS);
-
-/* 合并视图自己是一个「段」，这样 datasetViews / selectedDatasets /
-   批量条 / 搜索框全都不用改——它们认的都是 DBT.section。 */
-if(typeof datasetViews!=='undefined')datasetViews.all={query:'',ids:new Set()};
-
-/* 合并后的表里，「状态」和「来源」原本带 <br>，一格两行，行高直接到 88px。
-   列表的任务是让人扫一眼找到文件，不是把原文念完：收成一行，
-   原文放进 title，鼠标停下来还看得到。 */
-function skin1l(html){
-  const raw=String(html==null?'':html);
-  const plain=raw.replace(/<br\s*\/?>/gi,' · ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
-  if(!plain)return '—';
-  return '<span class="ds-1l" title="'+esc(plain)+'">'+raw.replace(/<br\s*\/?>/gi,' · ')+'</span>';
-}
-function skinExt(name){
-  const n=String(name||'');
-  return n.includes('.')?n.split('.').pop().toUpperCase():'—';
-}
-if(typeof datasetRows==='function'){
-  const skinPrevRows=datasetRows;
-  datasetRows=function(key){
-    if(key!=='all')return skinPrevRows.apply(this,arguments);
-    const out=[];
-    for(const [k,label] of SKIN_DBKINDS){
-      if(!SKIN_DBF[k])continue;
-      for(const r of skinPrevRows(k)){
-        const c=r.cells;
-        const name=document.createElement('template');
-        name.innerHTML=c[0];
-        const preview=k==='favorites'?btn('预览','libraryDetail',r.id,'link'):!r.tools?btn('预览','previewImportedFile',r.id,'link'):'';
-
-        const 来源=k==='favorites'?c[3]:k==='imports'?c[3]:c[1];
-        out.push(Object.assign({},r,{kind:k,
-          tools:preview+r.tools,cells:[esc(name.content.textContent),esc(label),esc(skinExt(r.name)),skin1l(来源)],
-          search:r.search+' '+label.toLowerCase()}));
-      }
-    }
-    return out;
-  };
-}
-if(typeof datasetTable==='function'){
-  const skinPrevTable2=datasetTable;
-  datasetTable=function(key){
-    if(key!=='all')return skinPrevTable2.apply(this,arguments);
-    const view=datasetViews.all,rows=datasetRows('all');
-    const q=view.query.trim().toLowerCase();
-    const visible=rows.filter(r=>r.search.includes(q));
-    for(const id of view.ids)if(!rows.some(r=>r.id===id))view.ids.delete(id);
-    const available=visible.filter(r=>!r.unavailable);
-    const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+
-      (available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
-    const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'"><span>已选 '+view.ids.size+' 项</span>'+
-      [['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
-      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
-    const none=Object.values(SKIN_DBF).every(v=>!v)
-      ? hint('三个来源都关掉了，所以没有东西可列。打开上面任意一个来源。')
-      : hint('没有匹配的文件。换个关键词，或者打开更多来源。');
-    return bulk+(visible.length?table([box,'名称','类别','格式','来源','操作'],
-      visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
-        (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
-        '<span class="favorite-actions">'+btn('引用到对话','datasetRef',r.id,'link')+r.tools+
-        btn('下载','datasetDownload',r.id,'link')+btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none);
-  };
-}
-/* 筛选器只重画表身和这三颗按钮，不整页重绘——整页重绘会把搜索框的焦点弄丢 */
-actions.dbKind=k=>{
-  if(!(k in SKIN_DBF))return;
-  SKIN_DBF[k]=!SKIN_DBF[k];
-  const b=document.querySelector('[data-rw="dbKind"][data-id="'+k+'"]');
-  if(b){b.classList.toggle('on',SKIN_DBF[k]);b.setAttribute('aria-pressed',String(SKIN_DBF[k]))}
-  const body=document.querySelector('[data-dataset-body]');
-  if(body)body.innerHTML=datasetTable('all');else go('data');
-};
-function skinMineFiles(){
-  DBT.section='all';
-  const view=datasetViews.all;
-  const counts=Object.fromEntries(SKIN_DBKINDS.map(([k])=>{
-    const on=SKIN_DBF[k];SKIN_DBF[k]=true;
-    const n=datasetRows('all').filter(r=>r.kind===k).length;SKIN_DBF[k]=on;return [k,n];
-  }));
-  const chips='<div class="ds-kinds" role="group" aria-label="按来源筛选">'+
-    SKIN_DBKINDS.map(([k,n])=>'<button type="button" class="ds-kind'+(SKIN_DBF[k]?' on':'')+
-      '" aria-pressed="'+!!SKIN_DBF[k]+'" data-rw="dbKind" data-id="'+k+'">'+esc(n)+
-      '<span class="num">'+counts[k]+'</span></button>').join('')+'</div>';
-  return '<div class="ds-bar"><div class="rw-filters">'+chips+
-    '<input type="search" data-dataset-search aria-label="搜索我的文件" placeholder="搜索名称、编号或来源" value="'+esc(view.query)+'">'+
-    btn('导入文件','openFileImport')+'<input type="file" hidden multiple data-personal-import>'+
-    '</div></div><div data-dataset-body data-ds-section="all">'+datasetTable('all')+'</div>';
-}
 const SKIN_DBTABS=[['external','综合检索'],['mine','我的文件'],['pub','公共数据集']];
-actions.openImportedFiles=()=>{
-  Object.assign(SKIN_DBF,{favorites:false,imports:true,results:false});
-  datasetViews.all.query='';
-  actions.dbPick('mine');
-};
-actions.dbPick=id=>{DBT.tab=String(id);go('data')};
+actions.dbPick=id=>{extState.saved=false;DBT.tab=String(id);go('data')};
 if(typeof V!=='undefined'&&V.data){
   V.data=()=>{
     const tabs='<div class="db-tabs is-flat" role="tablist">'+SKIN_DBTABS.map(([k,n])=>
       '<button role="tab" aria-selected="'+(k===DBT.tab)+'" class="db-tab'+(k===DBT.tab?' on':'')+
       '" data-rw="dbPick" data-id="'+k+'">'+esc(n)+'</button>').join('')+'</div>';
-    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():skinMineFiles();
+    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():datasetWorkspace();
     return page(title('数据库')+tabs+body);
   };
 }
@@ -420,7 +290,7 @@ if(typeof toolShelf==='function'){
       +' placeholder="搜索工具名称或用途" value="'+esc(SKIN_TOOLQ)+'">'
       +'<span class="ds-count" data-tool-count aria-live="polite"></span>'
       +'</div></div>';
-    return page(title('工具')+bar+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
+    return page('<header class="rw-head"><h1>专家工具</h1>'+bar+'</header>'+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
       const heading=esc(toolTaxonomy[tools[0].key]?.group||name);
       return '<section '+(tools.some(t=>t.key==='vcbench')?'class="vc-tool-pair" ':'')+'aria-label="'+heading+'"><h2>'+heading+'</h2>'
         +'<div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
@@ -518,7 +388,8 @@ document.addEventListener('keydown',e=>{
 const SKIN_EXT_TRY=['人血红蛋白 α 链','P69905','HBA1','U49845.1','SRR390728'];
 if(typeof externalSearchPage==='function'){
   externalSearchPage=function(){
-    const s=extState,rows=s.rows.filter(r=>s.filter==='全部'||r.source===s.filter);
+    const s=extState;
+    if(s.saved)return savedSearchPage();
     const chips=SKIN_EXT_TRY.map(q=>
       '<button type="button" class="skin-try" data-rw="extExample" data-id="'+esc(q)+'">'+
       esc(q)+'</button>').join('');
@@ -526,16 +397,11 @@ if(typeof externalSearchPage==='function'){
       '<form data-ext-form class="rw-filters">'+
       '<input name="query" type="search" required maxlength="240" aria-label="公共数据库关键词"'+
       ' placeholder="输入名称、物种、条目编号或官方链接" value="'+esc(s.query)+'">'+
-      '<button class="rw-btn primary">搜索</button></form>'+
+      '<button class="rw-btn primary">搜索</button>'+savedSearchButton()+'</form>'+
       '<div class="skin-tries"><span class="skin-tries-l">试试</span>'+chips+'</div>'+
       hint('数据源：UniProtKB、NCBI Gene、ENA、NCBI SRA。')+
       '</section>'+
-      (s.pending?hint('正在查询公共数据库…'):s.notes.length?
-        '<section class="rw-panel ext-results"><div class="dataset-sections" role="group"'+
-        ' aria-label="按数据库来源筛选">'+['全部',...extSources].map(k=>
-          '<button aria-pressed="'+(k===s.filter)+'" data-rw="extFilter" data-id="'+k+'">'+k+
-          '</button>').join('')+'</div>'+hint(s.notes.join('　｜　'))+
-        (rows.length?extRows(rows):hint('暂无匹配结果，可更换来源、关键词或编号。'))+'</section>':'');
+      databaseResults(s);
   };
 }
 /* 只填，不搜 */
@@ -563,38 +429,17 @@ if(typeof toolPaths!=='undefined'){
 /* ── 13 快捷搜索：删掉每行重复的那句话 ──────────────────────
    MVP 的五个入口，副标题都是「侧栏入口」，五行一模一样；
    分组标题又每条都带「全部能力 · 」前缀。两处都是填位置，删掉。 */
-actions.previewImportedFile=async id=>{
-  const row=datasetRows('imports').find(r=>r.id===id);
-  if(!row)return;
-  const dialog=formDialog(row.name,'<pre style="white-space:pre-wrap;overflow-wrap:anywhere">正在读取文件…</pre>','关闭',()=>{});
-  dialog.querySelector('[data-cancel]').hidden=true;
-  const preview=dialog.querySelector('pre');
-  try{
-    const {blob}=await datasetFile(row);
-    const text=await blob.slice(0,16000).text();
-    preview.textContent=/[\u0000\uFFFD]/.test(text)?'二进制文件 · '+blob.size+' 字节':text+(blob.size>16000?'\n…':'');
-  }catch{preview.textContent='无法读取此文件的内容。';}
-};
 function searchFileOpen(kind,row){
-  DBT.tab='mine';SKIN_DBF[kind]=true;datasetViews.all.query=row.name;go('data');
-  if(kind==='favorites')return actions.libraryDetail(row.id);
-  if(kind==='results')return openOutput(row.r);
-  if(row.id===virtualRef.id)return actions.tcellOpen();
-  if(/\.(fa|faa|fna|fasta)$/i.test(row.name))return actions.openSequenceFile(row.id);
-  const body=row.file?.body;
-  const dialog=formDialog(row.name,body?'<pre style="white-space:pre-wrap">'+esc(String(body).slice(0,8000))+'</pre>':hint('此文件可在「我的文件」中查看或下载。'),'关闭',()=>{});
-  dialog.querySelector('[data-cancel]').hidden=true;
+  DBT.tab='mine';selectFileKind(kind);datasetViews.all.query=row.name;go('data');
+  actions.previewMyFile(kind+':'+row.id);
 }
 const searchTime=value=>typeof value==='number'?value:Date.parse(value)||0;
 const previousSearchIndex=gsIndex;
 gsIndex=()=>{
   const rows=previousSearchIndex().map(r=>r.sub==='侧栏入口'?{...r,sub:''}:r);
-  rows.push({kind:'功能',key:'quick-import',label:'导入文件',sub:'',hay:'导入文件 上传',open:()=>{
-    DBT.tab='mine';SKIN_DBF.imports=true;datasetViews.all.query='';go('data');actions.openFileImport();
-  }});
-  for(const kind of ['imports','results','favorites']){
+  for(const [kind] of SKIN_DBKINDS){
     for(const r of datasetRows(kind)){
-      const at=searchTime(r.file?.at||r.r?.at||r.version?.at||runState.collection?.[r.id]?.at);
+      const at=searchTime(r.r?.at||r.doc?.at);
       rows.push({kind:'文件',key:'file:'+kind+':'+r.id,label:r.name,sub:datasetTabs[kind],hay:r.search,at,open:()=>searchFileOpen(kind,r)});
     }
   }
@@ -606,7 +451,7 @@ gsSearch=q=>{
   const filter=GS.category||'全部';
   if(q.trim())return previousSearch(q).filter(r=>filter==='全部'||r.kind===filter);
   const rows=gsIndex();
-  const shortcuts=['f:chat','quick-import'].map(key=>({...rows.find(r=>r.key===key),group:'快捷操作'}));
+  const shortcuts=['f:chat'].map(key=>({...rows.find(r=>r.key===key),group:'快捷操作'}));
   const chats=rows.filter(r=>r.kind==='对话').sort((a,b)=>searchTime(b.sub)-searchTime(a.sub)).slice(0,5).map(r=>({...r,group:'最近对话'}));
   const seen=new Set();
   const files=rows.filter(r=>r.kind==='文件').sort((a,b)=>b.at-a.at).filter(r=>{
@@ -734,35 +579,15 @@ document.addEventListener('click',e=>{
 });
 
 }
-/* Results and built-in examples may also belong to a task or conversation.
-   Keep those records when removing a file from the personal library. */
-const allFileReferences=databaseReferenceRows;
-databaseReferenceRows=function(){
-  const removed=runState.removedFiles||{};
-  return allFileReferences().filter(({category,ref})=>{
-    if(category===datasetTabs.results)return !removed.results?.includes(ref.id);
-    if(category===datasetTabs.imports)return !removed.imports?.includes(ref.id);
-    return true;
-  });
-};
+// Removing an output from the index must not delete its source.
 actions.removeMyFile=key=>{
   const cut=key.indexOf(':'),kind=key.slice(0,cut),id=key.slice(cut+1);
   const file=datasetRows(kind).find(r=>r.id===id);
   if(!file)return;
   confirmRemoval('从我的文件中删除「'+file.ref.name+'」？',()=>{
     const removed=runState.removedFiles||={};
-    const rememberRemoval=()=>{
-      const ids=removed[kind]||=[];
-      if(!ids.includes(id))ids.push(id);
-    };
-    if(kind==='favorites'){
-      delete runState.collection[id];
-      rememberRemoval();
-    }else if(kind==='imports'){
-      const stored=runState.imports?.find(f=>f.id===id);
-      if(!stored||id.startsWith('chat-upload:'))rememberRemoval();
-      if(stored)runState.imports=runState.imports.filter(f=>f.id!==id);
-    }else rememberRemoval();
+    const ids=removed[kind]||=[];
+    if(!ids.includes(id))ids.push(id);
     for(const view of Object.values(datasetViews))view.ids.delete(id);
     save();render();toast('已删除文件');
   });

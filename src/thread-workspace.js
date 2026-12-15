@@ -6,8 +6,8 @@ const threadDock={
 function dockBounds(){
   const side=document.getElementById('side').getBoundingClientRect();
   const available=innerWidth-(side.height>innerHeight*.7?side.width:0);
-  const max=Math.max(240,available-310);
-  return {min:Math.min(320,max),max,defaultWidth:Math.min(max,Math.max(440,available*.52))};
+  const max=Math.max(260,available-(innerWidth>870?Math.min(420,available*.52):310));
+  return {min:Math.min(320,max),max,defaultWidth:Math.min(max,Math.max(368,available*.48))};
 }
 function sizeThreadDock(width){
   const {min,max,defaultWidth}=dockBounds(),w=Math.round(Math.max(min,Math.min(max,width||defaultWidth)));
@@ -20,12 +20,14 @@ function sizeThreadDock(width){
 function createThreadDock(){
   const el=document.createElement('aside');
   el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','对话产出');
-  el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整产出面板宽度" tabindex="0"></div><header class="dock-bar"><div class="dock-tabs" role="tablist" aria-label="对话产出标签页"></div><button type="button" class="dock-close" aria-label="关闭产出面板" title="关闭产出面板">×</button></header><section class="dock-page" role="tabpanel" tabindex="0"></section>';
+  el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整产出面板宽度" tabindex="0"></div><header class="dock-bar"><div class="dock-tabs" role="tablist" aria-label="对话产出标签页"></div><button class="dock-close" type="button" title="收起分栏" aria-label="收起分栏"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button></header><section class="dock-page" role="tabpanel" tabindex="0"></section>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
+  grip.title='拖动调整宽度，双击恢复默认分栏';
+  grip.ondblclick=()=>{threadDock.width=0;LS.set('thread_dock_width',0);sizeThreadDock(0)};
   const resize=w=>{threadDock.width=sizeThreadDock(w)};
   grip.onpointerdown=e=>{
-    if(e.button!==0)return;
+    if(e.button!==0||!e.isPrimary)return;
     e.preventDefault();grip.setPointerCapture(e.pointerId);el.classList.add('resizing');
     const start=e.clientX,w=el.getBoundingClientRect().width;
     grip.onpointermove=ev=>resize(w+start-ev.clientX);
