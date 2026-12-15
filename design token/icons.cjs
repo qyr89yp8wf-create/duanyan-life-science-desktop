@@ -66,7 +66,7 @@ function compile(src){
 function writeStyles(){
  const style=css();
  const file=path.join(__dirname,'icon.tokens.css');
- if(!fs.existsSync(file)||fs.readFileSync(file,'utf8').trim()!==style.trim())throw Error('Run node "design token/export.cjs" to update token files.');
+ if(!fs.existsSync(file)||fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').trim()!==style.replace(/\r\n/g,'\n').trim())throw Error('Run node "design token/export.cjs" to update token files.');
  return style+fs.readFileSync(path.join(__dirname,'desktop-icons.css'),'utf8');
 }
 function taskAssets(dir){
