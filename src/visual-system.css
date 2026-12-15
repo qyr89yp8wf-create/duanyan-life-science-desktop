@@ -1,0 +1,76 @@
+/* Shared visual policy: neutral structure, one interaction accent, compact status color.
+   Applies to UI chrome only. Scientific plots and molecular confidence colors stay intact. */
+:root{--primary-hover:color-mix(in srgb,var(--ink) 84%,var(--surface));--catalog-art-filter:grayscale(1) invert(1)}
+:root[data-theme=dark]{--catalog-art-filter:grayscale(1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--catalog-art-filter:grayscale(1)}}
+
+/* The primary action stays neutral through hover; selection and links use the accent. */
+.btn-pri,.wb .wb-button-primary{box-shadow:none}
+.page h1,.iteration-head h1,.rs .rs-head h1{color:var(--ink)}
+.btn-pri:hover:not([disabled]),.ctl-go:hover,.wb .wb-button-primary:hover:not(:disabled){background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-pri)}
+.card,.ask,.pcard,.shared-project-card,.scard,.dcard{box-shadow:none}
+.ask:focus-within{border-color:var(--dry);box-shadow:0 0 0 3px var(--dry-soft)}
+.pcard:hover,.shared-project-card:hover,.scard:hover,.dcard:hover,.pjx-card:hover{box-shadow:none;border-color:var(--ink-4)}
+.pcard::before,.shared-project-card::before{content:none;display:none}
+.pcard .pcard-st,.shared-project-card .pcard-st{color:var(--ink-3)}
+
+/* Type and location are already labelled; their icons do not need separate colors. */
+.fsq.is-dry,.fsq.is-wet,.fsq.is-ok{color:var(--ink-3);background:var(--surface-2);border-color:var(--line-2)}
+.scard .scard-ic,.scard.is-on .scard-ic,.rs-icon{background:var(--surface-2);color:var(--ink-3)}
+.tag.tag-lead,.tag.tag-lead.is-wet{background:var(--surface-2);color:var(--ink-3);border-color:var(--line-2);font-weight:500}
+.wb .wb-panel-label>.wb-icon,.wb .wb-task-symbol,.wb .wb-task-symbol.is-experiment,.qk-ic,.qk-ic.is-wet{color:var(--ink-3)}
+.wb .wb-idea-topic,.wb .wb-news-context{color:var(--ink-3)}
+.chip.c-dry,.chip.c-wet{background:var(--surface-2);color:var(--ink-3)}
+.chip.c-ok,.chip.c-err{background:transparent}
+
+/* Outcomes use text and a dot. Large card interiors remain neutral. */
+.wb .wb-status,.wb .wb-status.is-active,.wb .wb-status.is-done,.wb .wb-status.is-failed{background:transparent;padding-inline:0}
+.device-state.pending,.device-state.connected{background:transparent;padding-inline:0}
+.request-status.pending,.request-status.approved,.request-status.imported{background:var(--surface-2);color:var(--ink-3)}
+.lv-exp.is-exception .lv-current{background:var(--surface-2);color:var(--ink-2)}
+.lv-exp.is-exception .lv-current strong{color:var(--ink-2)}
+.lv-bar i.done{background:var(--ink-3)}
+.wb .wb-status.is-active,.wb .wb-status.is-done{color:var(--ink-3)}
+.wb progress::-webkit-progress-value{background:var(--ink-3)}
+.wb progress::-moz-progress-bar{background:var(--ink-3)}
+
+.composer-branches{border-color:var(--line)}
+.composer-branches:before{background:var(--line)}
+
+/* Catalog covers are decorative previews, separate from scientific detail plots. */
+.dcard-cov{background:var(--surface-2)!important;border-bottom:1px solid var(--line-2)}
+.dcard-cov .dcov-g{filter:var(--catalog-art-filter);opacity:.55}
+.dcard-cov .dcard-ab{background:none;color:var(--ink-3)}
+.research-home::before{opacity:.3;filter:grayscale(1)}
+.research-home .ask{border-color:var(--line);box-shadow:none}
+.research-home .ask:focus-within{border-color:var(--dry);box-shadow:0 0 0 3px var(--dry-soft)}
+
+/* Project library: clean two-column cards with one aligned footer action. */
+.pgrid,.shared-project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pcard,.shared-project-card.pcard{padding:20px;gap:10px;min-height:240px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pcard-t{align-items:flex-start;gap:16px;min-height:26px}
+.pcard-t strong,.shared-project-card .pcard-t strong{font-size:16px;font-weight:600;line-height:1.5;letter-spacing:-.015em;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:1}
+.pcard .pcard-st,.pcard.c-wet .pcard-st,.pcard.c-mut .pcard-st,.shared-project-card.pcard .pcard-st{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;margin:1px 0 0 auto;padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);font-size:11px;line-height:1.5;font-weight:400;color:var(--ink-3);white-space:nowrap}
+.pcard-st::before{content:'';width:4px;height:4px;flex-shrink:0;border-radius:50%;background:currentColor}
+.pcard-labels{gap:6px;min-height:23px}
+.pcard .tag,.pcard .rs-tag{font-size:11px;font-weight:400;padding:2px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-3)}
+.pcard .project-shared-badge{font-size:11px;font-weight:500;padding:2px 7px}
+.pcard .pcard-g,.shared-project-card p.pcard-g{margin:2px 0 6px;font-size:13px;line-height:1.65;min-height:3.3em;height:3.3em;color:var(--ink-3);-webkit-line-clamp:2}
+.shared-project-card .pcard-g>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shared-project-card .pcard-g>span+span{font-size:12px;color:var(--ink-4)}
+.pcard .pcard-f,.project-card-wrap .pcard-f,.shared-project-card .pcard-f{align-items:center;min-height:43px;gap:8px 12px;padding-top:12px;border-top:1px solid var(--line-2);font-size:12px;line-height:1.6}
+.project-card-wrap .pcard-f{padding-right:138px;justify-content:flex-start}
+.project-card-wrap .pcard-f>.grow{display:none}
+.pcard-f .t-sm{font-size:12px}.pcard-f .num{font-family:inherit;font-weight:500}
+.project-copy-trigger{right:20px;bottom:20px;min-height:30px;padding:3px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12px;color:var(--ink-3)}
+.project-copy-trigger:hover:not(:disabled){color:var(--ink);border-color:var(--ink-4);background:var(--surface-2)}
+@media(max-width:900px){.pgrid,.shared-project-grid{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .projects-header.row.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .projects-header>.col{grid-column:1/-1;min-width:0}.projects-header h1{font-size:24px}
+ .projects-header .fbar-q{width:100%;min-width:0;max-width:none}
+ .pcard,.shared-project-card.pcard{padding:18px;min-height:240px}.pcard-t{gap:10px}.pcard-t strong,.shared-project-card .pcard-t strong{font-size:15px}
+ .project-card-wrap .pcard-f{padding-right:0;padding-bottom:46px;min-height:75px}
+ .project-copy-trigger{right:18px;bottom:16px;min-height:36px}
+ .shared-project-card .pcard-f{min-height:75px;align-content:center}
+}

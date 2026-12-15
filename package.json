@@ -1,0 +1,52 @@
+{
+  "name": "duanyan-desktop",
+  "productName": "Duanyan",
+  "version": "1.1.0",
+  "description": "端砚生命科学桌面体验版",
+  "private": true,
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build": "node desktop/build.cjs",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node --test test/*.test.cjs && node test/smoke.cjs",
+    "pack": "npm run build && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "cn.duanyan.lifesciences.desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "dist/www/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "artifactName": "Duanyan-v1.1-${os}-${arch}.${ext}",
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "icon": "desktop/logo.png",
+      "identity": "-"
+    },
+    "win": {
+      "target": [
+        "zip",
+        "nsis"
+      ],
+      "icon": "desktop/logo.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

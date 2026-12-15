@@ -1,0 +1,200 @@
+/* Navigation v2: keep the existing theme tokens and small-screen navigation. */
+#view .settings-content{display:flex;flex-direction:column;min-width:0;gap:var(--s3)}
+#view .settings-title{background:transparent;box-shadow:none;backdrop-filter:none;position:static}
+#view .settings-title.pg-hd>div{display:flex;align-items:flex-end;min-height:2rem}
+#view .settings-title h1{margin:0;font:var(--type-page)}
+#view .settings-menu{display:flex;align-items:stretch;gap:var(--s5);overflow-x:auto;border-bottom:1px solid var(--line);background:transparent}
+#view .settings-menu>a{flex:none;min-height:0;color:var(--ink-2);text-decoration:none;white-space:nowrap;font:var(--type-control)}
+body:is([data-route=data],[data-route=me],[data-route=settings],[data-route=set],[data-route=apikey]) #view{scrollbar-gutter:stable}
+#view .settings-menu>a[aria-current="page"]{color:var(--ink);font-weight:600}
+#view .settings-menu>a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#view .settings-layout .me-hd{gap:12px;margin:0 0 6px}
+#view .settings-layout .me-av{width:36px;height:36px;flex:0 0 36px;font:600 16px/1 var(--sans);background:var(--dry-soft);color:var(--dry-ink);box-shadow:none}
+#view .settings-layout .me-n{font:600 16px/1.4 var(--sans)}
+#side .nav{border-radius:6px}
+#side .nav[aria-current="page"]{background:var(--dry-soft);color:var(--dry-ink);font-weight:600;box-shadow:none}
+#side .nav[aria-current="page"]::before{display:none}
+@media(min-width:861px){
+ #side{flex-basis:232px;border-right:1px solid var(--line);background:var(--surface)}
+ #side[data-collapsed="1"]{flex-basis:72px}
+ #navT{flex:0 0 auto}
+ #side .nav{min-height:36px}
+ #side[data-collapsed="1"] .nav{width:48px;min-height:40px;flex:none;justify-content:center;padding:0}
+ #side[data-collapsed="1"] .nav-group{align-items:center;padding:10px 12px;margin:0}
+ #side[data-collapsed="1"] .nav-group.is-sep{border-top:1px solid var(--line)}
+ #side[data-collapsed="1"] #navS{margin-top:auto}
+ #side[data-collapsed="1"] #navAcct{margin-top:0}
+ #side[data-collapsed="1"] .acct-me{display:none}
+ #side[data-collapsed="1"] .acct-row{flex-direction:column;gap:8px}
+ #side[data-collapsed="1"] .acct-b{justify-content:center;padding:0}
+ #side[data-collapsed="1"] .brand{padding:24px 0 20px}
+}
+@media(min-width:861px){
+ #side .nav:not([aria-current="page"]) svg{color:var(--ink-3)}
+ #side .nav-group{padding-bottom:14px}
+ #side .nav-group .lbl{padding-top:10px;padding-bottom:8px}
+}
+
+/* One project list; origin remains visible independently of status and progress. */
+.projects-page .pcard{position:relative}
+.navigation-project-source{display:inline-flex;align-items:center;flex:none;font-size:11px;line-height:20px;padding:2px 8px;border-radius:4px;color:var(--ink-3);background:var(--surface-2);font-weight:400}
+.navigation-progress{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:11px;color:var(--ink-3);margin:12px 0;text-align:left}
+.navigation-progress-count{margin-left:auto;font-variant-numeric:tabular-nums}
+.navigation-progress progress{appearance:none;display:block;flex-basis:100%;width:100%;height:5px;border:0;border-radius:4px;overflow:hidden;background:var(--line)}
+.navigation-progress progress::-webkit-progress-bar{background:var(--line)}
+.navigation-progress progress::-webkit-progress-value{background:var(--ink-3);border-radius:4px}
+.navigation-progress progress::-moz-progress-bar{background:var(--ink-3);border-radius:4px}
+.navigation-progress-note{display:block;font-size:11px;color:var(--ink-3);margin:12px 0}
+.projects-page .shared-project-card{height:100%;box-sizing:border-box}
+
+.navigation-project-status{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex:none}.navigation-project-status .pcard-st{margin-left:0}.navigation-project-status .navigation-project-source{border:1px solid var(--line);line-height:18px;padding:1px 8px;white-space:nowrap}
+
+.projects-page .pcard-t>.navigation-project-source{margin-left:auto;flex:none;white-space:nowrap}
+
+.projects-page .pcard-t{justify-content:flex-start;gap:10px;flex-wrap:wrap}
+.projects-page .pcard-t>.navigation-project-source{margin-left:0}
+.projects-page .project-card-wrap{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--project-card-radius);background:var(--surface);overflow:hidden}
+.projects-page .project-card-wrap>.pcard{border:0;border-radius:0;flex:1;width:100%;box-shadow:none}
+.project-team-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line-2);padding:16px 20px}
+.project-team-identity{display:flex;align-items:center;gap:10px;min-width:0}
+.project-team-identity strong{display:block;font-size:11px;font-weight:500;color:var(--ink-2)}
+.project-team-identity small{display:block;font-size:10px;color:var(--ink-3);margin-top:4px}
+.project-team-avatars{display:flex;padding-left:6px}
+.project-team-avatar{display:grid;place-items:center;flex:none;width:27px;height:27px;border:2px solid var(--surface);border-radius:50%;margin-left:-6px;background:var(--surface-2);color:var(--ink-3);font-size:10px}
+.project-team-action{font-size:11px;white-space:nowrap;flex:none;min-height:32px}
+@media(max-width:600px){.project-team-row{padding:14px;gap:8px}.projects-header>[data-project-join],.projects-header>[data-act="newproj"]{min-height:44px}.project-team-action{min-height:44px}}
+
+.project-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.projects-page .project-card-footer>.pcard-f{margin:0;padding:0;border:0;min-height:0;flex:1;gap:10px}
+.project-card-footer .project-team-row{padding:0;border:0;gap:10px}
+.project-team-caption{display:none}
+.project-team-avatars{border:0;background:none;padding:0 0 0 6px;cursor:pointer}
+.project-team-avatars:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:20px}
+@media(max-width:600px){.project-card-footer{padding:14px;gap:10px}.project-card-footer .project-team-row{padding:0}.project-team-avatars{min-height:44px}.project-card-footer .project-team-action{padding:5px 8px}}
+.projects-page .pcard-t>strong{flex:0 1 auto;max-width:calc(100% - 55px)}
+
+.pjx-title-row button.project-shared-badge{font:inherit;font-size:12px;cursor:pointer}.pjx-title-row button.project-shared-badge:hover{background:var(--dry-soft);border-color:var(--dry)}.pjx-title-row button.project-shared-badge:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+/* Shared title label stays interactive without button chrome. */
+.pjx-title-row button.project-shared-badge,.pjx-title-row button.project-shared-badge:hover{background:transparent;border:0;box-shadow:none;padding:0 2px;border-radius:0;color:var(--dry-ink)}
+.pjx-title-row button.project-shared-badge:hover{text-decoration:underline;text-underline-offset:4px}
+
+.project-team-add{display:grid;place-items:center;width:25px;height:25px;flex:none;margin-left:5px;border:1px dashed var(--ink-4);border-radius:50%;color:var(--ink-3);font-size:17px;line-height:1;background:var(--surface)}.project-team-avatars:hover .project-team-add{border-color:var(--dry);color:var(--dry-ink);background:var(--dry-soft)}
+
+.projects-page .project-update{display:block;flex:none;margin:0 20px 20px;padding:16px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);font-size:11px;color:var(--ink-3)}
+.project-update-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:11px}.project-update-head>span{font-weight:500}.project-update-head time{font-size:10px;color:var(--ink-4)}
+.project-update>strong{display:block;font-size:14px;color:var(--ink);font-weight:600;line-height:1.6}.project-update>p{font-size:11px;line-height:1.8;margin:7px 0 0;color:var(--ink-3);overflow-wrap:anywhere}
+.project-update-action{border:0;background:none;color:var(--dry-ink);font:inherit;font-size:11px;cursor:pointer;padding:0;margin-top:14px;min-height:28px}.project-update-action:hover{text-decoration:underline}
+.projects-page .project-update.is-confirm{border-color:color-mix(in srgb,var(--ink-4) 40%,var(--line));background:var(--surface-2)}.project-update.is-confirm .project-update-action{border:1px solid var(--line);border-radius:5px;padding:5px 10px;background:var(--surface)}
+.project-update.is-not-started{border-style:dashed}.project-task-progress{margin-top:12px;font-size:10px}.project-task-progress progress{margin-top:7px;width:100%}
+@media(max-width:600px){.projects-page .project-update{margin:0 14px 14px}.project-update-action{min-height:44px}}
+
+.projects-page .project-card-wrap>.pcard{min-height:0;flex:0 0 auto}.projects-page .project-card-wrap{align-self:start}
+
+.projects-page .project-start{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 20px 18px;color:var(--ink-3);font-size:12px}
+.project-start .project-update-action{margin-top:0}
+.projects-page .project-card-wrap:not(:has(.project-update)) .pcard-g{min-height:0}
+@media(max-width:600px){.projects-page .project-start{margin:0 14px 14px}}
+/* Equal card height across all rows, including cards without progress. */
+.projects-page .pgrid{grid-auto-rows:1fr;align-items:stretch}
+.projects-page .project-card-wrap{align-self:stretch;height:100%;min-height:0}
+.projects-page .project-card-wrap>.pcard{height:auto}
+.projects-page .project-card-footer{margin-top:auto}
+
+/* Fixed progress panel size keeps descriptions and actions aligned. */
+.projects-page .project-update{box-sizing:border-box;height:220px;display:flex;flex-direction:column;min-width:0}
+.project-update-head{flex:none}.project-update>strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;flex:none}
+.project-update>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none}
+.project-update .project-update-action{align-self:flex-start;margin-top:auto;flex:none}
+.project-task-progress{flex:none}
+
+@media(max-width:600px){.projects-page .project-update{height:244px}.project-update>p{-webkit-line-clamp:3}.project-update>strong{-webkit-line-clamp:2}}
+.projects-page .project-update{align-items:stretch;justify-content:flex-start;text-align:left}
+.project-update>strong,.project-update>p,.project-task-progress{text-align:left;width:100%}
+
+/* 课题项目 / 资源共享 两个页签，视觉沿用工作台「课题相关发现」那一套下划线页签 */
+.projects-page .proj-tabs,.proj-tabs{display:flex;gap:24px;margin:0 0 18px;border-bottom:1px solid var(--line-2)}
+.proj-tabs button{display:flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-3);font:inherit;font-size:15px;font-weight:600;padding:0 2px 10px;margin-bottom:-1px;cursor:pointer}
+.proj-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.proj-tabs button:hover{color:var(--ink-2)}
+.proj-tabs button>span{background:var(--err-soft,var(--surface-2));color:var(--err);border-radius:12px;font-size:12px;font-weight:600;padding:1px 7px;line-height:18px}
+.proj-tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* 空状态没有内容可填，不跟着那个 220px 的固定高走；卡片本来就是 align-self:start，不需要等高 */
+.projects-page .project-update.is-empty{height:auto}
+
+/* 矮屏下整条侧栏一起滚，会把「设置」和账号行推出可视区（820px 高时两者完全看不见）。
+   改成只让导航分组滚，底部那两块固定。
+   只在竖栏模式下这么做：≤860px 侧栏会变成横向顶部条，那时包裹层退化成 display:contents，
+   等于不存在，保持原来的排布（否则 360/430/768 下主操作会被 .pg-hd 压住）。 */
+#navScroll{display:contents}
+@media(min-width:880px){
+ #side{overflow:hidden}
+ #navScroll{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ #side #navS{flex:none;margin-top:0}
+ #side #navAcct{flex:none}
+}
+
+/* 侧栏在约 820px 高的屏上装不下：品牌 75 + 五组 746 + 设置 64 + 账号 66 = 951，超出 131。
+   超出的部分会被 #navScroll 悄悄滚走，看起来就像「市场」分组下面是空的。
+   与其让它滚，不如在矮屏上收紧，把 13 个入口一次全露出来。
+   只对精确指针生效；触屏仍走 pointer:coarse 的 44px 命中区。 */
+@media(min-width:880px) and (max-height:980px) and (pointer:fine){
+ #side .brand{padding-top:14px;padding-bottom:10px}
+ #side .nav-group{padding-bottom:8px}
+ #side .nav-group .lbl{min-height:0;height:26px;line-height:26px}
+ #side .nav{min-height:32px}
+}
+
+/* 再矮一档：720–820 之间还差 ~60px，继续收紧。低于 720 就让它滚，
+   那种高度下再压就要牺牲可读性了。 */
+@media(min-width:880px) and (max-height:830px) and (pointer:fine){
+ #side .brand{padding-top:10px;padding-bottom:6px}
+ #side .nav-group{padding-bottom:5px}
+ #side .nav-group .lbl{height:22px;line-height:22px}
+ #side .nav{min-height:30px}
+ #side #navAcct{padding-top:8px;padding-bottom:8px}
+}
+
+/* 响应式走查（work/audit-responsive）：
+   FND-001 页头标题被挤成单字竖排。页头是 .row.wrap，但标题所在的 .col.grow 是 flex:1 1 0% + min-width:0，
+   行永远能靠把标题压到 0 来“装下”兄弟（按钮 + 搜索框），于是从不换行——360 宽下「科研工具」变成 2px 宽、4 行，
+   430 宽下「公共数据库」3 行。给标题列一个最小宽度，装不下就让行换行，而不是压标题。 */
+.row.wrap>.col.grow:has(>h1){min-width:min(100%,14rem)}
+
+/* 课题页「N 段 ▾」对话菜单的底部「科研对话」项：.menu-i.is-go 没有继承网格列定义，
+   两列解析成 274px + 14px——空的勾选位占满整行，文字被挤到 14px 里只露一个字。 */
+.menu-i.is-go{grid-template-columns:14px minmax(0,1fr)}
+
+/* 资料空间中栏：原先跟着文件表一起撑到 6240px，回收站被推到页面最底下看不见。
+   改成吸顶、与视口等高、自身可滚，回收站用 margin-top:auto 贴在栏底。 */
+@media(min-width:601px){.ms-sidebar{position:sticky;top:0;align-self:start;height:100vh;max-height:100vh;overflow-y:auto;box-sizing:border-box}}
+
+/* 实验卡环节进度条：原先深灰实心 + 异常段空心描红 + 浅灰，三种质感打架。
+   统一成实心：完成用墨蓝（干流程），异常用胭脂实心，未到用分割线色；4px 圆角细条。 */
+.page .lv-bar{gap:4px}
+.page .lv-bar i{height:4px;border-radius:2px;background:var(--line)}
+.page .lv-bar i.done{background:var(--dry)}
+.page .lv-bar i.exception{background:var(--err);box-shadow:none}
+.page .lv-bar i.pending{background:var(--line)}
+
+/* 实验卡的异常红条原先是 ::before 画的 3px 绝对定位条，自带 10px 圆角，卡片圆角 12.5px，
+   两者不吻合，红条在卡片圆角处探出边框。改用内阴影画，内阴影严格贴着卡片自己的圆角。 */
+.page .lv-exp.is-exception::before{display:none}
+.page .lv-exp.is-exception{box-shadow:inset 3px 0 0 var(--err)}
+
+/* 筛选 pill 的选中态类名是 .on（不是 .is-on），hover 规则只排除了 .is-on，
+   于是选中的 pill 一 hover 就是黑底黑字、什么都看不见。 */
+.pill.on:hover:not(:disabled){color:var(--on-pri);border-color:var(--ink)}
+/* 进度条异常段：提高一级特异性，压过 index.html 尾部那条空心描红的旧规则 */
+.page .lv-exp .lv-bar i.exception{background:var(--err);box-shadow:none}
+
+/* 待处理：一张超小卡片，标签 + 数字 + 处理 */
+.projects-page .project-update.is-mini{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px!important;margin:0 20px 18px}
+.project-update.is-mini .project-update-mini-label{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-2);font-weight:500}
+.project-update.is-mini .project-update-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--err);color:#fff;font-size:11px;font-weight:600;font-style:normal}
+.project-update.is-mini .project-update-action{margin:0!important;padding:4px 12px!important;border:1px solid var(--line)!important;border-radius:var(--r2)!important;color:var(--ink)!important;background:var(--surface);font-size:12px!important;min-height:28px}
+.project-update.is-mini .project-update-action:hover{border-color:var(--ink)!important}
+@media(max-width:600px){.projects-page .project-update.is-mini{margin:0 14px 14px}}
+.projects-page .project-card-wrap{display:flex;flex-direction:column}.projects-page .project-card-wrap>.pcard{flex:1 1 auto}.projects-page .project-card-wrap>.project-update,.projects-page .project-card-wrap>.project-start{flex:none}
+
+@media(max-width:860px){#side #navAcct.side-foot{display:block}}

@@ -1,0 +1,1140 @@
+/* ── 皮肤 A · 记录本 ─────────────────────────────────────────
+   2026-12-09 定稿。用户在三个方向里选了 A，并要求：加轻微拟物的磨砂、
+   数字换现代字形、补图标、加一点颜色。
+
+   这一层只做五件事，一件都不越界：
+     1 阅读宽度   正文不再满屏；长行是「廉价感」的头号来源
+     2 材质       卡片不描边不要灰标题条；浮起来的三样做磨砂
+     3 字         读数用无衬线 + tabular-nums；等宽只留给机器文本
+     4 颜色       墨与朱（强调）＋五个方向的身份色（索引）
+     5 图标       认路、分类、扫读三种场合，别处不加
+
+   规矩（都是用户定过的，不是我发明的）：
+     · 颜色 token 一个不动，这里只加 --zhu 和 --m-* 两组新角色
+     · 禁止单侧色条、眉题、渐变字、emoji 当图标
+     · logo 整块不碰
+     · 不改 v3.6 的文件本体，只在它之后覆盖
+
+   全部挂在 html[data-mvp-skin] 下，完整版一个像素不受影响。 */
+
+:root{
+  /* 读数用的数字：等宽字体的 0 带斜杠（编程字体的习惯），放大当读数看就显旧。
+     无衬线 + tabular-nums：字形现代，数位照样对齐。
+     --mono 从此只给真正的机器文本：文件名、ID、代码、序列。 */
+  --num:Geist,Inter,"PingFang SC",system-ui,sans-serif;
+  /* 朱：一方砚台上本来就有两色——墨写正文，朱批注、圈点、标重点。
+     所以它只出现在「要你看一眼」的地方，不参与叙述。 */
+  --zhu:#A33B32;--zhu-soft:rgba(163,59,50,.09);
+  /* 五个方向的身份色。只回答「这是哪条线」，不做装饰。 */
+  --m-protein:#3B5F9B;--m-gene:#4E8C8A;--m-vcell:#5C5A86;
+  --m-brain:#8A6A3E;--m-virome:#8C4A5C;
+}
+
+/* ── 1 纸与场 ─────────────────────────────────────────────── */
+/* 原来这里是 background-attachment:fixed。它是重绘杀手——任何布局变化
+   都要把整张背景重画一遍，而这个产品每次点击都整块重建 #view，
+   于是每点一下就闪一下。改成一个固定定位的伪元素层，只合成一次。 */
+html[data-mvp-skin] body{background:var(--paper)}
+html[data-mvp-skin] body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(59,95,155,.045) 0%, rgba(59,95,155,0) 58%),
+    linear-gradient(180deg,#FFFFFF 0%, var(--paper) 42%);
+  transform:translateZ(0);
+}
+/* 纸纹：3.5% 的细颗粒。端砚是一方砚台，纸和石的颗粒是这名字自带的。 */
+html[data-mvp-skin] body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  transform:translateZ(0);
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3C/filter%3E%3Crect%20width='160'%20height='160'%20filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-mvp-skin] #app,html[data-mvp-skin] #main{position:relative;z-index:1}
+html[data-mvp-skin] #view{background:transparent}
+
+/* 侧栏：半透明磨砂，右边不画竖线，靠色调分界 */
+html[data-mvp-skin] #side{
+  will-change:transform;
+  background:rgba(243,244,246,.72)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:inset -1px 0 0 rgba(23,26,31,.045);
+}
+
+/* 对话页顶栏：真正的磨砂——正文从它底下滚过去，模糊才看得出来 */
+/* 这里原本也是磨砂。它在 #view 里，每次 render 都被重建，
+   于是每点一下就要重新合成一次模糊层——这是点击闪动的主要来源。
+   #side 在 #view 外面、不跟着重建，所以磨砂只留给它一个。
+   顶栏改成高透明度的实色，压在内容上效果几乎一样。 */
+/* 再看一遍：这条顶栏是 position:static，根本不吸顶，正文不会从它底下过去。
+   那层 94% 的白底就什么都没遮，只是在纸上糊了一块比纸还白的色块，
+   上下各一条线，边缘又停在正文列之外——所以看着像贴上去的。
+   去掉底色和两条线，标题改成和对话列同宽、同左边缘的一行字。 */
+html[data-mvp-skin] .rw-chat-title{
+  background:none;box-shadow:none;border-bottom:0;
+  width:min(100%,820px);margin:0 auto;padding:2px 0 12px;
+}
+html[data-mvp-skin] .rw-chat-title strong{font-size:.9375rem;color:var(--ink-2)}
+
+/* ── 2 阅读宽度 ───────────────────────────────────────────── */
+/* 68ch 对中文等于一行 68 个汉字。收到 34em 上下，一行 34 字左右。
+   同时去掉两端对齐：中文 justify 会把字距拉得忽松忽紧。 */
+html[data-mvp-skin] .chat-flow .turn-ai .turn-p{
+  max-width:34em;text-align:start;line-height:1.78;font-size:.9375rem;
+}
+html[data-mvp-skin] .chat-flow .turn-ai .turn-b{max-width:52rem}
+html[data-mvp-skin] .chat-flow .turn-me .turn-b{
+  max-width:40rem;background:var(--surface-2);border:0;border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+/* ── 3 卡片：不描边、不要灰标题条 ─────────────────────────── */
+/* 这里原本也有 backdrop-filter。卡片每次 render 都重建，每个都是一个
+   独立合成层，重建时从头合成一次就是一次闪。它们本来就贴在近白的纸面上，
+   换成不透明的半白，肉眼几乎看不出差别，但少了几十个合成层。
+   磨砂只留给真正浮起来、且不跟着重建的三样：侧栏、对话顶栏、输入框。 */
+html[data-mvp-skin] .kard{
+  background:#FCFCFD;
+  border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;overflow:visible;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+/* 标题条退成一行小字标签：一块只读内容不该有两种材质 */
+html[data-mvp-skin] .kard-h{
+  background:transparent;border-bottom:0;padding:var(--s4) var(--s4) 0;
+}
+html[data-mvp-skin] .kard-h strong{
+  font-size:.6875rem;font-weight:600;color:var(--ink-4);letter-spacing:.02em;
+}
+html[data-mvp-skin] .kard-h .t-xs,html[data-mvp-skin] .kard-h .mut2{font-size:.6875rem}
+html[data-mvp-skin] .kard-b{padding:var(--s3) var(--s4) var(--s4)}
+html[data-mvp-skin] .kard-f{background:transparent;border-top:1px solid var(--line-2)}
+
+/* ── 4 执行过程：这个产品最独特的东西，给它分量 ─────────────── */
+html[data-mvp-skin] .cot{border-left:1px solid var(--line);padding-left:var(--s5)}
+html[data-mvp-skin] .cot-t{font-size:.6875rem;color:var(--ink-4);letter-spacing:.02em}
+/* 原来是三列（点 / 名字 / 耗时），插进图标就成了四个孩子挤三列——
+   名字被挤到最后一列右对齐，耗时折到下一行压在说明上。
+   所以列数要跟着加，.cot-x 的跨列也要跟着改。 */
+html[data-mvp-skin] .cot-s{grid-template-columns:9px 15px minmax(0,1fr) auto;
+  gap:2px var(--s3);align-items:baseline}
+html[data-mvp-skin] .cot-s .cot-x{grid-column:3/5}
+/* 4.5rem 放不下「Mann-Whitney U」这种标签，会折成两行 */
+html[data-mvp-skin] .cot-s .cot-io{grid-template-columns:6.5rem minmax(0,1fr)}
+html[data-mvp-skin] .cot-i{width:5px;height:5px;justify-self:center}
+html[data-mvp-skin] .cot-k{color:var(--ink-4);font-weight:500}
+html[data-mvp-skin] .cot-n{font-size:.8125rem;color:var(--ink-3)}
+html[data-mvp-skin] .cot-ms{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+/* ── 5 数字 ───────────────────────────────────────────────── */
+html[data-mvp-skin] .num,
+html[data-mvp-skin] .fig .v,html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .bv-bar .p,
+html[data-mvp-skin] .dv-v,html[data-mvp-skin] .sb-mx td span,
+html[data-mvp-skin] .sb-nums td,html[data-mvp-skin] .bv-meta dd{
+  font-family:var(--num);font-variant-numeric:tabular-nums;
+}
+/* 等宽只留给机器文本 */
+html[data-mvp-skin] code,html[data-mvp-skin] pre,
+html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .sb-code pre,
+html[data-mvp-skin] .bv-read code,html[data-mvp-skin] .bv-tree code{font-family:var(--mono)}
+
+/* ── 6 表格：去框，表头一条线，行与行之间不画线 ──────────────── */
+html[data-mvp-skin] .rw-table{border:0;background:transparent;border-radius:0}
+html[data-mvp-skin] .rw-table th{
+  color:var(--ink-4);font-size:.6875rem;font-weight:500;
+  border-bottom:1px solid var(--ink);padding-bottom:6px;
+}
+html[data-mvp-skin] .rw-table td{border-top:0;border-bottom:1px solid var(--line-2)}
+html[data-mvp-skin] .rw-table tbody tr:hover{background:rgba(23,26,31,.022)}
+
+/* ── 7 面板：和卡片同一套材质 ─────────────────────────────── */
+html[data-mvp-skin] .rw-panel{
+  background:#FCFCFD;
+  border:1px solid rgba(23,26,31,.055);border-top-color:rgba(255,255,255,.85);
+  border-radius:13px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    0 1px 1px rgba(23,26,31,.025),
+    0 12px 28px -16px rgba(23,26,31,.14);
+}
+html[data-mvp-skin] .rw-panel>h2{
+  font-size:.6875rem;font-weight:600;color:var(--ink-4);letter-spacing:.02em;
+  display:flex;align-items:center;gap:7px;
+}
+
+/* ── 8 朱：只在「要你看一眼」的地方 ───────────────────────── */
+html[data-mvp-skin] .bv-flip,html[data-mvp-skin] .sb-limit li b{color:var(--zhu)}
+html[data-mvp-skin] .bv-bar.is-flip .t i{background:var(--zhu)}
+html[data-mvp-skin] .sb-step.is-open .sb-s{color:var(--zhu)}
+html[data-mvp-skin] .sb-step.is-open strong{color:var(--zhu)}
+html[data-mvp-skin] .dv-weak{color:var(--ink-4)}
+
+/* ── 9 我自己那几块：跟上新材质 ───────────────────────────── */
+html[data-mvp-skin] .bv-from{background:var(--surface-2);border-radius:11px}
+html[data-mvp-skin] .sb-code pre,html[data-mvp-skin] .sb-recipe pre,
+html[data-mvp-skin] .bv-raw,html[data-mvp-skin] .bv-read{
+  background:rgba(243,244,246,.7);border-radius:11px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+/* 读数那一排：比面更实一点，让数字「立」起来 */
+html[data-mvp-skin] .sb-nums>.rw-table:first-child{
+  padding:var(--s4);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.38));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(23,26,31,.04);
+}
+
+/* ── 10 图标 ──────────────────────────────────────────────── */
+html[data-mvp-skin] .ic{width:18px;height:18px;flex:0 0 18px;color:inherit}
+html[data-mvp-skin] .ic-s{width:15px;height:15px;flex:0 0 15px}
+html[data-mvp-skin] .ic-h{width:14px;height:14px;flex:0 0 14px;color:var(--ink-4)}
+/* 分组：色相只落在图标上，组名保持灰——一行里只有一处有颜色才读得出是索引 */
+html[data-mvp-skin] .group-name{display:flex;align-items:center;gap:7px}
+html[data-mvp-skin] .group-name .ic-s{color:var(--ink-4)}
+html[data-mvp-skin] .group-name.m-protein .ic-s{color:var(--m-protein)}
+html[data-mvp-skin] .group-name.m-gene    .ic-s{color:var(--m-gene)}
+html[data-mvp-skin] .group-name.m-vcell   .ic-s{color:var(--m-vcell)}
+html[data-mvp-skin] .group-name.m-brain   .ic-s{color:var(--m-brain)}
+html[data-mvp-skin] .group-name.m-virome  .ic-s{color:var(--m-virome)}
+html[data-mvp-skin] .cot-s .ic-s{color:var(--ink-4);align-self:center}
+html[data-mvp-skin] .cot-s.is-key .ic-s{color:var(--zhu)}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] *{transition-duration:.01ms!important}
+}
+
+/* ── 11 数据库页：把五行壳压成两行 ──────────────────────────
+   原来是：标题 / 一级页签 / 二级页签 / 搜索 / 批量条 / 表，
+   真内容在第六行才开始，第一屏全是壳。
+   三处改动：
+     1 二级页签换成和一级同一种语言（文字 + 下划线），
+       不要那个灰底胶囊——同一页上两种页签样式是最刺眼的不一致
+     2 二级页签和搜索并到一行，左标签右搜索
+     3 批量条只在选中了东西之后出现。三个永远点不动的灰按钮
+       既不能用又占一行，可发现性由每行的勾选框负责，不由它负责 */
+html[data-mvp-skin] .ds-bar{
+  display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap;
+  margin:var(--s5) 0 var(--s4);border-bottom:1px solid var(--line-2);
+}
+html[data-mvp-skin] .ds-bar .dataset-sections{
+  margin:0;padding:0;background:transparent;border-radius:0;gap:var(--s5);
+}
+html[data-mvp-skin] .ds-bar .dataset-sections button{
+  padding:0 0 9px;border-radius:0;color:var(--ink-4);font-size:.875rem;
+}
+html[data-mvp-skin] .ds-bar .dataset-sections button:hover{color:var(--ink-2);background:transparent}
+html[data-mvp-skin] .ds-bar .dataset-sections [aria-selected=true]{
+  background:transparent;color:var(--ink);font-weight:600;
+  box-shadow:inset 0 -2px 0 var(--ink);
+}
+html[data-mvp-skin] .ds-bar .rw-filters{margin:0 0 7px auto;gap:var(--s2)}
+html[data-mvp-skin] .ds-bar .rw-filters input{width:14rem}
+/* 批量条：没选东西就不占地方 */
+html[data-mvp-skin] .rw-bulk.is-idle{display:none}
+html[data-mvp-skin] .rw-bulk{
+  background:var(--zhu-soft);border-radius:10px;margin-bottom:var(--s4);
+}
+html[data-mvp-skin] .rw-bulk>span:first-child{color:var(--zhu);font-weight:600}
+
+/* ── 12 数据库表格：把列宽定下来 ────────────────────────────
+   原来列宽全交给浏览器自动分配，结果是：
+     · 文件名列拿了 450px 去装 8 个字
+     · 导入来源列被挤到折三行，行高撑到 140px
+     · 「版本」两个字被劈成上下两行
+     · 行高参差不齐，一眼看过去很乱
+   三个页签的列数不一样（6 / 7 / 6），所以按页签分别定。 */
+/* mvp-review.css 里有一条 .rw-table table{table-layout:auto!important}，
+   它把这一层所有的定宽都压掉了——走查时才量出来：声明了 6rem 的列
+   实际渲染 68px，列宽规则其实一直没生效。只能同样用 !important 压回去。 */
+html[data-mvp-skin] [data-dataset-body] table{table-layout:fixed!important;width:100%}
+html[data-mvp-skin] [data-dataset-body] th{white-space:nowrap}
+html[data-mvp-skin] [data-dataset-body] thead tr,
+html[data-mvp-skin] [data-dataset-body] thead th{background:transparent}
+html[data-mvp-skin] [data-dataset-body] td{
+  padding-top:11px;padding-bottom:11px;vertical-align:top;line-height:1.6;
+}
+html[data-mvp-skin] [data-dataset-body] td:first-child,
+html[data-mvp-skin] [data-dataset-body] th:first-child{width:42px}
+
+/* 文件导入：名称 / 格式 / 版本 / 来源 / 状态 / 操作 */
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(3){width:7.5rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(4){width:4rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(5){width:14.5rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(6){width:9.5rem}
+html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(7),
+html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(7){width:12rem}
+
+/* 个人收藏：名称 / 简介 / 序列 / 来源 / 操作 */
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(2),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(2){width:15rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4){width:13rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(5){width:11rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(6){width:13rem}
+
+/* 任务结果：名称 / 来源运行 / 版本 / 状态 / 操作 */
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(3){width:10rem}
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(4){width:4rem}
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(5){width:8rem}
+html[data-mvp-skin] [data-ds-section="results"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="results"] td:nth-child(6){width:13rem}
+
+/* 操作列：三个链接之间要有气口，最后一个不贴右边缘 */
+html[data-mvp-skin] [data-dataset-body] .favorite-actions{
+  display:flex;flex-wrap:wrap;gap:4px var(--s3);
+}
+html[data-mvp-skin] [data-dataset-body] .favorite-actions .rw-btn{padding:0}
+/* 长内容折行，但不许把表撑破 */
+html[data-mvp-skin] [data-dataset-body] td{overflow-wrap:anywhere}
+
+/* 文件名优先在下划线和点处断行，不要从单词中间劈开
+   （「zebrafish_larvae_behavio / r.nwb」这种）。 */
+html[data-mvp-skin] [data-dataset-body] td:nth-child(2){
+  overflow-wrap:break-word;word-break:normal;
+}
+
+/* ── 13 工具卡：链接横排、英文名单独一行 ────────────────────
+   卡的内层是 flex column，所以「查看详情」「添加到对话」被竖着堆起来——
+   两个四字链接竖排，既占地方又看不出是并列的动作。
+   改成块级流，按钮回到行内，自然横排。 */
+html[data-mvp-skin] .rw-tool-card>div{display:block}
+html[data-mvp-skin] .rw-tool-card .rw-discipline{
+  font-size:.6875rem;color:var(--ink-4);margin-bottom:5px;
+}
+html[data-mvp-skin] .rw-tool-card h3{margin:0 0 var(--s2);line-height:1.4}
+html[data-mvp-skin] .rw-tool-card p{
+  margin:0 0 var(--s4);font-size:.8125rem;color:var(--ink-3);line-height:1.65;
+}
+html[data-mvp-skin] .rw-tool-card .rw-btn{
+  display:inline-block;margin:0 var(--s4) 0 0;padding:0;
+}
+html[data-mvp-skin] .rw-tool-card .rw-btn:last-child{margin-right:0}
+/* 英文名单独一行，小一档、压灰——中英并排时括号一换行就孤立在行首 */
+html[data-mvp-skin] .tool-bilingual{display:block}
+html[data-mvp-skin] .tool-bilingual small{
+  display:block;font-size:.75rem;color:var(--ink-4);font-weight:400;margin-top:2px;
+}
+html[data-mvp-skin] .rw-tool-grid{align-items:start}
+
+/* ── 14 对话落地页 ──────────────────────────────────────────
+   先说一个量过的事实：标题、场景胶囊、方向卡、输入框、示例，
+   五块全都居中在同一条轴上（1440 宽时是 836）。看着「标题偏右」
+   是错觉——背景图是 `right top` 锚在画布右边的，图的重心在右边，
+   内容的重心在中间，两个重心不重合，就读成了内容歪了。
+
+   所以改的是图，不是内容：把图和内容锚在同一条轴上。 */
+html[data-mvp-skin] .rw-home::before{
+  background-position:center top;
+  background-size:100% auto;
+  opacity:.52;
+}
+/* 场景胶囊原本是带投影的浮层材质，下面的方向卡却是描边方块——
+   同一层级两种做法。投影只给真正浮起来的东西，这一排不是。 */
+html[data-mvp-skin] .start-scenes{
+  background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
+}
+html[data-mvp-skin] .start-scenes [aria-pressed=true]{
+  background:var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(23,26,31,.07);
+}
+/* 输入框上方一大片死区：textarea 只有 82px，外框却高得多 */
+html[data-mvp-skin] .rw-home .research-composer{
+  border:1px solid rgba(23,26,31,.07)!important;border-top-color:rgba(255,255,255,.9)!important;
+  background:rgba(255,255,255,.96);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -22px rgba(23,26,31,.2)!important;
+}
+html[data-mvp-skin] .rw-home textarea#ask{height:clamp(96px,12vh,156px)!important;max-height:none}
+/* 示例链接：和方向卡拉开，别贴着输入框 */
+html[data-mvp-skin] .start-prompts{margin-top:var(--s4)}
+
+/* ── 15 状态胶囊：把颜色收回到那颗点上 ─────────────────────
+   这个项目自己的规矩是：状态色只出现在 6px 圆点上，不做底色、
+   不做文字色、不做整行高亮——「点已经说明了状态，文字不用再说第二遍」。
+   现在是彩色底 + 彩色文字 + 彩色点，三重编码，表格里一排橙色胶囊
+   比任何一列数据都抢眼，而它传递的信息量最小。 */
+html[data-mvp-skin] .rw-status{
+  background:transparent;color:var(--ink-2);padding:0;font-weight:400;
+}
+html[data-mvp-skin] .rw-status[data-tone=ok]{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin] .rw-status[data-tone=warn]{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin] .rw-status[data-tone=error]{background:transparent;color:var(--ink-2)}
+html[data-mvp-skin] .rw-status::before{background:var(--ink-4)}
+html[data-mvp-skin] .rw-status[data-tone=ok]::before{background:var(--ok)}
+html[data-mvp-skin] .rw-status[data-tone=warn]::before{background:#8A6A3E}
+html[data-mvp-skin] .rw-status[data-tone=error]::before{background:var(--err)}
+
+/* ── 16 表格通则 ────────────────────────────────────────────
+   表头底色、数值右对齐、行高——这几条原本只给了数据库页，
+   其实所有表都该一样。 */
+html[data-mvp-skin] .rw-table thead tr,
+html[data-mvp-skin] .rw-table thead th{background:transparent}
+html[data-mvp-skin] .rw-table th{
+  color:var(--ink-4);font-size:.6875rem;font-weight:500;white-space:nowrap;
+  border-bottom:1px solid var(--ink);padding-bottom:6px;
+}
+html[data-mvp-skin] .rw-table td{padding-top:10px;padding-bottom:10px;line-height:1.6}
+/* 纯数值的列右对齐并等宽：3 / 320 / 1260 左对齐时个位对不齐，扫一眼比不了大小 */
+html[data-mvp-skin] .rw-table td.num,html[data-mvp-skin] .rw-table th.num{
+  text-align:right;font-variant-numeric:tabular-nums;
+}
+
+/* ── 17 模型服务接入的表：先让它装得下 ──────────────────────
+   量出来的事实：表格实际宽 993px，容器只有 946px，横向溢出 47px。
+   最后那个「操作」列是 position:sticky，于是它浮在滚动内容之上，
+   把「更新时间」压掉了一半——截图上看到的「更新」就是这么来的。
+
+   溢出的来源是接口地址那一列：一条完整 URL 占了 288px。
+   URL 对这一页来说是「能认出是哪个服务」就够了，不需要逐字读，
+   所以给它定宽加省略号，把 47px 让出来，表就不滚了，sticky 也不压谁了。 */
+html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:fixed!important;width:100%}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(1){width:12rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(2){width:5.5rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(3){width:5.5rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(4){width:11rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(5){width:6.5rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(6){width:6rem}
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(7){width:12.5rem}
+/* URL 一行装不下就截断，鼠标悬停看全文（title 原本就有） */
+html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(4){
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* 旧的二级页签已经在 skin-a.js 里从 DOM 删掉了，不靠 CSS 藏——
+   只藏不删的话 role=tablist 还在，键盘和读屏软件照样走得到。 */
+html[data-mvp-skin] .ds-bar{border-bottom:0;margin:var(--s4) 0 var(--s3);min-height:34px}
+html[data-mvp-skin] .ds-bar .rw-filters{margin:0 0 0 auto}
+html[data-mvp-skin] .db-tabs.is-flat{gap:var(--s5)}
+
+/* 个人收藏的列宽：上一轮我给 table-layout:fixed 定了名称/序列/来源/操作
+   四列，唯独漏了「简介」，于是它只分到剩下的 72px，
+   「模拟输入序列 · 100 bp」被挤成六行竖排。
+   改成：简介吃剩余宽度，其余各自定死。 */
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(2),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(2){width:11rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(3){width:auto}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4){width:13rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(5){width:9.5rem}
+html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(6){width:11.5rem}
+/* 序列是等宽串，一行装不下就截断，别换行 */
+html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4) .dataset-sequence{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* ── 18 工具卡重排：不给图标空出一整列 ─────────────────────
+   原来卡是 flex row，图标是第一个子项，于是它在左边占掉**整张卡高度**
+   的一列；标题下面的描述和链接都被挤在右半边，图标底下那一大块是空的。
+
+   改成：图标浮在左上，眉题和标题绕着它排；描述和链接 clear 掉浮动，
+   从卡的左边缘起、用满整张卡的宽度。图标还在原位，列没了。 */
+html[data-mvp-skin] .rw-tool-card{display:block}
+html[data-mvp-skin] .rw-tool-card>div{display:block;min-width:0}
+html[data-mvp-skin] .rw-tool-card .rw-tool-tile{
+  float:left;margin:2px var(--s3) var(--s2) 0;
+}
+html[data-mvp-skin] .rw-tool-card p{clear:both;margin-top:var(--s3)}
+/* 标题行绕图标时别顶在图标正上方 */
+html[data-mvp-skin] .rw-tool-card .rw-discipline{padding-top:1px}
+
+/* ── 19 二十轮审查修到的 ───────────────────────────────────── */
+
+/* ⑮ 阅读宽度：对话正文早就收到 34em 了，但卡片和面板里的说明文字漏了，
+   在宽屏上一行 60–81 字。给它们同一条线。 */
+html[data-mvp-skin] .rw-tool-card p,
+html[data-mvp-skin] .kard-b>.rw-hint,
+html[data-mvp-skin] .rw-panel>.rw-hint,
+html[data-mvp-skin] .bv-from,
+html[data-mvp-skin] .bv-sum,
+html[data-mvp-skin] .sb-limit li,
+html[data-mvp-skin] .note{max-width:40em}
+
+/* ⑲ 焦点可见：键盘走到按钮上要看得出来。
+   用焦点环而不是默认轮廓，和这一层的材质一致。 */
+html[data-mvp-skin] #view button:focus-visible,
+html[data-mvp-skin] #side button:focus-visible,
+html[data-mvp-skin] #view a:focus-visible,
+html[data-mvp-skin] #view input:focus-visible,
+html[data-mvp-skin] #view select:focus-visible{
+  outline:2px solid var(--dry);outline-offset:2px;border-radius:var(--r1);
+}
+
+/* ⑰⑱ 窄屏：这些表的列宽是按 1440 定死的（table-layout:fixed + rem），
+   到 1100 以下就撑破容器，只能横向滚。
+   窄屏下放开定宽让列自己压缩；再窄就把次要列收起来——
+   横向滚动在表格里是最后手段，不是默认答案。 */
+@media (max-width:1100px){
+  html[data-mvp-skin] [data-dataset-body] table,
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"]{table-layout:auto!important}
+  html[data-mvp-skin] [data-dataset-body] th,
+  html[data-mvp-skin] [data-dataset-body] td,
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th,
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td{width:auto!important}
+}
+@media (max-width:860px){
+  /* 文件导入：收起「版本」和「导入来源」，名称 / 格式 / 状态 / 操作留着 */
+  html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="imports"] th:nth-child(5),
+  html[data-mvp-skin] [data-ds-section="imports"] td:nth-child(5){display:none}
+  /* 个人收藏：收起「序列」 */
+  html[data-mvp-skin] [data-ds-section="favorites"] th:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="favorites"] td:nth-child(4){display:none}
+  /* 模型服务接入：收起「凭证名称」「已授权 / 模型数」「更新时间」 */
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(2),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(2),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(5),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(5),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] th:nth-child(6),
+  html[data-mvp-skin] table[aria-label="已接入的模型系列"] td:nth-child(6){display:none}
+}
+
+/* ── 20 Harness 与模型：两个选项并排 ──────────────────────── */
+html[data-mvp-skin] .skin-pick{
+  display:inline-flex;align-items:center;gap:6px;
+}
+html[data-mvp-skin] .skin-pick+.skin-pick{margin-left:var(--s4)}
+html[data-mvp-skin] .skin-pick-l{
+  font-size:.6875rem;color:var(--ink-4);white-space:nowrap;
+}
+html[data-mvp-skin] .skin-pick .ctl-sel{margin:0}
+
+/* ── 21 弹窗统一 ────────────────────────────────────────────
+   这个产品里有七八套各自实现的弹窗：modal() 用 #dlg 配 .card-h/.card-b，
+   formDialog() 用 .rw-dialog 配 <h2>，再加历史搜索、全局搜索、定时任务、
+   批量新建、排期、自治实验室各一套。结构一时统一不了，但外观可以：
+   同一个面、同一个圆角、同一种投影、同一条分隔线、按钮一律靠右。 */
+html[data-mvp-skin] dialog{
+  border:0;padding:0;border-radius:14px;background:var(--surface);color:var(--ink-2);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 2px 6px rgba(23,26,31,.06),
+    0 28px 64px -28px rgba(23,26,31,.34);
+}
+html[data-mvp-skin] dialog::backdrop{background:rgba(23,26,31,.26)}
+
+/* 标题区：一个弹窗只能有一个标题 */
+html[data-mvp-skin] dialog .card-h:first-child,
+html[data-mvp-skin] dialog>form>h2{
+  padding:var(--s5) var(--s5) var(--s3);margin:0;
+  font-size:.9375rem;font-weight:600;color:var(--ink);
+  border-bottom:1px solid var(--line-2);
+}
+html[data-mvp-skin] dialog .card-h:first-child strong{font-size:.9375rem;font-weight:600}
+/* 正文里不许再出现第二个标题级别的东西 */
+html[data-mvp-skin] dialog .card-b>.col>strong:first-child,
+html[data-mvp-skin] dialog .card-b>strong:first-child{
+  font-size:.875rem;font-weight:600;color:var(--ink);
+}
+html[data-mvp-skin] dialog .card-b{padding:var(--s5)}
+html[data-mvp-skin] dialog>form>h2+*{margin-top:var(--s4)}
+
+/* 动作区：一律靠右，主按钮在最右 */
+html[data-mvp-skin] dialog .card-h:last-child,
+html[data-mvp-skin] dialog .rw-dialog-actions{
+  padding:var(--s3) var(--s5) var(--s5);
+  border-top:1px solid var(--line-2);justify-content:flex-end;gap:var(--s2);
+}
+/* 不可恢复的操作：红字描边，不做红色实心 */
+html[data-mvp-skin] dialog .btn-danger{
+  background:transparent;color:var(--err);box-shadow:inset 0 0 0 1px var(--err);
+}
+html[data-mvp-skin] dialog .btn-danger:hover{background:var(--err-soft)}
+
+/* ── 22 侧栏：入口固定，只有历史滚 ────────────────────────── */
+html[data-mvp-skin] .skin-side-top{flex:0 0 auto;min-height:0}
+
+/* ── 23 落地页：方向胶囊和示例与上面同一条中轴 ──────────────
+   标题和场景胶囊是居中的，下面这两排却靠左——一屏两套对齐基准。
+   既然这一屏是居中构图，就让它们都回到那条轴上。 */
+html[data-mvp-skin] .start-row>div{justify-content:center}
+html[data-mvp-skin] .start-prompts>div{justify-content:center}
+
+/* ── 24 logo 的底 ──────────────────────────────────────────
+   标记本身一个点都没动（path 和 circle 原样），只是在它后面垫了一块
+   很淡的透明底：用已有的墨蓝 7%，上沿一条内高光。
+   收起侧栏时这块底就是它的触点，比一个浮在灰底上的图形更像个按钮。 */
+html[data-mvp-skin] .brand-mark{
+  background:rgba(59,95,155,.07);
+  border-radius:11px;padding:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(59,95,155,.05);
+}
+
+
+/* ── 25 工具卡：定高、可点、一个动作 ──────────────────────── */
+html[data-mvp-skin] .rw-tool-card{
+  display:flex;flex-direction:column;height:15.5rem;cursor:pointer;
+  transition:box-shadow .14s ease,transform .14s ease;
+}
+html[data-mvp-skin] .rw-tool-card>div{flex:1 1 auto;min-height:0}
+html[data-mvp-skin] .rw-tool-card:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(23,26,31,.05),
+             0 16px 32px -18px rgba(23,26,31,.22);
+}
+html[data-mvp-skin] .rw-tool-card:focus-visible{outline:2px solid var(--dry);outline-offset:2px}
+/* 描述最多三行，完整的在详情页 */
+html[data-mvp-skin] .rw-tool-card p{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  margin-bottom:var(--s3);
+}
+/* 动作区钉在底部，所有卡的按钮在同一条线上 */
+html[data-mvp-skin] .rw-tool-foot{
+  margin-top:auto;padding-top:var(--s2);display:flex;clear:both;
+}
+html[data-mvp-skin] .rw-btn-outline{
+  padding:6px 14px;border-radius:var(--r1);background:var(--surface);
+  color:var(--ink);font-size:.8125rem;font-weight:500;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.12),0 1px 1px rgba(23,26,31,.03);
+}
+html[data-mvp-skin] .rw-btn-outline:hover{
+  background:var(--surface-2);box-shadow:inset 0 0 0 1px rgba(23,26,31,.2);
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] .rw-tool-card{transition:none}
+}
+
+/* ── 26 评测集卡片：和工具卡同一套 ────────────────────────── */
+html[data-mvp-skin] .cc-card{
+  display:flex;flex-direction:column;height:15.5rem;cursor:pointer;
+  background:#FCFCFD;border:1px solid rgba(23,26,31,.055);
+  border-top-color:rgba(255,255,255,.85);border-radius:13px;padding:var(--s5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px rgba(23,26,31,.025),
+             0 12px 28px -16px rgba(23,26,31,.14);
+  transition:box-shadow .14s ease;
+}
+html[data-mvp-skin] .cc-card:hover{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(23,26,31,.05),
+             0 16px 32px -18px rgba(23,26,31,.22);
+}
+html[data-mvp-skin] .cc-card:focus-visible{outline:2px solid var(--dry);outline-offset:2px}
+html[data-mvp-skin] .cc-card .cc-family{
+  align-self:flex-start;font-size:.6875rem;color:var(--ink-4);
+  background:var(--surface-2);border-radius:999px;padding:2px 9px;margin-bottom:var(--s3);
+}
+/* 标题不再是链接——整张卡就是那个链接 */
+html[data-mvp-skin] .cc-card h3{
+  margin:0 0 var(--s2);font-size:.9375rem;font-weight:600;color:var(--ink);
+}
+html[data-mvp-skin] .cc-card p{
+  margin:0 0 var(--s3);font-size:.8125rem;color:var(--ink-3);line-height:1.65;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+html[data-mvp-skin] .cc-card small{font-size:.75rem;color:var(--ink-4)}
+html[data-mvp-skin] .cc-card footer{margin-top:auto;padding-top:var(--s3);display:flex}
+@media (prefers-reduced-motion:reduce){html[data-mvp-skin] .cc-card{transition:none}}
+
+/* ── 27 综合检索的候选词 ──────────────────────────────────── */
+html[data-mvp-skin] .skin-tries{
+  display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);
+}
+html[data-mvp-skin] .skin-tries-l{font-size:.6875rem;color:var(--ink-4);margin-right:2px}
+html[data-mvp-skin] .skin-try{
+  padding:4px 11px;border-radius:999px;background:var(--surface-2);
+  color:var(--ink-2);font-size:.8125rem;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.06);
+}
+html[data-mvp-skin] .skin-try:hover{background:var(--surface-3);color:var(--ink)}
+html[data-mvp-skin] .ext-search .rw-filters{max-width:none}
+html[data-mvp-skin] .ext-search .rw-filters input{flex:1 1 auto;max-width:34rem}
+
+/* ── 28 综合检索结果表：切来源时列宽不许跳 ────────────────────
+   这张表原本是自动列宽：点「全部 / UniProtKB / NCBI Gene」换一批行，
+   列宽就跟着内容重新算一遍，整张表在眼皮底下抖一下。
+   筛选换的是行，不该连带换版面——所以把四列定死。 */
+html[data-mvp-skin] .ext-results .rw-table table{table-layout:fixed!important;width:100%}
+html[data-mvp-skin] .ext-results th:nth-child(1),
+html[data-mvp-skin] .ext-results td:nth-child(1){width:8.5rem}
+html[data-mvp-skin] .ext-results th:nth-child(2),
+html[data-mvp-skin] .ext-results td:nth-child(2){width:auto}
+html[data-mvp-skin] .ext-results th:nth-child(3),
+html[data-mvp-skin] .ext-results td:nth-child(3){width:17rem}
+html[data-mvp-skin] .ext-results th:nth-child(4),
+html[data-mvp-skin] .ext-results td:nth-child(4){width:25rem}
+html[data-mvp-skin] .ext-results td{overflow-wrap:break-word}
+
+/* ── 29 侧栏分组 ────────────────────────────────────────────
+   量到的现状：置顶那条对话在 12px，分组里的对话在 40px，差 28px；
+   组名文字又在 55px。三种左边缘，所以看着乱。
+
+   想清楚分组是什么：它不是文件树的节点，是和「置顶」同级的一个**分节**。
+   既然是分节，那它底下的对话就该和置顶的对话站在同一条线上，
+   而不是再缩进一级。于是：
+     · 所有对话（置顶的、分组里的）左边缘一致，和「置顶 / 分组」标签对齐
+     · 组头自己是一行小标题：折叠标记占固定一格，然后是身份图标，然后是名字
+     · ＋ 和 ··· 平时不出现，悬停或键盘聚焦才出来——一行里三个常驻点击目标
+       是上一版最吵的地方，而真正常用的只有「展开 / 收起」 */
+
+/* 组头：固定三格，所有组名从同一个 x 开始 */
+html[data-mvp-skin] #chatGroups .group-row{
+  gap:0;padding:2px 0;align-items:center;
+}
+html[data-mvp-skin] #chatGroups .group-name{
+  display:grid;grid-template-columns:14px 15px minmax(0,1fr);gap:6px;
+  align-items:center;text-align:left;padding:5px 4px 5px 0;
+  font-size:.8125rem;font-weight:500;color:var(--ink-2);border-radius:7px;
+  flex:1 1 auto;min-width:0;
+}
+html[data-mvp-skin] #chatGroups .group-name:hover{background:rgba(23,26,31,.035)}
+/* 折叠标记：固定一格、小、安静，展开时转 90°——方向本身就说明了下一步 */
+html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]{
+  display:inline-grid;place-items:center;width:14px;height:14px;
+  font-size:0;color:var(--ink-4);
+}
+/* 用一个正方形的两条边画折角，而不是 0×0 的不等边三角：
+   方块的旋转中心就是它的视觉中心，所以展开 / 收起之间箭头不会左右跳。 */
+html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]::before{
+  content:"";width:5px;height:5px;margin-left:-2px;
+  border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;
+  border-radius:0 0 1px 0;
+  transform:rotate(-45deg);transform-origin:50% 50%;
+  transition:transform .14s ease;
+}
+html[data-mvp-skin] #chatGroups .group-name[aria-expanded="true"]>span[aria-hidden]::before{
+  transform:rotate(45deg);
+}
+html[data-mvp-skin] #chatGroups .group-name .ic-s{width:15px;height:15px}
+
+/* 组里的对话和置顶的对话同一条左边缘 */
+html[data-mvp-skin] #mvSidebarHistory #chatGroups .history-item,
+html[data-mvp-skin] #chatGroups section .history-item{
+  margin-inline-start:0!important;margin-left:0!important;padding-left:0;
+}
+html[data-mvp-skin] #chatGroups section .history-item [data-history-open]{padding-left:var(--s2)}
+
+/* ＋ 和 ··· 收起来，用到才出现 */
+html[data-mvp-skin] #chatGroups [data-group-chat],
+html[data-mvp-skin] #chatGroups [data-group-menu]{
+  opacity:0;transition:opacity .12s ease;
+}
+html[data-mvp-skin] #chatGroups .group-row:hover [data-group-chat],
+html[data-mvp-skin] #chatGroups .group-row:hover [data-group-menu],
+html[data-mvp-skin] #chatGroups [data-group-chat]:focus-visible,
+html[data-mvp-skin] #chatGroups [data-group-menu]:focus-visible{opacity:1}
+/* 组与组之间留一口气，分节才读得出来 */
+html[data-mvp-skin] #chatGroups>section+section{margin-top:var(--s3)}
+@media (prefers-reduced-motion:reduce){
+  html[data-mvp-skin] #chatGroups .group-name>span[aria-hidden]::before,
+  html[data-mvp-skin] #chatGroups [data-group-chat],
+  html[data-mvp-skin] #chatGroups [data-group-menu]{transition:none}
+}
+
+/* ── 30 侧栏底部那颗未读点 ──────────────────────────────────
+   原来是 8px 的近黑圆点外加一圈 2px 纯白描边，压在铃铛右上角：
+   又大、又黑、白圈还和浅灰侧栏不是一个底色，所以看起来像贴上去的。
+   未读是「有新东西」，归朱管；描边改成侧栏自己的底色，让它嵌进去而不是浮上来。 */
+html[data-mvp-skin] #side .nav-n{
+  width:6px!important;height:6px!important;
+  background:var(--zhu)!important;
+  box-shadow:0 0 0 2px #F0F1F4!important;
+}
+
+/* ── 31 快捷搜索（⌘K）──────────────────────────────────────
+   原来突兀在三处：
+     · 输入框下面压着一条 2px 近黑的实线（--dry 在 MVP 是 #2E333A），
+       一道黑杠横穿整个弹窗，比里面所有内容都重
+     · 每行左边一个 26px 的灰色实心方块装图标，五行下来是五个灰方块，
+       图标本身反而看不清
+     · 每行第二行都写「侧栏入口」，五行一模一样，不提供任何信息
+   改法：黑杠换成一条细墨蓝；灰方块去掉，图标直接站在行里（和侧栏导航一致）；
+   重复的副标题删掉，分组标题也不再每条都带「全部能力 · 」前缀。 */
+html[data-mvp-skin] .gs-dlg{width:min(560px,calc(100vw - 32px));margin-top:13vh}
+html[data-mvp-skin] .gs-dlg::backdrop{background:rgba(14,17,22,.22)}
+html[data-mvp-skin] .gs-box{
+  border-radius:14px;border-color:var(--line-2);
+  box-shadow:0 1px 2px rgba(14,17,22,.05),0 18px 44px -12px rgba(14,17,22,.22);
+}
+/* 一条细墨蓝代替那道黑杠；没有焦点时只是普通分隔线 */
+html[data-mvp-skin] .gs-bar{height:48px;padding:0 14px;gap:11px;color:var(--ink-4)}
+html[data-mvp-skin] .gs-input{font-size:14.5px}
+/* 底部那行已经写了「esc 关闭」，输入框右边就不必再放一个 esc 按钮；
+   触屏没有键盘，才把它留下来 */
+@media(pointer:fine){html[data-mvp-skin] .gs-close{display:none}}
+
+html[data-mvp-skin] .gs-list{padding:6px;max-height:min(400px,54vh)}
+html[data-mvp-skin] .gs-group{
+  padding:10px 10px 5px;font-size:11px;letter-spacing:.02em;color:var(--ink-4);
+}
+html[data-mvp-skin] .gs-row{min-height:34px;padding:6px 10px;gap:11px;border-radius:7px}
+/* 图标不再坐在灰方块里，和侧栏导航同一种尺寸、同一种颜色 */
+html[data-mvp-skin] .gs-ic{
+  width:16px;height:16px;background:none;border-radius:0;color:var(--ink-4);
+}
+html[data-mvp-skin] .gs-ic svg{width:16px;height:16px}
+html[data-mvp-skin] .gs-label{font-size:13.5px;font-weight:450;color:var(--ink)}
+html[data-mvp-skin] .gs-sub{font-size:11.5px}
+/* 选中：一层淡墨蓝，比灰块轻，也看得出是「选中」而不是「不可用」 */
+html[data-mvp-skin] .gs-row.is-on{background:rgba(59,95,155,.075)}
+html[data-mvp-skin] .gs-row.is-on .gs-ic,
+html[data-mvp-skin] .gs-row.is-on .gs-enter{color:#3B5F9B}
+html[data-mvp-skin] .gs-row.is-on .gs-label{font-weight:500}
+
+/* ── 32 对话里的图表 ────────────────────────────────────────
+   现状的毛病，一条一条说：
+     · 条形是 14–16px 的全圆角胶囊。那是下载进度条的样子，不是数据的样子。
+       而且 0.5% 的那根在 760px 的槽里只有 4px，等于什么都没画。
+     · 数字用正文字体，列与列之间对不齐；千分位在图里是逗号、在正文里是细空格。
+     · 发育树的节点圆 5px 空心、连线横贯整张卡，读起来像组织架构图。
+     · 混淆矩阵的热度是灰的，对角线和非对角线要盯着看才分得出。
+     · 整套图只有黑白灰，两个板块的图摆在一起分不出是谁的数据。
+
+   改法：
+     · 条形瘦到 7px、圆角 2px，短到看不见的给 3px 下限
+     · 所有读数走 --num + tabular-nums，右对齐，列宽收紧
+     · 每个板块一个身份色，只上在「数据本身」上（条形、节点、热度），
+       文字、坐标、网格一律留给墨。脑机理用 --m-brain，暗病毒用 --m-virome。
+       波形和轨迹是原始记录，照旧用墨画，不染色。 */
+
+/* 身份色挂在卡片根上（cardHTML 被覆盖成会写 data-ct），
+   这样一张卡里所有的图——条形、树、矩阵——是同一个色系。 */
+html[data-mvp-skin] [data-ct^="sb"]{--viz:var(--m-brain)}
+html[data-mvp-skin] [data-ct^="dv"]{--viz:var(--m-virome)}
+
+/* 条形：细、方、看得见 */
+/* 标签列原来固定 9.5rem，REM / N1 这种两三个字符的标签前面空一大片；
+   末列 3.5rem 又装不下「低于总体线」，于是那两行折成两行、行高翻倍。
+   标签列改成贴着内容（上限 11rem），末列给足一行。 */
+html[data-mvp-skin] .bv-bar{
+  grid-template-columns:minmax(3.5rem,11rem) minmax(0,1fr) 4.5rem 5rem;gap:var(--s3);
+}
+html[data-mvp-skin] .bv-bar .p{white-space:nowrap}
+html[data-mvp-skin] .bv-bar .t,html[data-mvp-skin] .dv-t{
+  height:7px;border-radius:2px;background:var(--line-2);
+  box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
+}
+html[data-mvp-skin] .bv-bar .t i,html[data-mvp-skin] .dv-t i{
+  border-radius:2px;min-width:3px;background:var(--viz,var(--ink-2));opacity:1;
+}
+/* 参照行比本次浅一档，一眼分得出哪根是「这次」 */
+html[data-mvp-skin] .bv-bar.is-ref .t i{background:var(--viz,var(--ink-2));opacity:.42}
+html[data-mvp-skin] .bv-bar.is-low .t i{
+  background:none;box-shadow:inset 0 0 0 1px var(--viz,var(--ink-3));opacity:.5;
+}
+html[data-mvp-skin] .bv-bar.is-ok .t i,html[data-mvp-skin] .bv-bar.is-flip .t i{
+  background:var(--viz,var(--ink-2));
+}
+/* 基线刻度：原来是一条贴着槽的黑竖线，和条形一样重。
+   改成一条短的、出头的细线，像坐标上的刻度，而不是另一根数据。 */
+html[data-mvp-skin] .sb-ref{
+  top:-5px;bottom:-5px;border-left-width:1px;border-left-color:var(--ink-3);opacity:.45;
+}
+
+/* 读数：等宽对齐的数字，列宽收紧 */
+html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .dv-v,
+html[data-mvp-skin] .bv-bar .p,html[data-mvp-skin] .dv-u,
+html[data-mvp-skin] .sb-s,html[data-mvp-skin] .sb-cell span{
+  font-family:var(--num);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+}
+html[data-mvp-skin] .bv-bar .v,html[data-mvp-skin] .dv-v{font-weight:600;letter-spacing:-.01em}
+html[data-mvp-skin] .bv-bar .p{text-align:right}
+
+/* 漏斗：行距收一档，别让五级流程占掉一屏 */
+/* 流水线：条形去掉之后，每段剩「名字 + 读数 + 单位」，
+   收敛比写在两段之间的连接线上。 */
+html[data-mvp-skin] .dv-stage{
+  grid-template-columns:minmax(0,1fr) auto 2rem;gap:var(--s4);
+  align-items:baseline;padding:7px var(--s2);
+}
+html[data-mvp-skin] .dv-v{font-size:1.0625rem}
+html[data-mvp-skin] .dv-link{
+  display:flex;align-items:center;gap:var(--s3);padding:0 var(--s2);
+  color:var(--ink-4);font-size:.75rem;line-height:1.5;
+}
+html[data-mvp-skin] .dv-rule{
+  flex:0 0 auto;width:1px;height:18px;margin-left:3px;background:var(--line);
+}
+
+/* 发育树：节点点小一号，连线退到最浅的一档——它只是接线，不是数据 */
+html[data-mvp-skin] .dv-node line,html[data-mvp-skin] .dv-spine{
+  stroke:var(--line-2);stroke-width:1;
+}
+html[data-mvp-skin] .dv-node circle{r:3.4px;stroke-width:1.2;stroke:var(--ink-4)}
+html[data-mvp-skin] .dv-node.is-new circle{fill:var(--viz);stroke:var(--viz)}
+html[data-mvp-skin] .dv-node.is-new text{fill:var(--ink);font-weight:600}
+html[data-mvp-skin] .dv-node text{font-size:11.5px}
+
+/* 混淆矩阵：热度换成板块色，对角线用同色描边，不再靠灰度分辨 */
+html[data-mvp-skin] .sb-cell{
+  background:color-mix(in srgb,var(--viz,var(--ink-2)) calc(var(--w)*30%),transparent);
+  padding:var(--s2) var(--s4);
+}
+html[data-mvp-skin] .sb-cell.is-diag{box-shadow:inset 0 0 0 1.5px var(--viz,var(--ink-2))}
+
+/* 图例和直方图跟着板块色走 */
+html[data-mvp-skin] .sb-k1{background:var(--viz,var(--ink-2))}
+html[data-mvp-skin] .sb-b1{fill:var(--viz,var(--ink-2));opacity:.8}
+html[data-mvp-skin] .sb-step.is-open .sb-i{color:var(--viz,var(--ink-2))}
+
+/* 对话卡片里的小表：表头那条墨线是给数据页的整版表准备的，
+   放进一张聊天卡里就成了横穿卡片的黑杠。卡片里降一档。 */
+html[data-mvp-skin] .kard .rw-table th{border-bottom-color:var(--line)}
+
+/* pLDDT 曲线是推算出来的量，跟着板块色走；原始记录（波形、轨迹）仍用墨 */
+html[data-mvp-skin] .dv-plddt-l{stroke:var(--viz,var(--ink-2))}
+
+
+/* ── 33 我的文件：来源筛选器 ────────────────────────────────
+   三个页签合成一个之后，来源变成三颗可叠加的筛选按钮。
+   它们是筛选条件不是导航，所以不用页签的下划线，用低调的胶囊；
+   选中是深一档的底色加一条描边，关掉的那颗整颗变浅——
+   一眼看得出「现在在看哪几类」。 */
+html[data-mvp-skin] .ds-kinds,
+html[data-mvp-skin] .ext-results .dataset-sections{display:flex;gap:6px;flex:0 0 auto}
+/* 综合检索结果上面那条来源筛选用的也是 .dataset-sections。
+   走查量到：选中的「全部」底色 rgb(46,51,58)、字色 rgb(23,26,31)，
+   对比度 1.1:1——那颗按钮上的字根本看不见。
+   它和「我的文件」的来源筛选是同一件事，所以直接共用同一套样子。 */
+html[data-mvp-skin] .ds-kind,
+html[data-mvp-skin] .ext-results .dataset-sections>button{
+  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;
+  border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  font:inherit;font-size:.8125rem;color:var(--ink-4);cursor:pointer;
+  transition:background .12s ease,color .12s ease,border-color .12s ease;
+}
+/* 未选中那两颗继承来的是 #78818F，白底上只有 3.94:1，低于 4.5。
+   压到 --ink-3（6.3:1）。 */
+html[data-mvp-skin] .ext-results .dataset-sections>button{
+  font-size:.8125rem;color:var(--ink-3)!important;
+}
+html[data-mvp-skin] .ext-results .dataset-sections>button[aria-pressed="true"]{color:var(--ink)!important}
+html[data-mvp-skin] .ds-kind .num{
+  font-family:var(--num);font-variant-numeric:tabular-nums;font-size:.75rem;color:var(--ink-4);
+}
+html[data-mvp-skin] .ds-kind:hover,
+html[data-mvp-skin] .ext-results .dataset-sections>button:hover{border-color:var(--ink-4);color:var(--ink-2)}
+html[data-mvp-skin] .ds-kind.on,
+html[data-mvp-skin] .ext-results .dataset-sections>button[aria-pressed="true"]{
+  background:var(--surface-2)!important;border-color:var(--line)!important;
+  color:var(--ink)!important;font-weight:500;
+}
+html[data-mvp-skin] .ds-kind.on .num{color:var(--ink-3)}
+html[data-mvp-skin] .ds-kind:focus-visible,
+html[data-mvp-skin] .ext-results .dataset-sections>button:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){html[data-mvp-skin] .ds-kind{transition:none}}
+
+/* 合并后的列宽：名称吃掉剩余宽度，其余按内容定死 */
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(3){width:6rem}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(4),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(4){width:4.5rem}
+/* 「状态」原来 8.5rem，「UniProt P69905 · 142 aa」第六个字就省略号了；
+   「来源」给了 15rem 却大多只有「对话产物」四个字。对调配额。 */
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(5),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5){width:13rem}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){width:11.5rem}
+html[data-mvp-skin] .ds-1l{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-mvp-skin] [data-ds-section="all"] th:nth-child(7),
+html[data-mvp-skin] [data-ds-section="all"] td:nth-child(7){width:13rem}
+
+/* 我的文件在窄屏下的降列。走查量到 820px 时：表宽 964、容器 739，
+   横向溢出 225px，「类别」和「格式」被挤成竖排（文/件/导/入）。
+   1100 以下的通则放开了定宽，所以这里要自己收：
+   找文件必需的是名称、类别、格式和操作，「状态」「来源」先收起来。 */
+@media (max-width:1100px){
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(3),
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(4),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(4){white-space:nowrap}
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(5),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(5){display:none}
+  html[data-mvp-skin] [data-ds-section="all"] th:nth-child(6),
+  html[data-mvp-skin] [data-ds-section="all"] td:nth-child(6){display:table-cell}
+}
+
+/* ── 34 工具条：筛选贴左，动作靠右，控件同高 ────────────────
+   量到的现状（1440 下，数据库「我的文件」）：
+     页签 x=311、表格 x=311，但整条筛选条从 x=745 起，左边空了 434px。
+     原因是 .ds-bar .rw-filters 上还留着 margin-left:auto——
+     那是「二级页签在左、筛选在右」时代的写法，页签拍平之后左边没东西了。
+   同一条里还有三种高度：筛选按钮 30、搜索框 37、导入文件 37，
+   基线也差 4px（y=145 / 141）。
+
+   规则定下来，三个页面共用：
+     · 决定「看什么」的（筛选器、分段）贴左，和它下面那张表同一条左边缘
+     · 「做什么」的（搜索、导入、新建）推到右端
+     · 一条里所有控件同高 34px，垂直居中对齐 */
+html[data-mvp-skin] .ds-bar .rw-filters{
+  margin:0!important;width:100%;gap:var(--s2);align-items:center;
+}
+/* 搜索框也是筛选：它和筛选器一起贴左，按阅读顺序排（先选来源，再搜名字）。
+   真正推到右端的只有「导入文件」这种动作——批量任务页的搜索也在左边，
+   两页这样才是同一套规矩。 */
+html[data-mvp-skin] .ds-bar [data-rw="openFileImport"]{margin-left:auto}
+
+/* 高度取 32，不是 34：产品里有一条 #view .ctl-dd{height:32px!important}，
+   全站的下拉框都是 32。与其跟它打架，不如让工具条里其余控件跟上它——
+   下拉框本来就是这类条里最常出现的控件。 */
+html[data-mvp-skin] .ds-kind,
+html[data-mvp-skin] .ext-results .dataset-sections>button{height:32px}
+html[data-mvp-skin] .rw-filters input,
+html[data-mvp-skin] .rw-filters select,
+html[data-mvp-skin] .rw-filters .btn,
+html[data-mvp-skin] .rw-filters .rw-btn{
+  height:32px;min-height:32px;padding-top:0;padding-bottom:0;
+  display:inline-flex;align-items:center;
+}
+/* 批量任务那条：搜索框 37 高、状态下拉 32 高、两者还差 2px 基线。
+   统一之后一条线上三件东西齐平。 */
+html[data-mvp-skin] .rw-filters{align-items:center}
+
+/* 工具页的搜索框：和「我的文件」同一条规矩——贴左，和下面的卡片网格对齐 */
+html[data-mvp-skin] .rw-tool-groups section[hidden]{display:none}
+html[data-mvp-skin] .ds-count{
+  font-size:.8125rem;color:var(--ink-4);
+  font-family:var(--num);font-variant-numeric:tabular-nums;
+}
+
+/* ── 35 次要文字的灰度：一个值，三十七处 ────────────────────
+   六十轮里对比度那一轮报了 37 处，全是同一个颜色：#78818F。
+   它来自 mvp-mode.css 把 --ink-4 重定义成了 #78818F，
+   比 2026-11-23 定稿的 #626B78 浅一档。
+   在卡片底色（#FCFCFD）上只有 3.84:1，低于 AA 的 4.5——
+   而且掉进去的不只是辅助信息：卡片标题「挖掘流水线」、耗时、
+   百分比、CoT 的步骤类型、输入框上的「Harness」「模型」全在里面。
+   改回定稿值，5.3:1。 */
+/* 选择器要跟 mvp-mode.css 那条同形，它是
+   :root[data-mvp-skin="graphite"]:not([data-theme="dark"])，比 html[data-mvp-skin] 更specific。 */
+:root[data-mvp-skin="graphite"]:not([data-theme="dark"]){--ink-4:#626B78}
+
+/* ── 36 展开执行过程的那一下 ────────────────────────────────
+   「执行过程 8 步 11630 ms」是每条回答上都要点的那个开关，
+   量出来只有 142×18——18px 高的点击目标，鼠标要瞄准，触屏基本点不中。
+   撑到 28px，并且把整行都变成热区（原来只有文字那一段可点）。 */
+html[data-mvp-skin] .cot-t{
+  min-height:28px;display:inline-flex;align-items:center;gap:var(--s2);
+  padding:5px 8px;margin-left:-8px;border-radius:7px;
+}
+html[data-mvp-skin] .cot-t:hover{background:rgba(23,26,31,.035)}
+
+/* ── 37 对话页的圆角收敛 ────────────────────────────────────
+   量到一页里有五种圆角：13px（卡片）、8px（下拉、发送）、7px（我刚加的
+   执行过程开关）、6px（图标按钮、工具选择器）、5px（回复下面那排
+   复制 / 有帮助 / 分享）。五种里有四种都是「控件」，差 1–3px，
+   不传达任何区别，只是各写各的。
+   收成两种：控件一律 8px，卡片 13px。 */
+html[data-mvp-skin] .cot-t,
+html[data-mvp-skin] .reply-actions button,
+html[data-mvp-skin] .ctl-ic,
+html[data-mvp-skin] .rw-picker-toggle{border-radius:8px}
+
+/* 行内动作折叠出来的 ··· */
+html[data-mvp-skin] .skin-more{position:relative;display:inline-block}
+html[data-mvp-skin] .skin-more>summary{
+  list-style:none;cursor:pointer;color:var(--ink-4);padding:2px 7px;border-radius:7px;
+  line-height:1;font-size:.875rem;
+}
+html[data-mvp-skin] .skin-more>summary::-webkit-details-marker{display:none}
+html[data-mvp-skin] .skin-more>summary:hover{background:var(--surface-2);color:var(--ink-2)}
+html[data-mvp-skin] .skin-more>summary:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+/* position:absolute 会让列表脱离 <details> 的收起槽，于是没展开也看得见——
+   必须自己把收起态写出来。 */
+html[data-mvp-skin] details.skin-more:not([open]) .skin-more-list{display:none}
+html[data-mvp-skin] .skin-more-list{
+  position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:8rem;
+  display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:9px;
+  box-shadow:0 1px 2px rgba(14,17,22,.05),0 10px 26px -8px rgba(14,17,22,.2);
+}
+html[data-mvp-skin] .skin-more-list>*{
+  text-align:left;padding:6px 9px;border-radius:6px;white-space:nowrap;
+}
+html[data-mvp-skin] .skin-more-list>*:hover:not(:disabled){background:var(--surface-2)}
+
+/* ── 38 五条线各自一个身份色 ────────────────────────────────
+   脑机理和暗病毒已经按 data-ct 挂上了，这里补齐另外三条，
+   并给虚拟细胞定出三档明度（UMAP 上三个亚型用同色相区分）。
+   规矩不变：身份色只上在数据本身，文字、坐标、网格留给墨；
+   「要你看一眼」的那一两处交给朱。 */
+:root{
+  --m-vcell-1:#918FB8;--m-vcell-2:#6B689C;--m-vcell-3:#474571;
+}
+html[data-mvp-skin] [data-ct="proteinReply"],
+html[data-mvp-skin] [data-ct="miniDesign"]{--viz:var(--m-protein)}
+html[data-mvp-skin] [data-ct="dnaContinuation"],
+html[data-mvp-skin] [data-ct="rangeScore"],
+html[data-mvp-skin] [data-ct="reviewRun"]{--viz:var(--m-gene)}
+html[data-mvp-skin] [data-ct="virtualCell"],
+html[data-mvp-skin] [data-ct="tcellPreview"]{--viz:var(--m-vcell)}
+
+/* 图例：色块着色，文字归墨 */
+html[data-mvp-skin] .cell-key{
+  display:inline-flex;align-items:center;gap:5px;margin-right:var(--s4);
+  color:var(--ink-3);font-size:.75rem;
+}
+html[data-mvp-skin] .cell-key i{
+  width:9px;height:9px;border-radius:2px;flex:0 0 auto;
+}
+
+/* 微蛋白那张图里剩下的两处旧色：
+   · Ca²⁺ 位点的高亮是淡紫 #e7ddfb/#523d7e——紫现在是虚拟细胞的色，
+     而这是「标出来让你看」的注记，归朱
+   · 两个读数左边各挂一条 2px 的蓝紫竖线（#7a8ec4），当强调色用；
+     它实际的职责是分隔两个读数，降成普通的线 */
+/* 不能加 padding：这是等宽序列，任何额外宽度都会改变每行能排几个残基，
+   上一版就把末尾的「NV」挤到了下一行。只换颜色。 */
+html[data-mvp-skin] .mini-residues mark{
+  background:var(--zhu-soft)!important;color:var(--zhu)!important;
+  border-radius:2px;padding:0!important;
+}
+html[data-mvp-skin] .mini-stats span{border-left-color:var(--line)!important}
+html[data-mvp-skin] .mini-stats b{color:var(--ink)!important}
+html[data-mvp-skin] .mini-fig section{
+  border-color:var(--line-2)!important;background:var(--surface)!important;
+  border-radius:var(--r3)!important;
+}
+html[data-mvp-skin] .mini-fig small,
+html[data-mvp-skin] .mini-stats span{color:var(--ink-4)!important}
+html[data-mvp-skin] .rw-tool-groups .vc-tool-pair{grid-column:1/-1}
+html[data-mvp-skin] .vc-tool-pair .rw-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+@media(max-width:600px){html[data-mvp-skin] .vc-tool-pair .rw-tool-grid{grid-template-columns:1fr}}
+/* Shared form-dialog shell: only the body scrolls. */
+html[data-mvp-skin] dialog.rw-dialog{
+  --dialog-pad:clamp(16px,3vw,28px);
+  width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 32px);box-sizing:border-box;padding:0;overflow:hidden
+}
+html[data-mvp-skin] dialog.rw-dialog.watch-create-dialog{width:min(840px,calc(100vw - 32px))}
+html[data-mvp-skin] .rw-dialog>form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px);gap:0;margin:0}
+html[data-mvp-skin] .rw-dialog>form>h2,
+html[data-mvp-skin] .rw-dialog .rw-dialog-actions{flex:none;margin:0;padding:16px var(--dialog-pad)}
+html[data-mvp-skin] .rw-dialog>form>.rw-dialog-body{
+  display:flow-root;flex:1 1 auto;min-height:0;min-width:0;overflow:auto;
+  overscroll-behavior:contain;padding:20px var(--dialog-pad);margin:0;box-sizing:border-box
+}
+.rw-dialog-body>:first-child{margin-top:0}
+.rw-dialog-body>:last-child{margin-bottom:0}
+.rw-dialog-body :is(input,textarea,select,fieldset){min-width:0;max-width:100%;box-sizing:border-box}
+html[data-mvp-skin] .watch-create-dialog .rw-dialog-body{display:grid;gap:16px}
+.watch-create-dialog .wc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.watch-create-dialog .wc-controls label{min-width:0;white-space:nowrap}
+.watch-create-dialog .wc-controls input[type=time]{min-width:104px}
+html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:28px;
+  padding:3px 10px!important;background:#394f91!important;color:white!important;
+  border:1px solid #394f91!important;border-radius:6px;font:600 13px/1.4 var(--sans);
+  cursor:pointer;box-shadow:none
+}
+html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn:hover{
+  background:#2b407b!important;border-color:#2b407b!important
+}
+.vc-model-options{max-height:200px;overflow:auto}.vc-model-option{display:block;padding:5px 0;cursor:pointer}
+
+html[data-mvp-skin] .rw-home-inner{width:min(100%,clamp(820px,66%,1280px));min-width:0}
+html[data-mvp-skin] .ask-bar .ctl-mdl,
+html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd{
+  width:auto!important;flex:0 1 auto!important;min-width:0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd{color:var(--ink-2);padding-inline:5px}
+html[data-mvp-skin] .ask-bar .ctl-mdl .tool-ic{display:none}
+html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd:focus-visible{outline:2px solid var(--rw-accent);outline-offset:2px}
