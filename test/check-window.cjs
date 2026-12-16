@@ -28,6 +28,10 @@ module.exports=async(win,dir)=>{
  console.log('PASS default workspace and skills');
  const restart=fs.existsSync(path.join(dir,'export.txt'));
  if(!restart){
+  await wait("document.querySelector('#desktop-login[open] .primary')");
+  await click('#desktop-login .primary');
+  await click('#desktop-login .primary');
+  await wait("!document.querySelector('#desktop-login[open]')");
   await click('[data-add-group]');
   await wait("document.querySelector('#project-editor[open]')");
   await click('#project-editor [data-folder-pick]');
@@ -40,7 +44,8 @@ module.exports=async(win,dir)=>{
   await click('[data-desk=attach]');
   await wait("document.querySelector('.rw-ref')?.textContent.includes('sample.csv')");
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
-  await wait("document.querySelector('[data-thread-ui=share]')");
+  await wait("document.body.innerText.includes('检查文件质量表.csv') && document.body.innerText.includes('已上传')");
+  assert.equal(await js("document.querySelectorAll('[data-thread-ui=share]').length"),0);
   await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");
   await wait("!document.getElementById('desk-note').hidden");
   assert.match(fs.readFileSync(path.join(dir,'export.txt'),'utf8'),/sample.csv/);

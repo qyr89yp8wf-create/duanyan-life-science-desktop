@@ -1,4 +1,4 @@
-const datasetTabs={chat:'对话产出',results:'任务结果',all:'全部文件'};
+const datasetTabs={upload:'上传文件',output:'产出文件',chat:'对话产出',results:'任务结果',all:'全部文件'};
 const datasetViews=Object.fromEntries(Object.keys(datasetTabs).map(key=>[key,{query:'',ids:new Set()}]));
 function datasetSource(id){
   const session=SESSIONS.find(s=>s.id===id);
@@ -7,23 +7,24 @@ function datasetSource(id){
 function datasetRows(key){
   const rows=[];
   for(const {category,ref,detail,session,doc} of databaseReferenceRows()){
-    const kind=category===datasetTabs.chat?'chat':'results';
-    if(key==='all'?fileKind!=='all'&&fileKind!==kind:key!==kind)continue;
+    const kind=category===datasetTabs.upload?'upload':category===datasetTabs.chat?'chat':'results';
+    const group=kind==='upload'?'upload':'output';
+    const filter=key==='all'?fileKind:key;
+    if(filter!=='all'&&filter!==kind&&filter!==group)continue;
     const r=ref.run?getRun(ref.run):null;
     const title=SESSIONS.find(s=>s.id===session)?.title;
-    const source=kind==='chat'&&title?datasetSource(session):r?btn(r.name||'未命名任务','run',r.id,'link'):esc(title||'—');
-    const preview=btn('预览','previewMyFile',kind+':'+ref.id,'link');
-    const extra=kind==='results'?btn('来源任务','run',r.id,'link'):
-      /\.(fa|faa|fna|fasta)$/i.test(ref.name)?btn('定位序列','openSequenceFile',kind+':'+ref.id,'link'):'';
+    const source=datasetSource(session)||'-';
+    const task=kind==='results'&&r?btn(r.name||'未命名任务','run',r.id,'link'):'-';
+    const extra=kind!=='results'&&/\.(fa|faa|fna|fasta)$/i.test(ref.name)?btn('定位序列','openSequenceFile',kind+':'+ref.id,'link'):'';
     rows.push({id:ref.id,ref,doc,r,name:ref.name,source,session,kind,
-      tools:preview+btn('引用到对话','datasetRef',ref.id,'link')+extra,
-      cells:[esc(ref.name),esc(category),esc(skinExt(ref.name)),skin1l(source)],
+      tools:btn('引用到对话','datasetRef',ref.id,'link')+btn('下载','datasetDownload',ref.id,'link')+extra,
+      cells:[esc(ref.name),esc(datasetTabs[group]),esc(skinExt(ref.name)),skin1l(source),skin1l(task)],
       search:[ref.id,ref.name,detail,r?.name,title,category].join(' ').toLowerCase()});
   }
   return rows;
 }
 /* 我的文件共用搜索、列表与批量操作，来源单选。 */
-const SKIN_DBKINDS=[['chat','对话产出'],['results','任务结果']];
+const SKIN_DBKINDS=[['output','产出文件'],['upload','上传文件']];
 let fileKind='all';
 function skin1l(html){
   const raw=String(html==null?'':html);
@@ -48,11 +49,11 @@ function datasetTable(){
       [['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
     const none=q?hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link'):hint('暂无文件。');
-    return bulk+(visible.length?table([box,'名称','类别','格式','来源','操作'],
+    return bulk+(visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
         '<span class="favorite-actions">'+r.tools+
-        btn('下载','datasetDownload',r.id,'link')+btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none);
+        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none);
 }
 function selectFileKind(k){
   fileKind=k;
@@ -117,6 +118,7 @@ actions.datasetTask=()=>{
   });
 };
 async function datasetFile(row){
+  if(row.kind==='upload')return {name:row.name,blob:await window.desktopUploads.get(row.id)};
   if(row.unavailable)throw Error('请先获取来源快照');
   if(row.doc){
     const body=await row.doc.make();

@@ -7,6 +7,19 @@ const handoff=svg('M9 6l6 6-6 6',14);
 const folderIcon=svg('M3 6V4h7l2 2h9v14H3zM3 9h18');
 const square=svg('M4 4h16v16H4z M4 9h16 M9 9v11');
 const side=document.getElementById('side');
+const quickSearch=side.querySelector('.gs-trigger');
+quickSearch.replaceChildren(quickSearch.querySelector('svg'));
+quickSearch.classList.add('rail-action');
+quickSearch.dataset.tooltip='搜索（Ctrl+K）';
+side.querySelector('.brand').append(quickSearch);
+side.querySelector('.acct-b').dataset.tooltip='系统设置';
+const feedback=document.createElement('button');
+feedback.type='button';feedback.className='rail-action app-feedback';
+feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
+feedback.setAttribute('aria-haspopup','dialog');
+feedback.innerHTML='/* APP_FEEDBACK */';
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'2.0.7'});
+side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
 // Ignore only a focus reset caused by the native frame. Real input wins.

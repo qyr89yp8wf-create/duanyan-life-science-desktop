@@ -1,11 +1,11 @@
-name: Desktop v1.2.1
+name: Desktop MVP v1.0
 on:
   push:
-    branches: [main]
+    branches: [mvp]
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish Desktop v1.2.1 after successful builds
+        description: Publish Desktop MVP v1.0 after successful builds
         type: boolean
         default: false
 permissions:
@@ -45,7 +45,7 @@ jobs:
         run: bash test/mac-package.sh ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
-          name: Duanyan-v1.2.1-${{ matrix.platform }}-${{ matrix.arch }}
+          name: Duanyan-MVP-v1.0-${{ matrix.platform }}-${{ matrix.arch }}
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -55,12 +55,15 @@ jobs:
             release/*.dmg
             README.txt
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/mvp'
     needs: desktop
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -70,26 +73,14 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          version=1.2.1
-          tag=desktop-v$version
+          version=1.0
+          tag=desktop-mvp-v$version
           files=()
           for platform in win-x64.exe mac-arm64.dmg mac-x64.dmg; do
-            file="artifacts/Duanyan-v$version-${platform%.*}/release/Duanyan-v$version-$platform"
+            file="artifacts/Duanyan-MVP-v$version-${platform%.*}/release/Duanyan-MVP-v$version-$platform"
             test -s "$file"
             files+=("$file")
           done
           sha256sum "${files[@]}" | sed 's|  .*/|  |' > SHA256SUMS.txt
-          cat > notes.md <<'END'
-          ## 端砚生命科学 Desktop v1.2.1
-          同步本地 2.0.7 最新改动，新增 Scanpy 单细胞示例和 Markdown 渲染，优化技能管理、首页、对话历史和工作区预览。示例数据来自 [Scanpy](https://github.com/scverse/scanpy/blob/1.10.4/src/scanpy/datasets/10x_pbmc68k_reduced.h5ad)。模型服务未接入。
-
-          | 平台 | 下载 |
-          | --- | --- |
-          | Windows 10 / 11 x64 | [安装程序](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.2.1/Duanyan-v1.2.1-win-x64.exe) |
-          | Mac Apple M 系列 | [Apple 芯片版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.2.1/Duanyan-v1.2.1-mac-arm64.dmg) |
-          | Mac Intel | [Intel 版](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-v1.2.1/Duanyan-v1.2.1-mac-x64.dmg) |
-
-          本版为体验原型，科研分析仍为演示。Windows 未做开发者签名，macOS 使用临时签名且未经 Apple 公证，系统可能限制启动。
-          END
-          gh release create "$tag" --target "$GITHUB_SHA" --title "端砚生命科学 Desktop v$version · Windows 与 macOS 体验版" --notes-file notes.md --latest "${files[@]}" SHA256SUMS.txt
+          gh release create "$tag" --target "$GITHUB_SHA" --title "端砚生命科学 Desktop MVP v$version · Windows 与 macOS 体验版" --notes-file RELEASE.md --latest=false "${files[@]}" SHA256SUMS.txt
 

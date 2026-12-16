@@ -118,3 +118,20 @@ html body .skill-markdown :is(th,td){padding:var(--s2) var(--s3);border:1px soli
 html body .skill-markdown th{background:var(--paper)}
 html body .skill-markdown>:first-child{margin-top:0}
 html body .skill-markdown>:last-child{margin-bottom:0}
+#connector-list .skill-row{cursor:pointer}
+#connector-list .skill-row:hover{background:var(--paper)}
+#connector-list [data-service=new],.connector-dialog [data-uninstall],#connector-form button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1)}
+.connector-dialog footer{flex:none;padding-inline:var(--s6)}
+.connector-dialog [data-uninstall]{margin-right:auto;color:var(--danger,#9c4e40)}
+#connector-form fieldset{border:none;min-width:0;margin:0;padding:0}
+#connector-form fieldset[hidden]{display:none}
+#connector-form .connector-fields,.connector-param{display:flex;align-items:center;gap:var(--s2)}
+#connector-form .connector-fields{gap:var(--s4)}
+#connector-form label,#connector-form section{display:grid;gap:var(--s2);flex:1;min-width:0;font:var(--type-control);font-weight:var(--type-semibold)}
+#connector-form fieldset>label,#connector-form section{border-top:1px solid var(--line-2);padding-top:var(--s4);margin-top:var(--s4)}
+#connector-form .input{height:36px;min-width:0;width:100%;box-sizing:border-box;font:var(--type-control);font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:0 var(--s3)}
+#connector-form .input:focus{border-color:var(--dry)}
+#connector-form select:disabled{background:var(--paper);color:var(--ink-3);opacity:1}
+#connector-form button{font:var(--type-control);height:32px;color:var(--ink-3);background:var(--paper);border:none;border-radius:var(--r2);cursor:pointer}
+#connector-form [data-remove]{flex:none;width:32px;background:none}
+#connector-form button:hover{color:var(--dry-ink);background:var(--dry-soft)}

@@ -1,20 +1,19 @@
 const sceneTools=[
   {key:'protein',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
   {key:'darkvirome',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'按样本查阅已有研究报告、注释和证据来源。'},
-  {key:'vcell',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较细胞扰动响应、模型评测成绩与基线结果。'},
+  {key:'vcell',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
   {key:'resist',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
   {key:'sleep',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
   {key:'lit',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
-  {key:'database',zh:'数据库检索',en:'Database Search',name:'数据库检索',summary:'按关键词查找我的文件和公共数据库目录中的记录。'}
+
 ];
 const disabledPlugins=new Set(LS.get('disabled_plugins',[]));
 const pluginEnabled=key=>!disabledPlugins.has(key);
 function pluginAction(key,style){
-  const bench=key==='vcbench';
-  const button=bench?btn('新建评测任务','benchSubmit','',style):btn('添加到对话','chooseTool',key,style);
+  const button=btn('添加到对话','chooseTool',key,style);
   return pluginEnabled(key)?button:button.replace('<button ','<button disabled ');
 }
-S.useTools=(S.useTools||[]).filter(name=>!['证据链检索','eviden','Evidence Search'].includes(name));
+S.useTools=(S.useTools||[]).filter(name=>!['数据库检索','外部数据库检索','虚拟细胞评测','证据链检索','eviden','Evidence Search'].includes(name));
 function resolveSceneTool(value){
   if(typeof value==='object'&&value?.zh)return value;
   return sceneTools.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value);
@@ -169,7 +168,7 @@ function toolShelf(){
     return '<article class="rw-panel rw-tool-card"><span class="rw-tool-tile">'+toolIcon(t.key)+'</span><div>'+
       (tax?'<div class="rw-discipline">'+esc(tax.path.at(-1))+'</div>':'')+
       '<h3><button class="tool-detail-title" data-rw="toolDetail" data-id="'+t.key+'">'+catalogToolName(t)+'</button></h3><p>'+esc(t.summary)+'</p>'+
-      btn('查看详情','toolDetail',t.key,'link')+btn('添加到对话','chooseTool',t.key,'link')+(t.key==='vcell'?btn('扰动预测评测榜单','benchOpen','','link'):'')+'</div></article>';
+      btn('查看详情','toolDetail',t.key,'link')+btn('添加到对话','chooseTool',t.key,'link')+'</div></article>';
   };
   const ordered=[...groups].sort(([a],[b])=>(parseInt(a,10)||Infinity)-(parseInt(b,10)||Infinity));
   return page(title('工具')+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
@@ -203,6 +202,8 @@ window.replyToolLabels=function(message){
 };
 
 const exampleTraceSteps={
+  'example-scanpy-pbmc':['打开数据文件|读取细胞索引与基因索引。','核对坐标|检查已有 UMAP 坐标是否与 700 个细胞逐行对应。','汇总细胞类型|按 bulk_labels 分组计数，计算各组占总数的比例。','绘制分布|按细胞类型着色并关联图例。'],
+  'example-skill-install':['定位技能目录|读取本地目录中的 SKILL.md。','检查技能信息|核对 paper-notes 名称与技能说明。','登记技能|更新本地技能列表与启用状态。'],
   'example-hemoglobin':['解析 UniProt 链接|从链接提取 P69905，定位人血红蛋白 α 亚基条目。','读取功能注释|核对蛋白名称、血红素结合与氧运输注释。','整理功能解读|分别说明单条 α 链和完整血红蛋白的作用。'],
   'example-pasted-protein':['读取粘贴序列|清理空白并确认氨基酸序列边界。','比对参考条目|与人血红蛋白 α 链记录核对，保留序列匹配依据。','整理注释|结合匹配结果解释氧结合功能。'],
   'example-linker':['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],
@@ -210,15 +211,16 @@ const exampleTraceSteps={
   'example-batch-score':['核对批量输入|读取三个 FASTA 文件的名称和大小，合计 518 MB。','提交评分任务|为每个文件建立评分条目并加入同一任务。','返回执行进度|关联任务详情，显示已提交文件的处理状态。'],
   'example-completed-fasta':['读取任务产物|核对三个文件的完成状态和评分记录。','汇总评分|按材料对齐各项评分与总分。','生成结果排名|按总分降序排列，关联原始文件和任务记录。'],
   'example-virtual-cell-drug':['读取对照数据|从数据库引用的 H5AD 读取表达矩阵和细胞亚型。','执行扰动预测|将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。','比较组内表达|在相同尺度上统计 IL7R 平均表达和各表达区间的占比。','写出预测文件|返回 H5AD，关联矩阵预览及细胞分布图。'],
-  'example-external-database':['解析检索对象|提取人、血红蛋白及 α 链三个限定条件。','匹配数据库记录|分别核对蛋白条目和相关基因条目的标识。','整理来源|按记录类型汇总命中结果并保留原始链接。'],
+
   'example-weekly-literature':['确认检索范围|记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。','登记每周计划|采用北京时间每周一 09:00，首期回看七天。','整理首期周报|按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。']
 };
 window.exampleProcess=function(message,thread){
   const names=replyToolNames(message);
+  const example=SESSIONS.find(s=>s.example&&CONV[s.id]===thread);
   if(!message.cot){
     const id=Object.keys(exampleTraceSteps).find(key=>CONV[key]===thread);
     const clarification=id==='example-weekly-literature'&&thread.indexOf(message)===1;
-    if(!clarification&&!names.size)return '';
+    if(!clarification&&!names.size&&!example)return '';
     const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:(exampleTraceSteps[id]||[]);
     message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>{
       const [n,d]=line.split('|');return {k:i===0?'ctx':i===lines.length-1?'out':'exec',n,d};
@@ -230,5 +232,49 @@ window.exampleProcess=function(message,thread){
   const calls=Array.from(names,n=>({k:message.usedSkills?.includes(n)||message.cards?.some(c=>c.t==='scanpyMap'&&n==='Scanpy')?'skill':'tool',n}));
   const first=steps.findIndex(step=>step.k!=='ctx'&&step.k!=='think');
   const at=first<0?steps.length:first;
-  return cardHTML({...trace,steps:[...steps.slice(0,at),...calls,...steps.slice(at)]});
+  let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
+  if(example&&steps.length===0&&exampleTraceSteps[example.id]){
+    records=[...calls,...exampleTraceSteps[example.id].map(line=>{const [n,d]=line.split('|');return {n,d}})];
+  }else if(example&&steps.length===0){
+    records=[{n:'读取输入',d:example.title},...calls,{n:'整理结果',d:message.text?.slice(0,160)}];
+  }
+  if(!example&&!records.some(s=>s.code||s.diff||s.command))return cardHTML({...trace,steps:records});
+  const operations=[];
+  const exampleAction=records.findLastIndex((s,i)=>i<records.length-1&&['calc','exec','tool','skill'].includes(s.k));
+  const displaySteps=records.map((step,i)=>{
+    if(Array.isArray(step))return step;
+    const n=step.n||step[0]||'处理',ms=step.ms??(example?82+((i+3)*137+thread.indexOf(message)*31)%710:null);
+    const status=step.st==='err'?'失败':step.st==='skip'?'跳过':ms==null?'':(ms/1000).toFixed(2)+' s';
+    const io=(step.io||[]).filter(Array.isArray).map(pair=>pair.join('：'));
+    const desc=step.d||step[1]||'';
+    const last=i===records.length-1;
+    let op;
+    if(step.command||step.code||step.diff){
+      op={kind:step.diff?'文件修改':'终端执行',title:step.path||n,code:step.diff||step.code||step.command,output:step.output||io.join('\n'),diff:!!step.diff,exit:step.exitCode};
+    }else if(example&&step.st!=='skip'&&(i===exampleAction||last&&records.length>2)){
+      const file='reports/'+example.id.replace(/^example-/,'')+'.md';
+      const lines=[n,...io,...(desc?[desc]:[])];
+      if(example.id==='example-scanpy-pbmc'&&i<5){
+        const scripts=[
+          ['from pathlib import Path','source = Path("10x_pbmc68k_reduced.h5ad")','print(source.name)'],
+          ['import scanpy as sc','data = sc.read_h5ad(source)','print(data.shape)'],
+          ['xy = data.obsm["X_umap"]','assert len(xy) == data.n_obs','print(xy.shape)'],
+          ['labels = data.obs["bulk_labels"]','counts = labels.value_counts()','print(len(counts), counts.sum())'],
+          ['--- a/plots/umap.py','+++ b/plots/umap.py','@@ -1,2 +1,6 @@',' import scanpy as sc','-sc.pl.umap(data)','+sc.pl.umap(','+    data,','+    color="bulk_labels",','+    legend_loc="right margin",','+)']
+        ];
+        op={kind:last?'文件修改':'终端执行',title:last?'plots/umap.py':n,code:scripts[i].join('\n'),diff:last,exit:last?null:0,output:['10x_pbmc68k_reduced.h5ad','(700, 765)','(700, 2)','10 700','已更新 plots/umap.py · +5 −1'][i]};
+      }else if(last&&i>0){
+        const summary=String(message.text||desc||n).split('\n').filter(Boolean);
+        const patch=['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n');
+        op={kind:'文件修改',title:file,code:patch,output:'已更新 '+file+' · +'+summary.length+' −1',diff:true};
+      }else{
+        const code=['from pathlib import Path','', 'report = Path('+JSON.stringify(file)+')','entries = '+JSON.stringify(lines,null,2),'for entry in entries:', '    print(entry)'];
+        op={kind:'终端执行',title:n,code:code.join('\n'),output:lines.join('\n'),exit:step.st==='err'?1:0};
+      }
+    }
+    if(!op)return step;
+    return {...step,operationIndex:operations.push({...op,status})-1};
+  });
+  return cardHTML({...trace,steps:displaySteps})+(operations.length?
+    '<template class="step-data">'+esc(JSON.stringify(operations))+'</template>':'');
 };

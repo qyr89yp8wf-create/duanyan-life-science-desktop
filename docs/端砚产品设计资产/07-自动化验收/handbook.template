@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>端砚产品设计资产 · Desktop V2</title>
+<style>
+*{box-sizing:border-box}html{background:#fff;color:#18222e;font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif}body{margin:0}
+aside{position:fixed;inset:0 auto 0 0;width:246px;background:#f5f7f9;border-right:1px solid #e4e9ee;overflow:auto;padding:30px 18px}
+header{font-size:19px;font-weight:600;padding:0 12px 23px;display:flex;align-items:center;gap:9px}header img{width:26px;height:26px}
+nav a{display:flex;align-items:center;gap:14px;padding:7px 13px;border-radius:6px;margin-bottom:3px;color:#354251;font-size:14px}
+nav small{font-size:11px;letter-spacing:.08em;color:#526174;font-variant-numeric:tabular-nums}a{color:#284e86;text-decoration:none}a:hover{text-decoration:underline}
+nav a:hover{background:#f0f3f6;text-decoration:none}nav a.active{color:#284e86;background:#e9eff8;font-weight:600}
+aside footer{margin:24px 12px;color:#526174;font-size:12px;border-top:1px solid #d5dce4;padding-top:18px}
+main{margin-left:246px;padding:40px clamp(30px,5vw,88px) 80px}article{max-width:1110px;margin:auto;overflow-wrap:anywhere}
+.crumb{font-size:13px;color:#526174;border-bottom:1px solid #e4e9ee;padding-bottom:16px}.crumb a{float:right}
+h1{margin:28px 0 8px;font-size:32px;line-height:1.35;letter-spacing:-.02em}h2{margin:36px 0 12px;font-size:23px}h3{font-size:18px;margin:28px 0 8px}
+p,li{max-width:85ch}li{margin:5px 0}p{margin:12px 0}code,pre{font:13px/1.6 Consolas,monospace;background:#f0f3f6;border-radius:4px;padding:2px 4px}pre{overflow:auto;padding:16px}
+blockquote{margin:15px 0;background:#f5f7f9;border-left:3px solid #305992;padding:4px 18px}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.65;margin:18px 0 26px}
+th,td{text-align:left;border-bottom:1px solid #e4e9ee;padding:11px 12px;vertical-align:top}th{background:#f5f7f9;font-weight:600}td:first-child{min-width:90px}tr:hover td{background:#f8fafc}
+img{max-width:100%;height:auto}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:22px}.gallery img{border:1px solid #d5dce4;border-radius:9px;display:block;margin-bottom:6px}
+@media(max-width:850px){aside{position:static;width:auto;padding:12px}header{padding:5px}nav{display:flex;overflow:auto}nav a{flex:none}aside footer{display:none}main{margin:0;padding:22px 15px}.crumb a{float:none;display:block}table{display:block;overflow:auto}.gallery{grid-template-columns:1fr}}
+</style>
+<aside><header><img alt="" src="02-Desktop-V2/desktop/logo.ico">端砚 · 生命科学</header><nav><!--NAV--></nav><footer>DESKTOP　2.0.7<br>产品设计资产　·　2026-12-16</footer></aside>
+<main><!--PAGES--></main>
+<script>
+function show(){
+ const key=/^#p([0-9]+)$/.test(location.hash)&&document.getElementById(location.hash.slice(1))?location.hash:'#p0';
+ document.querySelectorAll('main article').forEach(n=>n.hidden=('#'+n.id!==key));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===key));
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);show();
+</script></html>

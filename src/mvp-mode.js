@@ -5,12 +5,12 @@
    由 build.mjs 注入的 window.DY_MVP 打开，完整版里这一段一行都不生效。
 
    改的是这几处：
-     1 导航只留：工作台 / 新建对话 / 定时任务 / 批量任务 ‖ 数据库 / 工具 ‖ API Key / 账户
+     1 导航只留：工作台 / 新建对话 / 定时任务 / 批量任务 ‖ 数据库 / 工具 ‖ 账户
      2 科研对话的输入框左下角多一个「专家」选择，可以不选
      3 输入框下面的卡片跟着专家换（卡片说的是工具的使用场景）
      4 历史对话可以按方向筛
      5 工作台改成看定时任务和批量任务的结论
-     6 新增批量任务和 API Key 两页
+     6 新增批量任务页
 
    规矩和完整版一样：没有的能力照实说，没有的数不编。 */
 
@@ -38,10 +38,10 @@ if(MVP){
   const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
-  NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';NAVNAME.apikey='API Key';
-  NAVNAME.batchdetail='批量任务';NAVNAME.cxg='数据库';NAVNAME.scp='数据库';
-  NAV_PARENT.cxg='data';NAV_PARENT.scp='data';NAV_PARENT.penew='chat';
-  NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;NAV_ROUTE.apikey=1;
+  NAVNAME.schedules='定时任务';NAVNAME.batchjobs='批量任务';
+  NAVNAME.batchdetail='批量任务';
+  NAV_PARENT.penew='chat';
+  NAV_ROUTE.schedules=1;NAV_ROUTE.batchjobs=1;
   NAV_PARENT.batchdetail='batchjobs';
   /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
      MVP 里它是独立入口，解掉这个父子关系。 */
@@ -189,8 +189,8 @@ function mvBind(root){
   q('[data-schedule-detail]',b=>b.onclick=()=>{SC.pick=b.dataset.scheduleDetail;go('scheduledetail')});
   mvHintLine();
   try{mvPaintCalls()}catch(e){}
-  try{cxgBind(root)}catch(e){}
-  try{scpBind(root)}catch(e){}
+
+
   try{mvtBind(root)}catch(e){}
   try{scBind(root)}catch(e){}
   q('[data-mvgo]',b=>b.onclick=()=>go(b.dataset.mvgo));
@@ -218,10 +218,10 @@ function mvBind(root){
     go(k);
   });
   q('[data-mvsched]',b=>b.onclick=()=>{ST.pick=b.dataset.mvsched;go('scheduledetail')});
-  q('[data-mvnewkey]',b=>b.onclick=mvNewKey);
-  q('[data-mvkrename]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkrename,'rename'));
-  q('[data-mvktoggle]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvktoggle,'toggle'));
-  q('[data-mvkdel]',b=>b.onclick=()=>mvKeyAct(b.dataset.mvkdel,'del'));
+
+
+
+
   q('[data-mvdel]',b=>b.onclick=()=>{
     if(typeof ST==='undefined'||!ST.items)return;
     const left=ST.items.filter(t=>t.id!==b.dataset.mvdel);
@@ -680,82 +680,6 @@ V.batchdetail=()=>{
 </div>`;
 };
 
-/* ── API Key ───────────────────────────────────────────
-   这一页要回答三件事：调用方式、可用能力、我的 Key 现在什么情况。
-   key 可以改名、可以停用；不能改的是 key 本身——完整值只在新建时出现一次。 */
-let MV_KEYS=[
- {id:'k1',n:'暗病毒组 · 线上',pre:'dy_live_7f2',at:'11-28',last:'今天 09:12',calls:1284,on:true},
- {id:'k2',n:'本地调试',pre:'dy_test_a41',at:'11-14',last:'11-30 17:40',calls:96,on:true},
-];
-V.apikey=()=>`<div class="page">
-  <div class="pg-hd"><h1>API Key</h1></div>
-
-  <section class="mv-sec">
-    <h2 class="mv-wb-h">调用方式</h2>
-    <div class="card mv-meta" style="display:flex;flex-direction:column;gap:var(--s3)">
-      <code class="mv-code">POST https://duanyan.example/v1/chat</code>
-      <pre class="mv-code mv-pre">${esc([
-        'curl https://duanyan.example/v1/chat \\',
-        '  -H "Authorization: Bearer $DUANYAN_API_KEY" \\',
-        '  -d \'{"expert":"protein","input":"从 R5 选 24 条测 ΔTm"}\''
-      ].join('\n'))}</pre>
-      <p class="t-sm">不传 expert 时按内容分发，与界面上的「通用」是同一套判断。</p>
-    </div>
-  </section>
-
-  <section class="mv-sec">
-    <h2 class="mv-wb-h">可用能力</h2>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>expert</th><th>方向</th><th>这个方向的工具</th></tr></thead>
-      <tbody>${EXPERTS.map(e=>`<tr>
-        <td class="num">${esc(e.k)}</td>
-        <td>${esc(e.n)}</td>
-        <td class="t-sm">${mvAgentsFor(e.k).map(a=>esc(a.n)).join('、')}</td>
-      </tr>`).join('')}</tbody></table></div>
-    <p class="t-sm">工具均未接入，调用将排队。</p>
-  </section>
-
-  <section class="mv-sec">
-    <div class="row" style="align-items:baseline;gap:var(--s2)">
-      <h2 class="mv-wb-h grow">凭证</h2>
-      <button class="btn" type="button" data-mvnewkey>新建凭证</button></div>
-    ${MV_KEYS.length?`<div class="tbl-wrap"><table>
-      <thead><tr><th>名称</th><th>前缀</th><th>创建</th><th>最近调用</th>
-        <th>近 30 天</th><th>状态</th><th><span class="sr">操作</span></th></tr></thead>
-      <tbody>${MV_KEYS.map(k=>`<tr>
-        <td>${esc(k.n)}</td>
-        <td class="num">${esc(k.pre)}…</td>
-        <td class="num">${esc(k.at)}</td>
-        <td class="num">${esc(k.last)}</td>
-        <td class="num">${k.calls}</td>
-        <td>${k.on?'<span class="chip c-ok">已启用</span>':'<span class="chip c-mut">已停用</span>'}</td>
-        <td><button class="lnk" type="button" data-mvkrename="${esc(k.id)}">改名</button>
-          <button class="lnk" type="button" data-mvktoggle="${esc(k.id)}">${k.on?'停用':'启用'}</button>
-          <button class="lnk" type="button" data-mvkdel="${esc(k.id)}">删除</button></td>
-      </tr>`).join('')}</tbody></table></div>
-      <p class="t-sm">完整 Key 仅在新建时显示一次，之后只保留前缀。停用立即生效；删除不可恢复。</p>`
-    :`<div class="mv-empty"><h2>暂无凭证</h2>
-       <p>新建一个，即可在界面之外调用这些能力。</p>
-       <button class="btn btn-pri" type="button" data-mvnewkey>新建凭证</button></div>`}
-  </section>
-</div>`;
-
-function mvKeyAct(id,act){
- const k=MV_KEYS.find(x=>x.id===id);if(!k)return;
- if(act==='rename'){
-  modal('重命名凭证','<label>名称<input class="input" id="credential-name" value="'+esc(k.n)+'"></label>','保存',()=>{
-    const name=document.getElementById('credential-name').value.trim();
-    if(!name){toast('请输入名称');return false;}
-    k.n=name;render();toast('已改名');
-  });
-  return}
- if(act==='toggle'){k.on=!k.on;render();toast(k.on?'已启用':'已停用');return}
- if(act==='del'){
-  confirmRemoval('删除「'+k.n+'」？用它的调用会立即失败，且不可恢复。',()=>{
-    MV_KEYS=MV_KEYS.filter(x=>x.id!==id);render();toast('已删除');
-  });return}
-}
-
 /* 工作台上的任务行：一眼扫完就行，细节在各自那一页。
    所以这里只给名称、状态和那三个数，不重复卡片上的来源和按钮。 */
 function mvWbRow(b){
@@ -936,27 +860,6 @@ agentSend=function(){
  }
  return mvOriginalAgentSend();
 };
-
-/* 新建 key：完整的 key 只在这里出现一次，关掉就只看得到前缀。
-   演示环境没有后端，生成的是一串示例值，弹窗里写明了。 */
-function mvNewKey(){
- const rnd=[...crypto.getRandomValues(new Uint8Array(16))]
-   .map(x=>x.toString(16).padStart(2,'0')).join('');
- const key='dy_live_'+rnd;
- const d=document.createElement('dialog');
- d.className='dlg';
- d.innerHTML='<div class="dlg-b col" style="gap:var(--s4);padding:var(--s5);max-width:30rem">'
-  +'<strong>新建凭证</strong>'
-  +'<code class="mv-code">'+esc(key)+'</code>'
-  +'<p class="t-sm">仅显示一次。关闭后只保留前缀 '+esc(key.slice(0,11))+'…</p>'
-  +'<p class="t-sm">演示环境，该 Key 不可用于真实调用。</p>'
-  +'<div class="row" style="gap:var(--s2);justify-content:flex-end">'
-  +'<button class="btn btn-pri" type="button" data-mvclose>知道了</button></div></div>';
- document.body.appendChild(d);
- d.querySelector('[data-mvclose]').onclick=()=>{d.close();d.remove()};
- d.addEventListener('close',()=>d.remove());
- d.showModal();
-}
 
 function mvGreet(){
  const h=new Date().getHours();

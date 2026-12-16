@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>端砚生命科学 · 桌面图标库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#18222e;background:#fff}
+main{width:min(1376px,94vw);margin:auto;padding:30px 0 60px}
+header,nav,.tools,.row,.tabs,fieldset,.measure{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{gap:14px}header img{width:38px;height:38px}h1{font-size:22px;margin:0;font-weight:600}header span{margin-left:auto;color:#526174;font:13px Consolas,monospace}
+p{color:#526174;margin:10px 0 16px}nav{gap:22px;border-bottom:1px solid #e4e9ef}
+button,input,select{font:inherit;background:white;border:1px solid #d5dce4;border-radius:6px;min-height:34px;padding:5px 12px;color:inherit}
+button,select{cursor:pointer}button:hover,a:hover{background:#f0f3f6}nav button{border:0;border-bottom:2px solid transparent;border-radius:0;color:#526174;padding:10px 1px}
+nav [aria-pressed=true]{color:#284e86;font-weight:600;border-color:currentColor}
+.tools{position:sticky;top:0;background:white;z-index:1;padding:14px 0;border-bottom:1px solid #e4e9ef}input[type=search]{width:220px}
+fieldset{gap:2px;background:#f0f3f6;padding:3px;border:0;border-radius:7px;margin:0}
+fieldset button{padding:3px 10px;background:transparent;border:1px solid transparent;min-height:28px;font:13px Consolas,monospace}
+fieldset [aria-pressed=true]{background:white;border-color:#d5dce4;color:#284e86}
+label{display:flex;align-items:center;gap:4px;color:#526174}label input{accent-color:#284e86}output{margin-left:auto;color:#526174}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:1px;background:#e4e9ef;border:1px solid #e4e9ef;border-radius:8px;overflow:hidden}
+a{color:#284e86;text-decoration:none}a.sample{display:block;padding:10px 5px 12px;text-align:center;color:inherit;background:white}
+.sample:hover,.row:hover{background:#f5f7f9}.sample:hover{color:#284e86}
+small{display:block;color:#5e6c7c;font:12px/20px Consolas,monospace}h2{font-size:16px;margin:24px 0 12px}h2 small{display:inline;margin-left:10px}
+i{width:56px;height:56px;display:grid;place-items:center;margin:auto;font-style:normal}
+.guides i{background:linear-gradient(#d5dce4,#d5dce4) center/100% 1px no-repeat,linear-gradient(#d5dce4,#d5dce4) center/1px 100% no-repeat}
+.guides i svg{outline:1px solid #a7bad3;background:rgb(233 239 248 / .5)}
+.row{display:grid;grid-template-columns:minmax(124px,1fr) 2fr 1fr 1.6fr;border-bottom:1px solid #e4e9ef;padding:7px 0}
+.sizes{grid-template-columns:1.4fr repeat(7,1fr);text-align:center}
+.row>*:first-child{text-align:left}.row i{margin:0;flex:none}.row .measure{gap:0}.sizes i{margin:auto}
+.head{background:#f5f7f9;color:#526174;font-size:13px;padding:10px 0}.head>*:first-child{padding-left:10px}
+#result{overflow:auto}.row{min-width:680px}.row b{font-weight:500}.native{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #e4e9ef}
+.native a{width:115px} .native img{width:32px;height:32px;object-fit:contain}.native .white{background:#354251}
+[hidden]{display:none!important}svg{flex:none}
+</style>
+<main><header><img src="brand/mark-black.svg" alt=""><h1>端砚生命科学 · 桌面图标库</h1><span>DESKTOP 2.0.2　/　ICON TOKENS</span></header>
+<p>24 × 24 画布　·　1.8 单位描边　·　圆头圆角　·　跟随文字颜色　　<a href="icon.tokens.json">JSON</a>　<a href="icon.tokens.css">CSS</a>　<a href="README.md">使用规范</a></p>
+<nav><button>全部图标</button><button>修改前后</button><button>尺寸对照</button><button>窗口与品牌</button></nav>
+<div class="tools"><input type="search" placeholder="搜索图标、英文名或用途" aria-label="搜索图标"><select aria-label="选择分组"><option value="">全部分组</option></select><fieldset aria-label="图标尺寸"></fieldset><label><input type="checkbox">对齐辅助线</label><output></output></div>
+<div id="result"></div></main>
+<script>
+const {items,changes,native,sizes}=/*DATA*/;
+const el=s=>document.querySelector(s),list=s=>Array.from(document.querySelectorAll(s)),result=el('#result');
+let mode=0,px=20;
+const sizesList=Object.values(sizes),groups=[...new Set(items.map(i=>i.group))];
+for(const name of groups)el('select').add(new Option(name,name));
+for(const size of sizesList){const b=document.createElement('button');b.textContent=size;b.onclick=()=>{px=size;draw()};el('fieldset').append(b)}
+list('nav button').forEach((b,i)=>b.onclick=()=>{mode=i;el('select').value='';el('[type=search]').value='';draw()});
+const sample=(i,n=px)=>'<i>'+i.svg.replace(/(width|height)="24"/g,'$1="'+n+'"')+'</i>';
+const link=i=>'<a download href="icons/'+i.id+'.svg" title="下载 '+i.id+'.svg">'+i.name+'<small>'+i.id+'</small></a>';
+function draw(){
+ list('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+ list('fieldset button').forEach(b=>b.setAttribute('aria-pressed',+b.textContent===px));
+ el('.tools').hidden=mode===3;el('fieldset').hidden=mode===2;
+ const q=el('[type=search]').value.trim().toLowerCase(),g=el('select').value;
+ const rows=items.filter(i=>(!g||g===i.group)&&[i.name,i.id,i.group,i.context].join(' ').toLowerCase().includes(q)&&(mode!==1||changes[i.id]));
+ el('output').textContent=rows.length+' 枚';
+ result.classList.toggle('guides',el('[type=checkbox]').checked);
+ if(mode===0)result.innerHTML=groups.map(group=>{
+ const a=rows.filter(i=>i.group===group);if(!a.length)return '';
+ return '<h2>'+group+'<small>'+a.length+'</small></h2><div class="grid">'+a.map(i=>'<a class="sample" href="icons/'+i.id+'.svg" download title="'+i.context+' · 下载 SVG">'+sample(i)+i.name+'<small>'+i.id+'</small></a>').join('')+'</div>'}).join('');
+ if(mode===1)result.innerHTML='<p>同尺寸下比较原稿与定稿。旧稿取自 2.0.1 的界面，右列说明此次取舍。</p><div class="row head"><span>图标</span><span>原有画法</span><span>统一后</span><span>调整原因</span></div>'+rows.map(i=>'<div class="row">'+link(i)+'<div class="measure">'+changes[i.id].old.map(svg=>sample({svg})).join('')+'</div>'+sample(i)+'<span>'+changes[i.id].text+'</span></div>').join('');
+ if(mode===2)result.innerHTML='<div class="row sizes head"><span>名称</span>'+sizesList.map(n=>'<span>'+n+' px</span>').join('')+'</div>'+rows.map(i=>'<div class="row sizes">'+link(i)+sizesList.map(n=>sample(i,n)).join('')+'</div>').join('');
+ if(mode===3)result.innerHTML='<h2>Windows 标题栏</h2><p>下列 SVG 仅用于对照。客户端按屏幕 DPI 通过 GDI 原生绘制，100% 缩放时线宽为 1 像素。</p>'+native.map(([id,name])=>'<div class="native"><img src="native/'+id+'.svg" alt=""><a href="native/'+id+'.svg">'+name+'</a><small>'+id+'</small></div>').join('')+'<h2>品牌与插图</h2><p>品牌轮廓、应用图标和时钟插图按原文件保存，不套用操作图标描边。</p>'+['mark-black.svg','mark-white.svg','logo.ico','hero-clock.svg'].map(f=>'<div class="native"><img alt="" class="'+(f.includes('white')?'white':'')+'" src="brand/'+f+'"><a href="brand/'+f+'">'+f+'</a></div>').join('');
+ if(!rows.length&&mode!==3)result.innerHTML='<p>未找到匹配图标，请清空搜索或切换分组。</p>';
+}
+list('input,select').forEach(e=>e.oninput=draw);draw()
+</script></html>

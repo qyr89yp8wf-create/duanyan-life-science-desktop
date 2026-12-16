@@ -200,18 +200,8 @@ if(typeof startGuide==='function'){
 }
 
 
-const SKIN_DBTABS=[['external','综合检索'],['mine','我的文件'],['pub','公共数据集']];
-actions.dbPick=id=>{extState.saved=false;DBT.tab=String(id);go('data')};
-if(typeof V!=='undefined'&&V.data){
-  V.data=()=>{
-    const tabs='<div class="db-tabs is-flat" role="tablist">'+SKIN_DBTABS.map(([k,n])=>
-      '<button role="tab" aria-selected="'+(k===DBT.tab)+'" class="db-tab'+(k===DBT.tab?' on':'')+
-      '" data-rw="dbPick" data-id="'+k+'">'+esc(n)+'</button>').join('')+'</div>';
-    const body=DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():datasetWorkspace();
-    return page(title('数据库')+tabs+body);
-  };
-}
-
+DBT.tab='mine';
+V.data=()=>page(title('数据库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
 
 /* ── 7 删除对话的弹窗：不要两个标题 ──────────────────────────
    原来标题是「删除对话」，正文第一行又放了一个 <strong> 写对话名，
@@ -264,9 +254,9 @@ if(typeof toolShelf==='function'){
       if(!groups.has(name))groups.set(name,[]);
       groups.get(name).push(tool);
     }
-    groups.get(toolTaxonomy.vcell?.category||'通用工具').push({key:'vcbench'});
+
     const card=t=>{
-      if(t.key==='vcbench')return '<article class="rw-panel rw-tool-card" role="button" tabindex="0" data-rw="benchOpen" aria-label="虚拟细胞评测　查看详情"><span class="rw-tool-tile">'+toolIcon('vcell')+'</span><div><div class="rw-discipline">模型评测</div><h3><span class="tool-bilingual">虚拟细胞评测<small>VCBench</small></span></h3><p>比较扰动预测方法的泛化表现，评测已接入的模型。</p></div><footer class="rw-tool-foot">'+btn('新建评测任务','benchSubmit','','rw-btn-outline')+btn('查看详情','benchOpen','','tool-detail-button')+'</footer></article>';
+
       const tax=toolTaxonomy[t.key];
       return '<article class="rw-panel rw-tool-card" role="button" tabindex="0"'
         +' data-rw="toolDetail" data-id="'+esc(t.key)+'"'
@@ -355,109 +345,53 @@ document.addEventListener('keydown',e=>{
    「下载」是文字链——三个入口里有两个去同一个地方。
    和工具卡同样处理：整张卡可点进详情，标题不再单独做链接，
    只留「下载」一个动作，做成线框按钮。 */
-if(typeof ccList==='function'){
-  ccList=function(){
-    return '<section class="cc-public"><h2>评测集</h2><div class="cc-grid">'+
-      ccCatalog.map(d=>
-        '<article class="cc-card" role="button" tabindex="0" data-rw="ccOpen"'+
-        ' data-id="'+esc(d.key)+'" aria-label="'+esc(d.name)+'　查看详情">'+
-        '<span class="cc-family">CellChain</span>'+
-        '<h3>'+esc(d.name)+'</h3><p>'+esc(d.desc)+'</p>'+
-        '<small>'+d.cases+' 个案例 · '+d.instances+' 个证据条件实例</small>'+
-        '<footer><button type="button" class="rw-btn rw-btn-outline"'+
-        ' data-rw="ccDownload" data-id="'+esc(d.key)+'">下载</button></footer></article>'
-      ).join('')+'</div></section>';
-  };
-}
-/* 整张卡可点的那几类，键盘都要能进去 */
-document.addEventListener('keydown',e=>{
-  const card=e.target.closest&&e.target.closest('.cc-card[data-rw]');
-  if(!card||e.target!==card)return;
-  if(e.key!=='Enter'&&e.key!==' ')return;
-  e.preventDefault();card.click();
-});
-
-
-/* ── 11 综合检索：试搜改成填槽 ───────────────────────────────
-   原来「试搜：人血红蛋白 α 链」点下去直接就搜了——它既是例子又是动作，
-   于是人没机会看清楚这个框到底能输入什么，也没机会在搜之前改一改。
-
-   改成：点候选只把词填进输入框并聚焦，搜不搜由「搜索」键决定。
-   候选也从一个变成三个，因为这个框接受三种不同形状的输入
-   （中文名、UniProt 编号、基因符号），一个例子说明不了这件事。 */
-const SKIN_EXT_TRY=['人血红蛋白 α 链','P69905','HBA1','U49845.1','SRR390728'];
-if(typeof externalSearchPage==='function'){
-  externalSearchPage=function(){
-    const s=extState;
-    if(s.saved)return savedSearchPage();
-    const chips=SKIN_EXT_TRY.map(q=>
-      '<button type="button" class="skin-try" data-rw="extExample" data-id="'+esc(q)+'">'+
-      esc(q)+'</button>').join('');
-    return '<section class="rw-panel ext-search"><h2>综合检索</h2>'+
-      '<form data-ext-form class="rw-filters">'+
-      '<input name="query" type="search" required maxlength="240" aria-label="公共数据库关键词"'+
-      ' placeholder="输入名称、物种、条目编号或官方链接" value="'+esc(s.query)+'">'+
-      '<button class="rw-btn primary">搜索</button>'+savedSearchButton()+'</form>'+
-      '<div class="skin-tries"><span class="skin-tries-l">试试</span>'+chips+'</div>'+
-      hint('数据源：UniProtKB、NCBI Gene、ENA、NCBI SRA。')+
-      '</section>'+
-      databaseResults(s);
-  };
-}
-/* 只填，不搜 */
-actions.extExample=q=>{
-  extState.query=String(q||'');
-  render();
-  const input=document.querySelector('[data-ext-form] [name=query]');
-  if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length);}
-};
-
-
-/* ── 12 外部数据库检索换成联网图标 ──────────────────────────
-   external-search.js 里是 toolPaths.externaldb=toolPaths.database，
-   两个检索工具共用同一个圆柱——图标的职责是「一眼分出这是哪个」，
-   两个长一样等于没有图标。
-
-   外部检索的关键差别不是「数据库」，是「要出网去别人家查」，
-   所以换成地球：一个圆加一条经线一条纬线，15px 下也认得出。 */
-if(typeof toolPaths!=='undefined'){
-  toolPaths.externaldb='<circle cx="12" cy="12" r="8.2"/>'+
-    '<path d="M3.8 12h16.4"/>'+
-    '<path d="M12 3.8c2.1 2.3 3.3 5.2 3.3 8.2s-1.2 5.9-3.3 8.2c-2.1-2.3-3.3-5.2-3.3-8.2s1.2-5.9 3.3-8.2z"/>';
-}
-
 /* ── 13 快捷搜索：删掉每行重复的那句话 ──────────────────────
    MVP 的五个入口，副标题都是「侧栏入口」，五行一模一样；
    分组标题又每条都带「全部能力 · 」前缀。两处都是填位置，删掉。 */
 function searchFileOpen(kind,row){
   DBT.tab='mine';selectFileKind(kind);datasetViews.all.query=row.name;go('data');
-  actions.previewMyFile(kind+':'+row.id);
+  actions.previewMyFile(row.kind+':'+row.id);
 }
 const searchTime=value=>typeof value==='number'?value:Date.parse(value)||0;
-const previousSearchIndex=gsIndex;
+const searchNormalize=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+function searchRank(value,query){
+  const text=searchNormalize(value);
+  if(text===query)return 4;
+  if(text.startsWith(query))return 3;
+  if(text.includes(query))return 2;
+  let pos=0;
+  for(const ch of query){
+    const next=text.indexOf(ch,pos);
+    if(next<0||next-pos>8&&pos)return 0;
+    pos=next+ch.length;
+  }
+  return 1;
+}
 gsIndex=()=>{
-  const rows=previousSearchIndex().map(r=>r.sub==='侧栏入口'?{...r,sub:''}:r);
+  const rows=SESSIONS.filter(s=>!s.arch).map(s=>({kind:'对话',key:'s:'+s.id,label:s.title,sub:s.at,at:searchTime(s.at),session:s.id,open:()=>selectThread(s.id)}));
   for(const [kind] of SKIN_DBKINDS){
     for(const r of datasetRows(kind)){
-      const at=searchTime(r.r?.at||r.doc?.at);
-      rows.push({kind:'文件',key:'file:'+kind+':'+r.id,label:r.name,sub:datasetTabs[kind],hay:r.search,at,open:()=>searchFileOpen(kind,r)});
+      rows.push({kind:'文件',key:'file:'+kind+':'+r.id,label:r.name,sub:datasetTabs[kind],
+        at:searchTime(r.ref.at||r.r?.at||r.doc?.at),open:()=>searchFileOpen(kind,r)});
     }
   }
   return rows;
 };
-GS_ORDER.push('文件');
-const previousSearch=gsSearch;
 gsSearch=q=>{
-  const filter=GS.category||'全部';
-  if(q.trim())return previousSearch(q).filter(r=>filter==='全部'||r.kind===filter);
-  const rows=gsIndex();
-  const shortcuts=['f:chat'].map(key=>({...rows.find(r=>r.key===key),group:'快捷操作'}));
-  const chats=rows.filter(r=>r.kind==='对话').sort((a,b)=>searchTime(b.sub)-searchTime(a.sub)).slice(0,5).map(r=>({...r,group:'最近对话'}));
-  const seen=new Set();
-  const files=rows.filter(r=>r.kind==='文件').sort((a,b)=>b.at-a.at).filter(r=>{
-    if(seen.has(r.label))return false;seen.add(r.label);return true;
-  }).slice(0,5).map(r=>({...r,group:'最近文件'}));
-  return [...shortcuts,...chats,...files].filter(r=>filter==='全部'||r.kind===filter);
+  const filter=GS.category||'全部',query=searchNormalize(q),rows=gsIndex();
+  return ['对话','文件'].filter(k=>filter==='全部'||filter===k).flatMap(kind=>{
+    const hits=[];
+    for(const row of rows){
+      if(row.kind!==kind)continue;
+      let score=query?searchRank(row.label,query):1;
+      if(!score&&row.session){
+        const msg=CONV[row.session]?.find(m=>m.text&&searchRank(m.text,query));
+        if(msg){score=.5;const start=Math.max(0,msg.text.toLowerCase().indexOf(query)-14);row.sub=msg.text.slice(start,start+70);}
+      }
+      if(score)hits.push({...row,score,group:(query?'':'最近')+kind});
+    }
+    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:5);
+  });
 };
 
 /* ── 14 给卡片根写上类型，图表才知道自己属于哪条线 ───────────
@@ -588,6 +522,7 @@ actions.removeMyFile=key=>{
     const removed=runState.removedFiles||={};
     const ids=removed[kind]||=[];
     if(!ids.includes(id))ids.push(id);
+    if(kind==='upload'){runState.uploads=runState.uploads.filter(x=>x.id!==id);window.desktopUploads.remove(id).catch(()=>toast('本地文件清理失败'));}
     for(const view of Object.values(datasetViews))view.ids.delete(id);
     save();render();toast('已删除文件');
   });

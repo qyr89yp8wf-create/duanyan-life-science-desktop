@@ -119,6 +119,9 @@ html[data-mvp-skin] .cot-t{font-size:.6875rem;color:var(--ink-4);letter-spacing:
    所以列数要跟着加，.cot-x 的跨列也要跟着改。 */
 html[data-mvp-skin] .cot-s{grid-template-columns:9px 15px minmax(0,1fr) auto;
   gap:2px var(--s3);align-items:baseline}
+/* Keep untitled icon slots empty when a step has no type icon. */
+html[data-mvp-skin] .cot-s > .cot-n{grid-column:3}
+html[data-mvp-skin] .cot-s .cot-k:empty{display:none}
 html[data-mvp-skin] .cot-s .cot-x{grid-column:3/5}
 /* 4.5rem 放不下「Mann-Whitney U」这种标签，会折成两行 */
 html[data-mvp-skin] .cot-s .cot-io{grid-template-columns:6.5rem minmax(0,1fr)}

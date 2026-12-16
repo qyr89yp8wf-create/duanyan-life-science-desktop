@@ -318,3 +318,25 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .rw-notice-summary,.rw-notice-meta{font-size:12px;line-height:1.65;color:#596675;overflow-wrap:anywhere}
 .rw-notice-summary{display:block;margin-top:4px}.rw-notice-meta{text-align:right}
 @media(max-width:600px){.rw-notice{grid-template-columns:6px minmax(0,1fr);gap:3px 9px}.rw-notice-meta{grid-column:2;text-align:left}.rw-notice-meta br{display:none}.rw-notice-meta br:after{content:" "}}
+
+/* Bundle contents and related scenario links */
+#view .plugin-components{margin:var(--s5) 0;min-width:0}
+#view .plugin-components header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
+#view .plugin-components header h2{font:var(--type-section);margin:0}
+#view .plugin-components .detail-switch{margin:0;flex-wrap:wrap}
+.part-list{border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--surface)}
+.part-list details[hidden]{display:none}
+.part-list details:not([hidden])~details:not([hidden]){border-top:1px solid var(--line-2)}
+#view .part-list summary{display:grid;grid-template-columns:12px minmax(116px,1.4fr) 60px minmax(0,3.4fr) 48px 60px;align-items:center;gap:var(--s3);cursor:pointer;padding:var(--s3) var(--s4);list-style:none;font:var(--type-control);color:var(--ink-3)}
+.part-list summary::before{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.part-list details[open] summary::before{transform:rotate(45deg)}
+#view .part-list summary:hover,#view .part-list details[open]{background:var(--paper)}
+#view .part-list summary:focus-visible{outline-offset:-3px}
+.part-name{color:var(--ink);font-weight:var(--type-semibold)}
+.part-type,.part-location,.part-list summary .num{font:var(--type-caption)}
+.part-desc{color:var(--ink-2);line-height:1.55}
+.part-scenes{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap;padding:0 var(--s4) var(--s3) calc(var(--s4) + 12px + var(--s3));font:var(--type-caption);color:var(--ink-3)}
+@media(max-width:1080px){
+ #view .part-list summary{grid-template-columns:12px minmax(0,1fr) auto auto auto;row-gap:var(--s1)}
+ .part-desc{grid-column:2/-1;grid-row:2}
+}

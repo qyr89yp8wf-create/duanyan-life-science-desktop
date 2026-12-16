@@ -48,7 +48,7 @@ function localInfo(entry,dir){
   summary:field('description')||body.split('\n').find(l=>l.trim()&&!l.startsWith('#'))||entry.id,icon:'lit'};
 }
 const tabs=()=>'<nav class="db-tabs is-flat skill-tabs" aria-label="专家工具">'+
- [['plugins','插件'],['skills','技能']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
+ [['plugins','插件'],['skills','技能'],['connectors','连接器']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
 const action=(cmd,label,s,cls='link')=>'<button type="button" class="rw-btn '+cls+'" data-sk="'+cmd+'" data-key="'+quoted(s?.key||'')+'">'+label+'</button>';
 function availabilitySwitch(key,name,on,plugin=false){
  const label=on?'停用':'启用';
@@ -80,28 +80,30 @@ actions.togglePlugin=(key,button)=>{
  LS.set('disabled_plugins',[...disabledPlugins]);
  clearDisabledPlugin();
  const row=button.closest('.plugin-entry'),label=on?'停用':'启用';
- row.querySelector('[data-rw=chooseTool],[data-rw=benchSubmit]').disabled=!on;
+ row.querySelector('[data-rw=chooseTool]').disabled=!on;
  button.setAttribute('aria-checked',String(on));
  button.setAttribute('aria-label',label+row.querySelector('strong').firstChild.textContent.trim());
  button.dataset.tooltip=label;
 };
 function pluginRow(t){
- const bench=t.key==='vcbench',detail=bench?'benchOpen':'toolDetail';
+ const detail='toolDetail';
  const desc=btn('详情',detail,t.key,'link');
  const use=pluginAction(t.key,'link');
  return '<li class="skill-row plugin-entry" data-kind="plugin" data-rw="'+detail+'" data-id="'+quoted(t.key)+'">'+
-  '<span class="skill-icon">'+toolIcon(bench?'vcell':t.key)+'</span><div class="skill-label"><strong>'+esc(t.zh)+(t.en?' <small>'+esc(t.en)+'</small>':'')+'</strong><p>'+esc(t.summary)+'</p></div>'+
+  '<span class="skill-icon">'+toolIcon(t.key)+'</span><div class="skill-label"><strong>'+esc(t.zh)+(t.en?' <small>'+esc(t.en)+'</small>':'')+'</strong><p>'+esc(t.summary)+'</p></div>'+
   '<div class="skill-actions">'+desc+use+availabilitySwitch(t.key,t.zh,pluginEnabled(t.key),true)+'</div></li>';
 }
 function pluginBody(){
- const bench={key:'vcbench',zh:'虚拟细胞评测',en:'VCBench',summary:'比较扰动预测方法的泛化表现，评测已接入的模型。'};
- const groups=[['科研分析',sceneTools.filter(t=>toolTaxonomy[t.key]).concat(bench)],['检索与数据',sceneTools.filter(t=>!toolTaxonomy[t.key])]];
+
+ const groups=[['科研分析',sceneTools.filter(t=>toolTaxonomy[t.key])],['检索与数据',sceneTools.filter(t=>!toolTaxonomy[t.key])]];
  return groups.map(([label,rows])=>{
   const hits=rows.filter(t=>[label,t.name,t.zh,t.en,t.summary,toolTaxonomy[t.key]?.group,toolTaxonomy[t.key]?.path.join(' ')].join(' ').toLowerCase().includes(pluginQuery.trim().toLowerCase()));
   return hits.length?'<section class="skill-section"><header><h2>'+label+'</h2><span>'+hits.length+'</span></header><ul>'+hits.map(pluginRow).join('')+'</ul></section>':'';
  }).join('')||'<div class="skill-empty" data-tool-empty>暂无匹配的插件</div>';
 }
+/* CONNECTORS */
 V.shelf=()=>{
+ if(tab==='connectors')return connectorPage();
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
  return page('<header class="rw-head skill-head"><h1>专家工具</h1><div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="搜索'+name+'名称或用途" aria-label="搜索'+name+'"></div></div></header>'+tabs()+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
@@ -170,14 +172,14 @@ function renderSkillInstructions(body){
  const source=body.replace(/^\uFEFF/,'').replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/,'').trimEnd();
  return skillMarkdown.render(source);
 }
-function showDialog(title,body,confirm=false){
+function showDialog(title,body,confirm=false,setup=null){
  return new Promise(resolve=>{
   const d=document.createElement('dialog');
   d.className=confirm?'skill-dialog':'skill-dialog skill-detail';d.tabIndex=-1;d.setAttribute('aria-labelledby','skill-heading');
   d.innerHTML='<header><h2 id="skill-heading">'+esc(title)+'</h2><button type="button" aria-label="关闭" data-button="icon" data-close>'+ic('close')+'</button></header><div class="skill-content">'+body+'</div>'+
   (confirm?'<footer><button class="rw-btn" data-close>取消</button><button class="rw-btn" data-button="danger" data-confirm>卸载</button></footer>':'');
   d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.close();if(e.target.closest('[data-confirm]'))d.close('yes')});
-  d.onclose=()=>{d.remove();resolve(d.returnValue==='yes')};document.body.append(d);d.showModal();d.focus();
+  d.onclose=()=>{d.remove();resolve(d.returnValue==='yes')};if(setup)setup(d);document.body.append(d);d.showModal();d.focus();
  });
 }
 async function removeSkill(s){

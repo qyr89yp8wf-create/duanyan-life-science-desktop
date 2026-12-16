@@ -10,3 +10,8 @@ release/
 *.pem
 *.p8
 *.mobileprovision
+
+!docs/端砚产品设计资产/02-Desktop-V2/dist/
+!docs/端砚产品设计资产/02-Desktop-V2/dist/www/**
+*.zip
+sdk/

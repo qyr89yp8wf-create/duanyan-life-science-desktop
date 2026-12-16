@@ -14,7 +14,7 @@ const toolDetailContent={
   },
   vcell:{
     photo:'v2.jpg',alt:'荧光染色的细胞核',
-    overview:'预测细胞群体的扰动响应，使用固定测试划分评测预测模型，或获取用于语言模型评测的多证据问答数据集。',
+    overview:'查看细胞扰动预测结果，比较处理前后的表达分布。',
   },
   sleep:{
     photo:'s3.jpg',alt:'脑机接口实验场景',
@@ -24,10 +24,7 @@ const toolDetailContent={
     graphic:['文献主题','细胞扰动','预测模型','评测方法'],
     overview:'从研究问题出发定位论文，按研究对象、数据来源和方法整理结果，再通过引用查看原文。',
   },
-  database:{
-    graphic:['数据目录','综合检索','对话产出','任务结果'],
-    overview:'按名称、编号或主题查找已有数据。找到目标记录后可核对版本、预览内容，并引用到当前对话。',
-  }
+
 };
 // The scene index, input/output table and conversation selector share these records.
 function detailScene(name,input,output,turns){return {name,input,output,turns};}
@@ -119,18 +116,6 @@ const detailScenarios={
       researcher('把零表达单列，再按 2 和 4 分开。每个区间的数量也给我，我想核对分母。'),
       agentReply('两组按相同的归一化尺度分别统计。表达值大于 2 的占比从 25% 升到 50%，中、高两个区间的占比都增加了。两组样本量不同，下面每一列都用本组总数作分母。',['IL7R 表达区间','实测对照 · 100 个','扰动预测 · 80 份'],[['等于 0','40%（40）','20%（16）'],['大于 0 至 2','35%（35）','30%（24）'],['大于 2 至 4','20%（20）','35%（28）'],['大于 4','5%（5）','15%（12）']])
     ]),
-    detailScene('扰动模型标准评测','模型版本、固定测试划分与基线','分项成绩、同版排名与基线对照',[
-      researcher('我们把模型升到了 v0.4。之前整体表达误差很好看，但遇到新药时总预测得接近对照。请在固定的未见扰动划分上跟均值基线比一次，特别看真正变化的基因。','待评模型 v0.4 · 固定测试划分'),
-      agentReply('这轮使用同一组留出条件、同一套基因和预处理。示例成绩中，模型的整体误差略低，在变化基因上的差距更明显。',['指标','模型 v0.4','均值基线'],[['表达均方误差 ↓','0.19','0.20'],['前 50 个差异基因重叠 ↑','18/50','9/50'],['上述 18 个重叠基因方向一致','14/18','—']]),
-      researcher('那我能把它排到旧榜单第二名之前吗？旧榜单留出的是供体。'),
-      agentReply('两张榜检验的是不同问题。这轮示例在「未见扰动」同版 4 个提交中排第 2。旧榜检验换供体后的表现，需让 v0.4 在那套固定划分上再跑一次，才能和旧榜第二名比较。')
-    ]),
-    detailScene('获取多证据问答评测集','研究问题与评测集版本','配对样题、证据、答案和评分说明',[
-      researcher('我想测语言模型会不会用新增的生物证据修正答案。有没有那种题干不变、只改变给模型看的材料的题？最好能做两两对照。'),
-      agentReply('可以用公共数据集里的「药物敏感性比较」。同一化合物下比较两个细胞模型，保留相同案例编号、题干和选项，改变可见证据。目录还提供「基因依赖性判断」和「细胞因子轴识别」两类问题。'),
-      researcher('给我看同一道题的两个版本。我想知道新增证据具体落在哪，不要把标准答案放进模型输入。'),
-      agentReply('以目录中的演示题 D1 为例，两个版本都问「哪个细胞模型更敏感」。配对时按案例编号取两条记录，把参考答案留在评分端。',['条件','模型可见的材料'],[['仅转录响应','模型 A 的转录变化幅度大于 B。'],['增加匹配参考历史','保留前述材料，并补充开发集参考化合物中 B 的敏感反应更常见。']])
-    ])
   ],
   sleep:[
     detailScene('小鼠视觉决策与试次历史','试次表、动物编号与刺激条件','按动物汇总的选择概率和分析说明',[
@@ -166,28 +151,10 @@ const detailScenarios={
       agentReply('「我们先检验预测群体与实测群体的表达是否接近，再检验同一模型能否区分不同扰动。前者用整体误差描述；后者还需要在留出条件下检查变化基因的方向和扰动匹配结果，并和简单基线比较。」第一句的群体设定可回查预测论文的方法部分，第二句的指标拆分可回查评测论文图 1 及指标说明。')
     ])
   ],
-  database:[
-    detailScene('公共编号与快照核对','外部编号、条目链接或已收藏的引用','来源条目、文件状态与可复用版本',[
-      researcher('我在收藏里放过 P69905 的网页。现在要在项目里重复做序列解读，直接引用这个收藏能固定住当时的序列吗？','P69905 · 收藏的公共链接'),
-      agentReply('这条收藏目前指向公共条目，记录的是链接。要固定输入，可以从来源获取一次 FASTA，把取得的序列保存为项目快照，后续分析引用这份快照的版本。'),
-      researcher('同名的解读报告也在结果里。怎么核对我引用的是序列本身？'),
-      agentReply('先查外部编号，再看文件格式和来源。序列快照可以预览 FASTA 标题及氨基酸；解读报告来自分析任务，里面是功能说明。',['记录','预览时核对','用途'],[['P69905.url','来源网页地址','回查公共条目'],['P69905.fasta','所保存的序列与版本','作为分析输入'],['功能解读报告','正文与来源引用','复核已有结论']])
-    ]),
-    detailScene('公共评测集检索','研究问题或系列名称','匹配的评测集、样题和获取入口',[
-      researcher('我想用刺激后的转录响应，让模型从四个选项里判断细胞因子轴。公共目录里有好几个细胞相关的评测集，帮我找对那一个。'),
-      agentReply('匹配的是「细胞因子轴识别」。目录列出 110 个案例、440 个证据条件实例，每题在 4 条候选轴中选择。参考答案来自实验刺激记录对应的配体–受体轴。'),
-      researcher('为什么 110 个案例有 440 个实例？做样例预览时我该看哪两行？'),
-      agentReply('同一案例会在不同证据条件下出现。先在抽样预览里找相同 case_id 的两行，例如 C1：一行给出匿名转录响应，另一行还提供过程注释。并排核对证据字段，就能看到题干和选项相同、模型拿到的材料有何变化。')
-    ]),
-    detailScene('个人文件与历史产物检索','样本、文件格式、任务或来源对话','输入与结果的版本、来源及引用位置',[
-      researcher('我记得做过一次 T 细胞药物 A1 的预测。现在搜到两个 h5ad，怎么判断哪个是没处理过的输入，哪个是可以交给同事的预测结果？'),
-      agentReply('按来源对话「T 细胞药物扰动预测」核对，任务引用的是对照文件，另一个文件登记在任务结果里。',['文件','在任务中的角色'],[['T_cells_control.h5ad','数据库引用的对照输入 · v1'],['T_cells_drug_A1_predicted.h5ad','药物 A1 扰动后的预测表达矩阵']]),
-      researcher('我要在新对话里重新预测另一个条件。这次应该引用哪个？'),
-      agentReply('引用 T_cells_control.h5ad 的 v1。先在预览里核对 obs 的分组和细胞类型，再看 X 的表达尺度。T_cells_drug_A1_predicted.h5ad 是上一轮结果，适合用于比较两个条件的预测分布。')
-    ])
-  ]
+
 };
 let currentDetailTool=sessionStorage.getItem('tool-detail-key')||'protein';
+if(!sceneTools.some(t=>t.key===currentDetailTool))currentDetailTool='protein';
 let detailSceneIndex=0;
 actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>go('shelf');
@@ -196,14 +163,17 @@ function detailVisual(d){
   const photo=detailImages[d.photo];
   return '<figure class="td-photo"><img src="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+d.photo+'" alt="'+esc(d.alt)+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(photo.page)+'" title="'+esc(photo.author+' · '+photo.license)+'">'+esc(photo.author.replace('&amp;','&'))+' · '+esc(photo.license)+'</a></figcaption></figure>';
 }
-function detailTranscript(scene){
+function detailTranscript(scene,pluginKey=currentDetailTool){
+  const indexInPlugin=detailScenarios[pluginKey]?.indexOf(scene);
+  const components=(pluginParts[pluginKey]||[]).filter(part=>part[5].includes(indexInPlugin));
+  const componentNames=components.map(part=>part[1]).join('、');
   return scene.turns.map((m,index)=>{
     if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
       (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
     return '<div class="turn turn-ai" aria-label="助手回复"><div class="turn-b">'+
       '<details class="cot" open><summary class="cot-t">执行过程 <span class="t-xs mut2">3 步</span></summary><div class="cot-b">'+
       cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
-      cotRow({k:'exec',n:scene.name,d:scene.turns[index-1]?.text})+
+      cotRow({k:'exec',n:scene.name,d:componentNames||scene.turns[index-1]?.text})+
       cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+
       m.text.split('\n').map(line=>'<p class="turn-p">'+esc(line)+'</p>').join('')+
       (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+'</div></div>';
@@ -229,7 +199,8 @@ V.tooldetail=()=>{
     t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
     '<section class="detail-summary td-overview"><div><h2>概述</h2><p>'+esc(d.overview)+'</p></div>'+detailVisual(d)+'</section>'+
-    '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','输入','输出'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(s.input),esc(s.output)])))+'</section>'+
+    pluginComponents(t.key)+
+    '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','适合解决的问题','用户提供','返回结果与文件'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(pluginQuestions[t.key]?.[i]||s.name),esc(s.input),esc(s.output)])))+'</section>'+
     '<section class="td-examples"><header><h2>场景示例对话</h2></header>'+
     '<div class="td-scene-switch detail-switch" role="group" aria-label="选择场景示例">'+scenes.map((s,i)=>'<button type="button" data-rw="detailExample" data-id="'+i+'" aria-controls="td-transcript" aria-pressed="'+(s===scene)+'">'+esc(s.name)+'</button>').join('')+'</div>'+
     '<div class="chat-flow td-chat" id="td-transcript" role="region" aria-label="'+esc(scene.name)+'示例对话" data-tool="'+t.key+'">'+detailTranscript(scene)+'</div></section></article>');

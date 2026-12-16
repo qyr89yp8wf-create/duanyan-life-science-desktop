@@ -1,6 +1,6 @@
 // Runs in the same scope as the MVP so native references use its existing conversation store.
 {
-const native=window.desktopAPI;
+const native=window.desktopAPI||window.chrome?.webview, pending=new Map();
 const folder='M2.5 6a2 2 0 0 1 2-2h5l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z';
 const icons={folder,file:'M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8M8 17h5',save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',back:'M18 12H6m5-5-5 5 5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',open:'M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6'};
 const ic=k=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
@@ -13,12 +13,21 @@ function saved(name){
  note.hidden=false;note.innerHTML=ic('file')+'<span>已保存 '+esc(name)+'</span><button data-desk="locate">在文件夹中显示</button><button aria-label="关闭" data-desk="dismiss">'+ic('close')+'</button>';
  clearTimeout(note.timer);note.timer=setTimeout(()=>note.hidden=true,12000);
 }
-native?.onSaved(saved);
+if(!window.desktopAPI)native?.addEventListener('message',e=>{
+ const {key,value,error,saved:name}=e.data;if(name)return saved(name);
+ const item=pending.get(key);if(!item)return;pending.delete(key);
+ if(error)item.reject(Error(error));else item.resolve(value);
+});
+window.desktopAPI?.onSaved(saved);
 async function call(action,id='',rel='',text=''){
- if(!native)throw Error('请使用端砚桌面客户端。');
- const {value,error}=await native.request(action,id,rel,text);
- if(error)throw Error(error);
- return value;
+ if(window.desktopAPI){
+  const {value,error}=await native.request(action,id,rel,text);
+  if(error)throw Error(error);
+  return value;
+ }
+ if(!native)return Promise.reject(Error('请用 Duanyan.exe 打开桌面版。'));
+ const key=crypto.randomUUID();
+ return new Promise((resolve,reject)=>{pending.set(key,{resolve,reject});native.postMessage({action,key,id,rel,text})});
 }
 if(!LS.get('desktop_init',false)){
  S.sid=runState.active='s'+Date.now();S.ask='';S.route='chat';S.useTools=[];S.outOpen=false;save();LS.set('desktop_init',true);
@@ -118,7 +127,7 @@ async function pickRoot(){
  return root;
 }
 function editProject(group=null,session=null,initial=null){
- if(document.querySelector('#project-editor[open]'))return;
+ if(dialog.dataset.busy||document.querySelector('#project-editor[open],#desktop-login[open]'))return;
  const d=document.createElement('dialog');
  d.id='project-editor';d.setAttribute('aria-labelledby','project-heading');
  let root=initial||group?.root||null;
@@ -231,7 +240,7 @@ function paint(){
  const title=standalone?'本地文件':project?.name||'项目文件';
  const path=standalone?'仅读取所选文件，原件保持不变':listing?.path||project?.root?.path||'打开一个文件夹作为研究项目';
  dialog.innerHTML='<header><div>'+ic('folder')+'<strong>'+esc(title)+'</strong></div>'+button('close','关闭','close','icon')+'</header>'+
- '<div class="desk-error" role="alert"></div><div class="desk-path" title="'+esc(path)+'">'+(!standalone&&dir?button('up','上一级','back','icon'):'')+'<span>'+esc(path)+'</span>'+(!standalone&&project?button('refresh','刷新','refresh','icon')+button('show',native?.mac?'在 Finder 中显示':'在资源管理器中显示','open','icon'):'')+'</div>'+
+ '<div class="desk-error" role="alert"></div><div class="desk-path" title="'+esc(path)+'">'+(!standalone&&dir?button('up','上一级','back','icon'):'')+'<span>'+esc(path)+'</span>'+(!standalone&&project?button('refresh','刷新','refresh','icon')+button('show',native?.mac?'在 Finder 中显示':'在资源管理器中打开','open','icon'):'')+'</div>'+
  '<div class="desk-layout">'+
  '<section><input type="search" aria-label="搜索当前目录" placeholder="搜索当前目录" /><div class="desk-list"></div></section><section class="desk-preview"></section></div>'+
  '<footer><span class="desk-count"></span>'+(standalone?'':button('skip','跳过','','desk-skip'))+button('pick','添加本地文件','file')+button('attach','引用到对话','','primary')+'</footer>';
@@ -251,14 +260,14 @@ function rows(){
  countSelection();
 }
 function countSelection(){
- dialog.querySelector('.desk-count').textContent=selected.size?'已选 '+selected.size+' 个文件 · 仅引用文件名和大小，内容仅供预览':'勾选文件以引用到对话';
+ dialog.querySelector('.desk-count').textContent=selected.size?'已选 '+selected.size+' 个文件 · 引用后自动上传':'勾选文件以引用到对话';
  const submit=dialog.querySelector('[data-desk=attach]');submit.disabled=!selected.size;
  submit.textContent=project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask)?'引用到新项目对话':'引用到对话';
 }
 function showPreview(){
  const el=dialog.querySelector('.desk-preview'),p=preview;
  el.innerHTML='<h3>文件预览</h3>'+(p?'<strong>'+esc(p.name)+'</strong><p>'+size(p.size)+' '+esc(p.date||'')+'</p>'+
- (p.body==null?'<p>此格式仅显示文件信息，可引用文件名。</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
+ (p.body==null?'<p>此格式暂不支持预览。</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
  button('toggle',selected.has(p.key)?'取消选择':'选择此文件'):'<p>点击文件名查看内容。文本最多预览 32 KB。</p>');
 }
 async function openDir(next,rel=''){
@@ -302,24 +311,56 @@ async function inspect(i){
  preview={...r,key,index:i,body,limited};
  dialog.querySelectorAll('.desk-row').forEach(row=>row.classList.toggle('current',row.querySelector('button').dataset.desk==='row:'+i));showPreview();
 }
-function attach(){
+async function attach(){
+ const submit=dialog.querySelector('[data-desk=attach]');
+ if(dialog.dataset.busy)return;
+ submit.disabled=true;submit.textContent='上传中…';
+ const incoming=[...selected],root=project?.root?.id,token=dialog.dataset.busy=crypto.randomUUID();
+ const staged=[];
+ try{
+   for(const [key,r] of incoming){
+     const source=r.file?key:root+'/'+key;
+     if(runState.refs[sid()]?.some(x=>x.source===source))continue;
+     let blob=r.file;
+     if(!blob){
+       const parts=[];
+       for(let offset=0;offset<r.size;){
+         if(dialog.dataset.busy!==token)return;
+         const raw=atob(await call('uploadChunk',root,key,String(offset)));
+         if(!raw.length||offset+raw.length>r.size)throw Error('文件已变化，请重新选择。');
+         parts.push(Uint8Array.from(raw,c=>c.charCodeAt(0)));offset+=raw.length;
+       }
+       blob=new Blob(parts);
+     }
+     if(!dialog.open||dialog.dataset.busy!==token)return;
+     const id=uid('upload');
+     await window.desktopUploads.put(id,blob);
+     staged.push({id,source,name:r.name,size:r.size});
+   }
+   if(!dialog.open||dialog.dataset.busy!==token)return;
+   commitUploads(staged);
+ }finally{
+   if(dialog.dataset.busy===token){delete dialog.dataset.busy;submit.disabled=false;submit.textContent='引用到对话';}
+   for(const f of staged)if(!runState.uploads?.some(x=>x.id===f.id))window.desktopUploads.remove(f.id);
+ }
+}
+function commitUploads(staged){
  if(project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask)){
   keepNow();newChat();
  }
  const ask=document.querySelector('#ask');if(ask&&ask.value!==S.ask)setDraft(ask.value);
  const refs=runState.refs[sid()]||=[];
  let added=0;
- for(const [key,r] of selected){
-  const source=r.file?key:project.root.id+'/'+key;
-  if(refs.some(x=>x.source===source))continue;
-  let name=r.file?r.name:key;
-  if(r.file){let index=1;while(refs.some(x=>x.name===name))name=r.name+' ('+(++index)+')';}
-  refs.push({id:uid('local'),name,local:true,source,version:'本地 · '+size(r.size)});added++;
+ for(const {id,name:original,size:bytes,source} of staged){
+  let name=original,index=1;
+  while(refs.some(x=>x.name===name))name=original.replace(/(\.[^.]+)?$/,ext=>' ('+(++index)+')'+ext);
+  const ref={id,name,local:true,source,version:'已上传 · '+size(bytes),at:Date.now(),session:sid()};
+  (runState.uploads||=[]).unshift(ref);refs.push(ref);added++;
  }
  if(project&&!project.defaultSpace){assignChatGroup(sid(),project);saveChatGroups()}save();keepNow();dialog.close();go('chat');document.querySelector('#ask')?.focus();
  if(!added)toast('文件已在当前对话中');
 }
-dialog.onclose=()=>{project=null;++seq;files=[];preview=null;listing=null;selected.clear();dialog.replaceChildren()};
+dialog.onclose=()=>{delete dialog.dataset.busy;project=null;++seq;files=[];preview=null;listing=null;selected.clear();dialog.replaceChildren()};
 dialog.onchange=e=>{
  if(!e.target.matches('[data-select]'))return;
  const i=+e.target.dataset.select,r=listing.rows[i],key=pathKey(r);
@@ -379,6 +420,10 @@ window.addEventListener('click',e=>{
  const b=e.target.closest('[data-desk]');
  if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();perform(b.dataset.desk||'project',b).catch(problem);
+},true);
+window.addEventListener('paste',e=>{
+ if(!e.target.closest('#ask')||!e.clipboardData?.files.length)return;
+ e.preventDefault();importFiles(e.clipboardData.files);
 },true);
 window.addEventListener('change',e=>{
  if(e.target.id!=='askfile')return;

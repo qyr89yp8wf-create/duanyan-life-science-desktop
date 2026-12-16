@@ -1,0 +1,82 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+const url=require('url').pathToFileURL(process.cwd()+'/dist/www/index.html').href;
+(async()=>{
+const browser=await chromium.launch({channel:'chrome'});
+const p=await browser.newPage({viewport:{width:1366,height:820},acceptDownloads:true});p.setDefaultTimeout(3500);
+const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+await p.addInitScript(()=>{localStorage.setItem('dy_keepTest','1');window.duanyanFrame=true});
+const wait=(ms=200)=>p.waitForTimeout(ms),click=s=>p.locator(s).first().click(),snap=async id=>{await p.mouse.move(0,0);await wait();await p.screenshot({path:'delivery/checks/'+id+'.png'})};
+const path=require('node:path');
+const phase='local',base='delivery/local/';fs.mkdirSync(base,{recursive:true});
+const dir=path.resolve(phase==='before'?'Windows-2.0.2/www':'dist/www');
+await p.route('**/*',async route=>{
+ const u=new URL(route.request().url());
+ if(u.origin!=='https://duanyan.local')return route.abort();
+ const f=path.resolve(dir,'.'+decodeURIComponent(u.pathname));
+ if(!f.startsWith(dir+path.sep)||!fs.existsSync(f))return route.abort();
+ return route.fulfill({path:f});
+});
+const capture=async id=>{await p.mouse.move(1,1);await wait(220);await p.screenshot({path:base+id+'.png',animations:'disabled'})};
+const goTo=async r=>{await p.evaluate(r=>go(r),r);await wait(100)};
+const rows='#view [data-dataset-body] tbody tr';
+const mine=async()=>{await goTo('data');await click('[data-rw=dbPick][data-id=mine]');await p.locator(rows).first().waitFor()};
+const manifest=[];
+try{
+await p.goto('https://duanyan.local/index.html');
+await wait(360);
+const add=p.locator('[data-add-group]'),opacity=()=>add.evaluate(b=>getComputedStyle(b).opacity);
+assert.equal(await opacity(),'0');assert.equal(await add.innerText(),'');
+await p.locator('#chatGroups>.group-bar .lbl').hover();await wait(250);assert.equal(await opacity(),'1');
+await p.screenshot({path:base+'add.png'});
+await add.click();await p.fill('#groupName','数据分析');
+const icons=p.locator('#project-editor [name=groupIcon]');
+assert.equal(await icons.count(),36);
+await wait(300);const sizes=await p.locator('#project-editor [name=groupIcon]+span svg').evaluateAll(nodes=>[...new Set(nodes.map(n=>[n.getAttribute('viewBox'),getComputedStyle(n).strokeWidth,n.getBoundingClientRect().width].join('/')))]);
+console.log('icons',sizes);assert.deepEqual(sizes,['0 0 24 24/1.8px/18']);
+await p.locator('#project-editor [name=groupIcon][value=智能助手]').check();await capture('editor');
+await click('#project-editor [value=ok]');await wait(220);
+const group='#chatGroups section:has-text("数据分析") ';
+await click(group+'[data-group-chat]');await wait();await p.hover(group+'.group-name');await wait(720);
+assert.match(await p.innerText('#conversation-preview'),/0 次对话/);assert.equal(await p.locator('.desk-files').count(),0);
+assert.equal(await opacity(),'0');
+await p.evaluate(()=>{const g=chatGroups.find(g=>g.name==='数据分析');g.root={id:'test-qa',name:'数据分析',path:'C:/Projects/Life Sciences/数据分析'.replaceAll('/',String.fromCharCode(92))};saveChatGroups()});
+await p.mouse.move(20,10);await wait(240);await p.hover(group+'.group-name');await wait(740);
+assert.match(await p.innerText('#conversation-preview'),/Projects/);await p.screenshot({path:base+'project.png'});
+await goTo('researchdesk');assert(!/文件导入|查看导入文件/.test(await p.innerText('#view')));await capture('researchdesk');
+await goTo('data');await click('[data-rw=dbPick][data-id=external]');
+assert.equal(await p.innerText('.saved-search span'),'0');
+await p.fill('[data-ext-form] input','P69905');await p.keyboard.press('Enter');await p.waitForSelector('[data-rw=extKeep]');
+assert.equal(await p.locator('[data-rw=extDownload]').count(),0);
+await click('[data-rw=extKeep]');await wait(3400);await capture('search');
+await click('[data-rw=extSaved]');assert.equal(await p.locator('[data-saved-results] tbody tr').count(),1);
+await capture('saved');await p.fill('[data-saved-query]','xxx');assert.equal(await p.locator('[data-saved-results] tbody tr').count(),0);
+await p.fill('[data-saved-query]','P69905');await click('[data-rw=extSaved]');assert.equal(await p.inputValue('[data-ext-form] input'),'P69905');
+await p.reload();await wait(350);
+await goTo('data');await click('[data-rw=dbPick][data-id=external]');await click('[data-rw=extSaved]');
+assert.equal(await p.locator('[data-saved-results] tbody tr').count(),1);
+await click('[data-rw=extKeep]');assert.equal(await p.locator('[data-saved-results] tbody tr').count(),0);
+await mine();await wait(3400);await capture('files');
+const names=await p.locator('[data-rw=dbKind]').allTextContents();console.log(names);
+assert.equal(names.length,3);assert(!/文件导入|导入文件|个人收藏|P69905.url/.test(await p.innerText('#view')));
+const count=await p.locator(rows).count();assert(count>1);
+await click(rows+' .row-action-more');
+await p.locator('.row-action-menu:popover-open [data-rw=datasetDownload]').waitFor();
+await p.keyboard.press('Escape');await p.mouse.move(1,1);await wait(300);
+for(let i=0;i<count;i++){
+ const b=p.locator(rows).nth(i).locator('[data-rw=previewMyFile]');await b.click();
+ const body=p.locator('#file-preview[open] [data-rendered]');await body.waitFor();
+ const type=await body.getAttribute('data-rendered');assert(!['binary','empty','error'].includes(type));
+ assert.equal(await p.locator('#file-preview button').count(),1);await p.keyboard.press('Escape');await wait(70);
+}
+await p.setViewportSize({width:1024,height:768});
+await click('[data-rw=dbKind][data-id=output]');await capture('outputs');
+await click('[data-rw=dbKind][data-id=upload]');await capture('uploads');
+await goTo('chat');await click('[data-act=askfile]');await click('[data-go=__mat]');await wait();
+assert(!/导入文件|文件导入|个人收藏/.test(await p.innerText('dialog.database-picker')));
+assert.equal(await p.locator('.ref-result').count(),count);
+await capture('picker');await p.keyboard.press('Escape');await wait();
+await p.keyboard.press('Control+k');await wait(300);assert(!/导入文件/.test(await p.innerText('body')));await p.keyboard.press('Escape');
+assert.deepEqual(errors,[]);console.log('PASS projects, icon grid, search bookmarks, '+count+' outputs, picker, shortcuts');
+fs.writeFileSync(base+'checks.json',JSON.stringify({icons:36,sizes,names,count,errors},null,2));
+}finally{await browser.close()}
+})()

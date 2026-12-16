@@ -77,9 +77,9 @@
       desired=Math.max(desired,r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2);
     }
     const share=table.closest('.ext-results') ? .25 : .22;
-    const width=Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
+    const width=table.closest('[data-dataset-body]')?188:Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
     table.style.setProperty('--row-action-width',width+'px');
-    // Keep preview and reference aligned across files with different extra actions.
+    // Keep reference and download aligned across files with different extra actions.
     const myFiles=!!table.closest('[data-dataset-body]');
     const overflow=rows.filter(r=>{
       r.available=r.host.clientWidth;
@@ -92,7 +92,7 @@
       let used=r.reserve,full=false;
       r.items.forEach((item,i)=>{
         used+=r.widths[i]+r.gap;
-        if(used>available||(myFiles&&i>=2))full=true;
+        if(myFiles?i>=2:used>available)full=true;
         if(full)r.menu.append(item);
       });
     }

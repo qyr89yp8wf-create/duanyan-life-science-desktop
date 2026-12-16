@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 hdiutil verify release/*.dmg
-APP="$(find release -maxdepth 2 -name 'Duanyan.app' -print -quit)"
-BIN="$APP/Contents/MacOS/Duanyan"
+APP="$(find release -maxdepth 2 -name 'Duanyan MVP.app' -print -quit)"
+BIN="$APP/Contents/MacOS/Duanyan MVP"
 ARCH="$1"
 if [[ "$ARCH" == x64 ]]; then ARCH=x86_64; fi
 lipo "$BIN" -verify_arch "$ARCH"

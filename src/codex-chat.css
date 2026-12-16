@@ -160,12 +160,25 @@ body[data-route="chat"] #view [data-kind="virtualCell"] > .cell-run {
 }
 body[data-route="chat"] #view .cell-run strong { font: var(--type-control); color: var(--ink); }
 body[data-route="chat"] #view .cell-run button { margin-inline-start: auto; font: var(--type-caption); }
-body[data-route="chat"] #view [data-kind="virtualCell"] > .dock-chart-link {
-  display: flex; align-items: center; width: 100%; margin: 0;
-  border: 0; border-top: 1px solid var(--line-2); border-radius: 0 0 9px 9px;
-  padding: 9px 12px;
+body[data-route="chat"] #view [data-kind="virtualCell"] .dock-chart-link {
+  display:flex; align-items:center; width:100%; min-width:0; margin:0;
+  border:0; border-radius:0; padding:9px 12px;
 }
-body[data-route="chat"] #view [data-kind="virtualCell"] > .dock-chart-link i { margin-inline-start: auto; }
+body[data-route="chat"] #view [data-kind="virtualCell"] .dock-chart-link i { margin-inline-start:auto; }
+body[data-route="chat"] #view [data-kind="virtualCell"] > :is(.dock-chart-link,.cell-matrix-row) {
+  border-top:1px solid var(--line-2);
+}
+body[data-route="chat"] #view [data-kind="virtualCell"] > :is(.dock-chart-link,.cell-matrix-row):last-child {
+  border-radius:0 0 9px 9px; overflow:hidden;
+}
+body[data-route="chat"] #view .cell-matrix-row {
+  display:flex; align-items:center; background:var(--paper);
+}
+body[data-route="chat"] #view .cell-matrix-row:has([aria-expanded=true]) { background:var(--dry-soft); }
+body[data-route="chat"] #view .cell-matrix-row [data-download-file] {
+  padding:0 12px; border-left:1px solid var(--line); border-radius:0; color:var(--dry-ink);
+}
+body[data-route="chat"] #view .cell-matrix-row [data-download-file]:hover { text-decoration:underline; }
 body[data-route="chat"] #view .reply-files {
   display: grid; width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px;
 }

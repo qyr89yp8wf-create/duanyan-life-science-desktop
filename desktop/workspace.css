@@ -6,15 +6,9 @@ html[data-mvp-skin] body #app #side[data-collapsed="0"] .brand{padding:0 var(--s
 /* Shared shell type must not depend on which page owns #view. */
 html body #app #side .brand-home{gap:var(--s2)}
 html body #app #side .brand-wordmark{font-size:var(--type-section-size);line-height:var(--type-control-line)}
-html body #app #side .gs-trigger{font:var(--type-regular) var(--type-body-size)/var(--type-control-line) var(--sans)}
-html body #app #side[data-collapsed="0"] .gs-trigger{gap:var(--s3);margin-inline:var(--s3)!important;padding-inline:calc(var(--s3) - 1px)!important;width:calc(100% - 2 * var(--s3))!important}
-html body #app #side[data-collapsed="0"] .gs-trigger .gs-ph{margin-left:0}
-html body #app #side[data-collapsed="0"] .gs-trigger svg{position:static}
 html body #app #side :is(.gs-trigger,.nav)>svg{width:16px!important;height:16px!important;flex:0 0 16px}
 html body #app #side .nav:focus:not(:focus-visible){outline:none!important}
 html body #app #side .side-toggle{width:36px;height:36px}
-html body #app #side .gs-trigger{border-color:var(--line-2)!important;color:var(--ink-3)!important;background:var(--surface)!important;min-height:36px}
-html body #app #side .gs-trigger kbd{font:var(--type-caption);background:var(--paper);border:0;color:var(--ink-3)}
 html body #app #side :is(#navA,#navC){padding-block:var(--s1)!important;border:0!important;margin:0!important}
 html body #app #side :is(#navA,#navC)>.lbl{display:none!important}
 /* Main navigation and settings share typography, shape and interaction states. */

@@ -6,7 +6,7 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="share" title="分享对话" aria-label="分享对话" aria-haspopup="dialog"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg></button><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出物面板" aria-label="打开产出物面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开产出物面板" aria-label="打开产出物面板"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 5v14"/></svg></button></div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -65,21 +65,6 @@ function acceptMessage(text){
   push({role:'me',sources:[...refs.map(x=>x.name),...(S.askFiles||[])],text:text+(refs.length?'\n引用：'+refs.map(x=>x.name+' · '+x.id).join('、'):'')});
   delete runState.refs[sid()];setDraft('');
 }
-function searchDatabase(text){
-  const query=text.replace(/^(?:(?:请|帮我|在数据库中|数据库检索|检索|搜索|查找|查询)\s*[:：]?\s*)+/,'').trim();
-  if(!query)return '请输入数据集名称、编号或关键词。';
-  const terms=query.toLowerCase().split(/\s+/);
-  const matches=[];
-  function collect(source,name,fields){
-    const hay=[source,name,...fields].join(' ').toLowerCase();
-    if(terms.every(term=>hay.includes(term)))matches.push(source+' · '+name);
-  }
-  for(const {ref,detail} of databaseReferenceRows())collect('我的文件',ref.name,[ref.id,detail]);
-  for(const d of ccCatalog)collect('公共数据集','CellChain · '+d.name,[d.desc,d.source,'虚拟细胞']);
-  if(!matches.length)return '我的文件和本地公共目录快照中没有找到「'+query+'」。可换用数据集名称、编号或关键词。';
-  const preview=matches.slice(0,10);
-  return '我的文件和本地公共目录快照共匹配 '+matches.length+' 条'+(preview.length<matches.length?'，以下为前 '+preview.length+' 条':'')+'。\n\n'+preview.join('\n');
-}
 // 教学快照固定输入和输出；运行、对话和下载共用快照版本。
 const teachingCases={
   hemoglobin:{id:'P69905',name:'蛋白质功能解读',scope:'UniProt P69905 · 人血红蛋白 α 链 · 142 aa',file:'P69905.md',body:'来源注释（UniProt P69905）：人血红蛋白 α 链参与氧运输。\n\n模型解读（本地示例）：α 链是血红蛋白的一个亚基，其功能与血红素及其他亚基有关。'},
@@ -98,11 +83,6 @@ agentSend=function(){
   const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;
   const teaching=/\bP69905\b/i.test(text)?'hemoglobin':/12\s*个?残基/.test(text)&&/连接肽/.test(text)?'linker':/ACGTTCAGGTCA/i.test(text)&&/8\s*bp/i.test(text)?'continuation':'';
   if(teaching&&pluginEnabled(teaching==='continuation'?'resist':'protein')){acceptMessage(text);teachingConfirm(teaching);return;}
-  if(pluginEnabled('database')&&S.useTools?.includes('数据库检索')){
-    acceptMessage(text);
-    push({role:'ai',text:searchDatabase(text),usedTools:['数据库检索']});
-    save();render();return;
-  }
   const refs=runState.refs[sid()]||[];
   const attachments=(S.askFiles||[]).map(n=>({id:'file/'+n,name:n,version:'本次附件',catalog:false}));
   if(/差在哪|差异|比较两次|区别/.test(text)&&(/两次|运行|汇总/.test(text)||refs.some(x=>x.run))){
@@ -207,9 +187,6 @@ function mineData(){
   return datasetWorkspace();
 
 }
-V.data=()=>page(title('数据库')+'<div class="db-tabs" role="tablist">'+[['mine','我的数据集'],['pub','公共数据集'],['external','综合检索']].map(([key,name])=>'<button role="tab" aria-selected="'+(DBT.tab===key)+'" class="db-tab'+(DBT.tab===key?' on':'')+'" data-dbtab="'+key+'">'+name+'</button>').join('')+'</div>'+(DBT.tab==='pub'?ccList():DBT.tab==='external'?externalSearchPage():mineData()));
-cxgAsk=id=>{const x=CXG.rows.find(x=>x.id===id);if(x)addRef({id:'cellxgene/'+id,name:x.t,version:CXG.at||'目录快照',catalog:true});};
-scpAsk=id=>{const x=SCP.rows.find(x=>x.f===id);if(x)addRef({id:'scPerturb/'+id,name:x.f,version:SCP.ver||SCP.at||'目录快照',catalog:true});};
 // 输入框内的工具选择器与目录使用同一份可用性。
 atSkills=()=>sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),s:t.scene||'通用工具',kind:'工具'}));
 const originalAtPick=atPick;
@@ -222,8 +199,8 @@ atPick=function(i){
 };
 toolMenu=el=>menu(el,sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>'<button class="menu-i" data-pick="'+t.key+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join(''),chooseSceneTool);
 V.shelf=toolShelf;
-const featureNames={chat:'新建对话',tasklist:'任务',data:'数据库',shelf:'专家工具',apikey:'API Key'};
-GS_FEATURES.splice(0,GS_FEATURES.length,...GS_FEATURES.filter(f=>['chat','tasklist','data','shelf','apikey'].includes(f.id)));
+const featureNames={chat:'新建对话',tasklist:'任务',data:'数据库',shelf:'专家工具'};
+GS_FEATURES.splice(0,GS_FEATURES.length,...GS_FEATURES.filter(f=>['chat','tasklist','data','shelf'].includes(f.id)));
 gsIndex=()=>{
  const rows=GS_FEATURES.map(f=>({kind:'功能',key:'f:'+f.id,label:featureNames[f.id],sub:'侧栏入口',open:f.id==='chat'?newChat:()=>go(f.id),feature:f,hay:[featureNames[f.id],...f.alias].join(' ').toLowerCase()}));
  const add=(kind,id,name,sub,open)=>rows.push({kind,key:id,label:name,sub,open,hay:(name+' '+sub).toLowerCase()});
@@ -233,41 +210,3 @@ gsIndex=()=>{
  return rows;
 };GS_ORDER.push('运行');
 function openOutput(r){if(r.virtualCell){showRun(r.id);return;}const d=formDialog('产物预览',outputPreview(r)+btn('来源运行','run',r.id),'关闭',()=>{});d.querySelector('[data-cancel]').hidden=true;}
-const originalKeyPage=V.apikey;
-V.apikey=()=>{
- const t=document.createElement('template');t.innerHTML=originalKeyPage();
- const credentials=t.content.querySelector('[data-mvnewkey]').closest('section');
- return settingsLayout('apikey',page(title('平台访问密钥')+credentials.outerHTML+
-   platformApiGuide()));
-
-};
-
-function platformApiGuide(){
-  const code=value=>'<pre><code>'+esc(value)+'</code></pre>';
-  const json=value=>code(JSON.stringify(value,null,2));
-  const section=(name,body,open=false)=>'<details class="api-guide-section"'+(open?' open':'')+'><summary>'+esc(name)+'</summary><div>'+body+'</div></details>';
-  const run={id:'RUN-001',task_id:'TASK-001',task_type:'batch',status:'partial',completed:2,total:3,parent_run_id:null};
-  const endpoint=(method,path,summary)=>'<p><code>'+esc(method+' '+path)+'</code></p><p>'+esc(summary)+'</p>';
-  return '<section class="api-guide"><h2>API 文档</h2>'+hint('本原型展示拟定的接口契约。示例地址、凭证和响应仅用于说明调用方式。')+
-    section('快速开始与认证','<p>将平台服务地址保存为 DUANYAN_BASE_URL，将新建凭证时显示的完整密钥保存为 DUANYAN_API_KEY。请求使用 HTTPS，并在 Authorization 请求头中传入 Bearer 凭证。</p>'+
-      code('curl -H "Authorization: Bearer ${DUANYAN_API_KEY}" "${DUANYAN_BASE_URL}/v1/runs?limit=10"')+
-      '<p>先列出执行记录，复制返回的 id 查询详情，再通过该记录的产出列表获取文件。</p>',true)+
-    section('任务与定时计划',endpoint('GET','/v1/tasks','列出任务。type 可选 batch（批量任务）或 scheduled（定时任务）。')+
-      endpoint('GET','/v1/tasks/{task_id}','获取任务名称和类型。定时任务还返回启用状态、执行周期、时区和下次执行时间。')+
-      json({id:'TASK-002',name:'肿瘤免疫微环境文献周报',type:'scheduled',schedule:{enabled:true,frequency:'weekly',weekday:'MON',time:'09:00',timezone:'Asia/Shanghai',next_at:'2026-12-14T09:00:00+08:00'}}))+
-    section('查询执行记录',endpoint('GET','/v1/runs','按执行时间倒序返回。可按 task_id、task_type 或 status 筛选。任务类型沿用 batch 和 scheduled。')+
-      endpoint('GET','/v1/runs/{run_id}','读取单次执行的状态、完成数和总数。每次重试都有独立 id，parent_run_id 指向发起重试的记录。')+
-      json({items:[run],next_cursor:null})+
-      '<p>列表接口使用 limit 和 cursor 分页。limit 默认为 20，范围为 1–100。下一页沿用原筛选条件并传入返回的 next_cursor，值为 null 时已到末页。</p>'+
-      '<p>状态值：queued 排队中、running 运行中、succeeded 已完成、partial 部分成功、failed 失败、stopped 已停止。</p>')+
-    section('重试失败条目',endpoint('POST','/v1/runs/{run_id}/retries','请求体使用 application/json。传入 entry_ids 仅重试指定失败项，传入空对象则重试该次执行的全部失败项。')+
-      code('POST /v1/runs/RUN-001/retries\nContent-Type: application/json\nAuthorization: Bearer <平台访问密钥>\n\n{"entry_ids":["ENTRY-003"]}')+
-      '<p>返回 201 Created。新记录继承原任务类型，原记录保留。</p>'+json({...run,id:'RUN-002',status:'queued',completed:0,total:1,parent_run_id:'RUN-001'}))+
-    section('执行明细与文件下载',endpoint('GET','/v1/runs/{run_id}/entries','查询文件或条目级别的状态。失败条目返回原因，可使用条目 id 发起重试。')+
-      json({items:[{id:'ENTRY-003',name:'样本_C.fasta',status:'failed',reason:'文件格式校验失败'}],next_cursor:null})+
-      endpoint('GET','/v1/runs/{run_id}/artifacts','列出该次执行已经生成的文件，每项包含 id、filename 和 size_bytes。')+
-      endpoint('GET','/v1/artifacts/{artifact_id}/download','使用相同的 Bearer 凭证下载文件。成功时返回文件内容，文件名见 Content-Disposition 响应头。')+
-      code('curl -f -H "Authorization: Bearer ${DUANYAN_API_KEY}" "${DUANYAN_BASE_URL}/v1/artifacts/ART-001/download" -o report.md'))+
-    section('错误响应',table(['HTTP 状态','含义','处理方式'],[['400','参数无效','检查筛选值、分页参数和条目编号'],['401','凭证无效或已停用','核对完整密钥和启用状态'],['403','无权访问资源','确认任务或文件的访问权限'],['404','资源不存在','核对任务、执行记录或文件编号'],['409','当前状态不支持操作','检查原执行是否包含可重试的失败条目'],['429','请求过于频繁','按 Retry-After 指示的时间重试']].map(tr))+
-      json({error:{code:'no_failed_entries',message:'该次执行没有可重试的失败条目。'}}))+'</section>';
-}

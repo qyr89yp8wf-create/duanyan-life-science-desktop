@@ -25,6 +25,8 @@ customElements.define('hemoglobin-views',class extends HTMLElement {
     <canvas width="700" height="330" tabindex="0" aria-label="人脱氧血红蛋白四聚体主链，拖动或使用方向键旋转"></canvas>
     <div class="legend"><span><b style="background:var(--m-protein,#3B5F9B)"></b>α 链 A / C</span><span><b style="background:var(--zhu,#A33B32)"></b>β 链 B / D</span></div>
     <footer><span>Cα 主链 · 拖动旋转</span><button type="button">复位</button><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener">结构来源 ↗</a></footer></section>`;
+    if(this.dataset.panel==='sequence'){root.querySelector('section:last-child').remove();return;}
+    if(this.dataset.panel==='structure')root.querySelector('section').remove();
     this.resize=bindBackboneViewer(root,hemoglobinBackbone);
   }
   disconnectedCallback(){this.resize?.disconnect();}

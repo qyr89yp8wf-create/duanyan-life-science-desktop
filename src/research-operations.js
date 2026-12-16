@@ -118,7 +118,12 @@ function seedWatch(){
 }
 CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':'';};
 seedWatch();
+const watchStartup=Date.now();
 for(const plan of watchPlans()){
+  if(plan.enabled&&(!plan.next||plan.next<=watchStartup)){
+    plan.next=stNext(plan,watchStartup);
+    if(!plan.next)plan.enabled=false;
+  }
   if(plan.id===watchId)continue;
   ensureWatchThread(plan);
   const messages=CONV[plan.session];
@@ -151,7 +156,7 @@ function watchListContent(){
   const plans=watchPlans().filter(p=>statusMatches(p.enabled?'已启用':'已暂停')&&
     (p.name+' '+p.id+' '+p.scope).toLowerCase().includes(query));
   return planCards(plans,query||ui.statuses.length?'没有符合条件的定时任务。':'暂无定时任务。')+
-    hint('页面打开期间会执行到期计划，重新打开时会补跑一次。');
+    hint('定时任务仅在应用运行时执行。关闭期间错过的任务，重新打开后不会补跑。');
 }
 actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
 actions.watchList=()=>changeTab('定时任务');
@@ -279,7 +284,7 @@ function tickWatch(){
   for(const p of watchPlans()){
     if(p.enabled&&p.until&&watchDate(Date.now())>p.until){p.enabled=false;save();changed=true;continue;}
     if(!p.enabled||p.next>Date.now())continue;
-    p.next=stNext(p);watchExecute(p,'定时触发');changed=true;
+    p.next=stNext(p);if(!p.next)p.enabled=false;watchExecute(p,'定时触发');changed=true;
   }
   if(changed&&!document.querySelector('dialog[open]'))render();
 }
@@ -348,78 +353,7 @@ document.addEventListener('click',e=>{
   if(link){e.preventDefault();openThreadWorkspace(link.dataset.previewFile);}
   else if(button?.dataset.threadUi==='files')openThreadWorkspace();
   else if(button?.dataset.threadUi==='search')threadSearch();
-  else if(button?.dataset.threadUi==='share')window.openThreadShare();
+
 });
 // Keep the selection independent of the live conversation and of unrelated UI.
-function shareMessages(){
-  const turns=document.querySelectorAll('#view .chat-flow .turn');
-  return convOf().map((m,i)=>{
-    const own=m.role==='me';
-    const body=turns[i]?.querySelector('.turn-b > .turn-p');
-    const text=(own?m.text:body?.innerText||m.text||'')?.trim();
-    return {role:own?'你':'端砚',text,own};
-  }).filter(m=>m.text);
-}
-function shareDocument(rows){
-  const html=rows.map(m=>'<article><h2>'+esc(m.role)+'</h2><p>'+esc(m.text)+'</p></article>').join('');
-  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;"><title>分享对话 · 端砚生命科学</title><style>body{max-width:720px;margin:48px auto;padding:0 24px;font:16px/1.8 system-ui,sans-serif;color:#18222e}h1{font-size:22px}article{padding:18px 0;border-top:1px solid #e4e9ee}h2{font-size:14px;color:#526174;margin:0}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}</style></head><body><h1>端砚 · 生命科学</h1>'+html+'</body></html>';
-}
-window.openThreadShare=()=>{
-  if(document.getElementById('share-dialog'))return;
-  const messages=shareMessages(),opener=document.querySelector('[data-thread-ui=share]');
-  if(!messages.length)return toast('暂无可分享的消息正文');
-  const d=document.createElement('dialog');
-  d.id='share-dialog';d.setAttribute('aria-labelledby','share-heading');
-  const icon=path=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
-  d.innerHTML='<header><h2 id="share-heading">分享对话</h2><button type="button" aria-label="关闭">'+icon('M6 6l12 12M6 18 18 6')+'</button></header>'+
-   '<div class="share-select"><label><input type="checkbox" data-all>全选</label><span aria-live="polite"></span></div>'+
-   '<main>'+messages.map((m,i)=>'<article><label><input type="checkbox" checked data-message="'+i+'" aria-label="选择第 '+(i+1)+' 条消息"><span><strong>'+m.role+'</strong><span class="share-text" id="share-line-'+i+'">'+esc(m.text)+'</span></span></label><button type="button" hidden aria-controls="share-line-'+i+'" aria-expanded="false">展开全文</button></article>').join('')+'</main>'+
-   '<footer><output role="status"></output><button type="button" data-export>'+icon('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+'导出网页</button><button type="button" data-copy>'+icon('M9 9h11v12H9zM15 6V3H4v12h2')+'复制内容</button></footer>';
-  const q=s=>d.querySelector(s),items=Array.from(d.querySelectorAll('[data-message]')),all=q('[data-all]'),copy=q('[data-copy]'),download=q('[data-export]'),status=q('output');
-  const chosen=()=>messages.filter((m,i)=>items[i].checked);
-  function sync(){
-    const n=chosen().length;
-    all.checked=n===items.length;all.indeterminate=n>0&&!all.checked;
-    q('.share-select span').textContent='已选 '+n+' / '+items.length+' 条';
-    copy.disabled=download.disabled=!n;
-    status.textContent=n?'仅分享所选消息正文':'请选择要分享的消息';
-  }
-  d.onchange=e=>{if(e.target===all)items.forEach(i=>i.checked=all.checked);sync()};
-  q('header button').onclick=()=>d.close();
-  d.onclose=()=>{d.remove();opener?.focus({preventScroll:true})};
-  copy.onclick=async()=>{
-    try{await navigator.clipboard.writeText(chosen().map(m=>m.role+'\n'+m.text).join('\n\n'));status.textContent='已复制到剪贴板'}
-    catch{status.textContent='复制失败，请检查剪贴板权限'}
-  };
-  download.onclick=()=>{
-    const url=URL.createObjectURL(new Blob([shareDocument(chosen())],{type:'text/html;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='端砚对话-'+new Date().toISOString().slice(0,10)+'.html';
-    d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    status.textContent='可用浏览器离线打开';
-  };
-  sync();document.body.appendChild(d);d.showModal();
-  const previews=[...d.querySelectorAll('.share-text')];
-  function measure(){
-    for(const body of previews){
-      const button=body.closest('article').querySelector('button');
-      button.hidden=!body.classList.contains('expanded')&&body.scrollHeight<=body.clientHeight+1;
-    }
-  }
-  previews.forEach(body=>{
-    const btn=body.closest('article').querySelector('button');
-    btn.onclick=()=>{
-      const open=body.classList.toggle('expanded');
-      btn.textContent=open?'收起':'展开全文';btn.setAttribute('aria-expanded',String(open));
-      if(!open)body.closest('article').scrollIntoView({block:'nearest'});
-    };
-  });
-  measure();
-  const observer=new ResizeObserver(measure);observer.observe(q('main'));
-  d.addEventListener('close',()=>observer.disconnect(),{once:true});
-};
-NAV_ROUTE.sharedchat=1;NAVNAME.sharedchat='分享的对话';
-V.sharedchat=()=>{
-  const key=new URL(location.href).searchParams.get('shared');
-  const rows=JSON.parse(localStorage.getItem('thread-share-'+key)||'[]');
-  return page(title('分享的对话')+(rows.length?rows.map(m=>'<article class="rw-panel"><b>'+esc(m.role)+'</b><p style="white-space:pre-wrap">'+esc(m.text)+'</p></article>').join(''):hint('当前浏览器无法读取这条分享记录。')));
-};
+/* DESKTOP_MODULES */

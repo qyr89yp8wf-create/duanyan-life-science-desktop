@@ -5,7 +5,7 @@
    - 功能按名字和别称匹配；别称写在功能旁边，加功能时一起加。
    - 功能排在最前；其余按类型分组，每组最多 5 条。 */
 const GS_FEATURES=[
- {id:'apikey',grp:'资源',name:'平台访问密钥',where:'系统设置',alias:['API Key','apikey','密钥'],go:()=>go('apikey')},
+
  {id:'workbench',grp:'研究',name:'工作台',where:'研究',alias:['首页','待处理','研究动态','主页'],go:()=>go('workbench')},
  {id:'chat',grp:'研究',name:'科研对话',where:'研究',alias:['对话','提问','助手','新对话','聊天'],go:()=>go('chat')},
  {id:'projects',grp:'研究',name:'课题项目',where:'研究',alias:['课题','项目','我的课题'],go:()=>go('projects')},
@@ -164,10 +164,10 @@ function gsOpen(){
  let d=document.getElementById('gs-dlg');
  if(!d){
   d=document.createElement('dialog');d.id='gs-dlg';d.className='gs-dlg';d.setAttribute('aria-label','搜索');
-  d.innerHTML='<div class="gs-box"><div class="gs-bar">'+gsIcon('搜索')+'<input class="gs-input" type="text" role="combobox" aria-expanded="true" aria-controls="gs-list" aria-autocomplete="list" placeholder="'+(window.DY_MVP?'搜索入口、对话、任务和数据…':'搜索功能、课题、对话、任务、资料…')+'" autocomplete="off" spellcheck="false"><button type="button" class="gs-close" data-gs-close aria-label="关闭搜索" title="关闭（esc）">esc</button></div><div class="gs-list" id="gs-list" role="listbox" aria-label="搜索结果"></div><div class="gs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span></div></div>';
+  d.innerHTML='<div class="gs-box"><div class="gs-bar">'+gsIcon('搜索')+'<input class="gs-input" type="text" role="combobox" aria-expanded="true" aria-controls="gs-list" aria-autocomplete="list" placeholder="'+(window.DY_MVP?'搜索对话或文件名…':'搜索功能、课题、对话、任务、资料…')+'" autocomplete="off" spellcheck="false"><button type="button" class="gs-close" data-gs-close aria-label="关闭搜索" title="关闭（esc）">esc</button></div><div class="gs-list" id="gs-list" role="listbox" aria-label="搜索结果"></div><div class="gs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>↵</kbd> 打开</span><span><kbd>esc</kbd> 关闭</span></div></div>';
   if(window.DY_MVP){
     const foot=d.querySelector('.gs-foot');
-    foot.innerHTML=['全部','对话','功能','文件'].map(k=>'<button type="button" data-gs-category="'+k+'">'+(k==='功能'?'操作':k)+'</button>').join('');
+    foot.innerHTML=['全部','对话','文件'].map(k=>'<button type="button" data-gs-category="'+k+'">'+(k==='功能'?'操作':k)+'</button>').join('');
     foot.onclick=e=>{const b=e.target.closest('[data-gs-category]');if(b){GS.category=b.dataset.gsCategory;GS.i=0;gsPaint();d.querySelector('input').focus();}};
   }
   document.body.appendChild(d);

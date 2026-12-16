@@ -1,0 +1,236 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="产品功能框架" id="overview">
+    <mxGraphModel dx="2505" dy="1743" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="1140" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#203B59;strokeColor=#CFD9E5;fontColor=#FFFFFF;fontSize=24;fontStyle=1;fontFamily=Microsoft YaHei;" value="端砚生命科学工作台 · 产品功能框架" vertex="1">
+          <mxGeometry height="65" width="1252" x="24" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="layer0" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F3F7FA;strokeColor=#CCD8E2;fontColor=#203B59;fontSize=16;fontStyle=0;fontFamily=Microsoft YaHei;" value="" vertex="1">
+          <mxGeometry height="202" width="1252" x="24" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="layer0label" parent="layer0" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#DFEAF3;strokeColor=#CCD8E2;fontColor=#203B59;fontSize=21;fontStyle=1;fontFamily=Microsoft YaHei;" value="交互入口" vertex="1">
+          <mxGeometry height="170" width="178" x="16" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00" parent="layer0" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="Agent" vertex="1">
+          <mxGeometry height="170" width="504" x="212" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00item0" parent="layer00" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="新建对话与场景引导" vertex="1">
+          <mxGeometry height="52" width="154.67" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00item1" parent="layer00" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="筛选场景、选择工具与模型" vertex="1">
+          <mxGeometry height="52" width="154.67" x="174.67" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00item2" parent="layer00" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="上传附件、引用数据版本" vertex="1">
+          <mxGeometry height="52" width="154.67" x="337.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00item3" parent="layer00" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="多轮追问与结果回看" vertex="1">
+          <mxGeometry height="52" width="154.67" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00item4" parent="layer00" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="置顶、分组与未分组对话" vertex="1">
+          <mxGeometry height="52" width="154.67" x="174.67" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="desk" parent="layer0" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="工作台" vertex="1">
+          <mxGeometry height="170" width="504" x="732" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="deskitem0" parent="desk" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="定时计划与下次执行" vertex="1">
+          <mxGeometry height="52" width="154.67" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="deskitem1" parent="desk" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="批次进度与异常待处理" vertex="1">
+          <mxGeometry height="52" width="154.67" x="174.67" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="deskitem2" parent="desk" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="最近执行记录" vertex="1">
+          <mxGeometry height="52" width="154.67" x="337.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer1" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F3F7FA;strokeColor=#CCD8E2;fontColor=#203B59;fontSize=16;fontStyle=0;fontFamily=Microsoft YaHei;" value="" vertex="1">
+          <mxGeometry height="512" width="1252" x="24" y="323" as="geometry" />
+        </mxCell>
+        <mxCell id="layer01" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="任务管理" vertex="1">
+          <mxGeometry height="232" width="330.67" x="212" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="layer01item0" parent="layer01" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="定时任务与触发计划" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer01item1" parent="layer01" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="批量任务与运行记录" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer01item2" parent="layer01" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="逐项查看进度和失败原因" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer01item3" parent="layer01" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="取消任务、重试失败项" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer01item4" parent="layer01" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="完成通知、预览与下载" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="166" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="数据管理" vertex="1">
+          <mxGeometry height="232" width="330.67" x="558.67" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02item0" parent="layer02" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="我的文件与来源筛选" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02item1" parent="layer02" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#704111;fillColor=#FFF0D3;strokeColor=#C98B33;" value="公共数据集与评测集（P2）" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02item2" parent="layer02" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#104F48;fillColor=#D8F5EE;strokeColor=#359889;" value="综合检索（P1）" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02item3" parent="layer02" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="文件预览与版本追溯" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02item4" parent="layer02" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="下载、引用到对话与批量操作" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="166" as="geometry" />
+        </mxCell>
+        <mxCell id="layer1label" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#DFEAF3;strokeColor=#CCD8E2;fontColor=#203B59;fontSize=21;fontStyle=1;fontFamily=Microsoft YaHei;" value="业务能力" vertex="1">
+          <mxGeometry height="480" width="178" x="16" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer10" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="主 Agent" vertex="1">
+          <mxGeometry height="232" width="330.67" x="212" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer10item0" parent="layer10" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="意图识别与上下文管理" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer10item1" parent="layer10" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="选择工具、补全输入" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer10item2" parent="layer10" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="调用执行器并发起任务" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer10item3" parent="layer10" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="跟踪进度、回传结果" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer10item4" parent="layer10" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="执行记录与结果引用" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="166" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="专家工具" vertex="1">
+          <mxGeometry height="232" width="330.67" x="558.67" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11item0" parent="layer11" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="蛋白质理解与设计" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11item1" parent="layer11" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="基因序列分析（CENO）" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11item2" parent="layer11" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="病毒暗物质挖掘" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11item3" parent="layer11" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="虚拟细胞扰动预测" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11item4" parent="layer11" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="脑机理分析" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="166" as="geometry" />
+        </mxCell>
+        <mxCell id="layer12" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="通用工具" vertex="1">
+          <mxGeometry height="232" width="330.67" x="905.33" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer12item0" parent="layer12" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#104F48;fillColor=#D8F5EE;strokeColor=#359889;" value="文献检索（P1）" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer12item1" parent="layer12" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#104F48;fillColor=#D8F5EE;strokeColor=#359889;" value="数据库检索（P1）：已有数据与产物" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer12item2" parent="layer12" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#104F48;fillColor=#D8F5EE;strokeColor=#359889;" value="外部数据库检索（P1）" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer13" parent="layer1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="系统设置" vertex="1">
+          <mxGeometry height="232" width="330.67" x="905.33" y="264" as="geometry" />
+        </mxCell>
+        <mxCell id="layer13item0" parent="layer13" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="个人账号与偏好" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer13item1" parent="layer13" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="外部模型服务接入" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer13item2" parent="layer13" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="模型凭证与可选模型" vertex="1">
+          <mxGeometry height="52" width="149.33" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer13item3" parent="layer13" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="平台访问密钥管理" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#F3F7FA;strokeColor=#CCD8E2;fontColor=#203B59;fontSize=16;fontStyle=0;fontFamily=Microsoft YaHei;" value="" vertex="1">
+          <mxGeometry height="264" width="1252" x="24" y="851" as="geometry" />
+        </mxCell>
+        <mxCell id="layer2label" parent="layer2" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#DFEAF3;strokeColor=#CCD8E2;fontColor=#203B59;fontSize=21;fontStyle=1;fontFamily=Microsoft YaHei;" value="公共服务" vertex="1">
+          <mxGeometry height="232" width="178" x="16" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer20" parent="layer2" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="数据库" vertex="1">
+          <mxGeometry height="232" width="244" x="212" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer20item0" parent="layer20" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="业务记录与个人数据目录" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer20item1" parent="layer20" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="原始文件和结果文件存储" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer20item2" parent="layer20" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="来源、版本与文件索引" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer20item3" parent="layer20" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="对话、任务与产物关联" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer21" parent="layer2" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="后台执行器" vertex="1">
+          <mxGeometry height="232" width="244" x="472" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer21item0" parent="layer21" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="接收主 Agent 调用" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer21item1" parent="layer21" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="执行模型、工作流与数据处理" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer21item2" parent="layer21" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="短调用直接返回结果" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer21item3" parent="layer21" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="长作业登记与状态上报" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer22" parent="layer2" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="任务服务" vertex="1">
+          <mxGeometry height="232" width="244" x="732" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer22item0" parent="layer22" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="定时触发与批量子任务跟踪" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer22item1" parent="layer22" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="长程任务状态持久化" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer22item2" parent="layer22" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="取消、失败重试与恢复" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer22item3" parent="layer22" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="状态查询与完成通知" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer23" parent="layer2" style="rounded=1;arcSize=8;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#CCD8E2;fontColor=#213B53;fontSize=20;fontStyle=0;fontFamily=Microsoft YaHei;align=left;verticalAlign=top;spacingTop=10;spacingLeft=12;fontStyle=1;fontSize=18;" value="API" vertex="1">
+          <mxGeometry height="232" width="244" x="992" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="layer23item0" parent="layer23" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="身份鉴别与个人权限" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer23item1" parent="layer23" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="科研对话与工具调用接口" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="layer23item2" parent="layer23" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="任务查询与操作接口" vertex="1">
+          <mxGeometry height="52" width="106" x="12" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer23item3" parent="layer23" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="数据检索、上传与下载接口" vertex="1">
+          <mxGeometry height="52" width="106" x="126" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer00item5" parent="layer00" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="执行步骤与已调用工具" vertex="1">
+          <mxGeometry height="52" width="154.67" x="337.34" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="deskitem3" parent="desk" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="文件导入进度" vertex="1">
+          <mxGeometry height="52" width="154.67" x="12.0" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="deskitem4" parent="desk" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="任务统计概览" vertex="1">
+          <mxGeometry height="52" width="154.67" x="174.67" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="layer02item5" parent="layer02" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#243F55;fillColor=#F0F5FA;strokeColor=#C6D6E4;" value="多文件导入与状态" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="166" as="geometry" />
+        </mxCell>
+        <mxCell id="layer11item5" parent="layer11" style="rounded=1;arcSize=7;whiteSpace=wrap;align=center;verticalAlign=middle;spacing=3;fontFamily=Microsoft YaHei;fontSize=13;fontColor=#704111;fillColor=#FFF0D3;strokeColor=#C98B33;" value="虚拟细胞评测（P2）" vertex="1">
+          <mxGeometry height="52" width="149.33" x="169.33" y="166" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

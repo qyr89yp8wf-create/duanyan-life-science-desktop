@@ -40,3 +40,20 @@
 #file-preview .bv-sig h2{margin:0}
 #file-preview .fp-body>small{display:block;margin:0 0 10px}
 @media(max-width:720px){#file-preview .bv-pose-row{display:block}#file-preview .bv-pose-row svg{width:100%;max-height:220px}}
+
+html[data-mvp-skin] .my-files-title{font:var(--type-section);margin:0 0 var(--s4)}
+html[data-mvp-skin] #view [data-dataset-body] table{table-layout:fixed!important;min-width:710px!important;width:100%!important}
+html[data-mvp-skin] #view [data-dataset-body] tr>:is(:nth-child(5),:nth-child(6)){display:table-cell!important;width:16%!important}
+html[data-mvp-skin] #view [data-dataset-body] tr>:nth-child(7){width:188px}
+html[data-mvp-skin] #view [data-dataset-body] td:is(:nth-child(5),:nth-child(6)) :is(.ds-1l,a,button){
+ display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;
+ font:400 13px/20px var(--sans);min-height:0;padding:0
+}
+html[data-mvp-skin] #view [data-dataset-body] td .ds-1l :is(a,button){color:var(--dry-ink)}
+html[data-mvp-skin] #view [data-dataset-body] td .ds-1l :is(a,button):hover{text-decoration:underline}
+
+html[data-mvp-skin] #view [data-dataset-body] tr>:nth-child(2){width:auto!important;overflow-wrap:anywhere}
+html[data-mvp-skin] #view [data-dataset-body] tr>:nth-child(3){width:82px!important}
+html[data-mvp-skin] #view [data-dataset-body] tr>:nth-child(4){width:66px!important}
+
+html[data-mvp-skin] #view [data-dataset-body] tr>:first-child{width:42px!important}

@@ -34,10 +34,14 @@ function databaseReferenceRows(){
     rows.push({category:'对话产出',session:doc.sid,doc,detail:SESSIONS.find(s=>s.id===doc.sid)?.title||'来源对话',
       ref:{id,name:doc.name,version:'v1',body:doc.body}});
   }
+  for(const ref of runState.uploads||[]){
+    if(hidden.upload?.includes(ref.id))continue;
+    rows.push({category:'上传文件',session:ref.session,ref,detail:ref.version});
+  }
   return rows;
 }
 ceMaterialsMenu=function(){
-  const rows=databaseReferenceRows(),categories=['全部','对话产出','任务结果'];
+  const rows=databaseReferenceRows().map(r=>r.category==='上传文件'?r:{...r,category:'产出文件'}),categories=['全部','产出文件','上传文件'];
   const existing=new Set((runState.refs[sid()]||[]).map(r=>r.id)),selected=new Map();
   let category='全部';
   const dialog=formDialog('从数据库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>','引用到对话',()=>{

@@ -1,0 +1,15 @@
+{
+  "name": "duanyan-life-sciences",
+  "version": "0.94.0",
+  "private": true,
+  "description": "端砚 · 生命科学 —— 干湿闭环的科研助手，单文件前端",
+  "scripts": {
+    "test": "node test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

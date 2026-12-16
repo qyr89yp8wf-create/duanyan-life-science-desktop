@@ -20,7 +20,7 @@ async function handle({action,id,rel,text}){
   if([action,id,rel,text].some(x=>typeof x!=='string'))throw Error('无效的请求');
   if(action==='workspace'||action==='storage'||action.startsWith('skill'))return manage(win,action,id,text);
   if(action==='checkUpdate')return {status:'unconfigured'};
-  if(id==='workspace'&&['list','read','show','save'].includes(action))id=await db.choose((await manage(win,'workspace')).path);
+  if(id==='workspace'&&['uploadChunk','list','read','show','save'].includes(action))id=await db.choose((await manage(win,'workspace')).path);
   switch(action){
     case 'projects':return db.projects();
     case 'choose':{
@@ -29,6 +29,7 @@ async function handle({action,id,rel,text}){
     }
     case 'forget':return db.forget(id);
     case 'list':return db.list(id,rel);
+    case 'uploadChunk':return db.uploadChunk(id,rel,Number(text));
     case 'read':return db.read(id,rel);
     case 'show':{
       const dir=await db.resolve(id,rel);

@@ -1,0 +1,42 @@
+/* 端砚 Desktop V2 浅色迁移用变量。先加载 ../tokens.css，仅在目标容器启用。 */
+[data-dy-ui="desktop-v2"] {
+  --dy-ref-size-6: 6px;
+  --dy-ref-size-32: 32px;
+  --dy-ref-size-36: 36px;
+  --dy-ref-size-40: 40px;
+  --dy-ref-size-56: 56px;
+  --dy-ref-size-836: 836px;
+  --dy-ref-size-920: 920px;
+  --dy-ref-shadow-low: 0 1px 2px rgb(23 26 31 / .05);
+
+  --dy-sys-height-nav: var(--dy-ref-size-40);
+  --dy-sys-height-list-compact: var(--dy-ref-size-36);
+  --dy-sys-height-pane-header: var(--dy-ref-size-56);
+  --dy-sys-size-icon-action: var(--dy-ref-size-32);
+  --dy-sys-radius-search: var(--dy-ref-size-6);
+  --dy-sys-radius-entry: var(--dy-ref-size-16);
+  --dy-sys-width-start: var(--dy-ref-size-920);
+  --dy-sys-width-reading: var(--dy-ref-size-836);
+  --dy-sys-shadow-low: var(--dy-ref-shadow-low);
+  --dy-sys-action-send: var(--dy-ref-blue-600);
+  --dy-sys-action-disabled: var(--dy-ref-gray-150);
+
+  --dy-cmp-desktop-sidebar-bg: var(--dy-sys-surface-paper);
+  --dy-cmp-desktop-nav-height: var(--dy-sys-height-nav);
+  --dy-cmp-desktop-history-height: var(--dy-sys-height-list-compact);
+  --dy-cmp-home-max-width: var(--dy-sys-width-start);
+  --dy-cmp-home-composer-bg: var(--dy-sys-surface-canvas);
+  --dy-cmp-home-composer-radius: var(--dy-sys-radius-entry);
+  --dy-cmp-home-composer-shadow: var(--dy-sys-shadow-low);
+  --dy-cmp-home-composer-focus-shadow: 0 0 0 var(--dy-sys-width-focus) var(--dy-sys-selection-fill), var(--dy-sys-shadow-low);
+  --dy-cmp-thread-max-width: var(--dy-sys-width-reading);
+  --dy-cmp-thread-header-height: var(--dy-sys-height-pane-header);
+  --dy-cmp-thread-composer-bg: var(--dy-sys-surface-canvas);
+  --dy-cmp-thread-composer-radius: var(--dy-sys-radius-panel);
+  --dy-cmp-send-size: var(--dy-sys-size-icon-action);
+  --dy-cmp-send-bg: linear-gradient(145deg, color-mix(in srgb, var(--dy-sys-action-send), white 18%), var(--dy-sys-action-send) 72%);
+  --dy-cmp-send-hover-bg: linear-gradient(145deg, color-mix(in srgb, var(--dy-sys-action-primary), white 18%), var(--dy-sys-action-primary) 72%);
+  --dy-cmp-send-disabled-bg: var(--dy-sys-action-disabled);
+  --dy-cmp-send-disabled-fg: var(--dy-sys-text-muted);
+  --dy-cmp-skills-search-radius: var(--dy-sys-radius-search);
+}

@@ -1,0 +1,493 @@
+/* ====== 皮肤层：结构与分量的微调；颜色沿用最初的墨砚 token ======
+   依据：impeccable（Operate 模式：壳有颜色、一套字族、紧凑刻度、带偏移的软阴影、浏览器默认面也要上色、不许单侧色条）
+         + ui-ux-pro-max（研究/数据类产品：Minimal Swiss，冷静蓝 + 中性灰，清晰优先）。
+   世界：实验记录本——暖纸地、墨蓝封面（侧栏）、钴蓝做动作与选中、铜色只给「湿」数据。
+   只改 token 与分量，不改结构。!important 是覆盖层：压过散落各处的旧规则。 */
+@font-face{font-family:Geist;src:url('assets/fonts/geist-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:GeistMono;src:url('assets/fonts/geist-mono-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+/* 颜色 token 不再覆盖：用回 src/index.html :root 里最初那套墨砚色（用户定的） */
+:root{--sans:Geist,Inter,'PingFang SC','Noto Sans SC','Hiragino Sans GB',sans-serif;--mono:GeistMono,'IBM Plex Mono',ui-monospace,monospace;--r4:10px;--sh-1:0 1px 2px rgb(23 26 31 / .05),0 1px 1px rgb(23 26 31 / .03);--sh-2:0 2px 6px -2px rgb(23 26 31 / .08),0 12px 32px -16px rgb(23 26 31 / .18)}
+html,body,button,input,select,textarea{font-family:var(--sans)}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* 浏览器自带的面也归这套色：选区、光标、焦点环、滚动条、数字对齐 */
+::selection{background:var(--dry-dim);color:var(--ink)}
+html{caret-color:var(--dry);accent-color:var(--dry);scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+*::-webkit-scrollbar{width:10px;height:10px}*::-webkit-scrollbar-thumb{background:var(--line);border:3px solid transparent;background-clip:padding-box;border-radius:8px}*::-webkit-scrollbar-thumb:hover{background:var(--ink-4);background-clip:padding-box;border:3px solid transparent}
+:focus-visible{outline:2px solid var(--dry)!important;outline-offset:2px!important}
+time,.mono,.num,.t-num,td,.ms-cell,.history-meta-at,.rh-activity-copy small{font-variant-numeric:tabular-nums}
+a{text-underline-offset:.15em}
+.page .pcard,.rh-project,.rh-activities,.rh-discoveries,.lv-exp,.dcard,.tl-card,.al-card,.project-card-wrap{box-shadow:var(--sh-1)}
+/* ====== 微调层：在 B 的 token 之上，改的是层级与分量，不是颜色 ====== */
+/* 1 标题降重：29/700 → 22/600；区块标题 17 → 15；卡片标题 15 → 14 */
+#view h1{font-size:22px!important;font-weight:600!important;letter-spacing:-.01em!important}
+.rh-section-heading h2,.rh-discover-heading h2,.rh-project-toolbar h2{font-size:15px!important;font-weight:600!important}
+.rh-project-toolbar h2>.rh-icon,.rh-section-heading h2>.rh-icon,.rh-discover-heading h2>.rh-icon{width:18px!important;height:18px!important;color:var(--ink-3)!important}
+.rh-project header h3{font-size:14px!important;font-weight:600!important}
+.rh-header p{color:var(--ink-3)!important}
+/* 2 主按钮：黑实心 → 墨蓝实心，32 高；次按钮淡边框；「进入课题」降为文字按钮 */
+.btn-pri,.rh-new,.rh-enter.primary{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--on-pri)!important;font-weight:500!important}
+.btn-pri:hover,.rh-new:hover{background:var(--ink-2)!important;border-color:var(--ink-2)!important}
+.btn,.rh-enter{border-color:var(--line)!important;font-weight:500!important;box-shadow:0 1px 1px rgb(19 24 38/.04)!important}
+.rh-enter{height:32px!important;min-height:32px!important;font-size:13px!important;color:var(--dry-ink)!important;background:transparent!important;border:1px solid transparent!important;justify-content:flex-start!important;padding:0!important}
+.rh-enter:hover{text-decoration:underline!important;background:transparent!important}
+.rh-new{padding:0 14px!important;height:32px!important;font-size:13px!important}
+/* 3 状态：实心红徽章 → 带圆点的描边胶囊；一张卡只让「异常」用红 */
+.rh-badge{background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink-3)!important;font-weight:500!important;padding:2px 8px 2px 7px!important;line-height:16px!important;font-size:11px!important}
+.rh-badge::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink-4);margin-right:5px;vertical-align:1px}
+.rh-badge.alert{color:var(--err)!important;border-color:color-mix(in srgb,var(--err) 35%,var(--line))!important}.rh-badge.alert::before{background:var(--err)}
+.rh-badge.ready{color:var(--dry-ink)!important}.rh-badge.ready::before{background:var(--dry)}
+.rh-badge.confirm{color:var(--ok-ink)!important}.rh-badge.confirm::before{background:var(--ok)}
+.rh-next .rh-badge{display:none!important}   /* 下一步那行不再重复一遍状态，卡头已经有了 */
+/* 4 卡片：去掉卡内三个图标；小节标题改成 12px 次级灰；下一步不再套灰框，改为上边线 */
+.rh-card-section>.rh-icon,.rh-next>.rh-icon{display:none!important}
+.rh-card-section h4{font-size:12px!important;font-weight:500!important;color:var(--ink-3)!important;margin-bottom:3px!important;letter-spacing:.02em}
+.rh-card-section p{font-size:13px!important;line-height:20px!important;min-height:40px!important;color:var(--ink-2)!important}
+.rh-project .rh-next{background:transparent!important;border-radius:0!important;border-top:1px solid var(--line-2)!important;padding:10px 0 0!important;font-size:13px!important}
+.rh-project{padding:18px!important;gap:10px!important;grid-template-rows:auto auto auto auto 32px!important;box-shadow:0 1px 2px rgb(19 24 38/.05)!important}
+.rh-project-symbol{width:30px!important;height:30px!important;background:var(--dry-soft)!important;color:var(--dry-ink)!important}
+.rh-project-symbol .rh-icon{width:16px!important;height:16px!important}
+/* 5 动态与发现面板：更轻 */
+.rh-activities,.rh-discoveries{box-shadow:0 1px 2px rgb(19 24 38/.05)!important}
+.rh-avatar{width:30px!important;height:30px!important;font-size:13px!important;background:var(--surface-2)!important;color:var(--ink-3)!important}
+.rh-activity-copy strong{font-weight:500!important}
+.rh-tabs button{font-size:14px!important;font-weight:500!important}
+/* 6 实验卡：进度条从十段等宽改成一条 3px 细条（done 段连起来），异常只用一个红点标 */
+.page .lv-bar{gap:1px!important}
+.page .lv-bar i{height:3px!important;border-radius:0!important}
+.page .lv-bar i:first-child{border-radius:2px 0 0 2px!important}.page .lv-bar i:last-child{border-radius:0 2px 2px 0!important}
+.page .lv-exp{box-shadow:0 1px 2px rgb(19 24 38/.05)!important}
+.page .lv-exp h3,.page .lv-exp .lv-t{font-size:15px!important;font-weight:600!important}
+/* 7 筛选 pill：选中态黑实心 → 墨蓝淡底 + 墨蓝字 */
+.pill.on,.pill.is-on{background:var(--ink)!important;color:var(--on-pri)!important;border-color:var(--ink)!important}
+.pill.on:hover,.pill.is-on:hover{background:var(--primary-hover)!important;color:var(--on-pri)!important;border-color:var(--primary-hover)!important}
+/* 8 侧栏：分组标签更淡更小 */
+#side .lbl{font-size:11px!important;color:var(--ink-3)!important;letter-spacing:.04em}
+#side .nav{font-size:13px!important}
+/* 侧栏入口之间松一档：行高 34、彼此留 3px，分组之间多 2px */
+#side .nav-group{gap:3px!important;padding-bottom:10px!important}
+#side:not([data-collapsed="1"]) .nav{min-height:34px!important}
+/* 9 课题项目卡：灰底大块「待我处理」改成细边框、不填底；数字标题 15→14；按钮降为文字链接 */
+.projects-page .project-update,.project-update{background:var(--surface)!important;border:1px solid var(--line)!important;padding:12px 14px!important;height:auto!important}
+.project-update-head{margin-bottom:6px!important}.project-update-head>span{color:var(--ink-3)!important;font-weight:500!important}
+.project-update>strong{font-size:14px!important;font-weight:600!important}
+.project-update>p{color:var(--ink-3)!important;line-height:1.7!important}
+.project-update-action{margin-top:8px!important;border:0!important;padding:0!important;color:var(--dry-ink)!important;font-size:12px!important}
+.pcard-t>strong,.pcard h3{font-size:15px!important;font-weight:600!important}
+.pcard-g,.pcard p{color:var(--ink-2)!important;font-size:13px!important}
+
+/* 10 定时任务页自带一套更大的字号（标题 28、卡标题 21、正文 17、按钮 16），并回系统刻度：
+   页面标题 22/600，面板标题 16/600，卡标题 15/600，正文 13–14，按钮 14 */
+.st-intro h2{font-size:22px!important;font-weight:600!important}
+.st-intro p{font-size:14px!important;color:var(--ink-3)!important}
+.st-card strong{font-size:15px!important;font-weight:600!important}
+.st-card p{font-size:13px!important;line-height:1.7!important;color:var(--ink-3)!important}
+.st-card .rh-icon,.st-card svg{width:18px!important;height:18px!important}
+.st-content-head h2{font-size:18px!important;font-weight:600!important}
+.st-detail h3{font-size:15px!important;font-weight:600!important}
+.st-instruction,.st-field,.st-actions .btn,.st-check,.st-note{font-size:14px!important}
+.st-field>.ctl-dd,.st-field>.ctl-sel{font-size:14px!important}
+.page .st-list-head h1,#view .st-list-head h1,.st-list .st-list-head h1{font-size:16px!important;font-weight:600!important}
+.st-list h2{font-size:12px!important;color:var(--ink-3)!important}
+.st-subtitle{font-size:13px!important;color:var(--ink-3)!important}
+/* 工具条控件统一高度 32：搜索框、按钮、筛选胶囊；各页一致 */
+.ms-search{min-height:32px!important;padding:4px 12px!important;border-radius:var(--r2)!important}
+.ms-head-actions>.btn{min-height:32px!important;padding-block:0!important}
+.ms-types .pill,.pill,.seg-i{min-height:32px!important;padding-block:0!important}
+.rh-search{min-height:32px!important;padding:4px 10px!important}
+.rh-new{min-height:32px!important;padding:0 14px!important}
+.btn,.btn-pri{min-height:32px!important}
+.ms-main{padding-top:var(--s6)!important}
+.ms-breadcrumb{margin-bottom:12px!important}
+.ms-toolbar{margin:20px 0!important}
+/* Tricky review R1：点击目标不小于 32，视觉大小不变；课题页标题是 h1 */
+.alnk,.lnk,.me-l,.project-team-avatars,.project-shared-badge{min-height:32px!important;display:inline-flex!important;align-items:center}
+.sw::before,.pjx-f-x::before,.st-icon-button::before{content:'';position:absolute;inset:-6px}
+.sw,.pjx-f-x,.st-icon-button{position:relative}
+.st-icon-button{width:32px!important;height:32px!important}
+.rh-next-action{min-height:28px!important;padding:4px 0!important}
+.ms-row-actions .ms-more{min-height:32px!important;min-width:32px!important}
+h1.pjx-n{font-size:18px!important;font-weight:600!important;margin:0!important;line-height:1.4!important;min-width:0;overflow-wrap:anywhere}
+/* Tricky R4：超长名称两行截断，卡片不再被撑高；资料空间课题列表可滚动、有 fade 提示 */
+.rh-project header h3,.ms-spaces strong,.projects-page .pcard-t>strong{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden!important;overflow-wrap:anywhere}
+.ms-project-nav{max-height:min(40vh,320px)!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;mask-image:linear-gradient(to bottom,#000 calc(100% - 24px),transparent)}
+/* R5/R6：跳到正文链接，只在键盘聚焦时出现 */
+.skip-link{position:fixed;top:8px;left:8px;z-index:3000;padding:8px 12px;background:var(--ink);color:var(--on-pri);border-radius:var(--r2);font-size:13px;transform:translateY(-150%);transition:transform .15s}
+.skip-link:focus-visible{transform:none;outline-offset:2px}
+#view:focus{outline:none}
+/* Tricky R7：面板标题统一 18/600；小字号不低于 10；工具条按钮 32 */
+.ms-sidebar h2,.st-list-head h1,#view .st-list-head h1,.page .st-list-head h1,.chat-history-head strong,.st-intro h2{font-size:18px!important;font-weight:600!important}
+.st-detail-empty h2,.st-empty h2,.st-placeholder h2{font-size:18px!important;font-weight:600!important}
+.ms-head-actions>.btn{height:32px!important;line-height:30px!important}
+.fsq,.pjx-f .fsq,.file-badge{font-size:10px!important}
+.st-main>h2{font-size:18px!important;font-weight:600!important}
+/* Tricky R10：可点的东西悬停要有回应 */
+.rh-link:hover{text-decoration:underline;color:var(--dry-ink)}
+.rh-activity:hover{background:var(--surface-2)!important;border-radius:var(--r2)}
+.pcard:hover,.project-card-wrap:has(> .pcard:hover){border-color:var(--ink-4)!important;box-shadow:var(--sh-2)!important}
+.ms-file:has(> .ms-file-main:hover){background:var(--surface-2)}
+.ms-file-main:hover strong{text-decoration:underline;text-underline-offset:.15em}
+.ms-nav:hover{background:var(--surface-2)!important}
+.rh-enter:hover{text-decoration:underline!important}
+/* 宽屏自适应：内容宽度随视口走（78vw，封顶 100rem），不再固定 1180 留两大片空白；根字号本来就是 clamp(16,…,20) */
+.page,.page.wb.wb-workstation,.al-page,.page.rs,.settings-layout,.st-layout{max-width:min(100%,clamp(73.75rem,78vw,100rem))!important}
+.projects-page .pgrid,.pgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}
+@media(min-width:1800px){.rh-project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.rh-card-section p{-webkit-line-clamp:3}}
+/* 逐页走查：点击目标、容器与标题分量 */
+.ms-row-actions button{min-width:32px;padding-inline:6px}
+.lnk{padding-inline:4px;min-width:32px;text-align:center}
+.rs-link{padding-inline:4px}
+.st-back{min-height:32px!important;padding-inline:4px!important}
+.request-inbox h2{font-size:14px!important;font-weight:600;margin:0 0 8px}
+.request-inbox{margin:8px 0 28px!important}
+.ms-toolbar{align-items:center}.ms-types,.ms-views{min-height:32px}
+.tl-card h2,.rs-project-card h2{font-size:16px!important}
+.shared-detail .shared-asset-head h2{font-size:18px!important}
+/* 侧栏分组标题：之前被锁成 22px 高、26px 行高，文字溢出到下一项的选中底块下面 */
+#side .nav-group .lbl{display:block;height:auto!important;min-height:0;line-height:1.4!important;padding:8px 12px 6px!important}
+.ms-views button{min-height:32px;min-width:32px;padding:6px;align-items:center;justify-content:center}
+.project-team-add{font-size:14px}
+.rs small:not([class]),.ms-main small:not([class]),.tl-card small:not([class]){font-size:11px}
+
+/* 走查：课题卡整张可点、hover 一体；输入框只留外层一圈焦点环；文字版发送按钮不压扁 */
+.project-card-wrap:not(.is-shared-project){cursor:pointer}
+.project-card-wrap:hover{border-color:var(--ink-4)!important;box-shadow:var(--sh-2)!important}
+.pcard,.pcard:hover,.project-card-wrap:has(> .pcard:hover){border-color:transparent!important;box-shadow:none!important}
+.project-card-wrap:hover{border-color:var(--ink-4)!important;box-shadow:var(--sh-2)!important}
+.project-update.is-mini{margin:0 20px 16px!important}
+.project-card-footer{padding:14px 20px!important}
+.ask .ask-t:focus-visible,.ask textarea:focus-visible,.research-composer textarea:focus-visible,.pjx-ask textarea:focus-visible{outline:none!important;box-shadow:none!important}
+.ctl-go:not(:has(svg)){width:auto!important;min-width:4rem!important;padding:0 14px!important;white-space:nowrap}
+
+/* 全站扫描：搜索框只留外层容器一圈焦点环；卡片内边距统一 20 */
+:is(.fbar-q,.rh-search,.ms-search,.ask,.research-composer,.pjx-ask,.search) :is(input,textarea):focus-visible{outline:none!important;box-shadow:none!important}
+.lv-exp,.tl-card,.rh-project{padding:20px!important}
+
+/* 审批/申请两组列表共用同一套列宽，操作列定宽靠右，两组才能上下对齐 */
+.inbox-row{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.7fr) 64px 11.5rem!important}
+.inbox-actions{justify-content:flex-end}
+.asset-pre{font:12px/1.7 var(--mono);white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:60vh;overflow:auto;margin:0}
+body[data-route="set"] .tbl-wrap td:nth-child(4),body[data-route="set"] .tbl-wrap th:nth-child(4){max-width:13rem}
+@media(max-width:900px){.inbox-row{grid-template-columns:minmax(0,1fr) auto!important}}
+/* 对话列表的「新建对话」：整块黑实心压过了页面主按钮，改成描边次按钮 */
+.history-new,.history-new-mini{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line)!important;min-height:36px;font-weight:500}
+.history-new:hover,.history-new-mini:hover{background:var(--surface-2)!important;border-color:var(--ink-4)!important}
+/* 折叠侧栏：分组名只隐藏文字不收掉高度，品牌区保持 60 高，入口的纵向位置与展开时一致 */
+#side[data-collapsed="1"] .nav-group .lbl{visibility:hidden}
+#side[data-collapsed="1"] .brand{flex-direction:row!important;height:60px;padding:0!important;justify-content:center;gap:0}
+/* 折叠按钮放进第一组分组名那一行（文字已隐藏），不另占高度 */
+#side[data-collapsed="1"] .side-toggle{position:absolute;top:63px;left:50%;transform:translateX(-50%);width:28px!important;height:28px!important;min-height:28px!important;max-height:28px;padding:0!important;border:1px solid var(--line);border-radius:50%;background:var(--surface);z-index:3;display:grid;place-items:center}
+#side[data-collapsed="1"] .nav{min-height:32px!important;height:32px;width:40px}
+#side[data-collapsed="1"] .nav-group{padding:0 12px 8px!important;margin:0!important}
+#side[data-collapsed="1"] .nav-group.is-sep{padding-top:12px!important;margin-top:0!important;border-top:1px solid var(--line)!important}
+#side{position:relative}
+/* 课题卡「待处理」：与工作台角标同一种描边圆点胶囊，右侧文字链接，不再是一个带框的表单行 */
+.project-update.is-mini{border:0!important;background:none!important;padding:0!important;margin:0 20px 14px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:28px;height:auto!important}
+.project-update-mini-label{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--err) 35%,var(--line));border-radius:999px;padding:2px 9px 2px 8px;font-size:12px;line-height:18px;color:var(--err);font-weight:500;background:var(--surface)}
+.project-update-mini-label::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--err);flex:none}
+.project-update-count{background:none!important;color:inherit!important;padding:0!important;min-width:0!important;width:auto!important;height:auto!important;border-radius:0!important;font-weight:600;font-family:var(--mono)}
+.project-update.is-mini .project-update-action{border:0!important;background:none!important;color:var(--dry-ink)!important;padding:0 4px!important;min-height:28px!important;margin:0!important;font-size:12px!important;font-weight:500}
+.project-update.is-mini .project-update-action::after{content:' →'}
+.project-update.is-mini .project-update-action:hover{text-decoration:underline}
+/* 定时任务：版式与弹窗对齐全站（标题 22/600、分组标签 12、卡片 20 内边距、控件 36 高、弹窗圆角 12） */
+.st-list-head h1{font-size:22px!important;font-weight:600!important;line-height:1.4}
+.st-list h2{font-size:12px!important;font-weight:500!important;color:var(--ink-4)!important;letter-spacing:.04em;margin:18px 0 6px!important}
+.st-new{font-size:13px!important;font-weight:500!important;margin:12px 0 4px!important;padding:8px 10px!important;border:1px solid var(--line)!important;border-radius:8px;background:var(--surface)!important;justify-content:center}
+.st-new:hover{background:var(--surface-2)!important}
+.st-item strong,.st-list .ms-nav strong{font-size:13px!important}.st-item small,.st-list .ms-nav small{font-size:11px!important}
+.st-note{font-size:11px!important;margin-top:16px!important}
+.st-home{padding-top:40px!important}
+.st-intro{margin-bottom:28px!important}.st-intro>img{width:40px!important;height:40px!important}
+.st-intro h2{font-size:22px!important;margin:10px 0 4px!important}.st-intro p{font-size:13px!important}
+.st-grid{max-width:none!important;gap:16px!important}
+.st-card{padding:18px 20px!important;min-height:0!important;gap:14px!important;border-radius:10px!important}
+.st-card strong{font-size:14px!important;font-weight:600!important}.st-card p{font-size:12px!important;margin-top:4px!important;line-height:1.6!important}
+.st-main>h2{font-size:22px!important;margin:12px 0 4px!important}.st-subtitle{font-size:13px!important;margin-bottom:16px!important}
+.st-detail dl{font-size:13px}.st-detail h3{font-size:15px!important}
+.st-dialog{border-radius:12px!important;box-shadow:var(--sh-2)}
+.st-modal-body{padding:20px 24px!important}.st-modal-head h2{font-size:16px!important;font-weight:600}.st-modal-head p{font-size:12px!important;color:var(--ink-3)}
+.st-form{gap:12px!important}.st-field{font-size:13px!important;gap:6px!important}.st-field>span,.st-field legend,.st-period legend{font-size:12px!important;font-weight:500!important;color:var(--ink-2)}
+.st-form .input{min-height:36px!important;padding:6px 10px!important;font-size:13px!important}.st-form textarea{min-height:76px!important}
+.st-period-options span{padding:6px 14px!important;font-size:13px!important}
+.st-check{font-size:13px!important}.st-preview{font-size:13px}.st-preview p{font-size:12px!important}
+.st-actions .btn{min-height:32px!important;padding:0 14px!important;font-size:13px!important;border-radius:8px!important}
+.st-dialog .st-actions{padding:12px 24px 16px!important;margin:0 -24px -20px!important}
+.st-errors{font-size:12px!important}
+/* 侧栏分组之间不画整条横线：折叠时去掉，展开时只留浅色短线 */
+#side .nav-group.is-sep{border-top-color:var(--line-2)!important;margin-inline:12px!important}
+#side[data-collapsed="1"] .nav-group.is-sep{border-top-color:transparent!important}
+.st-dialog .input,.st-dialog input.input,.st-dialog select.input,.st-dialog textarea.input{font-size:13px!important;min-height:36px!important;padding:6px 10px!important;line-height:1.5}
+.st-dialog textarea.input{min-height:76px!important}
+.st-period-options span{line-height:1.4}
+#side[data-collapsed="1"] .nav-group.is-sep{margin-inline:0!important;padding:12px 12px 8px!important}
+/* ===== 二级列表面板统一规格（科研对话 / 定时任务 / 资料空间 / 设置菜单），以科研对话为准 =====
+   面板 264 宽、白底、内边距 24/16/12；标题 18/600；新建按钮 32 高描边；分组标签 11/600；
+   条目 13/400、圆角 8、次行 11；页脚说明 11、上边线 */
+.st-layout{grid-template-columns:264px minmax(0,1fr)!important}
+.ms-shell{grid-template-columns:264px minmax(0,1fr)!important}
+.st-list,.ms-sidebar{background:var(--surface)!important;padding:24px 16px 12px!important;display:flex!important;flex-direction:column}
+.st-list-head{margin:0 0 16px!important;padding:0 8px;min-height:29px;align-items:center}
+.st-list-head h1,.ms-sidebar>h2{font-size:18px!important;font-weight:600!important;line-height:29px!important;margin:0!important}
+.ms-sidebar>h2{margin:0 0 16px!important;padding:0 8px}
+/* 资料空间回课题项目：放在它自己那条侧栏的顶上，跟列表项同一条左对齐线 */
+.ms-back{display:flex;align-items:center;gap:4px;margin:0 0 10px;padding:4px 8px 4px 4px;border:0;background:none;color:var(--ink-3);font:inherit;font-size:12px;cursor:pointer;border-radius:6px;align-self:flex-start}
+.ms-back:hover{color:var(--ink);background:var(--surface-2)}
+.ms-back:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+.st-new{font-size:13px!important;font-weight:500!important;height:32px;min-height:32px!important;padding:0 12px!important;margin:0 0 4px!important;gap:6px!important}
+.st-new svg{width:14px;height:14px}
+.st-list h2,.ms-sidebar h3,.history-group{font-size:11px!important;font-weight:600!important;color:var(--ink-3)!important;letter-spacing:0!important;margin:16px 0 6px!important;padding:0 8px!important}
+.st-list .ms-nav:not(.st-new),.ms-sidebar .ms-nav{font-size:13px!important;font-weight:400!important;padding:8px!important;border-radius:8px!important;min-height:36px!important;gap:10px!important}
+.st-list .ms-nav:not(.st-new) strong,.ms-sidebar .ms-nav span{font-size:13px!important;font-weight:400!important}
+.ms-sidebar .ms-nav.selected span,.ms-sidebar .ms-nav.selected{font-weight:500!important}
+.st-list .ms-nav small,.ms-sidebar .ms-nav small{font-size:11px!important;font-weight:400!important;color:var(--ink-3)}
+.st-list .ms-nav svg,.ms-sidebar .ms-nav svg{width:16px;height:16px;flex:none}
+.st-note{font-size:11px!important;color:var(--ink-3);margin-top:auto!important;padding:12px 8px 0!important;border-top:1px solid var(--line)}
+.ms-trash{margin-top:auto!important;padding:12px 0 0!important;border-top:1px solid var(--line)}
+.settings-menu button,.settings-menu a{font-size:13px!important;font-weight:400!important;border-radius:8px!important;min-height:36px}
+.settings-menu [aria-current],.settings-menu .on,.settings-menu .is-on,.settings-menu .selected{font-weight:500!important}
+/* 课题卡「待处理」：角标在标签行右侧（与工作台角标同款），点角标即处理；原迷你块不再占位 */
+.project-card-wrap > .project-update.is-mini{display:none!important}
+.pcard-labels{display:flex!important;align-items:center;gap:6px;width:100%}
+.pcard-labels [data-pending-pill]{margin-left:auto;gap:0;cursor:pointer}
+.pcard-labels [data-pending-pill]::before{margin-right:6px}
+.pcard-labels [data-pending-pill] .project-update-count{font-family:inherit!important;margin-right:3px}
+.pcard-labels [data-pending-pill]:hover{background:var(--err-soft,var(--surface-2))}
+.pcard-labels [data-pending-pill]:focus-visible{outline:2px solid var(--dry);outline-offset:2px}
+@media(max-width:600px){.pcard-labels [data-pending-pill]{min-height:44px;padding:0 14px 0 12px}}
+.st-list-head h1{margin-right:auto!important}
+/* 课题详情「实验」页签卡片：两行紧凑行——标题 + 状态；编号 · 指标 · 数据，时间靠右。不再是四格标签网格 */
+.pjx-card{padding:10px 12px!important;gap:4px!important;border-color:var(--line-2)!important;border-radius:10px!important;box-shadow:none!important}
+.pjx-card:hover{border-color:var(--ink-4)!important;background:var(--surface-2)}
+.pjx-card-n{font-weight:500!important}
+.pjx-card-row2{display:flex;align-items:baseline;gap:8px;padding-left:32px;min-width:0;font-size:11px;line-height:18px;color:var(--ink-3)}
+.pjx-card-m{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjx-card-m b{font-weight:600;color:var(--ink-2)}
+.pjx-card-at{flex:none;color:var(--ink-4)}
+.pjx-exps .pjx-card+.pjx-card{margin-top:6px}
+/* 折叠侧栏底部：消息数叠在头像右上角，账户行保持一行高，「设置」位置与展开时一致 */
+#side[data-collapsed="1"] .side-foot{padding:var(--s4) var(--s2) var(--s4)!important}
+#side[data-collapsed="1"] .acct-row{position:relative;flex-direction:row!important;justify-content:center;height:28px;gap:0}
+#side[data-collapsed="1"] .acct-row .bell{position:absolute;top:-8px;right:4px;width:22px;height:22px;min-height:0;padding:0;border:0;background:none}
+#side[data-collapsed="1"] .acct-row .bell svg{display:none}
+#side[data-collapsed="1"] .acct-row .bell .nav-n{position:static}
+.pjx-card{overflow:hidden;align-items:stretch!important}
+.pjx-card-h,.pjx-card-row2{width:100%;box-sizing:border-box}
+.pjx-card-h .pjx-card-n{flex:1 1 auto!important}
+.pjx-card-h .chip{flex:none;margin-left:auto}
+/* 对话首页：列表栏已有「科研对话」标题，正文左上角不再重复；列表栏收起时才显示正文这个 */
+body[data-route="chat"]:has(.chat-history:not(.is-collapsed):not([hidden])) .research-home .research-top>strong{display:none}
+body[data-route="chat"]:has(.chat-history:not(.is-collapsed):not([hidden])) .research-home .research-top{min-height:0;height:0;margin:0;padding:0;overflow:hidden}
+.st-list .st-search{height:32px!important;min-height:32px!important;font-size:13px!important;padding:0 10px!important;border-radius:8px;margin:0 0 8px!important;width:100%}
+/* 对话列表收起：不留竖条。「展开列表」「新建对话」两个图标按钮浮在正文左上角，与标题同一行 */
+body[data-route="chat"] #main{position:relative}
+@media(min-width:761px){
+.chat-history.is-collapsed{position:absolute!important;left:16px;top:12px;z-index:4;flex:none!important;width:auto!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px}
+.chat-history.is-collapsed .chat-history-head{margin:0!important;padding:0!important;min-height:0}
+.chat-history.is-collapsed .chat-history-head-tools{gap:0}
+.chat-history.is-collapsed .history-collapse,.chat-history.is-collapsed .history-new-mini{display:grid!important;place-items:center;width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--surface)!important;color:var(--ink-2)!important}
+.chat-history.is-collapsed .history-collapse:hover,.chat-history.is-collapsed .history-new-mini:hover{background:var(--surface-2)!important;border-color:var(--ink-4)!important}
+/* 首页：标题跟在两个按钮后面（按钮 · 按钮 · 科研对话），正文里那个标题不再出现；对话页：只留两个按钮，正文顶栏让出位置 */
+.chat-history.is-collapsed .chat-history-head,.chat-history.is-collapsed .chat-history-head-tools{display:contents!important}
+.chat-history.is-collapsed .history-collapse{order:1}.chat-history.is-collapsed .history-new-mini{order:2}
+.chat-history.is-collapsed .chat-history-head strong{order:3;display:none;font-size:18px;font-weight:600;line-height:32px;margin-left:6px;white-space:nowrap}
+body[data-route="chat"]:has(#view .page.is-land) .chat-history.is-collapsed .chat-history-head strong{display:block!important}
+body[data-route="chat"]:has(.chat-history.is-collapsed) #view>.page:not(.is-land)>:first-child{padding-left:84px!important;min-height:32px}
+}
+body[data-route="chat"]:has(.chat-history:not([hidden])) .research-home .research-top>strong{display:none!important}
+body[data-route="chat"]:has(.chat-history:not([hidden])) .research-home .research-top{min-height:0;height:0;margin:0;padding:0;overflow:hidden}
+/* 发现区行：hover 只换底色（圆角、左右留边），标题和次行都不加下划线；行间不画线 */
+.rh-discovery-row,.rh-discovery-row:hover,.rh-discovery-row:hover *{text-decoration:none!important}
+#rh-feed{display:flex;flex-direction:column;gap:2px;padding:6px 0 8px}
+.rh-discovery-row{border-bottom:0!important;border-radius:8px!important;padding:10px 12px!important;margin:0 -12px;width:calc(100% + 24px)!important;box-sizing:border-box}
+.rh-discovery-row:hover{background:var(--surface-2)!important}
+.rh-discovery-row:focus-visible{outline:2px solid var(--dry);outline-offset:-2px}
+/* 对话首页领域条：hover/选中是贴合条形的胶囊，不是被容器裁掉一角的方块 */
+.research-domain{border-radius:999px!important;margin:0 3px;border-right:0!important;position:relative}
+.research-domain+.research-domain::before{content:'';position:absolute;left:-4px;top:22%;bottom:22%;width:1px;background:var(--line)}
+.research-domain:hover{background:var(--surface-2)!important}
+.research-domain:hover::before,.research-domain:hover+.research-domain::before,.research-domain[aria-pressed="true"]::before,.research-domain[aria-pressed="true"]+.research-domain::before{background:transparent}
+.research-domain[aria-pressed="true"]{border-radius:999px!important}
+/* 待处理弹窗：行式列表 */
+.pending-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:60vh;overflow:auto}
+.pending-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.pending-row:hover{background:var(--surface-2)}
+.pending-row:focus-visible{outline:2px solid var(--dry);outline-offset:-2px}
+.pending-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pending-main strong{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pending-main small{font-size:12px;line-height:1.6;color:var(--ink-3);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pending-row .chip{flex:none}.pending-row svg{flex:none;color:var(--ink-4)}
+#dlg:has(.pending-list) .card-b{padding:8px 12px}
+/* 资料空间列表：去掉「更新者」列；操作一行排开——收藏 / 共享 / 复制 / 删除 */
+@media(min-width:601px){.ms-file,.ms-table-head{grid-template-columns:minmax(180px,2.3fr) minmax(100px,1.2fr) 112px 188px!important}}
+.ms-row-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center;gap:2px;justify-content:flex-start}
+.ms-row-actions button{border:0;background:none;font:inherit;font-size:12px!important;color:var(--ink-3);padding:0 6px!important;min-height:28px;min-width:0!important;border-radius:6px;cursor:pointer;white-space:nowrap}
+.ms-row-actions button:hover{background:var(--surface-2);color:var(--ink)}
+.ms-row-actions button[aria-pressed="true"]{color:var(--dry-ink)}
+.ms-row-actions button.is-danger:hover{color:var(--err);background:var(--err-soft,var(--surface-2))}
+@media(max-width:600px){.ms-row-actions{flex-wrap:wrap}.ms-row-actions button{min-height:44px;padding:0 10px!important}}
+/* 定时任务详情：这一页原来自成一套字阶（标题 18、正文 14/27、示例标题 21、字重 700、小字 11），
+   比全站大一号。收到同一把尺子上：页面标题 22/600、区块标题 15/600、正文 13/22、标签 12、读数等宽。 */
+.st-content-head h2{font-size:22px!important;font-weight:600!important;line-height:1.4!important;margin:0 0 4px!important}
+.st-content-head .st-subtitle{font-size:13px!important;line-height:21px!important;margin:0 0 20px!important}
+.st-output h3{font-size:15px!important;font-weight:600!important;line-height:24px!important;margin:0 0 10px!important}
+.st-output h3+*{margin-top:0!important}
+.st-instruction{font-size:13px!important;line-height:22px!important;margin:0 0 24px!important;padding:0 0 24px!important}
+.st-sample h4{font-size:15px!important;font-weight:600!important;line-height:24px!important;margin:0 0 8px!important}
+.st-sample h5{font-size:13px!important;font-weight:600!important;line-height:22px!important;margin:20px 0 8px!important}
+.st-sample p,.st-sample li{font-size:13px!important;line-height:22px!important}
+.st-sample p{margin:0 0 14px!important}
+.st-sample ul{margin:0 0 14px!important}
+.st-sample-label{font-size:12px!important;line-height:18px!important;margin:0 0 12px!important}
+.st-sample-note{font-size:12px!important;line-height:20px!important;margin:16px 0 0!important}
+.st-sample-table th{font-size:12px!important;font-weight:500!important;line-height:20px!important}
+.st-sample-table td{font-size:13px!important;line-height:22px!important}
+.st-summary{padding:20px!important}
+.st-summary h3{font-size:12px!important;font-weight:500!important;line-height:18px!important;color:var(--ink-3)!important;margin:20px 0 6px!important}
+.st-summary h3:first-child{margin-top:0!important}
+.st-summary p{font-size:13px!important;line-height:22px!important}
+.st-summary .st-summary-plan{font-size:14px!important;font-weight:500!important}
+.st-summary .st-note{font-size:12px!important;line-height:18px!important;padding:8px 0 0!important}
+.st-summary-actions{margin-top:20px!important;padding-top:16px!important}
+.st-summary-actions .btn{font-size:13px!important;min-height:32px!important}
+
+/* 课题翻页：两个图标按钮夹一个等宽页码，到头置灰 */
+.rh-pager{display:inline-flex;align-items:center;gap:2px;flex:none}
+.rh-pager-btn{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:none;color:var(--ink-3);cursor:pointer}
+.rh-pager-btn:hover:not([disabled]){background:var(--surface-2);color:var(--ink)}
+.rh-pager-btn[disabled]{color:var(--line);cursor:default}
+.rh-pager-btn:focus-visible{outline:2px solid var(--dry);outline-offset:-2px}
+.rh-pager-n{font-size:12px;line-height:18px;color:var(--ink-3);padding:0 4px;font-variant-numeric:tabular-nums}
+
+/* 共享课题页头的范围说明：一条规则，两个方向同一句话 */
+.iteration-head .shared-scope{margin:6px 0 0!important;font-size:12px!important;line-height:1.6!important;color:var(--ink-3)!important;max-width:62ch}
+
+/* 折叠 / 展开：只该让文字消失，不该让东西换位置。
+   之前分组标题 display:none，整摞入口往上缩；图标又从 24 挪到 28，
+   所以每点一次都像闪一下。这里把三件事钉死：行高 34、图标 x=24、标题占位不消失。 */
+#side[data-collapsed="1"] .nav-group .lbl{display:block!important;visibility:hidden;white-space:nowrap;overflow:hidden}  /* 窄栏里会折成两行，把下面整摞顶下去 */
+#side[data-collapsed="1"] .nav{min-height:34px!important;height:34px;width:40px;
+  justify-content:flex-start!important;padding:0 12px!important}
+#side[data-collapsed="1"] .nav-group{padding:0 12px 10px!important;gap:3px!important;align-items:flex-start!important}
+#side[data-collapsed="1"] .nav-group.is-sep{padding:12px 0 10px!important;margin:0 12px!important}
+#side[data-collapsed="1"] .brand{justify-content:flex-start!important;align-items:flex-start!important;padding-left:11px!important;padding-top:12px!important}  /* logo 与展开态同一个点：x=16 y=17 */
+#side[data-collapsed="1"] .side-toggle{left:12px!important;transform:none!important}
+
+
+
+/* 侧栏底部（折叠态）：消息数原来压在头像上，看起来像账户的角标，铃铛本身还被藏掉了。
+   现在铃铛单独一颗按钮放在头像上方，数字挂在铃铛右上角，小号、带一圈底色描边，和头像分开。 */
+#side[data-collapsed="1"] .acct-row{flex-direction:column-reverse!important;align-items:center;height:auto!important;gap:12px!important}
+#side[data-collapsed="1"] .acct-row .bell{position:relative!important;top:auto!important;right:auto!important;
+  width:32px!important;height:32px!important;min-height:32px!important;border-radius:8px;display:grid;place-items:center;color:var(--ink-3)}
+#side[data-collapsed="1"] .acct-row .bell:hover{background:var(--surface-2);color:var(--ink)}
+#side[data-collapsed="1"] .acct-row .bell svg{display:block!important}
+#side[data-collapsed="1"] .acct-row .bell .nav-n{position:absolute!important;top:-3px;right:-5px;min-width:16px;height:16px;padding:0 4px;
+  font-size:10px;line-height:16px;border-radius:8px;box-shadow:0 0 0 2px var(--surface)}
+/* 展开态的角标也收小一号，同一种样子 */
+#side .bell .nav-n{min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px;border-radius:8px;box-shadow:0 0 0 2px var(--surface)}
+/* 对话列表底部的存储说明：去掉分隔线，免得和侧栏底部那条线高低错开；只留一行安静的小字 */
+.history-foot{border-top:0!important;padding:8px 8px 2px!important;color:var(--ink-4)!important}
+
+/* 搜索框图标：两种状态下垂直位置一致（折叠态少了文字，flex 居中会差 1px） */
+.gs-trigger{position:relative}
+.gs-trigger svg{position:absolute;left:11px;top:9px}
+.gs-trigger .gs-ph{margin-left:23px}
+
+/* ---- 折叠按钮：全站同一种样子，并且常驻 ----
+   侧栏、对话列表的折叠/展开按钮统一成 32×32、圆角 8、细描边的方形按钮。
+   侧栏折叠时，展开按钮常驻在原来 logo 的位置（logo 收起），不靠悬停才出现；
+   这样按钮在两种状态下都在品牌行同一高度，下面的搜索框和七个入口也不动。 */
+#side .side-toggle{width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--line)!important;
+  border-radius:8px!important;background:var(--surface)!important;color:var(--ink-3)!important;display:grid!important;place-items:center}
+#side .side-toggle:hover{background:var(--surface-2)!important;color:var(--ink)!important;border-color:var(--ink-4)!important}
+#side[data-collapsed="1"] .brand{position:relative}
+#side[data-collapsed="1"] .brand-home{visibility:hidden}
+#side[data-collapsed="1"] .side-toggle{position:absolute!important;top:16px!important;left:20px!important;transform:none!important;opacity:1!important;z-index:2}
+
+/* 对话列表：离开对话页时必须真的藏起来（折叠态的 display:flex!important 曾把 hidden 盖掉，
+   于是在资料空间等页面左上角也露出了展开 / 新建两个按钮） */
+.chat-history[hidden],.chat-history.is-collapsed[hidden]{display:none!important}
+/* 对话列表的折叠按钮：展开态也放在标题左边、同一种方形样式，折叠前后同一个位置 */
+.chat-history:not(.is-collapsed) .chat-history-head{display:flex!important;align-items:center;gap:8px}
+.chat-history:not(.is-collapsed) .chat-history-head-tools{display:contents!important}
+.chat-history:not(.is-collapsed) .history-collapse{order:0}
+.chat-history:not(.is-collapsed) .chat-history-head strong{order:1;margin-right:auto}
+.chat-history:not(.is-collapsed) .history-search-trigger{order:2}
+.chat-history .history-collapse{width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;border:1px solid var(--line)!important;
+  border-radius:8px!important;background:var(--surface)!important;color:var(--ink-3)!important;display:grid!important;place-items:center}
+.chat-history .history-collapse:hover{background:var(--surface-2)!important;color:var(--ink)!important;border-color:var(--ink-4)!important}
+.chat-history.is-collapsed .history-collapse{order:1}
+.chat-history.is-collapsed .chat-history-head strong{order:2}
+.chat-history.is-collapsed .history-new-mini{order:3;margin-left:8px}
+/* 折叠态里更早的规则写死了 28×28，这里按同一把尺子拉回 32 */
+#side[data-collapsed="1"] .side-toggle{width:32px!important;height:32px!important;min-height:32px!important;max-height:32px!important;left:20px!important;top:14px!important}
+/* 对话列表折叠后的按钮行，与展开态的标题行对齐：按钮 y、标题 x 都不动 */
+.chat-history.is-collapsed{top:26px!important}
+.chat-history.is-collapsed .chat-history-head strong{margin-left:2px!important;line-height:32px!important}
+/* 模型制备 / 数据集：页签就是页头的下边界，页头不再多留 16px 底距，免得页签和下面的筛选之间空出一大段 */
+body[data-route="mdl"] #view .pg-hd,body[data-route="dsets"] #view .pg-hd{padding-bottom:0!important}
+/* 对话首页的蛋白质 / DNA 背景：原图是淡蓝色，之前被 grayscale + 30% 透明度压成了灰。
+   恢复原色，透明度提到 0.6；深色主题下仍然压暗，免得抢字 */
+.research-home::before{filter:saturate(1.1)!important;opacity:.6!important}
+:root[data-theme="dark"] .research-home::before{filter:grayscale(.4) brightness(.6)!important;opacity:.35!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .research-home::before{filter:grayscale(.4) brightness(.6)!important;opacity:.35!important}}
+/* 消息列表：小一号，不再撑满屏幕高度；标题与来源各一行，超出用省略号，悬停看全文 */
+.menu:has(.ib-wrap){max-width:min(21rem,calc(100vw - 1.5rem))!important;max-height:min(26rem,62vh)!important;overflow-y:auto!important;padding:4px!important}
+.ib-wrap{width:min(20rem,calc(100vw - 2.5rem))!important}
+.ib-wrap .menu-i.is-ib{padding:7px 8px!important;min-height:0!important}
+.ib-r1 .nm{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12.5px!important}
+.ib-from{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.ib-r2 .chip{flex:0 0 auto}
+.ib-h{position:sticky;top:-4px;z-index:1;background:var(--surface)}
+
+/* ---- 可点卡片：全站同一套基础样式与悬停 ----
+   项目卡片原来有两条规则打架（一条把悬停描边加深，一条又设成透明），悬停时边框反而消失；
+   实验卡片悬停直接变成深灰描边。统一为：常态浅描边 + 一点阴影；悬停描边深一档、阴影略浮起。 */
+.projects-page .project-card-wrap,.page .lv-exp,.rh-project,.shared-project-card{
+  border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;
+  box-shadow:0 1px 2px rgba(19,24,38,.05)!important;transition:border-color .12s ease,box-shadow .12s ease}
+.projects-page .project-card-wrap:hover,.projects-page .project-card-wrap:focus-within,
+.page .lv-exp:hover,.page .lv-exp:focus-visible,.rh-project:hover,.shared-project-card:hover{
+  border-color:color-mix(in srgb,var(--line) 45%,var(--ink-4))!important;
+  box-shadow:0 6px 18px -10px rgba(19,24,38,.22),0 1px 2px rgba(19,24,38,.05)!important}
+.projects-page .project-card-wrap>.pcard,.projects-page .project-card-wrap>.pcard:hover{border:0!important;box-shadow:none!important;background:transparent!important}
+@media (prefers-reduced-motion:reduce){.projects-page .project-card-wrap,.page .lv-exp,.rh-project,.shared-project-card{transition:none}}
+/* 实验卡片右上的批次编号：做成一个小标签 */
+.lv-id-tag{font-size:11px;line-height:20px;padding:0 8px;border-radius:6px;background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line-2);letter-spacing:.02em}
+
+/* 对话列表「更多」：原来是浅灰的三个点，几乎看不见。加深一档，行悬停时出底色 */
+.history-more{color:var(--ink-3)!important;font-weight:700;letter-spacing:1px;width:28px!important;height:28px;min-height:28px!important;border-radius:6px!important;display:grid;place-items:center;align-self:center}
+.history-item:hover .history-more{background:var(--surface-2)!important;color:var(--ink)!important}
+.history-more:hover,.history-more[aria-expanded="true"]{background:var(--surface-3)!important;color:var(--ink)!important}
+/* 菜单里的二级展开 */
+#menu.has-fly{overflow:visible!important}
+#menu .menu-fly{position:absolute;min-width:220px;z-index:201;max-height:60vh;overflow-y:auto}
+#menu .menu-i.has-sub{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center}
+#menu .menu-i.has-sub .sub-car{color:var(--ink-4);font-size:14px;padding-left:8px}
+#menu .menu-i.has-sub.is-open{background:var(--surface-2)}
+
+/* ---- 折叠按钮放到侧栏底部 ----（覆盖上面「放在品牌行 / 叠在 logo 上」的写法） */
+#side .brand-home,#side[data-collapsed="1"] .brand-home{visibility:visible!important}
+#side .side-toggle-row{display:flex;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line-2)}
+#side .side-toggle,#side[data-collapsed="1"] .side-toggle{position:static!important;top:auto!important;left:auto!important;transform:none!important;opacity:1!important;
+  width:auto!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:0 10px 0 11px!important;
+  display:flex!important;align-items:center;gap:10px;border:1px solid transparent!important;background:transparent!important;color:var(--ink-3)!important;font-size:13px;border-radius:8px!important}
+#side:not([data-collapsed="1"]) .side-toggle{flex:1}
+#side:not([data-collapsed="1"]) .side-toggle::after{content:"收起侧栏"}
+#side[data-collapsed="1"] .side-toggle{width:40px!important;padding:0 0 0 11px!important}
+#side .side-toggle:hover{background:var(--surface-2)!important;color:var(--ink)!important;border-color:transparent!important}
+#side .side-toggle:focus-visible{outline:2px solid var(--dry);outline-offset:1px}
+@media(max-width:760px){#side .side-toggle-row{display:none}}
+/* 图标与上面的导航图标同一条竖线（x=24） */
+#side .side-toggle{justify-content:flex-start!important;place-items:center start!important}
+#side[data-collapsed="1"] .side-toggle{width:40px!important;min-width:40px!important;max-width:40px!important;margin-left:4px!important}
+
+/* 「已共享」标签：只挂在真正共享出去的那一条上 */
+.shared-tag{display:inline-flex;align-items:center;margin-left:8px;padding:0 7px;height:18px;border-radius:5px;font-size:11px;font-weight:500;line-height:18px;
+  color:var(--dry-ink);background:var(--dry-soft);vertical-align:2px;white-space:nowrap}
+.lv-tags{display:inline-flex;align-items:center;gap:6px}
+.lv-tags .shared-tag{margin-left:0;vertical-align:0}
+.lv-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.lv-share{border:1px solid var(--line);background:var(--surface);border-radius:7px;height:28px;padding:0 10px;font:inherit;font-size:12px;color:var(--ink-2);cursor:pointer}
+.lv-share:hover{border-color:var(--ink-4);color:var(--ink)}
+.pj-share-btn{display:inline-flex;align-items:center;gap:6px;height:28px!important;min-height:28px!important;padding:0 10px!important;font-size:12px!important;margin-left:10px}
+.pj-share-btn svg{width:14px;height:14px}

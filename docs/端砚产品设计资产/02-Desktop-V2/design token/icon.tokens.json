@@ -1,0 +1,39 @@
+{
+  "grid": 24,
+  "stroke": 1.8,
+  "cap": "round",
+  "join": "round",
+  "color": "currentColor",
+  "sizes": {
+    "caret": 12,
+    "inline": 14,
+    "control": 16,
+    "heading": 18,
+    "feature": 20,
+    "drop": 24,
+    "detail": 28
+  },
+  "native": {
+    "scale": "DPI / 96",
+    "stroke": 1,
+    "button": [
+      46,
+      34
+    ]
+  },
+  "filled": [
+    "more",
+    "stop"
+  ],
+  "taskFiles": {
+    "plus": "plus",
+    "search": "search",
+    "layers": "layers",
+    "model": "model",
+    "data": "database",
+    "lab": "flask",
+    "filter": "filter",
+    "clock": "clock",
+    "back": "arrow-left"
+  }
+}

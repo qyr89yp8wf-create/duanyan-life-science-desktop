@@ -1,0 +1,84 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+(async()=>{
+const browser=await chromium.launch({channel:'chrome'});
+const p=await browser.newPage({viewport:{width:1366,height:820},acceptDownloads:true});p.setDefaultTimeout(3500);
+const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+await p.addInitScript(()=>{localStorage.setItem('dy_keepTest','1');window.duanyanFrame=true});
+const wait=(ms=200)=>p.waitForTimeout(ms),click=s=>p.locator(s).first().click();
+const path=require('node:path');
+const base='delivery/scanpy/';fs.mkdirSync(base,{recursive:true});
+const dir=path.resolve(process.argv[2]||'dist/www');
+await p.route('**/*',async route=>{
+ const u=new URL(route.request().url());
+ if(u.origin!=='https://duanyan.local')return route.abort();
+ const f=path.resolve(dir,'.'+decodeURIComponent(u.pathname));
+ if(!f.startsWith(dir+path.sep)||!fs.existsSync(f))return route.abort();
+ return route.fulfill({path:f});
+});
+const goTo=async r=>{await p.evaluate(r=>go(r),r);await wait(100)};
+try{
+await p.goto('https://duanyan.local/index.html');
+await wait(360);
+const shot=async name=>{await wait(300);await p.screenshot({path:base+name+'.png'})};
+await goTo('shelf');await shot('plugins');
+assert.equal(await p.locator('.skill-tabs').count(),1);
+const switches=p.locator('.plugin-entry [role=switch]');
+assert.equal(await switches.count(),9);
+const plugin=key=>'.plugin-entry[data-id="'+key+'"] ';
+const toggle=key=>click(plugin(key)+'[role=switch]');
+await click(plugin('protein')+'[data-rw=chooseTool]');
+await p.waitForSelector('.rw-chosen-tool');
+await goTo('shelf');
+await toggle('protein');
+assert(await p.isDisabled(plugin('protein')+'[data-rw=chooseTool]'));
+await p.mouse.move(0,0);await shot('plugin-off');
+await click(plugin('protein')+'button[data-rw=toolDetail]');
+assert(await p.isDisabled('.td-sheet [data-rw=chooseTool]'));
+const transcript=p.locator('#td-transcript');
+assert(await transcript.locator('.turn-ai .turn-b > details.cot:first-child').count());
+assert.equal(await transcript.locator('.td-speaker,.reply-tool-labels,.reply-tool-tag').count(),0);
+await click('[data-rw=toolShelfBack]');
+await toggle('vcbench');
+await click(plugin('vcbench')+'button[data-rw=benchOpen]');
+assert(await p.isDisabled('[data-rw=benchSubmit]'));
+await p.reload();await wait(350);await goTo('shelf');
+assert.equal(await p.locator('.plugin-entry [aria-checked=false]').count(),2);
+await goTo('chat');
+assert.equal(await p.locator('.rw-chosen-tool,[data-rw=startPrompt][data-id^=protein],.plugin-options [data-id=protein]').count(),0);
+await p.fill('#ask','@');await p.waitForSelector('.mention-list');
+assert.doesNotMatch(await p.innerText('.mention-list'),/蛋白质理解与设计/);
+await p.keyboard.press('Escape');await p.fill('#ask','');await goTo('shelf');
+for(const sw of await switches.all())if(await sw.getAttribute('aria-checked')==='true')await sw.click();
+await goTo('chat');await click('.rw-picker-toggle');
+assert.equal(await p.locator('.plugin-options,[data-rw=startPrompt]').count(),0);
+assert(await p.locator('.skill-options button').count());
+await p.keyboard.press('Escape');await goTo('shelf');
+for(const sw of await switches.all())await sw.click();
+assert.equal(await p.locator('.plugin-entry [aria-checked=true]').count(),9);
+console.log('PASS plugin switches, persistence, detail actions, picker and mentions');
+await click('[data-key=skills]');await shot('skills');
+const sys='[data-kind=system] ';
+assert.equal(await p.locator('[data-kind=system]').count(),3);
+await p.fill('[data-skill-query]','待办');assert.equal(await p.locator('[data-kind=system]').count(),1);
+await p.fill('[data-skill-query]','');await click(sys+'[data-sk=detail]');await shot('details');await p.keyboard.press('Escape');
+await click(sys+'[data-sk=toggle]');assert.equal(await p.locator('[data-sk=example]').count(),0);await click('[data-history-open=example-skill-install]');await shot('example');
+await click('[data-navid=chat]');await p.fill('#ask','alpha\nbeta\nalpha');
+await click('.rw-picker-toggle');await shot('picker');
+assert.equal(await p.locator('#rw-tool-choices [data-rw=chooseTool]').count(),8);
+assert.equal(await p.locator('[data-sk=pick]').count(),2);
+await p.keyboard.press('Escape');await goTo('shelf');await click(sys+'[data-sk=toggle]');
+await click('[data-navid=chat]');await p.fill('#ask','alpha\nbeta\nalpha');await click('.rw-picker-toggle');
+await click('[data-sk=pick]');await shot('chosen');assert.equal(await p.inputValue('#ask'),'alpha\nbeta\nalpha');await click('.desk-send');await shot('result');
+assert.match(await p.innerText('#view'),/移除 1 个重复项/);
+await p.setViewportSize({width:1024,height:768});await goTo('shelf');await shot('narrow');
+await click('[data-key=plugins]');await click('[data-rw=chooseTool]');await p.waitForSelector('.rw-chosen-tool');assert.deepEqual(errors,[]);
+for(const [width,height] of [[840,580],[1024,768],[1280,800],[1366,768],[1440,900],[1920,1080]]){
+ await p.setViewportSize({width,height});await wait(200);await click('.rw-picker-toggle');await wait(120);
+ const panel=await p.locator('#rw-tool-choices').boundingBox(),anchor=await p.locator('.rw-picker-toggle').boundingBox();
+ assert(panel&&panel.y>=0&&panel.y+panel.height<=height&&(panel.y+panel.height<=anchor.y||anchor.y+anchor.height<=panel.y));
+ await click('.skill-options button');assert.equal(await p.locator('.rw-chosen-tool').count(),1);
+ await click('.rw-picker-toggle');await click('.plugin-options [data-id=protein]');assert.equal(await p.locator('.rw-chosen-tool').count(),1);
+}
+console.log('PASS tabs, details, example, disabled, picker, local skill output, plugin');
+}finally{await browser.close()}
+})()

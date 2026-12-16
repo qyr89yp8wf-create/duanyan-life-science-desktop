@@ -43,6 +43,11 @@ function createThreadDock(){
     threadDock.open=false;paintThreadDock();
     document.querySelector('[data-thread-ui="files"],.outbar-b')?.focus({preventScroll:true});
   };
+  el.querySelector('.dock-tabs').onwheel=e=>{
+    if(!e.deltaX&&e.currentTarget.scrollWidth>e.currentTarget.clientWidth){
+      e.preventDefault();e.currentTarget.scrollLeft+=e.deltaY;
+    }
+  };
   el.querySelector('.dock-tabs').onkeydown=e=>{
     const tabs=[...el.querySelectorAll('[role=tab]')],i=tabs.indexOf(e.target);
     if(i<0||!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
@@ -66,6 +71,7 @@ function dockInventory(d){
   const rows=[];
   const represented=new Set();
   for(const figure of d.figures){
+    if(figure.trace)continue;
     figure.items.forEach((item,index)=>{
       const file=d.files.find(f=>f.id===item.node.dataset.outputId);
       if(file)represented.add(file.id);
@@ -142,13 +148,33 @@ function dockFigureSources(items){
   }
   return blocks;
 }
+function paintOperation(trace,page){
+  const op=trace.ops[trace.selected]||trace.ops[0];
+  const list=trace.ops.map((item,i)=>'<button type="button" aria-pressed="'+(item===op)+'" title="'+esc(item.title).replace(/"/g,'&quot;')+'"><small>'+esc(item.kind)+'</small><span>'+esc(item.title)+'</span></button>').join('');
+  const code=String(op.code).split('\n').map(line=>{
+    const cls=op.diff&&!/^(---|\+\+\+)/.test(line)?line.startsWith('+')?'plus':line.startsWith('-')?'minus':'':'';
+    return '<span class="'+cls+'">'+(esc(line)||' ')+'</span>';
+  }).join('\n');
+  page.innerHTML='<div class="execution-log"><nav aria-label="本轮操作">'+list+'</nav><article><h3>'+esc(op.kind)+'</h3><p>'+esc(op.title)+'</p>'+
+    '<section><header>'+(op.diff?'文件差异':'运行代码')+'</header><pre>'+code+'</pre></section>'+
+    '<section><header>输出 <small>'+esc([op.exit==null?'':'退出 '+op.exit,op.status].filter(Boolean).join(' · '))+'</small></header><pre>'+esc(String(op.output||'无输出'))+'</pre></section></article></div>';
+  page.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>{
+    trace.selected=i;paintThreadDock();
+    page.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  });
+  page.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
 function paintThreadDock(){
   const d=threadDock,el=document.getElementById('threadDock')||(d.open?createThreadDock():null);
   if(!el)return;
   const visible=d.open&&S.route==='chat';
   document.body.classList.toggle('thread-split',visible);
   el.hidden=!visible;
-  const markExpanded=()=>d.figures.forEach(f=>f.button.setAttribute('aria-expanded',String(visible&&d.active===f.key)));
+  const markExpanded=()=>d.figures.forEach(f=>{
+    const active=visible&&d.active===f.key;
+    if(f.trace)f.buttons.forEach(b=>b.setAttribute('aria-expanded',String(active&&Number(b.dataset.operation)===f.selected)));
+    else f.button.setAttribute('aria-expanded',String(active));
+  });
   const page=el.querySelector('.dock-page');
   if(!visible){markExpanded();page.replaceChildren();return;}
   sizeThreadDock(d.width);
@@ -182,7 +208,8 @@ function paintThreadDock(){
   const previousKey=page.dataset.content,scroll=page.scrollTop;
   page.dataset.content=d.session+'/'+active.key;
   page.replaceChildren();
-  if(active.node){
+  if(active.trace){paintOperation(active,page);}
+  else if(active.node){
     dockView(page,active.key,active.node,()=>dockFigureSources(active.items));
   }else if(active.key==='files'){
     const rows=dockInventory(d);
@@ -228,7 +255,20 @@ function syncThreadDock(){
   const figures=[];
   let latest;
   view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
-    const items=[];
+    const buttons=[...turn.querySelectorAll('.trace-open')];
+    const data=turn.querySelector('.step-data');
+    if(data){
+      const key='trace:'+ti,ops=JSON.parse(data.content.textContent);
+      const previous=d.session===session&&d.seen.has(key)?d.figures.find(f=>f.key===key):null;
+      const trace={key,label:'操作详情'+(ti?' · '+(ti+1):''),buttons,ops,selected:previous?.selected||0,trace:true};
+      if(!previous)d.closedFigures.add(key);
+      buttons.forEach(b=>b.onclick=()=>{
+        trace.selected=Number(b.dataset.operation);
+        openDockFigure(key);
+      });
+      figures.push(trace);
+    }
+    const charts=[];
     const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],table,img)');
     for(const card of candidates){
       if(!card.dataset.kind && card.parentElement.closest('figure,table,svg,[data-kind]'))continue;
@@ -239,18 +279,43 @@ function syncThreadDock(){
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
       if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output')||card;
       const label=dockKindLabels[kind]||node.querySelector('.kard-h strong,h2,h3,caption,figcaption')?.textContent.trim()||node.getAttribute('aria-label')||node.getAttribute('alt')||node.querySelector('svg[aria-label]')?.getAttribute('aria-label')||(kind==='reviewRun'?'任务结果':'结果图表');
-      items.push({kind,node,label,source:dockMarkup(node)});
+      const add=(element,title,type=kind)=>charts.push({kind:type,node:element,label:title,source:dockMarkup(element)});
+      const hemoglobin=node.matches('hemoglobin-views')?node:node.querySelector('hemoglobin-views');
+      if(hemoglobin){
+        const structure=document.createElement('hemoglobin-views');
+        structure.dataset.panel='structure';
+        const sequence=document.createElement('hemoglobin-views');
+        sequence.dataset.panel='sequence';
+        node.replaceWith(sequence,structure);
+        add(sequence,'序列特征');add(structure,'三维结构');
+      }else if(kind==='miniDesign'){
+        const parts=[...node.querySelectorAll('.mini-fig > section')];
+        const panels=parts.map(section=>{
+          const panel=document.createElement('div');panel.className='mini-fig';
+          panel.append(section);add(panel,section.querySelector('h3').textContent,'miniPanel');return panel;
+        });
+        node.replaceWith(...panels);
+      }else if(kind==='sbTrack'){
+        const panels=[...node.querySelectorAll('.sb-track > div')].map((part,i)=>{
+          const panel=document.createElement('section');panel.className='kard';
+          panel.append(part);add(panel,['处理组轨迹','对照组轨迹','转向角分布'][i]);return panel;
+        });
+        node.replaceWith(...panels);
+      }else if(kind==='virtualCell'&&node.querySelector('.cell-file')){
+        const matrix=document.createElement('div');matrix.className='cell-result';
+        matrix.dataset.outputId=node.dataset.outputId;
+        matrix.append(node.querySelector('.cell-file'));node.after(matrix);
+        add(node,'表达分布对比');add(matrix,'预测表达矩阵','matrix');
+      }else add(node,label);
+
     }
-    if(!items.length)return;
-    const key='fig:'+ti;
-    const first=items[0];
-    const kind=first.kind;
-    const grouped=items.length>1;
-    const label=grouped?'图表预览（'+items.length+'）':first.label;
-    const linkLabel=grouped?items.map(item=>item.label).join('、'):label;
+    charts.forEach((first,index)=>{
+    const key='fig:'+ti+':'+index;
+    const {kind}=first;
+    const label=figures.some(f=>f.label===first.label)?first.label+' · '+(ti+1)+'-'+(index+1):first.label;
     const button=document.createElement('button');button.type='button';button.className='dock-chart-link';
-    button.innerHTML='<span class="dock-link-icon" aria-hidden="true">▥</span><span><b>'+esc(linkLabel)+'</b>'+(!grouped&&kind==='miniDesign'?'<small>72 aa · 2 个示意标注区段 · 三维结构</small>':'')+'</span><i aria-hidden="true">↗</i>';
-    if(!grouped&&kind==='virtualCell'){
+    button.innerHTML='<span class="dock-link-icon" aria-hidden="true">▥</span><span><b>'+esc(label)+'</b>'+'</span><i aria-hidden="true">↗</i>';
+    if(kind==='matrix'){
       const file=d.files.find(f=>f.id===first.node.dataset.outputId);
       if(file){
         button.dataset.tooltip=file.name;
@@ -261,17 +326,12 @@ function syncThreadDock(){
             if(row){
               const download=row.querySelector('[data-download-file]');
 
-              if(download)items[0].download=download;
+              if(download)first.download=download;
               row.remove();
             }else link.remove();
           }
         });
       }
-    }
-    if(!grouped&&kind==='miniDesign'){
-      button.classList.add('dock-feature-link');
-      button.innerHTML='<span><b>微蛋白序列特征</b><small>72 个氨基酸 · 模拟序列</small><span class="dock-sites">示意标注区段 <code>19–24 aa</code><code>49–54 aa</code></span></span><i aria-hidden="true">↗</i>';
-      button.title='查看序列特征与三维结构';
     }
     button.setAttribute('aria-controls','threadDock');
     button.onclick=()=>{
@@ -279,17 +339,15 @@ function syncThreadDock(){
       else openDockFigure(key);
     };
     first.node.replaceWith(button);
-    if(first.download)button.after(first.download);
-    let preview=first.node;
-    if(grouped){
-      button.title=label;
-      button.classList.add('dock-group-link');
-      preview=document.createElement('div');
-      preview.className='dock-figure-stack';
-      for(const item of items)preview.append(item.node);
+    if(first.download){
+      const row=document.createElement('div');
+      row.className='cell-matrix-row';
+      button.replaceWith(row);
+      row.append(button,first.download);
     }
-    figures.push({key,label,node:preview,items,button});
-    if(!d.seen.has(key))latest=key;
+    figures.push({key,label,node:first.node,items:[first],button});
+    if(!d.seen.has(key)&&!latest)latest=key;
+    });
   });
   d.figures=figures;
   if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=dockInventory(d).length;if(name)name.textContent='产出物';}

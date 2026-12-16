@@ -171,19 +171,23 @@ function saveReplyFeedback(record){
   });
 }
 function openReplyFeedback(opener,message){
-  const thread=S.sid||'new',replyIndex=Number(opener.closest('.reply-actions').dataset.replyIndex);
   if(!message.logId){message.logId='LOG-'+crypto.randomUUID();keepSoon();}
+  openFeedbackForm(opener,{thread:S.sid||'new',replyIndex:Number(opener.closest('.reply-actions').dataset.replyIndex),logId:message.logId});
+}
+function openFeedbackForm(opener,context){
+  const global=context.scope==='application';
   const dialog=document.createElement('dialog');
   dialog.className='rw-dialog reply-feedback';dialog.setAttribute('aria-labelledby','feedback-heading');
-  dialog.innerHTML='<form><header><h2 id="feedback-heading">回复反馈</h2><button type="button" class="feedback-close" data-button="icon" aria-label="关闭反馈">×</button></header>'+
-    '<div class="rw-dialog-body"><label class="rw-field">问题描述<textarea autofocus required maxlength="10000" placeholder="这条回复哪里有问题？你期望得到怎样的回答？"></textarea></label>'+
+  dialog.innerHTML='<form><header><h2 id="feedback-heading">'+(global?'提交反馈':'回复反馈')+'</h2><button type="button" class="feedback-close" data-button="icon" aria-label="关闭反馈">×</button></header>'+
+    '<div class="rw-dialog-body"><label class="rw-field">问题描述<textarea autofocus required maxlength="10000" placeholder="'+(global?'请描述遇到的问题或改进建议':'这条回复哪里有问题？你期望得到怎样的回答？')+'"></textarea></label>'+
     '<div class="feedback-tools"><button type="button" class="rw-btn feedback-pick">添加截图</button><span class="feedback-count">0 / 6 张</span><small>0 / 10000</small></div>'+
     '<input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="feedback-images"></div><p class="feedback-warning" role="status"></p>'+
-    '<label class="rw-field feedback-log">日志 ID<input type="text" readonly></label><p class="feedback-error" role="alert"></p></div>'+
+    (global?'':'<label class="rw-field feedback-log">日志 ID<input type="text" readonly></label>')+
+    '<p class="feedback-error" role="alert"></p></div>'+
     '<footer class="rw-dialog-actions"><button class="rw-btn primary" type="submit" disabled>提交反馈</button></footer></form>';
   document.body.append(dialog);
   const q=s=>dialog.querySelector(s),input=q('input[type=file]'),description=q('textarea'),submit=q('[type=submit]');
-  q('.feedback-log input').value=message.logId;
+  if(!global)q('.feedback-log input').value=context.logId;
   const files=[],warning=q('.feedback-warning'),maxImages=6;
   function refresh(){
     q('small').textContent=description.value.length+' / 10000';
@@ -217,7 +221,7 @@ function openReplyFeedback(opener,message){
     e.preventDefault();if(saving||!description.value.trim())return;
     saving=true;q('form').inert=true;
     try{
-      await saveReplyFeedback({thread,replyIndex,at:Date.now(),description:description.value.trim(),logId:message.logId,images:files.map(item=>item.file)});
+      await saveReplyFeedback({...context,at:Date.now(),description:description.value.trim(),images:files.map(item=>item.file)});
       dialog.close();toast('反馈已保存到本机');
     }catch{q('.feedback-error').textContent='本地保存失败，请检查浏览器存储空间后重试。';}
     finally{saving=false;q('form').inert=false;}

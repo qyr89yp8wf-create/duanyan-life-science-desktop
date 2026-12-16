@@ -29,14 +29,19 @@ function vcBoard(){
   return page(btn('‹ 返回专家工具','benchShelf','','back')+
     title('虚拟细胞评测','VCBench · 扰动预测与分布外泛化评测',pluginAction('vcbench','primary'))+
     '<section class="rw-panel"><h2>工具概述</h2><p>用于比较不同方法在留出条件下的扰动预测表现。切换任务可查看公开基准排名，点击方法旁的「对比基线」可查看名次差异。</p><p>新建评测时选择评测任务、已接入模型及指标。提交后可在批量任务中查看运行状态、各项指标和评测报告。</p></section>'+
+    pluginComponents('vcbench')+
     '<div class="dataset-sections" role="tablist" aria-label="评测任务">'+tabs+'</div>'+
     '<section class="rw-panel"><h2>'+task[0]+'</h2><p>'+task[2]+'。按六项核心指标的平均名次升序排列，越接近 1 越好。</p>'+
     table(['排名','方法','类别','平均名次 ↓','操作'],sorted.map((r,i)=>tr([i+1,r[0],vcBaseline.includes(vcRanks.indexOf(r))?'基线':'预测模型',r[col].toFixed(3),btn('对比基线','benchCompare',String(vcRanks.indexOf(r)),'link')])))+
-    '<details><summary>成绩来源与计算方法</summary><p>在各留出设置内先对三个随机种子的指标取均值，再对九个方法排名。各核心指标和设置等权，排除随机划分。名次差不代表统计显著性。</p><a href="https://arxiv.org/html/2604.27646v2" target="_blank" rel="noopener">VCBench 论文</a> · <a href="'+vcRankSource+'" target="_blank" rel="noopener">作者发布的成绩表</a></details></section>');
+    '<details><summary>成绩来源与计算方法</summary><p>在各留出设置内先对三个随机种子的指标取均值，再对九个方法排名。各核心指标和设置等权，排除随机划分。名次差不代表统计显著性。</p><a href="https://arxiv.org/html/2604.27646v2" target="_blank" rel="noopener">VCBench 论文</a> · <a href="'+vcRankSource+'" target="_blank" rel="noopener">作者发布的成绩表</a></details></section>'+
+    '<article class="td-sheet"><section><h2>使用场景与输入输出</h2>'+
+    table(['使用场景','适合解决的问题','用户提供','返回结果与文件'],[tr([''+btn('模型与基线对比','benchExample','','link')+'','相同条件下模型表现如何？','评测任务、模型版本与指标','分项成绩、基线对照与评测报告'])])+
+    '</section><section class="td-examples" id="benchmark-example"><h2>场景示例对话</h2><div class="chat-flow td-chat">'+detailTranscript(detailScenarios.vcell[2],'vcbench')+'</div></section></article>');
 }
+actions.benchExample=()=>document.getElementById('benchmark-example')?.scrollIntoView({block:'start'});
 actions.benchShelf=()=>go('shelf');
 actions.benchOpen=()=>go('vcbench');
-actions.benchTask=id=>{vcTask=Number(id);render();};
+actions.benchTask=(id,button)=>{const linked=button?.closest('.part-scenes');vcTask=Number(id);render();if(linked)document.querySelector('.dataset-sections')?.scrollIntoView({block:'start'});};
 V.vcbench=vcBoard;NAV_ROUTE.vcbench=1;NAV_PARENT.vcbench='shelf';NAVNAME.vcbench='虚拟细胞评测';
 actions.benchCompare=id=>{
   const row=vcRanks[Number(id)],col=vcTask+1;

@@ -1,30 +1,11 @@
-# 端砚生命科学 Desktop v1.2.1
+# 端砚生命科学 Desktop MVP v1.0
 
-[下载 Windows 和 macOS 安装包](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/tag/desktop-v1.2.1)
+**[开始这里](开始这里.md)** · [下载 Windows 与 Mac 客户端](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/tag/desktop-mvp-v1.0) · [版本说明](RELEASE.md)
 
-本仓库是独立的 Electron 桌面工程。Windows 和 macOS 共用项目导航、对话界面、目录管理和文件预览。用户使用说明见 [README.txt](README.txt)。
+评审请从「开始这里」进入，按 M01–M24 核对产品需求、设计规范、DSH 还原资料和验收记录。下载源码后请完整解压，保留目录结构。
 
-## 本地开发
+## 跨平台开发
 
-使用 Node 24，在 Windows 或 macOS 上运行以下命令。
+使用 Node.js 24，在仓库根目录依次运行 `npm ci`、`node node_modules/electron/install.js` 和 `npm start`。运行 `npm test` 验证本地项目、技能、文件引用及重启恢复。浏览器走查还需要 Chrome，详见 [DSH 开发与验收](docs/DSH开发与验收.md)。
 
-```sh
-npm ci
-node node_modules/electron/install.js
-npm test
-npm start
-```
-
-在 Windows 运行 `npm run pack -- --win --x64`。在 macOS 运行 `npm run pack -- --mac --arm64` 或 `npm run pack -- --mac --x64`。构建输出位于 release/。
-
-## 自动构建
-
-推送到 main 分支会触发 [Desktop 工作流](.github/workflows/desktop.yml)。从对应的 Actions 运行详情中下载各平台制品。临时构建产物保留 7 天，已上传到 Releases 的安装包单独保留。普通推送只构建测试包，手动运行并勾选发布时才会创建 Release。
-
-## 实现范围
-
-- src 和 assets 保留原型，desktop/build.cjs 生成桌面界面，desktop/projects.js 负责项目与默认对话。
-- Electron 主进程处理系统对话框，隔离的 preload 仅提供受限的本机请求。项目 ID 及文件夹授权记录保存在用户数据目录。
-- npm test 在运行机器的原生架构下进行本地目录与双进程重启测试。跨架构产物另做二进制架构、磁盘映像和签名完整性检查。
-- Windows 构建未签名，Mac 构建使用本机临时签名，未获 Apple Developer ID 签名和公证。
-- 模型推理和科研任务仍为界面演示。
+Windows 运行 `npm run pack -- --win --x64`。macOS 运行 `npm run pack -- --mac --arm64` 或 `npm run pack -- --mac --x64`。输出位于 release 目录。原生 Windows 宿主另用 desktop/build.ps1 构建。

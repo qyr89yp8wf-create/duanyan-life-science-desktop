@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="394" viewBox="0 0 960 394" role="img" aria-labelledby="title desc">
+  <title id="title">生命科学工作台产品架构</title>
+  <desc id="desc">主 Agent 按研究意图调用六个场景工具，包括一个通用科研工具和五个专业工具。平台公共能力包括数据管理、工具接入和任务管理。数据管理涵盖输入数据与计算结果，任务管理下设定时任务和批量任务。</desc>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #203349; }
+    .title { font-size: 23px; font-weight: 700; }
+    .row { font-size: 17px; font-weight: 700; }
+    .module { font-size: 18px; font-weight: 600; }
+    .scene { font-size: 15px; font-weight: 600; }
+    .detail { font-size: 14px; fill: #445970; }
+  </style>
+  <g>
+    <rect x="16" y="16" width="928" height="362" rx="7" fill="#ffffff" stroke="#adbcca"/>
+    <text x="38" y="52" class="title">生命科学工作台</text>
+    <rect x="36" y="71" width="888" height="69" rx="7" fill="#eaf1fc" stroke="#b7cbe6"/>
+    <text x="54" y="111" class="row">研究协调</text>
+    <text x="194" y="111" class="module">主 Agent</text>
+    <text x="325" y="111" class="detail">识别研究意图、调用场景工具、跟踪任务与结果</text>
+    <rect x="36" y="152" width="888" height="89" rx="7" fill="#f6f9f8" stroke="#c7d7d0"/>
+    <text x="54" y="203" class="row">场景工具</text>
+    <rect x="180" y="174" width="110" height="44" rx="7" fill="#eaf1fc" stroke="#b7cbe6"/>
+    <text x="235" y="202" class="scene" text-anchor="middle">通用科研工具</text>
+    <rect x="298" y="174" width="104" height="44" rx="7" fill="#ffffff" stroke="#c1d3c9"/>
+    <text x="350" y="202" class="scene" text-anchor="middle">虚拟细胞工具</text>
+    <rect x="410" y="174" width="86" height="44" rx="7" fill="#ffffff" stroke="#c1d3c9"/>
+    <text x="453" y="202" class="scene" text-anchor="middle">蛋白质工具</text>
+    <rect x="504" y="174" width="136" height="44" rx="7" fill="#ffffff" stroke="#c1d3c9"/>
+    <text x="572" y="202" class="scene" text-anchor="middle">CENO 基因组工具</text>
+    <rect x="648" y="174" width="92" height="44" rx="7" fill="#ffffff" stroke="#c1d3c9"/>
+    <text x="694" y="202" class="scene" text-anchor="middle">脑机理工具</text>
+    <rect x="748" y="174" width="154" height="44" rx="7" fill="#ffffff" stroke="#c1d3c9"/>
+    <text x="825" y="202" class="scene" text-anchor="middle">病毒暗物质挖掘工具</text>
+    <rect x="36" y="253" width="888" height="105" rx="7" fill="#f3f6fa" stroke="#c5d0dc"/>
+    <text x="54" y="312" class="row">平台公共能力</text>
+    <g id="data-management">
+      <rect x="180" y="266" width="260" height="80" rx="7" fill="#ffffff" stroke="#bdcad9"/>
+      <text x="310" y="295" class="module" text-anchor="middle">数据管理</text>
+      <text x="310" y="325" class="detail" text-anchor="middle">数据接入与版本 · 结果保存与追溯</text>
+    </g>
+    <g id="tool-integration">
+      <rect x="450" y="266" width="178" height="80" rx="7" fill="#ffffff" stroke="#bdcad9"/>
+      <text x="539" y="295" class="module" text-anchor="middle">工具接入</text>
+      <text x="539" y="325" class="detail" text-anchor="middle">工具注册与调用</text>
+    </g>
+    <g id="task-management">
+      <rect x="638" y="266" width="264" height="80" rx="7" fill="#ffffff" stroke="#bdcad9"/>
+      <text x="770" y="295" class="module" text-anchor="middle">任务管理</text>
+      <g id="scheduled-tasks">
+        <rect x="652" y="306" width="112" height="29" rx="4" fill="#f3f6fa" stroke="#d1dae4"/>
+        <text x="708" y="326" class="scene" text-anchor="middle">定时任务</text>
+      </g>
+      <g id="batch-tasks">
+        <rect x="776" y="306" width="112" height="29" rx="4" fill="#f3f6fa" stroke="#d1dae4"/>
+        <text x="832" y="326" class="scene" text-anchor="middle">批量任务</text>
+      </g>
+    </g>
+  </g>
+</svg>

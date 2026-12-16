@@ -60,6 +60,17 @@ async function openLibrary(filename){
       rows.sort((a,b)=>Number(b.folder)-Number(a.folder)||a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
       return {rows,limited,path:dir};
     },
+    async uploadChunk(id,rel,offset){
+      if(!Number.isSafeInteger(offset)||offset<0)throw Error('无效的文件位置');
+      const file=await resolve(id,rel);
+      if(!(await fs.lstat(file)).isFile())throw Error('请选择普通文件');
+      const fd=await fs.open(file,'r');
+      try{
+        const buf=Buffer.alloc(512*1024);
+        const {bytesRead}=await fd.read(buf,0,buf.length,offset);
+        return buf.toString('base64',0,bytesRead);
+      }finally{await fd.close()}
+    },
     async read(id,rel){
       const file=await resolve(id,rel),st=await fs.lstat(file);
       if(!st.isFile())throw Error('请选择普通文件');

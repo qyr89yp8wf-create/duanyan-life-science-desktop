@@ -3049,7 +3049,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 /* @include mvp-mode.css */
 /* @include mvp-review.css */
 /* @include fasta-file-preview.css */
-/* @include external-search.css */
+
 /* @include brainvirome.css */
 /* @include skin-a.css */
 /* @include research-operations.css */
@@ -7158,14 +7158,14 @@ V.me=()=>{
   <span class="lbl me-lbl">账号信息</span>
   <section class="card"><div class="card-b col" style="gap:0">
     ${info(ME_IC.user,'用户名','ZHANG','')}
-    ${info(ME_IC.phone,'手机号','138****0000','更换')}
-    ${info(ME_IC.mail,'邮箱地址','zhang@example.com','更换')}
-    ${info(ME_IC.lock,'密码','','修改')}
+    ${info(ME_IC.phone,'手机号','138****0000')}
+    ${info(ME_IC.mail,'邮箱地址','zhang@example.com')}
+    ${info(ME_IC.lock,'密码','••••••••')}
   </div></section>
 
   <span class="lbl me-lbl">偏好设置</span>
   <section class="card"><div class="card-b col" style="gap:0">
-    ${row('对话默认模型',esc(a.name||'—')+'　'+esc(msSeries(a.series)),
+    ${row('对话默认模型',esc(a.name||'—'),
       '<button class="btn" type="button" data-act="defaultmodel" aria-haspopup="true">更改</button>')}
   </div></section>
 
@@ -9518,7 +9518,7 @@ function cotRow(x){
   const ms=x.st==='skip'?'跳过':(x.ms==null?'':x.ms+' ms');
   return `<div class="cot-s${st}">
     <span class="cot-i" aria-hidden="true"></span>
-    <span class="cot-n"><span class="cot-k">${esc(TRACE_K[x.k]||'')}</span>${esc(x.n)}</span>
+    <span class="cot-n"><span class="cot-k">${esc(TRACE_K[x.k]||'')}</span>${esc(x.n)}${Number.isInteger(x.operationIndex)?'<button type="button" class="trace-open" data-operation="'+x.operationIndex+'" aria-controls="threadDock" aria-label="查看详情" data-tooltip="查看详情"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="arrow-up-right"><path d="M5 19 19 5M6 5h13v13"/></svg></button>':''}</span>
     <span class="cot-ms num">${esc(ms)}</span>
     ${x.d||(x.io&&x.io.length)?`<span class="cot-x">
       ${x.d?`<span class="t-sm mut">${esc(x.d)}</span>`:''}
@@ -18688,7 +18688,7 @@ function act(a,el){
   if(a==='dsclose'){S.dsPick=null;render();return}
   if(a==='defaultmodel'){
     const models=msPairs(),active=mActive();
-    const choices=models.map((m,i)=>`<button class="menu-i" type="button" data-pick="${i}"><span class="ck">${m.sid===active.sid&&m.name===active.name?'✓':''}</span><span>${esc(m.label||m.name)}</span></button>`).join('');
+    const choices=models.map((m,i)=>`<button class="menu-i" type="button" data-pick="${i}"><span class="ck">${m.sid===active.sid&&m.name===active.name?'✓':''}</span><span>${esc(m.name)}</span></button>`).join('');
     menu(el,choices+'<div class="menu-sep"></div><button class="menu-i" type="button" data-pick="manage">管理模型接入…</button>',key=>{
       if(key==='manage'){go('set');return}
       const model=models[Number(key)];if(!model)return;
@@ -21140,15 +21140,15 @@ const rsBindShared=rsBind;rsBind=function(root){rsBindShared(root);root.querySel
 /* @include candidates.js */
 /* @include protein-engineer.js */
 /* @include mvp-data.js */
-/* @include mvp-datasets.js */
-/* @include mvp-perturb.js */
+
+
 /* @include mvp-shapes.js */
 /* @include mvp-mode.js */
 /* @include mvp-tools.js */
 /* @include mvp-newbatch.js */
 /* @include mvp-sched.js */
-/* @include mvp-cxg.js */
-/* @include mvp-scp.js */
+const DBT={tab:'mine',section:'all'};
+
 /* @include visual-polish.js */
 
 keepLoad();
@@ -21170,12 +21170,13 @@ if(MVP){
 /* @include cell-distribution.js */
 /* @include virtual-cell-example.js */
 /* @include dataset-workspace.js */
-/* @include cellchain.js */
+
 /* @include start-guide.js */
+/* @include plugin-components.js */
 /* @include tool-details.js */
 /* @include fasta-file-preview.js */
-/* @include vc-benchmark.js */
-/* @include external-search.js */
+
+
 /* @include brainvirome-data.js */
 /* @include seekbrain-example.js */
 /* @include darkvirome-example.js */

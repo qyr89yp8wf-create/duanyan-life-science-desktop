@@ -125,7 +125,7 @@ function navigationProjectsPage(mode){
 };
 
 function settingsLayout(current,content){
- const items=[['settings','常规设置'],['set','模型服务接入'],...(MVP?[['apikey','平台访问密钥']]:[])];
+ const items=[['settings','常规设置'],['set','模型服务接入']];
  const template=document.createElement('template');template.innerHTML=content;
  const page=template.content.querySelector('.page');
  const heading=page.querySelector('h1'),header=heading?.closest('.pg-hd,.rw-head');
