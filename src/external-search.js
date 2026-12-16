@@ -239,7 +239,7 @@ for(let i=chatGroups.length-1;i>=0;i--){
 const beforeExtSend=agentSend;
 agentSend=function(){
   const raw=(document.querySelector('#ask')?.value||S.ask||'').trim();
-  if(!raw||!(S.useTools?.includes(externalName)||/综合检索|外部数据库/.test(raw)))return beforeExtSend();
+  if(!pluginEnabled('externaldb')||!raw||!(S.useTools?.includes(externalName)||/综合检索|外部数据库/.test(raw)))return beforeExtSend();
   ensureThread('外部数据库检索');const session=sid(),card={t:'externalResults',id:uid('card'),rows:[],notes:['检索中…']};
   acceptMessage(raw);push({role:'ai',text:'外部数据库检索结果',usedTools:[externalName],cards:[card]});render();
   extSearch(raw).then(results=>{Object.assign(card,results);save();keepNow();if(S.route==='chat'&&sid()===session)render();});

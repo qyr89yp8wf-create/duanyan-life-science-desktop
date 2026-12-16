@@ -2,7 +2,7 @@
 #app #view .skill-head,.skill-section header,.skill-actions,.skill-dialog header,.skill-dialog footer{display:flex;align-items:center;gap:var(--s2)}
 #app #view .skill-head,.skill-dialog header{justify-content:space-between}
 #app #view .skill-head input{width:clamp(200px,22vw,320px);height:40px}
-#skill-list{display:grid;gap:var(--s6);min-width:0}
+.shelf-list{display:grid;gap:var(--s6);min-width:0}
 .skill-section{min-width:0}
 .skill-section header{min-height:36px;margin-bottom:var(--s2)}
 #app #view .skill-section h2,.skill-dialog h2{font-size:16px;font-weight:var(--type-semibold);line-height:1.5;margin:0;color:var(--ink);overflow-wrap:anywhere}
@@ -35,9 +35,8 @@
 .skill-dialog footer button{padding:0 var(--s4);height:36px}
 .skill-content{padding:var(--s5);overflow:auto;overflow-wrap:anywhere;max-height:52vh}
 .skill-content p{margin:0 0 var(--s3)}
-.skill-content h3{margin:var(--s5) 0 var(--s2);font-size:14px}
-.skill-content pre{white-space:pre-wrap;font:inherit;line-height:1.7;margin:0}
-.skill-content code{display:block;padding:var(--s2);border-radius:var(--r1);background:var(--paper);font:var(--type-caption);user-select:text}
+.skill-content>h3{margin:var(--s5) 0 var(--s2);font-size:14px}
+.skill-content>code{display:block;padding:var(--s2);border-radius:var(--r1);background:var(--paper);font:var(--type-caption);user-select:text}
 .skill-meta{margin-bottom:var(--s2)}
 html body #app #view #rw-tool-choices{width:248px;max-height:min(530px,var(--picker-space,calc(100dvh - 24px)));padding:6px;overscroll-behavior:contain}
 #rw-tool-choices .picker-group,#rw-tool-choices .skill-options small{display:block;padding:6px 10px;font:var(--type-caption);color:var(--ink-3);text-align:left}
@@ -49,4 +48,73 @@ html body #app #view #rw-tool-choices button{min-height:32px;height:auto;margin:
 html body #app #view #rw-tool-choices:popover-open{display:flex;flex-direction:column;overflow:hidden}
 #rw-tool-choices .picker-group{flex:none}
 #rw-tool-choices :is(.plugin-options,.skill-options){min-height:0;overflow-y:auto;overscroll-behavior:contain}
-#rw-tool-choices .skill-options{flex-shrink:.45;max-height:184px}
+#rw-tool-choices .skill-options{flex-shrink:0;max-height:clamp(64px,round(down,calc(var(--picker-space, 480px) * .36),32px),160px)}
+
+#app #view .skill-section header .skill-actions{gap:var(--s2)}
+#app #view .skill-refresh{display:grid;place-items:center;height:34px;width:34px;padding:0;border:0;cursor:pointer}
+.skill-refresh:disabled{opacity:.55}
+#app #view .skill-section .skill-note{margin:var(--s2) 0 0;color:var(--ink-3);font:var(--type-caption);line-height:1.6}
+#app #view .skill-label strong small{margin-left:var(--s1);font:var(--type-caption);color:var(--ink-3)}
+.skill-section ul{overflow:hidden}
+.plugin-entry{cursor:pointer}
+.plugin-entry:hover,.plugin-entry:focus-within{background:var(--paper)}
+#app #view .skill-actions .rw-btn.link{min-width:0;padding-inline:var(--s1)!important}
+#app #view .skill-actions{gap:var(--s2)}
+#app #view .skill-head .ds-bar input[type=search]{width:clamp(220px,22vw,320px)!important;height:40px!important}
+#app #view .skill-actions .rw-btn[data-rw=chooseTool],#app #view .skill-actions .rw-btn[data-rw=benchSubmit]{min-width:92px}
+
+.scanpy-figure{container-type:inline-size;margin:var(--s3) 0 0;border:1px solid var(--line);border-radius:var(--r2);background:var(--surface);min-width:0;font:var(--type-control);overflow:hidden}
+.scanpy-figure figcaption,.scanpy-figure footer{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;padding:var(--s3) var(--s4)}
+.scanpy-figure figcaption{font-weight:var(--type-semibold)}
+.scanpy-figure figcaption small,.scanpy-figure footer{font:var(--type-caption);color:var(--ink-3)}
+.scanpy-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,42%);align-items:center;gap:var(--s3);padding:0 var(--s4) var(--s3)}
+html body :is(#threadDock,#view) .scanpy-body>svg{display:block;width:100%;height:auto;max-height:276px}
+.scanpy-key{display:grid;gap:1px;min-width:0}
+html body :is(#threadDock,#view) .scanpy-key button{display:flex;align-items:center;gap:var(--s2);text-align:left;width:100%;padding:3px 6px;min-height:24px;background:transparent;border:0;color:var(--ink-2);cursor:pointer;font:var(--type-caption)}
+html body :is(#threadDock,#view) .scanpy-key button:hover,html body :is(#threadDock,#view) .scanpy-key button[aria-pressed=true]{background:var(--dry-soft);color:var(--dry-ink)}
+.scanpy-key i{width:8px;height:8px;border-radius:50%;flex:none}
+.scanpy-key b{margin-left:auto;font-weight:var(--type-semibold);font-variant-numeric:tabular-nums}
+.scanpy-figure footer{border-top:1px solid var(--line-2)}
+html body :is(#threadDock,#view) .scanpy-figure footer :is(a,button){display:inline-flex;align-items:center;gap:6px;color:var(--dry-ink);text-decoration:none;overflow-wrap:anywhere;padding:0;background:none;border:0;cursor:pointer;font:inherit}
+html body :is(#threadDock,#view) .scanpy-figure footer :is(a,button):hover{color:var(--ink)}
+@container(max-width:540px){.scanpy-body{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the short uninstall confirmation compact. */
+html[data-mvp-skin] dialog.skill-dialog.skill-detail[open]{
+  box-sizing:border-box;display:flex;flex-direction:column;
+  width:min(880px,calc(100vw - 64px))!important;max-width:calc(100vw - 32px)!important;
+  max-height:min(88dvh,calc(100dvh - 40px))!important;overflow:hidden;padding:0
+}
+.skill-detail>header{flex:none;padding:var(--s3) var(--s6)}
+.skill-detail .skill-content{flex:1 1 auto;min-height:0;max-height:none;padding:var(--s5) var(--s6);overscroll-behavior:contain}
+/* Skill instructions use the text and code tokens of the desktop reading surface. */
+html body .skill-detail .skill-markdown{
+  min-width:0;user-select:text;overflow-wrap:anywhere;color:var(--ink-2);font:var(--type-body);line-height:1.75;
+  padding-top:var(--s4);border-top:1px solid var(--line-2)
+}
+html body .skill-markdown :is(h1,h2,h3,h4,h5,h6){
+  margin:var(--s5) 0 var(--s2);color:var(--ink);font:var(--type-control);font-weight:var(--type-semibold);line-height:1.45
+}
+html body .skill-markdown h1{font:var(--type-page)}
+html body .skill-markdown h2{font:var(--type-section)}
+html body .skill-markdown :is(p,ol,ul,blockquote,pre,table){margin:0 0 var(--s3)}
+html body .skill-markdown :is(ol,ul){padding-inline-start:1.5em;list-style:revert}
+html body .skill-markdown li{margin:var(--s1) 0}
+html body .skill-markdown li>:is(ol,ul,p){margin-bottom:0}
+html body .skill-markdown strong{color:var(--ink);font-weight:var(--type-semibold)}
+html body .skill-markdown code{font-family:var(--mono,monospace);font-size:.94em}
+html body .skill-markdown :not(pre)>code{display:inline;padding:2px 5px;border-radius:var(--r1);background:var(--surface-2);color:var(--ink)}
+html body .skill-markdown pre{
+  box-sizing:border-box;max-width:100%;max-height:none;overflow:auto;white-space:pre;overflow-wrap:normal;tab-size:4;
+  border:1px solid var(--line-2);border-radius:var(--r2);padding:var(--s3) var(--s4);
+  background:var(--paper);color:var(--ink-2);font:var(--type-body);line-height:1.65
+}
+html body .skill-markdown pre>code{display:block;background:transparent;padding:0;line-height:inherit;white-space:inherit;color:inherit}
+html body .skill-markdown a{color:var(--dry-ink)}
+html body .skill-markdown blockquote{padding-left:var(--s4);border-left:3px solid var(--line);color:var(--ink-3)}
+html body .skill-markdown hr{margin:var(--s4) 0;border:0;border-top:1px solid var(--line-2)}
+html body .skill-markdown table{display:block;max-width:100%;overflow:auto;border-collapse:collapse}
+html body .skill-markdown :is(th,td){padding:var(--s2) var(--s3);border:1px solid var(--line-2);text-align:left}
+html body .skill-markdown th{background:var(--paper)}
+html body .skill-markdown>:first-child{margin-top:0}
+html body .skill-markdown>:last-child{margin-bottom:0}

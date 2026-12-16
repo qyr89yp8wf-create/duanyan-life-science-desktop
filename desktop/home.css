@@ -24,7 +24,6 @@ html body #app #view .rw-home textarea#ask{font:var(--type-regular) 1rem/1.6 var
 html body #app #view .rw-home .ask-bar{gap:var(--s1)!important}
 html body #app #view .rw-home .ask-bar .rw-picker-toggle{display:flex!important;align-items:center;gap:var(--s2);font:var(--type-control);color:var(--ink-2)!important;padding:0 var(--s2)!important}
 html body #app #view .rw-home .ask-bar .rw-picker-toggle span{display:inline}
-html body #app #view .rw-home .ask-bar .rw-picker-toggle[aria-expanded=true]{background:var(--dry-soft)!important}
 html body #app #view .rw-home .rw-chosen-tools:has(.rw-chosen-tool){display:flex;align-items:center;max-width:100%}
 html body #app #view .quick-research{margin-top:clamp(24px,4.5vh,48px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3.5vw,56px);padding:0 var(--s2)}
 html body #app #view .quick-research section{min-width:0}
@@ -33,7 +32,8 @@ html body #app #view .quick-research h2>svg{width:19px;height:19px;color:var(--d
 html body #app #view .quick-research h2 .swap{display:flex;align-items:center;gap:var(--s1);margin-left:auto;white-space:nowrap;color:var(--ink-3);background:none;border:0;font:var(--type-caption);padding:6px 0;cursor:pointer}
 html body #app #view .quick-research section>button{display:flex;align-items:center;gap:var(--s1);justify-content:space-between;border:0;background:none;color:var(--ink-2);cursor:pointer;padding:0 var(--s2);margin:0 calc(-1 * var(--s2));width:calc(100% + var(--s4));min-height:40px;font:var(--type-regular) var(--type-body-size)/var(--type-control-line) var(--sans);border-radius:var(--r2);text-align:left}
 html body #app #view .quick-research section>button svg{flex:none;color:var(--ink-4);opacity:0;transform:rotate(-45deg)}
-html body #app #view .quick-research section>button:is(:hover,:focus-visible){background:var(--dry-soft);color:var(--dry-ink)}
+html body #app #view .quick-research section>button:is(:hover,:focus-visible){background:var(--surface-3);color:var(--ink)}
+html body #app #view .quick-research section>button[aria-pressed=true]{background:var(--dry-soft);color:var(--dry-ink)}
 html body #app #view .quick-research section>button:is(:hover,:focus-visible) svg{opacity:1;color:inherit}
 html body #app #view .quick-research .swap:hover{color:var(--dry-ink)}
 @media(max-width:1060px){
@@ -132,14 +132,14 @@ html body #app #view .ext-search .skin-try{font:var(--type-control);color:var(--
 html body #app #view .ext-search .skin-try:hover{color:var(--dry-ink)!important;background:var(--dry-soft)!important}
 html body #app #view .research-desk .rw-head{margin-bottom:0!important}
 html body #app #view .rd-summary .rd-stat span b{font:var(--type-page)!important}
-html body #app #view .research-desk .rd-plan-grid{grid-template-columns:minmax(0,1fr)}
-html body #app #view .research-desk .rd-plan{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px,40%)!important;grid-template-areas:"head head" "desc times" "desc last"!important;gap:var(--s2) var(--s6)!important}
-html body #app #view .research-desk .rd-plan .rd-card-head{grid-area:head}
-html body #app #view .research-desk .rd-plan .rd-scope{grid-area:desc;align-self:center;margin:0!important;overflow-wrap:anywhere;line-height:1.7;color:var(--ink-2)}
-html body #app #view .research-desk .rd-plan .rd-times{grid-area:times;display:grid!important;grid-template-columns:1.4fr 1fr;gap:var(--s3);padding:0!important;border:0!important;margin:0!important}
-html body #app #view .research-desk .rd-plan .rd-card-foot{grid-area:last;display:flex;justify-content:space-between;align-items:center;margin:0!important;padding:var(--s1) 0 0!important;border-top:1px solid var(--line-2)}
+html body #app #view .research-desk .rd-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+html body #app #view .research-desk .rd-plan{display:flex!important;flex-direction:column;align-items:stretch!important;min-width:0;gap:var(--s2)!important}
+html body #app #view .research-desk .rd-plan>:is(.rd-card-head,.rd-scope,.rd-times,.rd-card-foot){width:100%!important;min-width:0;align-self:stretch;box-sizing:border-box;text-align:left}
+html body #app #view .research-desk .rd-plan .rd-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left!important}
+html body #app #view .research-desk .rd-plan .rd-scope{margin:0!important;overflow-wrap:anywhere;color:var(--ink-2)}
+html body #app #view .research-desk .rd-plan .rd-times{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--s3);padding:var(--s1) 0 0!important;border:0!important;margin:auto 0 0!important;overflow-wrap:anywhere}
+html body #app #view .research-desk .rd-plan .rd-card-foot{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin:0!important;padding:var(--s1) 0 0!important;border-top:1px solid var(--line-2)}
 @media(max-width:1160px){
- html body #app #view .research-desk .rd-plan{grid-template-columns:1fr!important;grid-template-areas:"head" "desc" "times" "last"!important}
  html body #app #view .rw-tool-groups>section h2{margin-top:var(--s2)!important}
 }
 
@@ -147,7 +147,6 @@ html body #app #view .research-desk .rd-plan .rd-card-foot{grid-area:last;displa
 @media(max-width:1179px){
  html body #app #view .rw-home::before{background-size:100% auto!important;opacity:.65!important}
 }
-html body #app #view .rw-home .ask-bar .rw-picker-toggle[aria-expanded=true]{color:var(--dry-ink)!important}
 html body #app #view .quick-research h2 .swap:focus:not(:focus-visible){outline:none}
 html body #app #view .quick-research h2>svg{color:var(--dry)}
 @media(max-width:1120px){
@@ -188,7 +187,6 @@ html[data-frame] body #app #side[data-collapsed="1"] .brand{min-height:56px!impo
 }
 html body.thread-split #app #view .thread-controls [data-thread-ui=files]{display:none!important}
 html body #app #threadDock .dock-bar .dock-close{flex:none!important}
-html body #app #view .settings-layout .settings-menu a.db-tab.on{background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;color:var(--ink)!important}
 html body #app #view .settings-content .desk-config{display:flex!important;border:1px solid var(--line-2);border-radius:var(--r3);background:var(--surface);align-items:center;gap:var(--s3);padding:var(--s4) var(--s5)!important;flex-wrap:wrap}
 html body #app #view .desk-config>div:first-child{flex:1 1 240px;min-width:0}
 html body #app #view .desk-config strong{display:block;font:var(--type-control)}
@@ -203,7 +201,6 @@ html body #app #view .ask-bar button[data-act=askfile] svg{width:16px;height:16p
 #menu .project-menu-title{font:var(--type-caption);color:var(--ink-3);padding:var(--s2) var(--s3)}
 #menu .desk-options{max-height:min(32vh,276px);overflow:auto;border-bottom:1px solid var(--line-2);margin-bottom:var(--s1)}
 #menu .desk-options .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#menu .desk-options button[aria-checked=true]{background:var(--paper)}
 #menu:has(.desk-options){max-width:min(300px,90vw);min-width:210px}
 @layer action-controls {
 html body #app #view .ask-bar button.desk-send.ctl-go{
@@ -377,3 +374,95 @@ html body #app #side #chatGroups .project-empty{
   font-size:var(--type-body-size);font-weight:var(--type-regular);line-height:var(--type-control-line);
   color:var(--ink-3);user-select:none;
 }
+
+/* A single row owns the hover fill. Interactive children inherit it. */
+@layer action-controls {
+  html body #app #side #chatGroups .group-row:hover{background:var(--surface-2)!important;border-radius:var(--action-radius)}
+  html body #app #side #chatGroups .group-row>button,
+  html body #app #view .research-desk .rd-stat-link,
+  html body #app #view .research-desk .rd-title{background:transparent!important;--action-fill:transparent;--action-hover:transparent}
+  html body #app #view .research-desk .rd-stat-link b{color:var(--attention)!important;text-decoration:none!important}
+  html body #app #view .rw-table tbody tr:is(:hover,[aria-selected=true])>td{background:var(--paper)!important}
+  html body #app #view .quick-research button[data-rw=startPrompt]:hover{background:var(--surface-3)!important}
+  html body #app #view .quick-research button[data-rw=startPrompt][aria-pressed=true]{background:var(--dry-soft)!important}
+  html body :is([data-dy-glyph],button svg,.rh-icon,.ic,.ic-s,.gs-ic,.cap-ic,.history-more,.nav svg,.menu-i svg,[class*="-icon"],.rw-tool-tile){
+    filter:none!important;box-shadow:none!important;text-shadow:none!important
+  }
+}
+html body #gs-dlg .gs-row{display:flex;align-items:center;text-align:left;min-width:0}
+html body #gs-dlg .gs-row .gs-tx{display:flex;flex:1 1 0;flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--s3);min-width:0;text-align:left}
+html body #gs-dlg .gs-row .gs-label{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #gs-dlg .gs-row .gs-sub{flex:0 1 auto;max-width:42%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+html body #gs-dlg .gs-row:not(.is-on){padding-right:32px}
+#menu .picker-separator{height:1px;background:var(--line);margin:4px 0}
+#menu .model-manage{color:var(--ink-3);font-weight:var(--type-medium)}
+html body #app #view .mention-list{width:min(380px,calc(100% - 16px));overflow:auto;overscroll-behavior:contain;padding:var(--s1)}
+html body #app #view .mention-list .at-i{display:flex;align-items:center;gap:var(--s2);min-width:0;padding:0 var(--s3);height:34px;text-align:left}
+html body #app #view .mention-list .at-i>svg{flex:0 0 16px;width:16px;height:16px;color:var(--ink-3)}
+html body #app #view .mention-list .at-i>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #app #view .mention-list .at-i>small{font:var(--type-caption);color:var(--ink-3);white-space:nowrap}
+html body #app #view .mention-list .at-i:hover:not(.is-on){background:var(--surface-2)}
+
+/* Keep both task tables on one column grid, even if only some rows can be retried. */
+html body #app #view .research-desk .rw-table table{table-layout:fixed;width:100%;min-width:620px}
+html body #app #view .research-desk .rw-table th:first-child{width:auto!important}
+html body #app #view .research-desk .rw-table th:nth-child(n+2):nth-child(-n+4){width:10%!important}
+html body #app #view .research-desk .rw-table th:nth-child(5){width:14%!important}
+html body #app #view .research-desk .rw-table td:first-child :is(.rw-btn,small){max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
+
+/* Composer choices: the trigger never represents the current selection. */
+@layer action-controls {
+  html body #app #view .ask-bar .rw-picker-toggle{
+    background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important
+  }
+  html body #app #view .ask-bar .rw-picker-toggle:hover{background:var(--paper)!important}
+  html[data-input=pointer] body :is(#app #view .ask-bar button,#menu .menu-i,.dock-chart-link):focus{outline:none!important}
+  html body :is(#menu .menu-i,#rw-tool-choices button):not(:disabled,.is-off,.is-on,[aria-checked=true],[aria-pressed=true]):is(:hover,:focus-visible){
+    color:var(--ink)!important;background:var(--surface-2)!important
+  }
+  html body :is(#menu .menu-i[aria-checked=true],#menu .menu-i.is-on,#rw-tool-choices button[aria-pressed=true]){
+    background:var(--dry-soft)!important;color:var(--dry-ink)!important
+  }
+}
+#app #view .mention-list .mention-heading{
+  padding:var(--s1) var(--s3);color:var(--ink-4);font:var(--type-caption);
+  text-align:left;line-height:20px;pointer-events:none
+}
+#app #view .mention-list .at-i+.mention-heading{border-top:1px solid var(--line-2);margin-top:var(--s1);padding-top:var(--s2)}
+html body #app #view .mention-list .at-i.is-on{background:var(--dry-soft);color:var(--dry-ink)}
+
+/* Keep reply feedback aligned with the shared form-dialog body and footer. */
+html[data-mvp-skin] dialog.reply-feedback{--dialog-pad:var(--s6);width:min(560px,calc(100vw - 32px))}
+html[data-mvp-skin] .reply-feedback>form>header{
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:var(--s3) var(--dialog-pad);margin:0;border-bottom:1px solid var(--line-2)
+}
+html[data-mvp-skin] .reply-feedback #feedback-heading{margin:0;font:var(--type-section);color:var(--ink)}
+.reply-feedback .feedback-close{display:grid;place-items:center;width:32px;height:32px}
+.reply-feedback .feedback-close svg,.reply-feedback .feedback-images button svg{width:16px;height:16px}
+html[data-mvp-skin] .reply-feedback .rw-dialog-body .rw-field{
+  display:flex;flex-direction:column;gap:var(--s2);font:var(--type-control);color:var(--ink-2);margin:0
+}
+html[data-mvp-skin] .reply-feedback .rw-field textarea{
+  width:100%;min-height:112px;height:clamp(112px,18dvh,176px);max-height:42dvh;
+  padding:var(--s3);border:1px solid var(--line);font:var(--type-body);resize:vertical
+}
+html[data-mvp-skin] .reply-feedback .feedback-tools{
+  margin-top:var(--s3);gap:var(--s3);font:var(--type-caption);color:var(--ink-3)
+}
+.reply-feedback .feedback-tools button,.reply-feedback .rw-dialog-actions button{min-height:36px;padding-inline:var(--s4)}
+.reply-feedback .feedback-images:empty{display:none}
+.reply-feedback .feedback-images button{width:22px;height:22px;display:grid;place-items:center;padding:0}
+html[data-mvp-skin] .reply-feedback .rw-dialog-body .feedback-log{margin-top:var(--s5)}
+html[data-mvp-skin] .reply-feedback .feedback-log input[readonly]{
+  width:100%;background:var(--paper);color:var(--ink-3);border:1px solid var(--line-2);font:var(--type-caption)
+}
+html[data-mvp-skin] .reply-feedback form .rw-dialog-actions{
+  display:flex;justify-content:flex-end;align-items:center;padding:var(--s3) var(--dialog-pad);
+  border-top:1px solid var(--line-2);margin:0
+}
+
+html[data-mvp-skin] .reply-feedback :is(.feedback-warning,.feedback-error){
+  margin:var(--s2) 0 0;font:var(--type-caption);color:var(--danger,var(--attention));line-height:1.6
+}
+.reply-feedback :is(.feedback-warning,.feedback-error):empty{display:none}

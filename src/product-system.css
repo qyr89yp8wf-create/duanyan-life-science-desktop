@@ -5,6 +5,7 @@
   --ui-subtle: color-mix(in srgb,var(--surface) 70%,var(--surface-3));
   --ui-radius: 10px;
   --action-radius: 5px;
+  --action-disabled-text: gray;
   --tooltip-bg:#fff;
   --tooltip-text:#18222e;
   --tooltip-muted:#526174;
@@ -66,7 +67,7 @@ html :is(input,textarea,select)[aria-invalid=true] {border-color:var(--danger,#a
 html dialog[open] {border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--ui-canvas)}
 html .menu {border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px}
 html .menu .menu-i {border-radius:6px;font:var(--type-control)}
-html .menu .menu-i:is(:focus-visible,:hover) {background:var(--dry-soft);color:var(--dry-ink)}
+html .menu .menu-i:is(:focus-visible,:hover) {background:var(--surface-2);color:var(--ink)}
 .dock-tab-group {display:flex;align-items:center;flex:none;min-width:0}
 body[data-route="chat"] .dock-tab-group > [role=tab] {align-self:stretch}
 body[data-route="chat"] .dock-tabs .dock-tab-close {
@@ -129,7 +130,7 @@ html body table.has-row-actions :is(td,th).table-action-cell {width:var(--row-ac
 html body table td.table-action-cell .row-action-strip {display:flex;align-items:center;justify-content:flex-start;flex-flow:row nowrap;gap:8px;min-width:0;width:100%;contain:inline-size}
 .row-action-strip > :is(button,a) {white-space:nowrap;flex:none}
 .row-action-more {width:26px;height:26px;padding:0;color:var(--ink-3);font:600 16px/1 var(--sans)}
-.row-action-more:hover {background:var(--surface-2)}
+.row-action-more:hover {color:var(--ink)}
 .row-action-menu[popover] {position:fixed;inset:auto;margin:0;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:8px;width:max-content;min-width:112px;max-height:50vh;overflow:auto}
 .row-action-menu:popover-open {display:grid;gap:2px}
 html body table .row-action-menu :is(button,a) {display:flex;align-items:center;width:100%;min-height:30px;justify-content:flex-start;padding:4px 10px!important;white-space:nowrap;text-align:left;background:transparent}
@@ -190,7 +191,7 @@ html body #conversation-preview footer {border-color:var(--tooltip-border)}
   }
   :where(.tool-detail-button){--action-edge:var(--dry);--action-label:var(--dry-ink);--action-hover:var(--dry-soft)}
   :where([data-button=text],.lnk,.btn-link,.rw-btn.link,.rw-btn.back,.rw-btn.quiet){
-    --action-fill:transparent;--action-edge:transparent;--action-label:var(--dry-ink);--action-hover:var(--dry-soft);
+    --action-fill:transparent;--action-edge:transparent;--action-label:var(--dry-ink);--action-hover:transparent;
   }
   :where([data-button=icon],.btn-ic,.btn-gh){
     --action-fill:transparent;--action-edge:transparent;--action-label:var(--ink-2);--action-hover:var(--ui-subtle);
@@ -203,10 +204,23 @@ html body #conversation-preview footer {border-color:var(--tooltip-border)}
     &:enabled:active {background:color-mix(in srgb,var(--action-hover) 90%,var(--ink))!important}
     &:disabled {opacity:.48!important;cursor:not-allowed}
   }
+  /* Plain actions share the background of their row. Only the label changes. */
+  html body :is(button,a):is([data-button=text],.lnk,.btn-link,.rw-btn.link,.rw-btn.back,.rw-btn.quiet,.row-action-strip > a):not([role=tab],.row-action-menu *){
+    background:transparent!important;
+    &:is(:disabled,[aria-disabled=true]){color:var(--action-disabled-text)!important;opacity:1!important;cursor:not-allowed}
+    &:not(:disabled,[aria-disabled=true],.is-danger,.danger,.delete-action):hover{color:var(--dry)!important}
+  }
+  html body .row-action-menu :is(button,a):is(:disabled,[aria-disabled=true]){
+    color:var(--action-disabled-text)!important;opacity:1!important
+  }
+  html body .row-action-menu :is(button,a):not(:disabled,[aria-disabled=true]):hover{background:var(--surface-2)!important}
+  html body :is(.history-more,.row-action-more){background:transparent!important}
   :where(button,[role=button],a[data-button]):focus-visible{outline:2px solid var(--dry)!important;outline-offset:2px}
 }
 body[data-route=chat] #view .thread-file-row{display:flex;align-items:center;gap:4px;padding-right:8px;min-width:0}
-body[data-route=chat] #view .thread-file-row+.thread-file-row{border-top:1px solid var(--line-2)}
+body[data-route=chat] #view .reply-files{overflow:hidden}
+body[data-route=chat] #view .reply-files>.thread-file-row{border:0}
+body[data-route=chat] #view .reply-files>.thread-file-row+.thread-file-row{border-top:1px solid var(--line-2)}
 body[data-route=chat] #view .thread-file-row .thread-file-link{flex:1}
 body[data-route=chat] #view [data-download-file]{flex:none;padding:4px 7px;font:var(--type-caption)}
 .fbox:has(>.fbox-dl.is-row){display:flex;align-items:center}

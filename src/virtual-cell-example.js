@@ -79,7 +79,7 @@ restoreVirtualHistory();
 const previousVirtualSend=agentSend;
 agentSend=function(){
   const prompt=(document.querySelector('#ask')?.value||S.ask||'').trim();
-  if(!(runState.refs[sid()]||[]).some(ref=>ref.id===virtualRef.id)||!/(药物|扰动)/.test(prompt))return previousVirtualSend();
+  if(!pluginEnabled('vcell')||!(runState.refs[sid()]||[]).some(ref=>ref.id===virtualRef.id)||!/(药物|扰动)/.test(prompt))return previousVirtualSend();
   ensureThread(virtualName);
   const r=virtualRun(sid(),false);
   push({role:'me',text:prompt,virtualInput:true});push(virtualReply(r));

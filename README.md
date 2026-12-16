@@ -1,6 +1,6 @@
-# 端砚生命科学 Desktop v1.2.0
+# 端砚生命科学 Desktop v1.2.1
 
-[下载 Windows 和 macOS 安装包](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/tag/desktop-v1.2.0)
+[下载 Windows 和 macOS 安装包](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/tag/desktop-v1.2.1)
 
 本仓库是独立的 Electron 桌面工程。Windows 和 macOS 共用项目导航、对话界面、目录管理和文件预览。用户使用说明见 [README.txt](README.txt)。
 

@@ -45,13 +45,14 @@ actions.startScene=id=>{
 actions.startPrompt=id=>{
   const [key,variant]=id.split('/');
   const prompt=(variant?moreStartPrompts:startPrompts)[key][1];
-  const draft=(document.getElementById('ask')?.value||'').trimEnd();
-  setDraft(draft&&!draft.endsWith(prompt)?draft+'\n'+prompt: draft||prompt);
-  if(key==='vcell'){
-    const refs=runState.refs[sid()]||=[];
-    if(!refs.some(r=>r.id===virtualRef.id))refs.push(tcellReference());
-    save();
+  setDraft(prompt);
+  const refs=runState.refs[sid()]||=[];
+  const prior=refs.findIndex(r=>r.examplePrompt);
+  if(prior!==-1)refs.splice(prior,1);
+  if(key==='vcell'&&!refs.some(r=>r.id===virtualRef.id)){
+    refs.push({...tcellReference(),examplePrompt:true});
   }
+  save();
   chooseSceneTool(key);
   const input=document.getElementById('ask');if(input){input.value=S.ask;input.focus();input.setSelectionRange(input.value.length,input.value.length);}
 };

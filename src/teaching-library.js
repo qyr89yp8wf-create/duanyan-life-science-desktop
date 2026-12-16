@@ -108,9 +108,11 @@ function advanceTeaching(r){
   batchProduct(r);
 }
 function teachingBatchDialog(method='protein',initial='',thread=sid()){
+  const available=key=>pluginEnabled(['extend','score'].includes(key)?'resist':'protein');
+  if(!available(method))return toast('该插件已停用，可在专家工具中重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
-  const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
+  const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
     field('上传 FASTA、CSV 或 TSV','<input type="file" data-seq-file accept=".fa,.fasta,.faa,.fna,.csv,.tsv,.txt">')+
     field('输入记录','<textarea required name="records" rows="6">'+esc(raw)+'</textarea>')+
     '<div class="rw-form-row">'+field('编号列（从 1 开始）','<input name="idcol" type="number" min="1" value="1">')+field('序列列','<input name="seqcol" type="number" min="1" value="2">')+'</div><div data-preflight></div>','仅运行有效项',v=>{
@@ -256,6 +258,7 @@ for(const r of [...runs()]){
 const startWithRun=actions.teachingStart;
 actions.teachingStart=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
+  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('该插件已停用，可在专家工具中重新启用。');
   if(!['pastedProtein','hemoglobin'].includes(c?.key))return startWithRun(id);
   if(c.answered)return;
   c.answered=true;push(proteinReply(c.key));save();render();
@@ -377,8 +380,8 @@ agentSend=function(){
   const refs=runState.refs[sid()]||[],ref=refs.at(-1);
   if(ref&&/解读|理解|评分|续写|分析/.test(text)){
     const d=runState.collection[ref.id],snapshot=ref.body||d?.versions.at(-1)?.body;
-    if(ref.id==='source-P69905'){acceptMessage(text);teachingConfirm('hemoglobin');return;}
-    if(ref.run&&getRun(ref.run)?.artifact?.file==='LNK-01.fasta'){acceptMessage(text);teachingConfirm('interpretation',ref.run);return;}
+    if(pluginEnabled('protein')&&ref.id==='source-P69905'){acceptMessage(text);teachingConfirm('hemoglobin');return;}
+    if(pluginEnabled('protein')&&ref.run&&getRun(ref.run)?.artifact?.file==='LNK-01.fasta'){acceptMessage(text);teachingConfirm('interpretation',ref.run);return;}
     if(snapshot?.startsWith('>')){teachingBatchDialog(/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
   }
   if(/^https?:\/\//i.test(text)&&!text.includes('P69905')&&!text.includes('J00153')){
@@ -387,7 +390,10 @@ agentSend=function(){
   if(/J00153/i.test(text)){
     acceptMessage(text);push({role:'ai',text:'已识别 NCBI 核酸条目 J00153。可保存来源链接；分析输入请使用具体窗口文件。',cards:[{t:'ncbiSource'}]});save();render();return;
   }
-  if(/^[ACGTN]+$/i.test(text)){acceptMessage(text);push({role:'ai',text:'需要续写还是评分？',cards:[{t:'choosePurpose',seq:text.toUpperCase()}]});save();render();return;}
+  if(/^[ACGTN]+$/i.test(text)){
+    if(!pluginEnabled('resist'))return inputSend();
+    acceptMessage(text);push({role:'ai',text:'需要续写还是评分？',cards:[{t:'choosePurpose',seq:text.toUpperCase()}]});save();render();return;
+  }
   if(/^[ACDEFGHIKLMNPQRSTVWY]{2,}$/i.test(text)){teachingBatchDialog('protein','>输入蛋白\n'+text);return;}
   return inputSend();
 };
@@ -466,6 +472,7 @@ const routedSend=agentSend;
 agentSend=function(){
   const text=(document.querySelector('#ask')?.value||S.ask||'').trim();
   const pasted=text.match(/[ACDEFGHIKLMNPQRSTVWY]{20,}/ig)||[];
+  if(!pluginEnabled('protein'))return routedSend();
   if(pasted.length===1&&pasted[0].toUpperCase()===proteinSnapshot&&/解释|解读|功能/.test(text)){
     acceptMessage(text);push(proteinReply('pastedProtein'));save();render();return;
   }

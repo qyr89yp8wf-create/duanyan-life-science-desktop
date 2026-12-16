@@ -32,9 +32,10 @@
     function show(){
       clearTimeout(timer);
       if(openMenu?.menu===menu)return;
-      closeMenu();openMenu={menu,more};menu.showPopover();
+      closeMenu();menu.showPopover();
       more.setAttribute('aria-expanded','true');
       const r=more.getBoundingClientRect();
+      openMenu={menu,more,anchor:r};
       menu.style.left=Math.max(4,r.right-menu.offsetWidth)+'px';
       menu.style.top=(r.bottom+menu.offsetHeight<innerHeight-4?r.bottom:Math.max(4,r.top-menu.offsetHeight))+'px';
     }
@@ -63,7 +64,7 @@
     const rows=cells.map(c=>layouts.get(c)).filter(Boolean);
     if(!rows.length)return;
     if(openMenu&&table.contains(openMenu.menu))closeMenu();
-    let desired=68;
+    let desired=table.closest('.research-desk')?220:68;
     for(const r of rows){
       for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
       r.more.hidden=true;
@@ -130,5 +131,10 @@
   document.addEventListener('pointerdown',e=>{if(openMenu&&!openMenu.menu.contains(e.target)&&!openMenu.more.contains(e.target))closeMenu()},true);
   document.addEventListener('focusin',e=>{if(openMenu&&!openMenu.menu.contains(e.target)&&openMenu.more!==e.target)closeMenu()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openMenu){const b=openMenu.more;closeMenu();b.focus();e.preventDefault();e.stopPropagation()}},true);
-  document.addEventListener('scroll',e=>{if(openMenu&&!openMenu.menu.contains(e.target))closeMenu()},true);
+  document.addEventListener('scroll',e=>{
+    if(!openMenu||openMenu.menu.contains(e.target))return;
+    // A queued scroll can arrive after pointerenter, with the trigger already in place.
+    const {more,anchor}=openMenu,rect=more.getBoundingClientRect();
+    if(!more.isConnected||rect.top!==anchor.top||rect.left!==anchor.left)closeMenu();
+  },true);
 })();

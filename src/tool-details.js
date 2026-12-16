@@ -200,13 +200,13 @@ function detailTranscript(scene){
   return scene.turns.map((m,index)=>{
     if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
       (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
-    return '<div class="turn turn-ai" aria-label="端砚回复"><div class="turn-b"><span class="td-speaker">端砚</span>'+
+    return '<div class="turn turn-ai" aria-label="助手回复"><div class="turn-b">'+
       '<details class="cot" open><summary class="cot-t">执行过程 <span class="t-xs mut2">3 步</span></summary><div class="cot-b">'+
       cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
       cotRow({k:'exec',n:scene.name,d:scene.turns[index-1]?.text})+
       cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+
       m.text.split('\n').map(line=>'<p class="turn-p">'+esc(line)+'</p>').join('')+
-      (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+window.replyToolLabels({usedTools:[currentDetailTool]})+'</div></div>';
+      (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+'</div></div>';
   }).join('');
 }
 actions.detailExample=(id,button)=>{
@@ -226,7 +226,7 @@ V.tooldetail=()=>{
   const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0],d=toolDetailContent[t.key];
   const scenes=detailScenarios[t.key],scene=scenes[detailSceneIndex]||scenes[0];
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
-    t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),btn('添加到对话','chooseTool',t.key,'primary'),'',
+    t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
     '<section class="detail-summary td-overview"><div><h2>概述</h2><p>'+esc(d.overview)+'</p></div>'+detailVisual(d)+'</section>'+
     '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','输入','输出'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(s.input),esc(s.output)])))+'</section>'+

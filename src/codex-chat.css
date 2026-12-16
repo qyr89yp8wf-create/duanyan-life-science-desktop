@@ -58,9 +58,9 @@ body[data-route="chat"] #view .cot-n { color: var(--ink); font-size: var(--type-
 body[data-route="chat"] #view .cot-x { color: var(--ink-3); font-size: var(--type-caption-size); }
 body[data-route="chat"] .dock-chart-link {
   min-height: 36px; border: none; border-radius: 20px;
-  padding: 8px 16px; background: var(--dry-soft); color: var(--dry-ink); box-shadow: none;
+  padding: 8px 16px; background: var(--paper); color: var(--ink-2); box-shadow: none;
 }
-body[data-route="chat"] .dock-chart-link:hover { background: color-mix(in srgb, var(--dry) 17%, var(--surface)); }
+
 body[data-route="chat"] .dock-feature-link { border-radius: 12px; }
 body[data-route="chat"] #view .chat-ask { padding-block: 8px 20px; background: var(--surface); box-shadow: none; }
 body[data-route="chat"] #view .research-composer { background: transparent; box-shadow: none; }
@@ -163,7 +163,7 @@ body[data-route="chat"] #view .cell-run button { margin-inline-start: auto; font
 body[data-route="chat"] #view [data-kind="virtualCell"] > .dock-chart-link {
   display: flex; align-items: center; width: 100%; margin: 0;
   border: 0; border-top: 1px solid var(--line-2); border-radius: 0 0 9px 9px;
-  padding: 9px 12px; background: var(--chat-quiet); color: var(--dry-ink);
+  padding: 9px 12px;
 }
 body[data-route="chat"] #view [data-kind="virtualCell"] > .dock-chart-link i { margin-inline-start: auto; }
 body[data-route="chat"] #view .reply-files {
@@ -180,7 +180,12 @@ body[data-route="chat"] #view .reply-files svg {
 }
 body[data-route="chat"] #view .reply-files a span { min-width: 0; overflow-wrap: anywhere; }
 body[data-route="chat"] #view .reply-files a small { margin-inline-start: auto; flex: none; font: var(--type-caption); }
-body[data-route="chat"] #view :is(.reply-files .thread-file-link,[data-kind="virtualCell"] > .dock-chart-link):hover { background: var(--dry-soft); }
+body[data-route="chat"] #view .reply-files .thread-file-link:hover { background: transparent; }
+body[data-route="chat"] #view .reply-files .thread-file-row:hover { background: var(--surface-2); }
+body[data-route="chat"] #view .dock-chart-link[aria-expanded=false] { background: var(--paper); color: var(--ink-2); }
+body[data-route="chat"] #view .dock-chart-link[aria-expanded=false]:hover { background: var(--surface-2); }
+body[data-route="chat"] #view .dock-chart-link[aria-expanded=true] { background: var(--dry-soft); color: var(--dry-ink); }
+body[data-route="chat"] #view .dock-chart-link :is(.dock-link-icon,i) { color: inherit; }
 body[data-route="chat"] #view .reply-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: fit-content; max-width: 100%;
 }

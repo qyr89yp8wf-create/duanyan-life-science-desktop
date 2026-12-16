@@ -302,7 +302,7 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .td-sheet .td-chat{display:grid;gap:22px;width:100%;height:auto;max-width:100%;margin:0;padding:24px 0 0;overflow:visible}
 .td-chat .turn{min-width:0;margin:0;display:flex}.td-chat .turn-me{justify-content:flex-end}
 .td-chat .turn-me .turn-b{background:#f2f4f7;color:#242d3b;border-radius:12px;padding:12px 16px;max-width:82%;overflow-wrap:anywhere}
-.td-chat-source,.td-speaker{display:block;font-size:12px;font-weight:600;color:#455e81;margin-bottom:5px}
+.td-chat-source{display:block;font-size:12px;font-weight:600;color:#455e81;margin-bottom:5px}
 .td-chat .turn-ai .turn-b{width:100%;min-width:0;background:transparent}.td-sheet .td-chat .turn-p{margin:3px 0 8px;line-height:1.85}
 .td-chat .rw-table{margin-top:12px;max-width:100%;overflow-x:auto}.td-chat .rw-table table{min-width:0}
 @media(max-width:600px){.td-hero{flex-wrap:wrap}.td-hero figure{width:100%}.td-photo img{height:108px}.td-sheet .rw-table{overflow:auto}}

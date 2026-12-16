@@ -116,16 +116,18 @@ actions.swapQuestions=()=>{
  document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
 };
 function quickResearch(){
- const groups=startScenes.map((group,i)=>{
+ const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
+ if(!available.length)return '';
+ const groups=available.map((group,i)=>{
   const keys=[...group.tools];
   if(keys.length===2)keys.splice(1,0,keys[alternateQuestions?1:0]+'/other');
   const links=keys.map(id=>{
    const [key,more]=id.split('/');
    const variant=more?!alternateQuestions:alternateQuestions;
    const prompt=(variant?moreStartPrompts:startPrompts)[key];
-   return '<button type="button" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" data-tooltip="'+esc(prompt[1])+'"><span>'+esc(prompt[0])+'</span>'+arrow+'</button>';
+   return '<button type="button" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" aria-pressed="'+(S.ask===prompt[1])+'"><span>'+esc(prompt[0])+'</span>'+arrow+'</button>';
   }).join('');
-  return '<section aria-labelledby="topic-'+i+'"><h2 id="topic-'+i+'">'+toolIcon(group.tools[0])+esc(group.name)+(i===startScenes.length-1?'<button type="button" class="swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'换一组</button>':'')+'</h2>'+links+'</section>';
+  return '<section aria-labelledby="topic-'+i+'"><h2 id="topic-'+i+'">'+toolIcon(group.tools[0])+esc(group.name)+(i===available.length-1?'<button type="button" class="swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'换一组</button>':'')+'</h2>'+links+'</section>';
  }).join('');
  return '<div class="quick-research" role="group" aria-label="快速开始">'+groups+'</div>';
 }
@@ -225,4 +227,10 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)leaveTimer=setTimeou
 for(const type of ['drop','dragend','blur'])window.addEventListener(type,()=>drop.hidden=true,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')drop.hidden=true},true);
 }
+
+
+document.addEventListener('input',event=>{
+ if(event.target.id!=='ask')return;
+ for(const button of document.querySelectorAll('.quick-research [aria-pressed=true]'))button.setAttribute('aria-pressed','false');
+});
 

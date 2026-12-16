@@ -22,6 +22,7 @@ function addSkillExample(){
  }
 }
 if(!LS.get('skill_example_added',false)){addSkillExample();LS.set('skill_example_added',true)}
+/* SCANPY_EXAMPLE */
 const disabled=new Set(LS.get('disabled_skills',[]));
 let local=[],root='',error='',snapshot='',tab='plugins',query='',inFlight=null;
 const all=()=>[...local,...systemSkills];
@@ -41,29 +42,68 @@ function localInfo(entry,dir){
   return value.replace(/^(['"])(.*)\1$/,'$2').replace(/\s+/g,' ');
  };
  const body=text.slice(front?.[0].length||0);
+ const isScanpy=field('name').toLowerCase()==='scanpy'&&/K-Dense/i.test(text);
+ if(isScanpy)return {...entry,key:'local:'+dir+(native?.mac?'/':'\\')+entry.id,name:'Scanpy',summary:'读取 H5AD 单细胞数据，查看细胞注释、降维分布和聚类结果。',icon:'vcell'};
  return {...entry,key:'local:'+dir+(native?.mac?'/':'\\')+entry.id,name:field('name')||body.match(/^#\s+(.+)$/m)?.[1]||entry.id,
   summary:field('description')||body.split('\n').find(l=>l.trim()&&!l.startsWith('#'))||entry.id,icon:'lit'};
 }
 const tabs=()=>'<nav class="db-tabs is-flat skill-tabs" aria-label="专家工具">'+
  [['plugins','插件'],['skills','技能']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
 const action=(cmd,label,s,cls='link')=>'<button type="button" class="rw-btn '+cls+'" data-sk="'+cmd+'" data-key="'+quoted(s?.key||'')+'">'+label+'</button>';
+function availabilitySwitch(key,name,on,plugin=false){
+ const label=on?'停用':'启用';
+ const attrs=plugin?'data-rw="togglePlugin" data-id="'+quoted(key)+'"':'data-sk="toggle" data-key="'+quoted(key)+'"';
+ return '<button type="button" class="skill-switch" role="switch" aria-checked="'+on+'" '+attrs+' aria-label="'+quoted(label+name)+'" data-tooltip="'+label+'"></button>';
+}
 function skillRow(s){
- const on=enabled(s);
  return '<li class="skill-row" data-kind="'+(s.id?'local':'system')+'"><span class="skill-icon">'+toolIcon(s.icon)+'</span><div class="skill-label"><strong>'+esc(s.name)+'</strong><p>'+esc(s.summary)+'</p></div>'+
  '<div class="skill-actions">'+action('detail','详情',s)+(s.id?action('open','打开',s)+action('remove','卸载',s,'link danger'):'')+
- '<button type="button" class="skill-switch" role="switch" aria-checked="'+on+'" data-sk="toggle" data-key="'+quoted(s.key)+'" aria-label="'+quoted((on?'停用':'启用')+s.name)+'" data-tooltip="'+(on?'停用':'启用')+'"></button></div></li>';
+ availabilitySwitch(s.key,s.name,enabled(s))+'</div></li>';
 }
 function section(mine){
  const list=(mine?local:systemSkills).filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
- const tools=mine?'<div class="skill-actions">'+action('example','查看安装示例')+(native?action('directory',ic('folder')+'技能目录',null,'skill-folder'):'')+'</div>':'';
+ const tools=mine?'<div class="skill-actions"><button type="button" data-sk="refresh" class="skill-refresh" data-button="icon" aria-label="刷新本地技能" data-tooltip="重新扫描技能目录">'+ic('refresh')+'</button>'+action('directory',ic('folder')+'技能目录',null,'skill-folder')+'</div>':'';
+ const note=mine?'<p class="skill-note">将含有 SKILL.md 的文件夹放入技能目录后，技能会自动安装到「我的技能」中。</p>':'';
  return '<section class="skill-section"><header><h2>'+(mine?'我的技能':'系统技能')+'</h2><span>'+list.length+'</span>'+tools+'</header>'+
- (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(mine&&error?error:query?'暂无匹配的技能':native?'暂无技能。将含有 SKILL.md 的文件夹放入技能目录后，会自动显示在这里。':'请在 Windows 客户端中查看本地技能。')+'</div>')+'</section>';
+ (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(mine&&error?error:query?'暂无匹配的技能':'暂无技能')+'</div>')+note+'</section>';
 }
 const skillBody=()=>section(true)+section(false);
-const pluginPage=V.shelf;
+let pluginQuery='';
+function clearDisabledPlugin(){
+ S.useTools=(S.useTools||[]).filter(name=>pluginEnabled(resolveSceneTool(name)?.key));
+ if(!pluginEnabled(MV_EXPERT))MV_EXPERT=null;
+}
+clearDisabledPlugin();
+actions.togglePlugin=(key,button)=>{
+ const on=!pluginEnabled(key);
+ if(on)disabledPlugins.delete(key);else disabledPlugins.add(key);
+ LS.set('disabled_plugins',[...disabledPlugins]);
+ clearDisabledPlugin();
+ const row=button.closest('.plugin-entry'),label=on?'停用':'启用';
+ row.querySelector('[data-rw=chooseTool],[data-rw=benchSubmit]').disabled=!on;
+ button.setAttribute('aria-checked',String(on));
+ button.setAttribute('aria-label',label+row.querySelector('strong').firstChild.textContent.trim());
+ button.dataset.tooltip=label;
+};
+function pluginRow(t){
+ const bench=t.key==='vcbench',detail=bench?'benchOpen':'toolDetail';
+ const desc=btn('详情',detail,t.key,'link');
+ const use=pluginAction(t.key,'link');
+ return '<li class="skill-row plugin-entry" data-kind="plugin" data-rw="'+detail+'" data-id="'+quoted(t.key)+'">'+
+  '<span class="skill-icon">'+toolIcon(bench?'vcell':t.key)+'</span><div class="skill-label"><strong>'+esc(t.zh)+(t.en?' <small>'+esc(t.en)+'</small>':'')+'</strong><p>'+esc(t.summary)+'</p></div>'+
+  '<div class="skill-actions">'+desc+use+availabilitySwitch(t.key,t.zh,pluginEnabled(t.key),true)+'</div></li>';
+}
+function pluginBody(){
+ const bench={key:'vcbench',zh:'虚拟细胞评测',en:'VCBench',summary:'比较扰动预测方法的泛化表现，评测已接入的模型。'};
+ const groups=[['科研分析',sceneTools.filter(t=>toolTaxonomy[t.key]).concat(bench)],['检索与数据',sceneTools.filter(t=>!toolTaxonomy[t.key])]];
+ return groups.map(([label,rows])=>{
+  const hits=rows.filter(t=>[label,t.name,t.zh,t.en,t.summary,toolTaxonomy[t.key]?.group,toolTaxonomy[t.key]?.path.join(' ')].join(' ').toLowerCase().includes(pluginQuery.trim().toLowerCase()));
+  return hits.length?'<section class="skill-section"><header><h2>'+label+'</h2><span>'+hits.length+'</span></header><ul>'+hits.map(pluginRow).join('')+'</ul></section>':'';
+ }).join('')||'<div class="skill-empty" data-tool-empty>暂无匹配的插件</div>';
+}
 V.shelf=()=>{
- if(tab==='plugins')return pluginPage().replace('</header>','</header>'+tabs()).replaceAll('搜索工具','搜索插件');
- return page('<header class="rw-head skill-head"><h1>专家工具</h1><div class="ds-bar"><div class="rw-filters"><input type="search" data-skill-query value="'+quoted(query)+'" placeholder="搜索技能名称或用途" aria-label="搜索技能"></div></div></header>'+tabs()+'<div id="skill-list">'+skillBody()+'</div>');
+ const plugins=tab==='plugins',name=plugins?'插件':'技能';
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1><div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="搜索'+name+'名称或用途" aria-label="搜索'+name+'"></div></div></header>'+tabs()+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');
@@ -103,12 +143,37 @@ if(native){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSkills()});
 }
 document.addEventListener('input',e=>{
+ if(e.target.matches('[data-tool-query]')&&document.getElementById('plugin-list')){pluginQuery=e.target.value;document.getElementById('plugin-list').innerHTML=pluginBody()}
  if(e.target.matches('[data-skill-query]')){query=e.target.value;paint()}
 });
+// SKILL.md comes from a user-controlled folder. Do not embed HTML or fetch media.
+let skillMarkdown;
+function renderSkillInstructions(body){
+ if(!skillMarkdown){
+  const md=window.markdownit({html:false,linkify:false,typographer:false});
+  md.renderer.rules.image=(tokens,i)=>md.utils.escapeHtml(tokens[i].content);
+  md.renderer.rules.link_open=(tokens,i,options,env,renderer)=>{
+   const link=tokens[i];
+   if(!/^https:\/\//i.test(link.attrGet('href')||'')){
+    link.attrs=null;link.tag='span';
+   }else{
+    link.attrSet('target','_blank');link.attrSet('rel','noopener noreferrer');
+   }
+   return renderer.renderToken(tokens,i,options);
+  };
+  md.renderer.rules.link_close=(tokens,i,options,env,renderer)=>{
+   for(let k=i-1;k>=0;k--)if(tokens[k].type==='link_open'){tokens[i].tag=tokens[k].tag;break}
+   return renderer.renderToken(tokens,i,options);
+  };
+  skillMarkdown=md;
+ }
+ const source=body.replace(/^\uFEFF/,'').replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/,'').trimEnd();
+ return skillMarkdown.render(source);
+}
 function showDialog(title,body,confirm=false){
  return new Promise(resolve=>{
   const d=document.createElement('dialog');
-  d.className='skill-dialog';d.tabIndex=-1;d.setAttribute('aria-labelledby','skill-heading');
+  d.className=confirm?'skill-dialog':'skill-dialog skill-detail';d.tabIndex=-1;d.setAttribute('aria-labelledby','skill-heading');
   d.innerHTML='<header><h2 id="skill-heading">'+esc(title)+'</h2><button type="button" aria-label="关闭" data-button="icon" data-close>'+ic('close')+'</button></header><div class="skill-content">'+body+'</div>'+
   (confirm?'<footer><button class="rw-btn" data-close>取消</button><button class="rw-btn" data-button="danger" data-confirm>卸载</button></footer>':'');
   d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.close();if(e.target.closest('[data-confirm]'))d.close('yes')});
@@ -128,7 +193,19 @@ async function removeSkill(s){
 async function operate(button){
  const {sk:cmd,key}=button.dataset,s=get(key);
  if(cmd==='tab'){tab=key;render();refreshSkills();return}
- if(cmd==='example'){addSkillExample();selectThread(exampleId);return}
+ if(cmd==='refresh'){
+  if(!native)return toast('请在桌面客户端中刷新本地技能。');
+  if(button.disabled)return;
+  button.disabled=true;button.setAttribute('aria-busy','true');
+  const previous=new Map(local.map(s=>[s.key,s.stamp]));
+  try{
+   await syncAfterWrite();
+   const counts=[local.filter(s=>!previous.has(s.key)).length,local.filter(s=>previous.has(s.key)&&previous.get(s.key)!==s.stamp).length,[...previous.keys()].filter(k=>!get(k)).length];
+   const changes=counts.map((n,i)=>n?['新增','更新','移除'][i]+' '+n+' 个':'').filter(Boolean);
+   toast(error||(changes.length?changes.join('，'):'已刷新，共 '+local.length+' 个本地技能'));
+  }finally{button.disabled=false;button.removeAttribute('aria-busy')}
+  return;
+ }
  if(cmd==='directory')return call('skillOpen');
  if(!s)return;
  if(cmd==='pick'){
@@ -140,7 +217,7 @@ async function operate(button){
  }
  if(cmd==='detail'){
   const body=s.id?await call('skillRead',s.id):s.body;
-  return showDialog(s.name,'<div class="skill-meta">'+(s.id?'我的技能':'系统技能')+' · '+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code>'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><pre>'+esc(body.replace(/^---\s*\r?\n[\s\S]*?\r?\n---\s*/,'').trim()||body)+'</pre>');
+  return showDialog(s.name,'<div class="skill-meta">'+(s.id?'我的技能':'系统技能')+' · '+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code class="skill-path">'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><article class="skill-markdown">'+renderSkillInstructions(body)+'</article>');
  }
  if(cmd==='open')return call('skillOpen',s.id);
  if(cmd==='remove')return toast(await removeSkill(s));
@@ -159,6 +236,49 @@ function skillOptions(){
  const list=all().filter(enabled);
  return list.map(s=>'<button type="button" data-sk="pick" data-key="'+quoted(s.key)+'" aria-pressed="'+(picked()===s.key)+'">'+toolIcon(s.icon)+'<span>'+esc(s.name)+'</span></button>').join('')||'<small>暂无已启用的技能</small>';
 }
+// The @ palette shares the same file references, plugins and enabled skills as the composer.
+const filterOther=atFilter,pickOther=atPick;
+atFilter=function(query,mode){
+ if(mode!=='doc')return filterOther(query,mode);
+ const q=query.trim().toLowerCase();
+ const match=x=>!q||[x.n,x.kind,x.alias].join(' ').toLowerCase().includes(q);
+ const browse=[
+  {k:'file:local',n:'添加本地文件',kind:'文件',icon:ic('file'),pick:()=>perform('pick')},
+  {k:'file:project',n:'从本地项目引用',kind:'文件',icon:ic('folder'),pick:()=>showWorkspace().catch(problem)}
+ ].filter(match);
+ const refs=databaseReferenceRows().map(({ref,category})=>({
+   k:'ref:'+ref.id,n:ref.name,kind:category,alias:'文件',icon:ic('file'),pick(){
+    const list=runState.refs[sid()]||=[];
+    if(!list.some(r=>r.id===ref.id)){list.push(ref);save()}
+    render();
+   }
+ })).filter(match);
+ const docs=atDocs().filter(x=>!refs.some(r=>r.n===x.n)).map(x=>({...x,kind:'文件',icon:ic('file')})).filter(match);
+ const plugins=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),alias:'工具 '+t.en,kind:'插件',icon:toolIcon(t.key)})).filter(match);
+ const skills=all().filter(enabled).map(s=>({k:s.key,n:s.name,kind:'技能',alias:'工具',icon:toolIcon(s.icon),pick(){
+   if(enabled(get(s.key))){S.useTools=[s.key];MV_EXPERT=null}
+   render();
+ }})).filter(match);
+ const files=refs.concat(docs);
+ // Keep each group reachable by name and keep tools above the long tail of files.
+ const group=(label,rows)=>rows.map((row,i)=>({...row,section:i===0?label:''}));
+ const head=plugins.length||skills.length?2:files.length;
+ return [...group('文件',[...browse,...files.slice(0,head)]),...group('插件',plugins),
+   ...group('技能',skills),...group('更多文件',files.slice(head))];
+};
+atPick=function(index){
+ const item=AT.list[index],input=document.getElementById('ask'),token=input&&atToken(input);
+ if(!token||AT.mode!=='doc')return pickOther(index);
+ const pos=token.start;
+ if(item?.pick){
+  input.value=input.value.slice(0,pos)+input.value.slice(input.selectionStart);
+  setDraft(input.value);AT.open=false;render();item.pick();
+ }else pickOther(index);
+ const field=document.getElementById('ask');
+ if(field&&!document.querySelector('dialog[open]')){
+  field.focus();field.setSelectionRange(pos,pos);
+ }
+};
 const basePicker=mvExpertSel;
 mvExpertSel=function(){
  const t=document.createElement('template');t.innerHTML=basePicker();
@@ -171,14 +291,22 @@ mvExpertSel=function(){
   if(label){label.textContent=current.name;label.title=current.name;label.nextElementSibling.ariaLabel='移除 '+current.name}
  }
  const plugins=document.createElement('div');plugins.className='plugin-options';plugins.append(...panel.children);
- panel.innerHTML='<div class="picker-group">插件</div>';panel.append(plugins);
+ panel.replaceChildren();
+ if(plugins.childElementCount){
+  panel.innerHTML='<div class="picker-group">插件</div>';panel.append(plugins);
+ }
  panel.insertAdjacentHTML('beforeend','<div class="picker-group skills">技能</div><div class="skill-options">'+skillOptions()+'</div>');
  return t.innerHTML;
 };
 const baseChoose=chooseSceneTool;
-chooseSceneTool=actions.chooseTool=function(key){
+chooseSceneTool=function(key){
+ if(!pluginEnabled(key))return;
  S.useTools=(S.useTools||[]).filter(v=>v!==picked());
  return baseChoose(key);
+};
+actions.chooseTool=key=>{
+ const tool=resolveSceneTool(key);
+ chooseSceneTool(S.route==='chat'&&tool&&S.useTools?.includes(tool.name)?'auto':key);
 };
 function request(text){
  if(/(?:不要|别|不想|取消|如何|怎么|怎样|为什么|能否|[?？])/.test(text))return;
@@ -198,7 +326,7 @@ function request(text){
  return {path,register:/注册|register/i.test(text)};
 }
 async function manage(cmd){
- if(!native)return '请在 桌面客户端中管理本地技能。';
+ if(!native)return '请在桌面客户端中管理本地技能。';
  if(cmd.remove){
   await refreshSkills();
   const matches=all().filter(s=>[s.id,s.name].some(v=>v&&v.toLowerCase()===cmd.name.toLowerCase()));
@@ -235,7 +363,7 @@ agentSend=function(){
  if(cmd&&(refs.length||S.askFiles?.length)){toast('管理技能只需输入文件夹路径或名称，请先移除附件。');return}
  acceptMessage(text);S.useTools=[];S.askFiles=[];
  const reply={role:'ai',at:nowStamp(),text:cmd?'正在核对本地技能…':'正在使用「'+(s?.name||'技能')+'」…'};
- if(!cmd&&s)reply.usedTools=[s.name];
+ if(!cmd&&s){reply.usedTools=[s.name];reply.usedSkills=[s.name]}
  const history=convOf(thread);history.push(reply);
  save();render();scrollEnd();
  const result=cmd?manage(cmd):runSelected(s,text);

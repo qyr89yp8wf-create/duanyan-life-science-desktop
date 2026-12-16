@@ -7,6 +7,13 @@ const sceneTools=[
   {key:'lit',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
   {key:'database',zh:'数据库检索',en:'Database Search',name:'数据库检索',summary:'按关键词查找我的文件和公共数据库目录中的记录。'}
 ];
+const disabledPlugins=new Set(LS.get('disabled_plugins',[]));
+const pluginEnabled=key=>!disabledPlugins.has(key);
+function pluginAction(key,style){
+  const bench=key==='vcbench';
+  const button=bench?btn('新建评测任务','benchSubmit','',style):btn('添加到对话','chooseTool',key,style);
+  return pluginEnabled(key)?button:button.replace('<button ','<button disabled ');
+}
 S.useTools=(S.useTools||[]).filter(name=>!['证据链检索','eviden','Evidence Search'].includes(name));
 function resolveSceneTool(value){
   if(typeof value==='object'&&value?.zh)return value;
@@ -66,6 +73,7 @@ function toolIcon(key){
   return '<svg class="rw-tool-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+toolPaths[key]+'</svg>';
 }
 function chooseSceneTool(key){
+  if(!pluginEnabled(key))return;
   const tool=sceneTools.find(t=>t.key===key);
   S.useTools=(S.useTools||[]).filter(name=>!sceneTools.some(t=>t.name===name));
   if(tool)S.useTools.push(tool.name);
@@ -81,7 +89,7 @@ function scenePicker(){
       '<button type="button" data-rmtool="'+label+'" aria-label="移除 '+label+'" title="移除工具">'+
       '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></svg></button></span>';
   }).join('');
-  const rows=[{key:'auto',name:'自动分配'},...sceneTools].map(t=>
+  const rows=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>
     '<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active===t.key)+'">'+toolIcon(t.key)+'<span>'+toolNameMarkup(t)+'</span></button>').join('');
   return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="工具设置">'+toolIcon('settings')+'</button>'+
     '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+rows+'</span></span>'+
@@ -100,7 +108,7 @@ function installScenePicker(){
     button.setAttribute('aria-expanded','true');
     panel.ontoggle=()=>button.setAttribute('aria-expanded',String(panel.matches(':popover-open')));
     if(focus){
-      const current=panel.querySelector('[aria-pressed="true"]');
+      const current=panel.querySelector('[aria-pressed="true"]')||panel.querySelector('button');
       current?.focus({preventScroll:true});
       if(current&&panel.querySelector('.skill-options'))current.scrollIntoView({block:'nearest'});
     }
@@ -119,7 +127,7 @@ function installScenePicker(){
   });
   document.addEventListener('click',e=>{
     const button=e.target.closest('.rw-picker-toggle');
-    if(button){const panel=button.nextElementSibling;if(button.closest('.rw-home')&&panel.matches(':popover-open'))panel.hidePopover();else open(button,true)}
+    if(button){const panel=button.nextElementSibling;if(button.closest('.rw-home')&&panel.matches(':popover-open'))panel.hidePopover();else open(button,e.detail===0)}
   });
   function dismissOutside(e){
     if(!e.target.closest?.('.rw-picker'))document.querySelector('#rw-tool-choices:popover-open')?.hidePopover();
@@ -137,6 +145,9 @@ function installScenePicker(){
     if(e.key==='Escape'){
       const focused=panel.contains(document.activeElement);
       e.preventDefault();panel.hidePopover();if(focused)panel.previousElementSibling.focus();return;
+    }
+    if(e.target===panel.previousElementSibling&&['ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();open(e.target,true);return;
     }
     if(!panel.contains(e.target))return;
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){
@@ -167,9 +178,9 @@ function toolShelf(){
   }).join('')+'</div>');
 }
 
-window.replyToolLabels=function(message){
+function replyToolNames(message){
   const steps=(message.cot?.steps||[]).filter(step=>step.k==='tool'&&step.st==='ok');
-  const names=new Set([...(message.usedTools||[]),...steps.map(step=>step.n)].map(toolDisplayName).filter(Boolean));
+  const names=new Set([...(message.usedTools||[]),...(message.usedSkills||[]),...steps.map(step=>step.n)].map(toolDisplayName).filter(Boolean));
   // Older saved replies can identify their tool only through the output card.
   for(const card of message.cards||[]){
     if(card.t==='proteinReply'||card.t==='miniDesign')names.add(toolDisplayName('protein'));
@@ -179,6 +190,10 @@ window.replyToolLabels=function(message){
       if(run?.largeFasta)names.add(toolDisplayName(run.tool||'resist'));
     }
   }
+  return names;
+}
+window.replyToolLabels=function(message){
+  const names=replyToolNames(message);
   if(!names.size)return '';
   const tags=Array.from(names,name=>{
     const key=resolveSceneTool(name)?.key||(name==='文件检索'?'database':'auto');
@@ -199,16 +214,21 @@ const exampleTraceSteps={
   'example-weekly-literature':['确认检索范围|记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。','登记每周计划|采用北京时间每周一 09:00，首期回看七天。','整理首期周报|按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。']
 };
 window.exampleProcess=function(message,thread){
+  const names=replyToolNames(message);
   if(!message.cot){
     const id=Object.keys(exampleTraceSteps).find(key=>CONV[key]===thread);
-    if(!id)return '';
-    const index=thread.indexOf(message);
-    const clarification=id==='example-weekly-literature'&&index===1;
-    if(!clarification&&!message.usedTools?.length)return '';
-    const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:exampleTraceSteps[id];
-    message.cot={t:'cot',id:uid('cot'),open:true,steps:lines.map((line,i)=>{
+    const clarification=id==='example-weekly-literature'&&thread.indexOf(message)===1;
+    if(!clarification&&!names.size)return '';
+    const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:(exampleTraceSteps[id]||[]);
+    message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>{
       const [n,d]=line.split('|');return {k:i===0?'ctx':i===lines.length-1?'out':'exec',n,d};
     })};
   }
-  return cardHTML(message.cot);
+  // Merge recorded calls at render time. Reopening a thread must not grow its stored trace.
+  const trace=message.cot,steps=trace.steps||[];
+  for(const step of steps)if(step.k==='tool'||step.k==='skill')names.delete(toolDisplayName(step.n));
+  const calls=Array.from(names,n=>({k:message.usedSkills?.includes(n)||message.cards?.some(c=>c.t==='scanpyMap'&&n==='Scanpy')?'skill':'tool',n}));
+  const first=steps.findIndex(step=>step.k!=='ctx'&&step.k!=='think');
+  const at=first<0?steps.length:first;
+  return cardHTML({...trace,steps:[...steps.slice(0,at),...calls,...steps.slice(at)]});
 };

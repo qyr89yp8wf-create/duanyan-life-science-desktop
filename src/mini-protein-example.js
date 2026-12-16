@@ -63,7 +63,7 @@ function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.na
 const sendProteinExample=agentSend;
 agentSend=function(){
   const input=(document.querySelector('#ask')?.value||S.ask||'').trim();
-  if(input.replace(/^> ?/gm,'').includes('设计一个全新的、热稳定性显著的微蛋白')){
+  if(pluginEnabled('protein')&&input.replace(/^> ?/gm,'').includes('设计一个全新的、热稳定性显著的微蛋白')){
     acceptMessage(input.replace(/^> ?/gm,'').replace(/\$\\alpha\$/g,'α'));push(miniReply());save();render();return;
   }
   return sendProteinExample();

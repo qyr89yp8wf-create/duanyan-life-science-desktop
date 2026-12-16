@@ -27,7 +27,7 @@ function vcBoard(){
   const sorted=[...vcRanks].sort((a,b)=>a[col]-b[col]);
   const tabs=vcTasks.map(([name],i)=>'<button role="tab" aria-selected="'+(i===vcTask)+'" data-rw="benchTask" data-id="'+i+'">'+name+'</button>').join('');
   return page(btn('‹ 返回专家工具','benchShelf','','back')+
-    title('虚拟细胞评测','VCBench · 扰动预测与分布外泛化评测',btn('新建评测任务','benchSubmit','','primary'))+
+    title('虚拟细胞评测','VCBench · 扰动预测与分布外泛化评测',pluginAction('vcbench','primary'))+
     '<section class="rw-panel"><h2>工具概述</h2><p>用于比较不同方法在留出条件下的扰动预测表现。切换任务可查看公开基准排名，点击方法旁的「对比基线」可查看名次差异。</p><p>新建评测时选择评测任务、已接入模型及指标。提交后可在批量任务中查看运行状态、各项指标和评测报告。</p></section>'+
     '<div class="dataset-sections" role="tablist" aria-label="评测任务">'+tabs+'</div>'+
     '<section class="rw-panel"><h2>'+task[0]+'</h2><p>'+task[2]+'。按六项核心指标的平均名次升序排列，越接近 1 越好。</p>'+
@@ -48,6 +48,7 @@ actions.benchCompare=id=>{
   const d=formDialog(row[0]+' · 基线对比',body,'关闭',()=>{});d.querySelector('[data-cancel]').hidden=true;
 };
 actions.benchSubmit=()=>{
+  if(!pluginEnabled('vcbench'))return;
   const models=msPairs();
   const options=models.map((m,i)=>'<label class="vc-model-option"><input type="checkbox" data-bench-model name="model'+i+'"> '+esc(m.label)+'</label>').join('');
   const checks=vcMetrics.map(([key,label,dir],i)=>'<label style="display:block;margin:10px 0"><input type="checkbox" name="metric'+i+'" checked> '+key+' '+dir+' · '+label+'</label>').join('');

@@ -23,7 +23,7 @@ function researchHistoryList(){
       const projectName=window.DY_MVP?'':(DB.projects.find(p=>p.id===x.pid)?.name||'未关联课题');
       const title=esc(x.title||'未命名对话');
       const meta=window.DY_MVP?'':`<span class="history-meta"><span class="history-meta-name">${esc(projectName)}</span><span class="history-meta-at">${esc(when(x))}</span></span>`;
-      return `<div class="history-item${S.sid===x.id?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${S.sid===x.id?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多：${title}">···</button></div>`;
+      return `<div class="history-item${S.sid===x.id?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${S.sid===x.id?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;
@@ -175,20 +175,20 @@ function openReplyFeedback(opener,message){
   if(!message.logId){message.logId='LOG-'+crypto.randomUUID();keepSoon();}
   const dialog=document.createElement('dialog');
   dialog.className='rw-dialog reply-feedback';dialog.setAttribute('aria-labelledby','feedback-heading');
-  dialog.innerHTML='<form><header><h2 id="feedback-heading">回复反馈</h2><button type="button" class="feedback-close" aria-label="关闭反馈">×</button></header>'+
-    '<label class="rw-field">问题描述<textarea autofocus required maxlength="10000" placeholder="这条回复哪里有问题？你期望得到怎样的回答？"></textarea></label>'+
+  dialog.innerHTML='<form><header><h2 id="feedback-heading">回复反馈</h2><button type="button" class="feedback-close" data-button="icon" aria-label="关闭反馈">×</button></header>'+
+    '<div class="rw-dialog-body"><label class="rw-field">问题描述<textarea autofocus required maxlength="10000" placeholder="这条回复哪里有问题？你期望得到怎样的回答？"></textarea></label>'+
     '<div class="feedback-tools"><button type="button" class="rw-btn feedback-pick">添加截图</button><span class="feedback-count">0 / 6 张</span><small>0 / 10000</small></div>'+
-    '<input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="feedback-images"></div>'+
-    '<label class="rw-field feedback-log">日志 ID<input type="text" readonly></label><p role="status"></p>'+
-    '<footer><button class="rw-btn primary" type="submit" disabled>提交反馈</button></footer></form>';
+    '<input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="feedback-images"></div><p class="feedback-warning" role="status"></p>'+
+    '<label class="rw-field feedback-log">日志 ID<input type="text" readonly></label><p class="feedback-error" role="alert"></p></div>'+
+    '<footer class="rw-dialog-actions"><button class="rw-btn primary" type="submit" disabled>提交反馈</button></footer></form>';
   document.body.append(dialog);
   const q=s=>dialog.querySelector(s),input=q('input[type=file]'),description=q('textarea'),submit=q('[type=submit]');
   q('.feedback-log input').value=message.logId;
-  const files=[];
+  const files=[],warning=q('.feedback-warning'),maxImages=6;
   function refresh(){
     q('small').textContent=description.value.length+' / 10000';
-    q('.feedback-count').textContent=files.length+' / 6 张';
-    q('.feedback-pick').disabled=files.length>=6;
+    q('.feedback-count').textContent=files.length+' / '+maxImages+' 张';
+    q('.feedback-pick').disabled=files.length>=maxImages;
     submit.disabled=!description.value.trim();
   }
   description.oninput=refresh;
@@ -196,18 +196,21 @@ function openReplyFeedback(opener,message){
   q('.feedback-pick').onclick=()=>input.click();
   input.onchange=()=>{
     const list=[...input.files];input.value='';
-    if(files.length+list.length>6 || list.some(f=>!['image/png','image/jpeg','image/webp','image/gif'].includes(f.type))){
-      q('[role=status]').textContent='最多可添加 6 张 PNG、JPEG、WebP 或 GIF 图片。';return;
-    }
-    q('[role=status]').textContent='';
-    for(const file of list){
+    const valid=list.filter(file=>['image/png','image/jpeg','image/webp','image/gif'].includes(file.type));
+    const accepted=valid.slice(0,maxImages-files.length);
+    const notes=[];
+    if(valid.length>accepted.length)notes.push('最多可添加 6 张截图，已保留前 6 张。');
+    if(list.length>valid.length)notes.push('已跳过不支持的文件，请选择 PNG、JPEG、WebP 或 GIF 图片。');
+    for(const file of accepted){
       const url=URL.createObjectURL(file),item={file,url};files.push(item);
       const tile=document.createElement('span'),img=document.createElement('img'),remove=document.createElement('button');
       img.src=url;img.alt=file.name;remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','移除 '+file.name);
-      remove.onclick=()=>{files.splice(files.indexOf(item),1);URL.revokeObjectURL(url);tile.remove();refresh();};
+      remove.onclick=()=>{files.splice(files.indexOf(item),1);URL.revokeObjectURL(url);tile.remove();warning.textContent='';refresh();};
       tile.append(img,remove);q('.feedback-images').append(tile);
     }
     refresh();
+    warning.textContent=notes.join(' ');
+    if(notes.length)warning.scrollIntoView({block:'nearest'});
   };
   let saving=false;
   q('form').onsubmit=async e=>{
@@ -216,7 +219,7 @@ function openReplyFeedback(opener,message){
     try{
       await saveReplyFeedback({thread,replyIndex,at:Date.now(),description:description.value.trim(),logId:message.logId,images:files.map(item=>item.file)});
       dialog.close();toast('反馈已保存到本机');
-    }catch{q('[role=status]').textContent='本地保存失败，请检查浏览器存储空间后重试。';}
+    }catch{q('.feedback-error').textContent='本地保存失败，请检查浏览器存储空间后重试。';}
     finally{saving=false;q('form').inert=false;}
   };
   dialog.oncancel=e=>{if(saving)e.preventDefault();};

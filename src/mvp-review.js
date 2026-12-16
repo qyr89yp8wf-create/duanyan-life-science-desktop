@@ -97,8 +97,8 @@ CARD.teachingConfirm=c=>{
 agentSend=function(){
   const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;
   const teaching=/\bP69905\b/i.test(text)?'hemoglobin':/12\s*个?残基/.test(text)&&/连接肽/.test(text)?'linker':/ACGTTCAGGTCA/i.test(text)&&/8\s*bp/i.test(text)?'continuation':'';
-  if(teaching){acceptMessage(text);teachingConfirm(teaching);return;}
-  if(S.useTools?.includes('数据库检索')){
+  if(teaching&&pluginEnabled(teaching==='continuation'?'resist':'protein')){acceptMessage(text);teachingConfirm(teaching);return;}
+  if(pluginEnabled('database')&&S.useTools?.includes('数据库检索')){
     acceptMessage(text);
     push({role:'ai',text:searchDatabase(text),usedTools:['数据库检索']});
     save();render();return;
@@ -211,7 +211,7 @@ V.data=()=>page(title('数据库')+'<div class="db-tabs" role="tablist">'+[['min
 cxgAsk=id=>{const x=CXG.rows.find(x=>x.id===id);if(x)addRef({id:'cellxgene/'+id,name:x.t,version:CXG.at||'目录快照',catalog:true});};
 scpAsk=id=>{const x=SCP.rows.find(x=>x.f===id);if(x)addRef({id:'scPerturb/'+id,name:x.f,version:SCP.ver||SCP.at||'目录快照',catalog:true});};
 // 输入框内的工具选择器与目录使用同一份可用性。
-atSkills=()=>sceneTools.map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),s:t.scene||'通用工具',kind:'工具'}));
+atSkills=()=>sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),s:t.scene||'通用工具',kind:'工具'}));
 const originalAtPick=atPick;
 atPick=function(i){
   const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return originalAtPick(i);
@@ -220,7 +220,7 @@ atPick=function(i){
   if(tok)setDraft(el.value.slice(0,tok.start)+el.value.slice(el.selectionStart));
   AT.open=false;chooseSceneTool(key);
 };
-toolMenu=el=>menu(el,sceneTools.map(t=>'<button class="menu-i" data-pick="'+t.key+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join(''),chooseSceneTool);
+toolMenu=el=>menu(el,sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>'<button class="menu-i" data-pick="'+t.key+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join(''),chooseSceneTool);
 V.shelf=toolShelf;
 const featureNames={chat:'新建对话',tasklist:'任务',data:'数据库',shelf:'专家工具',apikey:'API Key'};
 GS_FEATURES.splice(0,GS_FEATURES.length,...GS_FEATURES.filter(f=>['chat','tasklist','data','shelf','apikey'].includes(f.id)));

@@ -74,7 +74,7 @@ CARD.dnaContinuation=c=>'<dna-sequence-reader prefix="'+esc(c.prefix)+'" suffix=
 const sendBeforeDNA=agentSend;
 agentSend=function(){
   const text=(document.querySelector('#ask')?.value||S.ask||'').trim();
-  if(text.includes(dnaPrefix)&&/续写|预测/.test(text)){acceptMessage(text);push(dnaReply());save();render();return;}
+  if(pluginEnabled('resist')&&text.includes(dnaPrefix)&&/续写|预测/.test(text)){acceptMessage(text);push(dnaReply());save();render();return;}
   return sendBeforeDNA();
 };
 if(!runState.dnaReaderExample){

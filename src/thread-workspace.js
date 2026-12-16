@@ -148,13 +148,14 @@ function paintThreadDock(){
   const visible=d.open&&S.route==='chat';
   document.body.classList.toggle('thread-split',visible);
   el.hidden=!visible;
+  const markExpanded=()=>d.figures.forEach(f=>f.button.setAttribute('aria-expanded',String(visible&&d.active===f.key)));
   const page=el.querySelector('.dock-page');
-  if(!visible){page.replaceChildren();return;}
+  if(!visible){markExpanded();page.replaceChildren();return;}
   sizeThreadDock(d.width);
   const tabs=[...d.figures.filter(f=>!d.closedFigures.has(f.key)),...d.fileTabs.map(id=>d.files.find(f=>f.id===id)).filter(Boolean).map(f=>({key:'file:'+f.id,label:f.name,file:true}))];
   if(!tabs.length)tabs.push({key:'files',label:'产出物',file:true});
   const active=tabs.find(t=>t.key===d.active)||tabs[0];
-  d.active=active.key;
+  d.active=active.key;markExpanded();
   const strip=el.querySelector('.dock-tabs');
   strip.replaceChildren(...tabs.map(t=>{
     const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');
@@ -272,7 +273,11 @@ function syncThreadDock(){
       button.innerHTML='<span><b>微蛋白序列特征</b><small>72 个氨基酸 · 模拟序列</small><span class="dock-sites">示意标注区段 <code>19–24 aa</code><code>49–54 aa</code></span></span><i aria-hidden="true">↗</i>';
       button.title='查看序列特征与三维结构';
     }
-    button.onclick=()=>openDockFigure(key);
+    button.setAttribute('aria-controls','threadDock');
+    button.onclick=()=>{
+      if(d.open&&d.active===key){d.open=false;paintThreadDock();}
+      else openDockFigure(key);
+    };
     first.node.replaceWith(button);
     if(first.download)button.after(first.download);
     let preview=first.node;
@@ -283,7 +288,7 @@ function syncThreadDock(){
       preview.className='dock-figure-stack';
       for(const item of items)preview.append(item.node);
     }
-    figures.push({key,label,node:preview,items});
+    figures.push({key,label,node:preview,items,button});
     if(!d.seen.has(key))latest=key;
   });
   d.figures=figures;

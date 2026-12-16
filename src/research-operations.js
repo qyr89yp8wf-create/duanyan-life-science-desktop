@@ -219,41 +219,43 @@ V.runview=()=>{
   return page(detailHeader(btn('← 返回定时任务详情','watchOpen',r.plan,'back'),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
     '<article class="rw-panel watch-report">'+r.watchReport.map(([h,t])=>'<section><h2>'+esc(h)+'</h2><p>'+esc(t).replace('https://pubmed.ncbi.nlm.nih.gov/34450029/','<a href="https://pubmed.ncbi.nlm.nih.gov/34450029/" target="_blank" rel="noopener">PubMed 原文条目 ↗</a>')+'</p></section>').join('')+'</article>');
 };
-function deskBatchCard(r){
-  const done=count(r,'完成'),total=r.entries.length;
-  const problem=['部分成功','失败','待补充'].includes(r.state);
-  const note=problem?(r.need||r.entries.find(e=>e.reason)?.reason||r.scope):r.scope;
-  return '<article class="task-card rd-batch"><header class="rd-card-head">'+rhIcon('layers')+
-    btn(r.name,'run',r.id,'rd-title')+tag(r.state)+'</header><p class="rd-scope" title="'+esc(note||'')+'">'+esc(note||'')+'</p>'+
-    '<footer><div class="rd-progress-label"><span>已完成条目</span><b>'+done+' / '+total+'</b></div>'+
-    '<progress aria-label="已完成条目" value="'+done+'" max="'+Math.max(total,1)+'"></progress></footer></article>';
-}
-let deskBatchPage=0;
+const deskPages={plans:0,active:0,exceptions:0};
+actions.deskPage=id=>{
+  const [key,n]=id.split('/');
+  if(!Object.hasOwn(deskPages,key))return;
+  const view=document.getElementById('view'),top=view.scrollTop;
+  deskPages[key]=Number(n);render();
+  view.scrollTop=top;
+  const section=document.getElementById('desk-'+key);
+  if(section){
+    const next=section.querySelector('[data-id="'+key+'/'+(+n+1)+'"]:enabled');
+    (next||section.querySelector('.rd-pager button:enabled')||section.querySelector('h2')).focus({preventScroll:true});
+    section.querySelector('header').scrollIntoView({block:'nearest'});
+  }
+};
 actions.deskAttention=()=>{
   const section=document.getElementById('desk-exceptions');
   if(!section)return;
   section.querySelector('h2').focus({preventScroll:true});
   section.scrollIntoView({block:'start',behavior:'instant'});
 };
-function deskExceptions(rows){
-  return '<section id="desk-exceptions" aria-labelledby="desk-exception-title">'+
-    '<header class="rd-heading"><h2 id="desk-exception-title" tabindex="-1">'+rhIcon('bell')+'异常待处理 <small>'+rows.length+'</small></h2></header>'+
-    (rows.length?batchTaskTable(rows):hint('暂无待处理的异常任务。'))+'</section>';
-}
-actions.deskBatchPage=id=>{deskBatchPage=Number(id);render();};
-function deskBatchSection(batches){
-  const pages=Math.ceil(batches.length/3);
-  deskBatchPage=Math.max(0,Math.min(deskBatchPage,pages-1));
-  function turn(label,delta,glyph){
-    const target=deskBatchPage+delta;
-    return '<button type="button" data-rw="deskBatchPage" data-id="'+target+'" aria-label="'+label+'"'+
+function deskSection(key,icon,label,items,extra=''){
+  const size=key==='plans'?4:5;
+  const pages=Math.ceil(items.length/size);
+  const index=deskPages[key]=Math.max(0,Math.min(deskPages[key],pages-1));
+  const rows=items.slice(index*size,(index+1)*size);
+  const heading=key==='exceptions'?'desk-exception-title':'desk-'+key+'-title';
+  function turn(name,delta,glyph){
+    const target=index+delta;
+    return '<button type="button" data-rw="deskPage" data-id="'+key+'/'+target+'" aria-label="'+label+name+'"'+
       (target<0||target>=pages?' disabled':'')+'>'+glyph+'</button>';
   }
-  const pager=pages>1?'<nav class="rd-pager" aria-label="批次卡片翻页">'+turn('上一页批次',-1,'‹')+
-    '<span aria-live="polite">'+(deskBatchPage+1)+' / '+pages+'</span>'+turn('下一页批次',1,'›')+'</nav>':'';
-  return '<section><header class="rd-heading"><h2>'+rhIcon('layers')+'批量任务 <small>'+batches.length+'</small></h2>'+
-    pager+btn('全部任务','tab','批量任务','link')+'</header>'+
-    (pages?'<div class="rd-batch-grid">'+batches.slice(deskBatchPage*3,deskBatchPage*3+3).map(deskBatchCard).join('')+'</div>':hint('暂无批量任务。'))+'</section>';
+  const pager=pages>1?'<nav class="rd-pager" aria-label="'+label+'翻页">'+turn('上一页',-1,'‹')+
+    '<span aria-live="polite">'+(index+1)+' / '+pages+'</span>'+turn('下一页',1,'›')+'</nav>':'';
+  const body=key==='plans'?planCards(rows):rows.length?batchTaskTable(rows):
+    hint(key==='active'?'暂无进行中的任务。':'暂无待处理的异常任务。');
+  return '<section id="desk-'+key+'" aria-labelledby="'+heading+'"><header class="rd-heading"><h2 id="'+heading+'" tabindex="-1">'+
+    rhIcon(icon)+label+' <small>'+items.length+'</small></h2>'+pager+extra+'</header>'+body+'</section>';
 }
 V.researchdesk=()=>{
   const batches=runs().filter(r=>r.batch&&!r.parent);
@@ -266,10 +268,10 @@ V.researchdesk=()=>{
     const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
     return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
   }).join('')+'</div>';
-  const ordered=[...attention,...active,...batches.filter(r=>!attention.includes(r)&&!active.includes(r))];
   return page('<div class="research-desk">'+title('工作台')+summary+
-    '<section><header class="rd-heading"><h2>'+rhIcon('calendar')+'定时任务 <small>'+plans.length+'</small></h2>'+
-    btn('管理计划','watchList','','link')+'</header>'+planCards(plans.slice(0,3))+'</section>'+deskBatchSection(ordered)+deskExceptions(attention)+'</div>');
+    deskSection('plans','calendar','定时任务',plans,btn('管理计划','watchList','','link'))+
+    deskSection('active','layers','进行中的任务',active,btn('全部任务','tab','批量任务','link'))+
+    deskSection('exceptions','bell','异常待处理',attention)+'</div>');
 };
 NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';NAVNAME.watchdetail='定时任务详情';
 function tickWatch(){
