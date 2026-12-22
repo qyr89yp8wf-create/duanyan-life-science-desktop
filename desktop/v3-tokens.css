@@ -93,6 +93,12 @@
  --v3-space-8:32px;
  --v3-space-10:40px;
  --v3-space-14:56px;
+ --v3-gap-page:40px;
+ --v3-gap-section:40px;
+ --v3-gap-block:24px;
+ --v3-gap-stack:16px;
+ --v3-gap-inline:12px;
+ --v3-gap-tight:8px;
  --v3-radius-small:8px;
  --v3-radius-control:10px;
  --v3-radius-field:12px;
@@ -107,8 +113,8 @@
  --v3-size-row:52px;
  --v3-size-sidebar:252px;
  --v3-size-reading:760px;
- --v3-size-page:1008px;
- --v3-size-page-head:132px;
+ --v3-size-page:1080px;
+ --v3-size-page-head:104px;
  --v3-type-display:600 54px/66px var(--sans);
  --v3-type-page-title:600 32px/42px var(--sans);
  --v3-type-section:600 15px/22px var(--sans);
@@ -125,12 +131,13 @@
  --v3-glass-selected:#DDE6ED;
  --v3-wash:radial-gradient(60% 80% at 100% 0,#dfe9ee 0,#dfe9ee00 78%),linear-gradient(160deg,#f7f9fa,#eff3f6 60%,#e8edf1);
  --v3-glass-tint:#DDE6ED;
+ --v3-glass-group:#dde6ed73;
  --v3-glass-field:#ffffffd9;
  --v3-glass-bubble:#d6e2ebcc;
  --v3-scrim:#d3dce4a6;
  --v3-glass-solid:#ffffff;
  --v3-glass-inner:#ffffff00;
- --v3-glass-track:#14294a0f;
+ --v3-glass-track:#dfe6ecd9;
  --v3-glass-line:#14294a14;
  --v3-ink-fill:#14294A;
  --v3-ink-fill-hover:#1E3C66;

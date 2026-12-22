@@ -3,7 +3,7 @@ import json,os
 H=os.path.dirname(os.path.abspath(__file__)); t=json.load(open(H+'/tokens.json')); P=t['primitive']; n=lambda s:s.replace('/','-').replace(' ','-').lower()
 o=['/* 由 design/v3/tokens.py 生成，请改 tokens.json */',':root{']
 o+=[f' --v3-{n(k)}:{v};' for k,v in P.items()]+[f' --v3-{n(k)}:var(--v3-{n(v)});' for k,v in t['semantic'].items()]
-o+=[f' --v3-space-{k}:{v}px;' for k,v in t['space'].items()]+[f' --v3-radius-{k}:{v}px;' for k,v in t['radius'].items()]+[f' --v3-size-{k}:{v}px;' for k,v in t['size'].items()]
+o+=[f' --v3-space-{k}:{v}px;' for k,v in t['space'].items()]+[f' --v3-gap-{k}:{v}px;' for k,v in t['gap'].items()]+[f' --v3-radius-{k}:{v}px;' for k,v in t['radius'].items()]+[f' --v3-size-{k}:{v}px;' for k,v in t['size'].items()]
 o+=[f' --v3-type-{n(k)}:{w} {s}px/{l}px var(--sans);' for k,(s,l,w,_) in t['type'].items()]
 o+=[f' --v3-{k}:{v};' for k,v in t['material'].items()]+[f' --v3-shadow-{k}:{v};' for k,v in t['shadow'].items()]+[' --v3-shadow-rest:var(--v3-shadow-glass);','}']
 open(H+'/../../desktop/v3-tokens.css','w').write('\n'.join(o)+'\n')

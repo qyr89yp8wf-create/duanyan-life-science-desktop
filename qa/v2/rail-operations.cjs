@@ -37,7 +37,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.locator('.trace-open').first().innerText(),'');
  await p.locator('.trace-open').last().click();await p.locator('.execution-log .plus').first().waitFor();
  await shot('diff');await p.locator('.execution-log nav button').first().click();await shot('code');
- await click('.cot-t');assert.equal(await p.locator('.trace-open:visible').count(),0);
+ await click('.cot-t');await p.waitForTimeout(450);assert.equal(await p.locator('.trace-open:visible').count(),0);
  await click('.cot-t');
  await p.locator('.cot-n .trace-open').first().waitFor();await p.locator('.execution-log').waitFor();
  await p.evaluate(()=>openSession(SESSIONS.find(s=>s.id==='example-nexominer-mine')));

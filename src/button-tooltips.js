@@ -69,8 +69,10 @@
       tip.textContent=message;tip.showPopover();
       el.setAttribute('aria-describedby',[el.getAttribute('aria-describedby'),tip.id].filter(Boolean).join(' '));
       const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
-      tip.style.left=Math.max(6,Math.min(innerWidth-w-6,(r.left+r.right-w)/2))+'px';
-      tip.style.top=Math.max(6,r.bottom+h+13<=innerHeight?r.bottom+6:r.top-h-6)+'px';
+      // 收起的侧栏里图标上下紧挨着，提示放右边才不会盖住下一个图标。
+      const rail=el.closest('#side[data-collapsed="1"]');
+      tip.style.left=(rail?rail.getBoundingClientRect().right+8:Math.max(6,Math.min(innerWidth-w-6,(r.left+r.right-w)/2)))+'px';
+      tip.style.top=(rail?Math.max(6,Math.min(innerHeight-h-6,(r.top+r.bottom-h)/2)):Math.max(6,r.bottom+h+13<=innerHeight?r.bottom+6:r.top-h-6))+'px';
     },e.type==='focusin'?0:performance.now()-last<300?0:420);
   }
   function leave(e){if(anchor&&!anchor.contains(e.relatedTarget))close()}

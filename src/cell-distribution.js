@@ -6,7 +6,7 @@ function cellStats(d,gene,group){
 }
 function distributionCard(){
   const {gene,group}=distribution,sets=[tcellData,predictedTcells].map(d=>cellStats(d,gene,group));
-  const colors=['#346596','#a65022'],labels=['扰动前实测','扰动后预测'],bins=['等于 0','(0, 2]','(2, 4]','大于 4'];
+  const colors=['#7F8FA0','#17395C'],labels=['扰动前实测','扰动后预测'],bins=['等于 0','(0, 2]','(2, 4]','大于 4'];
   const bars=bins.map((label,i)=>{
     const left=56+i*119;
     return sets.map((s,j)=>{

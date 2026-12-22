@@ -77,10 +77,10 @@
       desired=Math.max(desired,r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2);
     }
     const share=table.closest('.research-desk') ? .27 : table.closest('.ext-results') ? .25 : .22;
-    const width=table.closest('[data-dataset-body]')?188:Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
+    const width=table.closest('[data-dataset-body]')?(innerWidth<=600?68:188):Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
     table.style.setProperty('--row-action-width',width+'px');
     // Keep reference and download aligned across files with different extra actions.
-    const myFiles=!!table.closest('[data-dataset-body]');
+    const myFiles=!!table.closest('[data-dataset-body]')&&innerWidth>600;
     const overflow=rows.filter(r=>{
       r.available=r.host.clientWidth;
       return r.available && ((myFiles&&r.items.length>2)||r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)>r.available+1);

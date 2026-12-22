@@ -176,3 +176,4 @@ document.addEventListener('change',e=>{
   remember();document.getElementById('rw-task-body').innerHTML=taskContent();
 });
 document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(d&&!d.contains(e.target))d.open=false;});
+document.addEventListener('keydown',e=>{const d=e.key==='Escape'&&document.querySelector('.task-state-filter[open]');if(d){d.open=false;d.querySelector('summary').focus();}});

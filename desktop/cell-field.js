@@ -14,9 +14,9 @@ const CELL_SCENES={
  split:{at:[-.70,.60],size:.30,tilt:-.45,ink:.30,reach:.3,cycle:['helix'],rest:8},
  chat:{at:[.02,.84],size:.32,tilt:-.45,ink:.34,reach:.33,cycle:['helix'],rest:8},
 };
-const CELL_QUIET='.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research section,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
+const CELL_QUIET='.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
 function cellField(first='page'){
- const PITCH=10,HOLD=4,MORPH=6.5,QUIET=16,OVER=2;
+ const PITCH=10,HOLD=1.2,MORPH=9,QUIET=16,OVER=2;
  const canvas=document.createElement('canvas');canvas.className='cell-field';canvas.setAttribute('aria-hidden','true');
  canvas.show=()=>{};canvas.repaint=()=>{};
  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});
@@ -61,7 +61,7 @@ function cellField(first='page'){
   if(F.z<=0.||F.x==F.y)return one(p,F.x,W.x);
   if(F.z>=1.)return one(p,F.y,W.y);
   // 从上往下变过去；中间一段两种形态各占一部分，像被拉开。
-  float w=smoothstep(0.,1.,clamp(F.z*2.1-(1.5-p.y)/3.*1.1,0.,1.));
+  float w=smoothstep(0.,1.,clamp(F.z*2.-(1.5-p.y)/3.,0.,1.));
   return mix(one(p,F.x,W.x),one(p,F.y,W.y),w)-.05*w*(1.-w)*4.;}
  void main(){
   vec2 s=vec2(gl_FragCoord.x,N.y-gl_FragCoord.y)/N*R/R.y;
@@ -82,15 +82,22 @@ function cellField(first='page'){
     ink*=mix(1.,.42,smoothstep(.55,1.,edge))*mix(.30,1.,depth);ink*=1.-smoothstep(.35,1.,length(s-O.xy)/L);cover=1.;}
   }
   gl_FragColor=vec4(ink,light*.5+.5,cover,1.);}`;
- const print=`precision highp float;
- uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T;uniform vec3 M,A,B,E;uniform vec4 V[${QUIET}];
+ // 每个点都有惯性：大小、深浅和让位都慢慢跟上，不会突然跳。
+ const settle=`precision highp float;
+ uniform sampler2D S,Q;uniform vec2 N,R;uniform float K,G;uniform vec4 V[${QUIET}];
  float quiet(vec2 s){float q=1.;for(int i=0;i<${QUIET};i++)if(V[i].z>0.){vec2 d=max(abs(s-V[i].xy)-V[i].zw,0.);q*=smoothstep(4.,70.,length(d));}return q;}
+ void main(){
+  vec2 u=gl_FragCoord.xy/N;vec4 to=vec4(texture2D(S,u).xyz,quiet(vec2(u.x,1.-u.y)*R)),was=texture2D(Q,u),d=to-was;
+  // 颜色只有 256 级，每次至少走一级，保证能走到头。
+  gl_FragColor=was+sign(d)*min(abs(d),max(abs(d)*vec4(K,K,K,G),vec4(1./255.)));}`;
+ const print=`precision highp float;
+ uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T;uniform vec3 M,A,B,E;
  void main(){
   vec2 s=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D),cell=floor(s/P),c=(cell+.5)*P;
   vec2 u=vec2((cell.x+.5)/N.x,1.-(cell.y+.5)/N.y),h=.25/N;
   vec4 f=(texture2D(S,u+h)+texture2D(S,u-h)+texture2D(S,u+vec2(h.x,-h.y))+texture2D(S,u+vec2(-h.x,h.y)))*.25;
   float light=f.z>.01?(f.y-.5*(1.-f.z))/f.z:0.;
-  float calm=quiet(c),swell=.5+.5*sin(c.x*.0052+c.y*.0041+T*.22)*sin(c.y*.0068-c.x*.0023-T*.15);
+  float calm=f.w,swell=.5+.5*sin(c.x*.0052+c.y*.0041+T*.22)*sin(c.y*.0068-c.x*.0023-T*.15);
   vec2 away=c-M.xy;float near=M.z*exp(-dot(away,away)/16000.);
   float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I);
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
@@ -110,18 +117,23 @@ function cellField(first='page'){
   gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
   const at={};
-  return {use:()=>gl.useProgram(p),set:(name,...v)=>gl['uniform'+v.length+'f'](at[name]??=gl.getUniformLocation(p,name),...v),list:(name,v)=>gl.uniform4fv(at[name]??=gl.getUniformLocation(p,name),v)};
+  return {use:()=>gl.useProgram(p),set:(name,...v)=>gl['uniform'+v.length+'f'](at[name]??=gl.getUniformLocation(p,name),...v),list:(name,v)=>gl.uniform4fv(at[name]??=gl.getUniformLocation(p,name),v),unit:(name,i)=>gl.uniform1i(at[name]??=gl.getUniformLocation(p,name),i)};
  }
- const shape=program(form),press=program(print);
- if(!shape||!press)return canvas;
+ const shape=program(form),soften=program(settle),press=program(print);
+ if(!shape||!soften||!press)return canvas;
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
- const plate=gl.createTexture(),target=gl.createFramebuffer();
- gl.bindTexture(gl.TEXTURE_2D,plate);
- for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ // raw：这一刻算出来的明暗；ink 两张轮换：带惯性的明暗。
+ const plate=()=>{
+  const texture=gl.createTexture(),frame=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,texture);
+  for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+  return {texture,frame};
+ };
+ const raw=plate();let ink=[plate(),plate()];
+ gl.disable(gl.BLEND);
  const still=matchMedia('(prefers-reduced-motion: reduce)');
  const pointer={x:0,y:0,on:0,ax:0,ay:0,a:0};
- let name=CELL_SCENES[first]?first:'page',now=null,goal=null,visible=false,frame=0,last=0,clock=20,fromTime=20,toTime=20,lost=false,cols=0,rows=0,zones=[];
+ let name=CELL_SCENES[first]?first:'page',now=null,goal=null,visible=false,frame=0,last=0,clock=20,fromTime=20,toTime=20,lost=false,cols=0,rows=0,zones=[],speed=[0,0,0,0,0,0],calm=0,born=0;
  // step：现在在循环里的第几个形态；from/to/part：正在从哪个形态变到哪个形态，变了多少。
  let step=0,from=CELL_FORMS[CELL_SCENES[name].cycle[0]],to=from,part=1,held=0;
  if(CELL_SCENES[name].start){step=1;to=CELL_FORMS[CELL_SCENES[name].cycle[1]];part=CELL_SCENES[name].start;}
@@ -130,7 +142,7 @@ function cellField(first='page'){
  const covered=()=>{const l=document.getElementById('desktop-login');return !!l?.open&&!l.contains(canvas);};
  const live=()=>CELL_SCENES[name].cycle.length>1&&!still.matches;
  const params=scene=>{const s=CELL_SCENES[scene],a=canvas.clientWidth/(canvas.clientHeight||1);return [a-s.at[0]*Math.min(1,a/1.5),s.at[1],s.size*Math.min(1,a/1.35),s.tilt,s.ink,s.reach];};
- const become=(next,rest=clock)=>{if(next===to&&Math.abs(rest-toTime)<1)return;if(part>=1){from=to;fromTime=toTime;}to=next;toTime=rest;part=still.matches?1:0;held=0;};
+ const become=(next,rest=clock)=>{if(next===to&&Math.abs(rest-toTime)<1)return;if(part>.5){from=to;fromTime=toTime;}to=next;toTime=rest;part=still.matches?1:0;held=0;};
  function measure(){
   const box=canvas.getBoundingClientRect(),range=document.createRange();zones=[];
   for(const el of canvas.parentElement?.querySelectorAll(CELL_QUIET)||[]){
@@ -141,44 +153,71 @@ function cellField(first='page'){
   }
   while(zones.length<QUIET*4)zones.push(0);
  }
- function paint(){
+ // dt：离上一帧多久；0 表示直接到位，不要惯性。
+ function paint(dt=0){
   if(lost||!now||!canvas.width)return;
-  const h=canvas.clientHeight,w=canvas.clientWidth;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,cols*OVER,rows*OVER);
-  shape.use();shape.set('N',cols*OVER,rows*OVER);shape.set('R',cols*PITCH,rows*PITCH);shape.set('L',now[5]*h/(rows*PITCH));
-  const k=h/(rows*PITCH);shape.set('O',now[0]*k,now[1]*k,now[2]*k,now[3]);shape.set('F',from,to,part);shape.set('W',fromTime,toTime);
+  const h=canvas.clientHeight,w=canvas.clientWidth,W=cols*OVER,H=rows*OVER,k=h/(rows*PITCH);
+  gl.viewport(0,0,W,H);gl.activeTexture(gl.TEXTURE0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,raw.frame);
+  shape.use();shape.set('N',W,H);shape.set('R',cols*PITCH,rows*PITCH);shape.set('L',now[5]*k);
+  const p=part,smooth=p*p*p*(p*(p*6-15)+10);
+  shape.set('O',now[0]*k,now[1]*k,now[2]*k,now[3]);shape.set('F',from,to,smooth);shape.set('W',fromTime,toTime);
   gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,ink[1].frame);
+  gl.bindTexture(gl.TEXTURE_2D,raw.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
+  soften.use();soften.unit('S',0);soften.unit('Q',1);soften.set('N',W,H);soften.set('R',cols*PITCH,rows*PITCH);
+  soften.set('K',dt?1-Math.exp(-dt*(born<1.6?2.2:6)):1);soften.set('G',dt?1-Math.exp(-dt*7):1);soften.list('V[0]',zones);
+  gl.drawArrays(gl.TRIANGLES,0,3);ink.reverse();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
-  press.use();press.set('N',cols,rows);press.set('R',w,h);press.set('P',PITCH);press.set('D',canvas.height/h);press.set('I',now[4]);press.set('T',clock);
-  press.set('M',pointer.ax,pointer.ay,pointer.a);press.list('V[0]',zones);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
+  press.use();press.unit('S',0);press.set('N',cols,rows);press.set('R',w,h);press.set('P',PITCH);press.set('D',canvas.height/h);press.set('I',now[4]);press.set('T',clock);
+  press.set('M',pointer.ax,pointer.ay,pointer.a);
   press.set('A',...rgb('--v3-dot-ink','#0E2A4A'));press.set('B',...rgb('--v3-dot-lit','#0E8C8C'));press.set('E',...rgb('--v3-dot-base','#8AA0B0'));
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
  // 把数值往目标推一步，返回是否还没到位。
  function ease(dt){
   let busy=false;
-  now=now.map((v,i)=>{const next=Math.abs(goal[i]-v)<.0008?goal[i]:v+(goal[i]-v)*(1-Math.exp(-dt*1.9));busy||=next!==goal[i];return next;});
-  if(part<1){part=Math.min(1,part+dt/(live()?MORPH:2.2));busy=true;}
+  // 位置和大小走弹簧：先慢慢加速，再慢慢停下，不回弹。
+  const pull=2.7,decay=Math.exp(-pull*dt);
+  now=now.map((v,i)=>{
+   if(still.matches){speed[i]=0;return goal[i];}
+   const off=v-goal[i],push=(speed[i]+pull*off)*dt,next=goal[i]+(off+push)*decay;speed[i]=(speed[i]-pull*push)*decay;
+   if(Math.abs(next-goal[i])<.0008&&Math.abs(speed[i])<.0008){speed[i]=0;return goal[i];}
+   busy=true;return next;});
+  if(part<1){part=Math.min(1,part+dt/(live()?MORPH:2.6));busy=true;}
   else if(live()&&(held+=dt)>HOLD){const cycle=CELL_SCENES[name].cycle;step=(step+1)%cycle.length;become(CELL_FORMS[cycle[step]]);}
   const p=pointer,follow=(key,to,rate,near)=>{const next=Math.abs(to-p[key])<near?to:p[key]+(to-p[key])*(1-Math.exp(-dt*rate));busy||=next!==to;p[key]=next;};
-  follow('ax',p.x,9,.5);follow('ay',p.y,9,.5);follow('a',p.on,p.on===1?5:1.6,.004);
+  follow('ax',p.x,7,.5);follow('ay',p.y,7,.5);follow('a',p.on,p.on===1?3.5:1.4,.004);
   return busy;
  }
  function tick(time){
   frame=0;if(!visible||document.hidden||covered())return;
   let busy=true;
-  if(time-last>=30){const dt=Math.min(.1,(time-last)/1000);last=time;busy=ease(still.matches?10:dt);if(!still.matches&&(live()||part<1)){clock+=dt;fromTime+=dt;if(live())toTime+=dt;}paint();}
+  // 高刷新率屏幕也只画到每秒 60 次左右。
+  if(time-last>=12){
+   const dt=Math.min(.05,(time-last)/1000);last=time;born+=dt;busy=ease(still.matches?10:dt);
+   if(!still.matches&&(live()||part<1)){clock+=dt;fromTime+=dt;if(live())toTime+=dt;}
+   // 数值到位以后再画一秒，让每个点都停稳。
+   calm=busy?0:calm+dt;busy=!still.matches&&calm<1;
+   paint(still.matches?0:dt);
+  }
   if(busy||live())frame=requestAnimationFrame(tick);
  }
- function wake(){if(visible&&now&&!frame&&!document.hidden){last=performance.now()-30;frame=requestAnimationFrame(tick);}}
+ function wake(){calm=0;if(visible&&now&&!frame&&!document.hidden){last=performance.now()-16;frame=requestAnimationFrame(tick);}}
  function size(){
   const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
   if(!w||!h||lost)return;
   canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
   cols=Math.ceil(w/PITCH);rows=Math.ceil(h/PITCH);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols*OVER,rows*OVER,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,plate,0);
-  goal=params(name);now=[...goal];measure();paint();
+  gl.activeTexture(gl.TEXTURE0);
+  for(const p of [raw,...ink]){
+   gl.bindTexture(gl.TEXTURE_2D,p.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cols*OVER,rows*OVER,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,p.frame);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,p.texture,0);
+  }
+  goal=params(name);now=[...goal];speed.fill(0);measure();
+  // 第一次出现时，点从无到有长出来；之后改窗口大小直接到位。
+  if(born||still.matches)paint();else{paint(.001);wake();}
  }
  let rest=0;
  const move=e=>{
@@ -199,7 +238,7 @@ function cellField(first='page'){
  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake();}).observe(canvas);
  document.addEventListener('close',wake,true);still.addEventListener('change',wake);document.addEventListener('visibilitychange',wake);
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
- canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(!frame)paint();};
+ canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
  canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;step=0;if(!now)return;goal=params(next);{const s=CELL_SCENES[next];become(CELL_FORMS[s.cycle[0]],s.rest);}measure();wake();};
  return canvas;
 }
