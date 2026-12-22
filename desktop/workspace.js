@@ -144,6 +144,19 @@ function quickResearch(){
  }).join('');
  return '<div class="quick-research" role="group" aria-label="快速开始">'+groups+'</div>';
 }
+// 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；换页时细胞慢慢移到新位置。
+const backdrop=cellField('home');
+document.getElementById('app').prepend(backdrop);
+let fieldQueued=0;
+function placeFields(){
+ if(fieldQueued)return;
+ fieldQueued=requestAnimationFrame(()=>{
+  fieldQueued=0;
+  backdrop.show(document.querySelector('#view .rw-home')?'home':S.route==='chat'?'chat':'page');
+  backdrop.repaint();
+ });
+}
+new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
 startGuide=function(){
  return '<header class="start-greeting"><h1>今天想研究什么？</h1></header>'+
   '<div class="start-compose">'+composer()+'</div>'+

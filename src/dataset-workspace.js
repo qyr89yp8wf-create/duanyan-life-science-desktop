@@ -48,7 +48,7 @@ function datasetTable(){
     const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'"><span>已选 '+view.ids.size+' 项</span>'+
       [['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
-    const none=q?hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link'):hint('暂无文件。');
+    const none=q?hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link'):'<p class="rw-hint skill-empty">暂无文件。</p>';
     return bulk+(visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,

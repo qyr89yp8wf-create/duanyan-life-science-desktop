@@ -44,7 +44,7 @@ for(const [width,height] of [[1024,768],[1280,800],[1366,768],[1440,900],[1920,1
 await p.setViewportSize({width:1366,height:900});await goTo('researchdesk');await wait();
 await p.locator('.rd-summary').scrollIntoViewIfNeeded();await p.mouse.move(1,1);await shot('overview');
 const saved=await values(section);assert(saved.every(row=>['部分成功','失败'].includes(row[4])));
-await p.locator(target).hover();await wait(500);assert.equal(await p.locator('.rd-stat-link').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+await p.locator(target).hover();await wait(500);{const glass=await p.locator('.rd-stat-link').first().evaluate(el=>{const c=getComputedStyle(el);return [c.backgroundImage,c.backdropFilter,c.boxShadow];});assert(glass[0].startsWith('linear-gradient')&&glass[1].includes('blur(')&&glass[2]!=='none',glass.join(' | '));}
 await click(section+' [data-rw=batch]');await p.waitForSelector('.detail-progress');
 await click('[data-rw=back]');await p.waitForSelector(section);
 await click('.rd-heading [data-rw=tab]');await p.waitForSelector('#rw-task-body table');await wait();
@@ -94,7 +94,7 @@ for(const [key,count] of [['active',1],['exceptions',1],['plans',3]]){
  const root='#desk-'+key;
  await click(root+' .rd-pager button:last-child');await wait();
  assert.equal(await p.locator(root+(key==='plans'?' .rd-plan':' tbody tr')).count(),count);
- assert.deepEqual(await p.locator('.rd-pager span').allTextContents(),['plans','active','exceptions'].map(k=>k===key?'2 / 2':'1 / 2'));
+ assert.deepEqual(await p.locator('.rd-pager span').allTextContents(),['exceptions','active','plans'].map(k=>k===key?'2 / 2':'1 / 2'));
  await click(root+' .rd-pager button:first-child');await wait();
 }
 await click(target);await wait();await shot('paged-tasks');

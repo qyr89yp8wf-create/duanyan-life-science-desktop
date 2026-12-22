@@ -105,7 +105,7 @@ function pluginBody(){
 V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
- return page('<header class="rw-head skill-head"><h1>专家工具</h1><div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="搜索'+name+'名称或用途" aria-label="搜索'+name+'"></div></div></header>'+tabs()+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="搜索'+name+'名称或用途" aria-label="搜索'+name+'"></div></div></div><div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');

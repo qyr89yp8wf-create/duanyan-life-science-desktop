@@ -64,7 +64,7 @@
     const rows=cells.map(c=>layouts.get(c)).filter(Boolean);
     if(!rows.length)return;
     if(openMenu&&table.contains(openMenu.menu))closeMenu();
-    let desired=table.closest('.research-desk')?220:68;
+    let desired=table.closest('.research-desk')?248:68;
     for(const r of rows){
       for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
       r.more.hidden=true;
@@ -76,7 +76,7 @@
       const style=getComputedStyle(r.host.closest('td'));
       desired=Math.max(desired,r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2);
     }
-    const share=table.closest('.ext-results') ? .25 : .22;
+    const share=table.closest('.research-desk') ? .27 : table.closest('.ext-results') ? .25 : .22;
     const width=table.closest('[data-dataset-body]')?188:Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
     table.style.setProperty('--row-action-width',width+'px');
     // Keep reference and download aligned across files with different extra actions.

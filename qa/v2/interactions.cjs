@@ -42,9 +42,9 @@ await open('example-nexominer-struct');
 for(const flag of [true,false,true,false,true]){
  await p.mouse.move(1,1);await wait(160);
  assert.equal(await p.locator('#threadDock').isVisible(),flag);
- assert.equal(await bg(dock),flag?'rgb(233, 239, 248)':'rgb(245, 247, 249)');
+ assert.equal(await bg(dock),flag?'rgb(224, 241, 240)':'rgb(255, 255, 255)');
  await p.locator(dock).first().hover();await wait(160);
- assert.equal(await bg(dock),flag?'rgb(233, 239, 248)':'rgb(240, 243, 246)');
+ assert.equal(await bg(dock),flag?'rgb(224, 241, 240)':'rgb(234, 241, 241)');
  assert.equal(await p.locator(dock).first().getAttribute('aria-expanded'),String(flag));
  await click(dock);await wait(180);
 }
@@ -79,7 +79,7 @@ await click(feedback+' [type=submit]');await p.waitForSelector(feedback,{state:'
 await dims(1366,820);await open('example-completed-fasta');
 await p.locator('.reply-files').first().scrollIntoViewIfNeeded();await wait(1600);await hover('.reply-files .thread-file-link');await shot('files');
 assert.equal(await bg('.reply-files .thread-file-link'),'rgba(0, 0, 0, 0)');
-assert.equal(await bg('.reply-files .thread-file-row'),'rgb(240, 243, 246)');
+assert.equal(await bg('.reply-files .thread-file-row'),'rgb(243, 250, 247)');
 const rows=await inspect('.reply-files>.thread-file-row');console.log('files',rows.map(r=>r.slice(1,3)));
 assert.deepEqual(rows.map(r=>r.slice(1,3)),[['0px','0px'],['1px','0px']]);
 await goTo('shelf');await click('[data-key=skills]');await click('[data-kind=local] [data-sk=detail]');
@@ -102,7 +102,7 @@ await p.keyboard.press('ArrowDown');await wait();
 assert.equal(await p.locator('.mention-list .is-on').getAttribute('data-ati'),'0');
 await p.fill('#ask','@Scanpy');await wait();assert.deepEqual(await p.locator('.mention-heading').allTextContents(),['技能']);
 await esc();await p.fill('#ask','');
-const gray='rgb(240, 243, 246)',blue='rgb(233, 239, 248)';
+const gray='rgb(234, 241, 241)',blue='rgb(224, 241, 240)';
 const inspectChoices=async (name,selected,other)=>{
  await p.locator(other).first().hover();await wait(210);
  console.log(name,selected&&await bg(selected),await bg(other));await shot(name);

@@ -267,16 +267,19 @@ V.researchdesk=()=>{
   const active=batches.filter(r=>['排队中','运行中'].includes(r.state));
   const attention=batches.filter(r=>needsAttention(r.state));
   const plans=watchPlans().sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.next-b.next);
-  const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['layers','进行中任务',active.length],
-    ['layers','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
+  const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['play','进行中任务',active.length],
+    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
   const summary='<div class="rd-summary">'+metrics.map(([icon,label,value])=>{
     const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
-    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
+    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
   }).join('')+'</div>';
+  // 需要处理的排最前；没有异常时让位给进行中的任务。
+  const issues=deskSection('exceptions','bell','异常待处理',attention);
   return page('<div class="research-desk">'+title('工作台')+summary+
-    deskSection('plans','calendar','定时任务',plans,btn('管理计划','watchList','','link'))+
+    (attention.length?issues:'')+
     deskSection('active','layers','进行中的任务',active,btn('全部任务','tab','批量任务','link'))+
-    deskSection('exceptions','bell','异常待处理',attention)+'</div>');
+    deskSection('plans','calendar','定时任务',plans,btn('管理计划','watchList','','link'))+
+    (attention.length?'':issues)+'</div>');
 };
 NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';NAVNAME.watchdetail='定时任务详情';
 function tickWatch(){
