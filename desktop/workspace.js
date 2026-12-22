@@ -152,7 +152,7 @@ function placeFields(){
  if(fieldQueued)return;
  fieldQueued=requestAnimationFrame(()=>{
   fieldQueued=0;
-  backdrop.show(document.querySelector('#view .rw-home')?'home':S.route==='chat'?'chat':'page');
+  backdrop.show(document.querySelector('#view .rw-home')?'home':({chat:'chat',researchdesk:'desk',workbench:'desk',shelf:'tools',tools:'tools',data:'files',files:'files'})[S.route]||'page');
   backdrop.repaint();
  });
 }
