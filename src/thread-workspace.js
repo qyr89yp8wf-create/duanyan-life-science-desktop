@@ -314,7 +314,7 @@ function syncThreadDock(){
     const {kind}=first;
     const label=figures.some(f=>f.label===first.label)?first.label+' · '+(ti+1)+'-'+(index+1):first.label;
     const button=document.createElement('button');button.type='button';button.className='dock-chart-link';
-    button.innerHTML='<span class="dock-link-icon" aria-hidden="true">▥</span><span><b>'+esc(label)+'</b>'+'</span><i aria-hidden="true">↗</i>';
+    button.innerHTML='<span class="dock-link-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 3v13h14M6 12l3-4 3 2 4-6"/></svg></span><span><b>'+esc(label)+'</b>'+'</span><i aria-hidden="true">↗</i>';
     if(kind==='matrix'){
       const file=d.files.find(f=>f.id===first.node.dataset.outputId);
       if(file){

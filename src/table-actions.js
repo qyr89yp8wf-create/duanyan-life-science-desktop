@@ -23,7 +23,7 @@
       cell.classList.remove('row-action-strip');cell.append(host);host.append(...items);
     }
     const more=document.createElement('button');
-    more.type='button';more.textContent='…';more.className='row-action-more';more.hidden=true;
+    more.type='button';more.textContent='···';more.className='row-action-more';more.hidden=true;
     more.setAttribute('aria-label','更多操作');more.setAttribute('aria-expanded','false');
     const menu=document.createElement('div');menu.className='row-action-menu';menu.popover='manual';
     menu.setAttribute('role','group');menu.setAttribute('aria-label','更多操作');

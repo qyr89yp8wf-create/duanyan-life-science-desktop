@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('[data-desk=project]');await click('[data-pick="1"]');assert.equal(await page.inputValue('#ask'),'检查文件质量');assert.notEqual(await at('.desk-strip span').innerText(),'默认项目');
  await click('[data-desk=project]');await click('[data-pick="0"]');assert.equal(await page.inputValue('#ask'),'检查文件质量');assert.equal(await at('.desk-strip span').innerText(),'默认项目');
  await click('[data-desk=project]');await click('[data-go=newProject]');await page.fill('#groupName','按键测试');await click('#project-editor [value=ok]');assert.equal(await at('.desk-strip span').innerText(),'按键测试');log('切换项目及新建时保留草稿，三项文件来源说明齐全');
- await page.mouse.move(0,0);await ss('send-ready');let ready=await style();assert.equal(ready[0],'32px');assert.equal(ready[1],'12px');assert.equal(ready[2],'none');await send.hover();await page.waitForTimeout(170);const hover=await style();assert.notDeepEqual(hover,ready);
+ await page.mouse.move(0,0);await ss('send-ready');let ready=await style();assert.equal(ready[0],'32px');assert.equal(ready[1],'999px');assert.equal(ready[2],'none');await send.hover();await page.waitForTimeout(170);const hover=await style();assert.notDeepEqual(hover,ready);
  await page.mouse.down();await page.waitForTimeout(180);const down=await style();assert.notDeepEqual(down,hover);
  await page.mouse.up();await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>convOf().filter(x=>x.role==='me').length),1);log('启用 / 悬停 / 按住 / 松开发送一次');
  await page.mouse.move(0,0);
