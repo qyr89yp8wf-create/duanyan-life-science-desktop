@@ -209,7 +209,7 @@ html body dialog:not(#a#a) [data-uninstall]:hover{background:var(--v3-status-dan
 #view .rw-home-inner{max-width:820px;margin:auto 0 0;}
 #view .start-greeting h1{font:var(--v3-type-display);letter-spacing:-.03em;margin:0 0 24px;}
 #view .start-compose,#view .start-compose:focus-within{border:0;border-radius:var(--v3-radius-composer);background:var(--v3-bg-surface);box-shadow:var(--v3-shadow-composer);}
-#view .start-compose:focus-within{box-shadow:0 0 0 1.5px var(--v3-border-focus),0 28px 70px -36px #0f7fa866;}
+#view .start-compose:focus-within{box-shadow:0 0 0 1.5px var(--v3-border-focus),0 28px 70px -36px var(--v3-glass-track);}
 #view #ask,#view #ask:focus{outline:0;box-shadow:none;background:transparent;border:0;}
 #view .quick-research{margin-top:26px;gap:32px;padding:0 4px;}
 #view .quick-research h2{font:500 14px/22px var(--sans);min-height:32px;margin:0;}
@@ -257,7 +257,7 @@ html body #app #threadDock .dock-bar{border-bottom:1px solid var(--v3-border-sub
 #view .rs-select-asset :is(small,span),#view .rs-select-asset .fsq{font-size:12px;}
 
 /* ---------- 14 弹窗和菜单 ---------- */
-dialog:not(#desktop-login)::backdrop{background:#071c2c47;backdrop-filter:none;}
+dialog:not(#desktop-login)::backdrop{background:var(--v3-scrim);backdrop-filter:none;}
 dialog:not(#desktop-login){border:0;border-radius:var(--v3-radius-dialog);box-shadow:var(--v3-shadow-pop);background:var(--v3-bg-surface);}
 dialog:not(#desktop-login) :is(header,footer,.rw-dialog-actions){border-color:var(--v3-border-subtle);background:transparent;}
 #menu,.menu{border:0;border-radius:14px;box-shadow:var(--v3-shadow-pop);background:var(--v3-bg-surface);}
@@ -342,7 +342,7 @@ html body dialog:not(#desktop-login,#a#a),html body :is(#menu,.menu,.row-action-
 #side .brand-mark{background:transparent;border:0;box-shadow:none;}
 /* 对话往上滚时，经过输入框背后的文字逐渐虚化，不用色块遮 */
 html body[data-route=chat] #view#view .chat-ask{background:transparent;isolation:auto;}
-html body[data-route=chat] #view#view .chat-ask::before{content:"";position:absolute;inset:-28px 0 0;z-index:-1;-webkit-mask-image:linear-gradient(transparent,#000 44px),linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 44px),linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none;background:linear-gradient(#e8f2f800,#e8f2f8bf 44px);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+html body[data-route=chat] #view#view .chat-ask::before{content:"";position:absolute;inset:-28px 0 0;z-index:-1;-webkit-mask-image:linear-gradient(transparent,#000 44px),linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 44px),linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none;background:linear-gradient(transparent,var(--v3-veil) 60px);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
 #view#view .chat-ask .ask:focus-within{box-shadow:var(--v3-shadow-composer),0 0 0 1.5px var(--v3-border-focus);}
 #view#view .ask-bar :is(select,span,.sel-raw){background-color:transparent;}
 #view#view .turn-me .turn-b{background:var(--v3-glass-bubble);backdrop-filter:var(--v3-glass-blur);-webkit-backdrop-filter:var(--v3-glass-blur);box-shadow:none;}
@@ -406,6 +406,7 @@ svg[viewBox="0 0 24 24"][fill=none] :is(path,circle,rect,ellipse):not([fill]){fi
 #view#view .dock-chart-link[aria-expanded=true]{background:var(--v3-glass-selected);box-shadow:var(--v3-shadow-glass);}
 #view#view :is(.desk-send,.ask-send){border-radius:var(--v3-radius-full);}
 #view#view :is(.desk-send,.ask-send):not(:disabled){background:var(--v3-ink-fill);box-shadow:var(--v3-shadow-button);}
+
 #view#view .ask-bar button:not(.desk-send,.ask-send){border-radius:var(--v3-radius-full);}
 html body :is(#menu,.menu,.row-action-menu):not(#a#a){border-radius:18px;padding:6px;}
 html body :is(#menu,.menu,.row-action-menu):not(#a#a) :is(button,.menu-i){border-radius:12px;}
@@ -454,4 +455,12 @@ html body #view#view .ctl-dd.as-input{background:var(--v3-ink-0);border:1px soli
 dialog:not(#desktop-login) :is([type=submit],[data-cancel],[data-folder-pick]){border-radius:var(--v3-radius-full);height:36px;min-height:36px;padding-inline:16px;}
 #view#view .dock-link-icon{display:grid;place-items:center;width:16px;height:16px;}
 #view#view .dock-link-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-@media(max-width:1180px){#view#view#view .rw-table .table-action-cell{background:#f6fafd;}}
+@media(max-width:1180px){#view#view#view .rw-table .table-action-cell{background:var(--v3-ink-50);}}
+/* 走查补漏：旧色、弹窗次要按钮、登录页返回 */
+#gs-dlg#gs-dlg .gs-row.is-on :is(.gs-ic,.gs-enter){color:var(--v3-text-selected);}
+#view#view .td-sheet{color:var(--v3-text-primary);}
+#view#view .td-chat-source{color:var(--v3-text-secondary);}
+#view#view .reply-actions button:not([aria-pressed=true]){color:var(--v3-text-tertiary);}
+dialog:not(#desktop-login) :is(button[data-cancel]:not([aria-label]),[data-folder-pick]){background:var(--v3-glass-tint);color:var(--v3-text-selected);border:0;}
+dialog [data-uninstall]{margin-left:-16px;}
+#desktop-login#desktop-login#desktop-login .login-back{align-self:flex-start;justify-self:start;margin:12px 0 0 -12px;}

@@ -55,7 +55,7 @@ function assignChatGroup(sessionId,group){
 
 const groupIconPaths=/* PROJECT_SYMBOLS */{};
 const projectIcon=(name,large=false)=>(groupIconPaths[name]||groupIconPaths.文件夹)[large?1:0];
-const groupColors={'墨灰':'#515b69','靛蓝':'#435897','湖蓝':'#28718c','青绿':'#317661','紫色':'#79599b','橙色':'#aa6227'};
+const groupColors={'墨灰':'#566B80','靛蓝':'#24507E','湖蓝':'#1F86A3','青绿':'#1F7A62','紫色':'#6B6894','橙色':'#B0692C'};
 function groupChoices(name,options,current){
   const icon=name==='groupIcon';
   return '<fieldset class="group-choices"><legend>'+(icon?'项目图标':'图标颜色')+'</legend>'+Object.entries(options).map(([key,value])=>

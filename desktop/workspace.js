@@ -152,11 +152,12 @@ function placeFields(){
  if(fieldQueued)return;
  fieldQueued=requestAnimationFrame(()=>{
   fieldQueued=0;
-  backdrop.show(document.querySelector('#view .rw-home')?'home':({chat:'chat',researchdesk:'desk',workbench:'desk',shelf:'tools',tools:'tools',data:'files',files:'files'})[S.route]||'page');
+  backdrop.show(document.querySelector('#view .rw-home')?'home':document.body.classList.contains('thread-split')?'split':({chat:'chat',researchdesk:'desk',workbench:'desk',shelf:'tools',tools:'tools',data:'files',files:'files'})[S.route]||'page');
   backdrop.repaint();
  });
 }
 new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
+new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
 startGuide=function(){
  return '<header class="start-greeting"><h1>今天想研究什么？</h1></header>'+
   '<div class="start-compose">'+composer()+'</div>'+
