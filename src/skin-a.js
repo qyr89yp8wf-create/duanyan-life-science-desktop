@@ -390,7 +390,7 @@ gsSearch=q=>{
       }
       if(score)hits.push({...row,score,group:(query?'':'最近')+kind});
     }
-    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:5);
+    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:filter==='全部'?5:10);
   });
 };
 

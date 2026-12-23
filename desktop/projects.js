@@ -24,10 +24,13 @@ function seedSidebarGroups(){
   LS.set('chat_groups_seeded_v1',true);
 }
 
-function saveChatGroups(){
+function keepChatGroups(){
   LS.set("desk_sidebar",chatGroups);
   LS.set('chat_groups',chatGroups);
   keepNow();
+}
+function saveChatGroups(){
+  keepChatGroups();
   researchHistoryList();
 }
 
@@ -109,13 +112,18 @@ function paintChatGroups(){
   }
   bindHistoryRows(pinned);
   const sorted=[...chatGroups].sort((a,b)=>Number(b.pinned)-Number(a.pinned));
-  const expand=sorted.length>0 && sorted.every(g=>g.folded);
-  const foldLabel=expand?'展开所有项目':'折叠所有项目';
+  const allFolded=()=>sorted.length>0 && sorted.every(g=>g.folded);
   host.innerHTML='<div class="group-bar"><span class="lbl">本地项目</span><button type="button" data-add-group title="新建项目" aria-label="新建项目">＋</button>'+
-    (sorted.length?'<button type="button" data-fold-groups title="'+foldLabel+'" aria-label="'+foldLabel+'">'+(expand?'↗':'↙')+'</button>':'')+'</div>';
+    (sorted.length?'<button type="button" data-fold-groups></button>':'')+'</div>';
   host.querySelector('[data-add-group]').onclick=()=>window.deskProjects.edit();
   const fold=host.querySelector('[data-fold-groups]');
-  if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
+  const labelFold=()=>{
+    if(!fold)return;
+    const expand=allFolded();
+    fold.title=fold.ariaLabel=expand?'展开所有项目':'折叠所有项目';fold.textContent=expand?'↗':'↙';
+  };
+  labelFold();
+  if(fold)fold.onclick=()=>{const expand=allFolded();sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
     const count=g.members.filter(id=>rows.has(id)).length;
@@ -125,8 +133,10 @@ function paintChatGroups(){
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');
     }
     section.querySelector('.group-name').onclick=()=>{
-      g.folded=!g.folded;saveChatGroups();
-      host.querySelector('[data-project-id="'+g.id+'"] .group-name')?.focus({preventScroll:true});
+      // 原地展开收起，不重建列表：高度、箭头和淡入才能连续过渡。
+      g.folded=!g.folded;keepChatGroups();
+      section.querySelector('.group-name').setAttribute('aria-expanded',String(!g.folded));
+      chats.inert=g.folded;labelFold();
     };
     const more=section.querySelector('[data-group-menu]');
     more.onclick=()=>groupOptions(more,g);
@@ -136,16 +146,18 @@ function paintChatGroups(){
       saveChatGroups();
       document.getElementById('ask')?.focus();
     };
+    const chats=document.createElement('div'),list=document.createElement('div');
+    chats.className='project-chats';list.className='project-chats-list';chats.inert=g.folded;
     for(const id of g.members){
       const row=rows.get(id);
-      if(!row)continue;
-      if(!g.folded)section.append(row.cloneNode(true));
+      if(row)list.append(row.cloneNode(true));
     }
-    if(!g.folded&&!section.querySelector('[data-history-open]')){
+    if(!list.childElementCount){
       const empty=document.createElement('div');
       empty.className='project-empty';empty.textContent='暂无对话';
-      section.append(empty);
+      list.append(empty);
     }
+    chats.append(list);section.append(chats);
     host.append(section);
   }
   bindHistoryRows(host);

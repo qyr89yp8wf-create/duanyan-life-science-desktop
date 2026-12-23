@@ -172,7 +172,7 @@ document.addEventListener('change',e=>{
   const filter=box.closest('details'),checks=[...filter.querySelectorAll('input')];
   ui.statuses=box.dataset.taskState?checks.filter(c=>c.checked&&c.dataset.taskState).map(c=>c.dataset.taskState):[];
   checks.forEach(c=>c.checked=c.dataset.taskState?ui.statuses.includes(c.dataset.taskState):!ui.statuses.length);
-  filter.querySelector('summary').textContent=ui.statuses.join('、')||'全部状态';
+  filter.querySelector('summary').textContent=statusLabel(ui.statuses);
   remember();document.getElementById('rw-task-body').innerHTML=taskContent();
 });
 document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(d&&!d.contains(e.target))d.open=false;});

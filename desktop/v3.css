@@ -564,22 +564,27 @@ html[data-mvp-skin] body #app #side#side[data-collapsed="1"] .brand{height:auto;
 }
 /* 项目和对话是上下级：项目行有图标、展开箭头和对话数；对话缩进对齐项目名，用一条细线连在项目图标下面 */
 #side#side #chatGroups section{position:relative;margin-bottom:2px;}
-#side#side #chatGroups section:has(>:is(.history-item,.project-empty)){margin-bottom:10px;}
 #side#side #chatGroups .group-row{position:relative;}
 html body #app #side#side #chatGroups#chatGroups .group-name{position:static;padding-right:0;color:var(--v3-text-primary);font-weight:500;}
-#side#side #chatGroups .project-fold{flex:0 0 12px;width:12px;height:12px;margin-left:-4px;color:var(--v3-text-tertiary);transition:transform .18s ease-out;}
+#side#side #chatGroups .project-fold{flex:0 0 12px;width:12px;height:12px;margin-left:-4px;color:var(--v3-text-tertiary);transition:transform .28s cubic-bezier(.4,0,.2,1);}
 #side#side #chatGroups [aria-expanded=true]>.project-fold{transform:rotate(90deg);}
 /* ＋ 只在悬停或键盘聚焦时出现，平时这个位置留给对话数 */
 @media(hover:hover){html body #app #side#side #chatGroups#chatGroups .desk-current .group-row:not(:hover,:focus-within) [data-group-chat]{opacity:0;}}
 #side#side #chatGroups .project-count{position:absolute;right:15px;top:0;bottom:0;display:flex;align-items:center;color:var(--v3-text-tertiary);font:400 12px/16px var(--sans);font-variant-numeric:tabular-nums;}
 #side#side #chatGroups .group-row:is(:hover,:focus-within) .project-count{visibility:hidden;}
 @media(hover:none){#side#side #chatGroups .project-count{display:none;}}
-#side#side #chatGroups section:has(>:is(.history-item,.project-empty))::before{content:"";position:absolute;left:20px;top:34px;bottom:4px;width:1px;background:var(--v3-border-default);}
-html body #app #side#side #chatGroups#chatGroups section>.history-item{margin-left:30px;width:calc(100% - 30px);}
-#side#side #chatGroups section>.history-item .history-title{margin-left:3px;}
-#side#side #chatGroups section>.history-item .history-open{color:var(--v3-text-secondary);font-weight:400;}
+/* 展开收起：高度、淡入、箭头同一条曲线，中途再点会顺着折返 */
+#side#side #chatGroups .project-chats{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .28s cubic-bezier(.4,0,.2,1),opacity .2s ease-out,visibility .28s;}
+#side#side #chatGroups .group-row:has([aria-expanded=true])+.project-chats{grid-template-rows:1fr;visibility:visible;opacity:1;}
+#side#side #chatGroups .project-chats-list{position:relative;min-height:0;overflow:hidden;}
+#side#side #chatGroups .project-chats-list::after{content:"";display:block;height:8px;}
+#side#side #chatGroups .project-chats-list::before{content:"";position:absolute;left:20px;top:0;bottom:12px;width:1px;background:var(--v3-border-default);}
+@media(prefers-reduced-motion:reduce){#side#side #chatGroups :is(.project-chats,.project-fold){transition:none;}}
+html body #app #side#side #chatGroups#chatGroups .project-chats-list>.history-item{margin-left:30px;width:calc(100% - 30px);}
+#side#side #chatGroups .project-chats-list>.history-item .history-title{margin-left:3px;}
+#side#side #chatGroups .project-chats-list>.history-item .history-open{color:var(--v3-text-secondary);font-weight:400;}
 /* 正在看的对话：细线在这一段加深 */
-#side#side #chatGroups section>.history-item:has([aria-current=page])::before{content:"";position:absolute;left:-11px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--v3-text-selected);}
+#side#side #chatGroups .project-chats-list>.history-item:has([aria-current=page])::before{content:"";position:absolute;left:-11px;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--v3-text-selected);}
 
 /* ---------- 21 窄屏 ---------- */
 #view#view .ask-bar .research-send-controls{width:auto;}
@@ -846,7 +851,11 @@ html input[type=checkbox][aria-checked=mixed]:not(:checked)::after{content:"";wi
 
 /* ---------- 26 组件状态：悬停、按下、焦点、不可用 ---------- */
 /* 按下：颜色再深一档，并轻轻收一下；原来按下和悬停看不出区别 */
-:is(#side#side,#view#view,#threadDock#threadDock,html dialog) :is(.nav,.group-row,.history-open,.gs-trigger,.side-toggle,.rw-picker-toggle,.start-compose button,.row-action-more,.reply-foot button,.dock-chart-link,.rw-btn:not(.primary,.active,.link)):not(:disabled):active{background:#14294a24;}
+:is(#side#side,#view#view,#threadDock#threadDock,html dialog) :is(.nav,.gs-trigger,.side-toggle,.rw-picker-toggle,.start-compose button,.row-action-more,.reply-foot button,.dock-chart-link,.rw-btn:not(.primary,.active,.link)):not(:disabled):active{background:#14294a24;}
+#side#side :is(.history-item,.group-row):active{background:#cbd9e4;}
+/* 侧栏一行只有一层底色，画在整行上；行里的按钮始终透明 */
+html body #app #side#side :is(.history-item,.group-row) :is(.history-open,.history-more,.group-name,[data-group-chat],[data-group-menu]):is(*,:hover,:active,:focus,[aria-expanded=true]){background:transparent;}
+
 #view#view .rw-btn.primary:not(:disabled):active,html dialog .rw-btn.primary:not(:disabled):active,#view#view .ctl-go:not(:disabled):active{background:#0c1c38;}
 #view#view :is(.rw-tabs .rw-btn,.db-tab,.detail-switch button):not(.active,.on,[aria-pressed=true],[aria-selected=true]):active{background:#ffffffb3;}
 #view#view [data-dataset-body] tbody tr:has([data-dataset-id]:not(:disabled)):active>td{background:#d6e4eccc;}
@@ -963,3 +972,33 @@ dialog [role=alert].c-err:empty{display:block;min-height:20px;}
 #view#view:has(.is-framed){display:block;overflow:auto;}
 #view#view#view .is-framed>.page-scroll:not(#a){flex:none;overflow:visible;}
 }
+
+/* ---------- 下拉框定宽：切换选项时宽度不变，放不下的名字省略 ---------- */
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]{flex:0 0 auto;width:164px;}
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project] span{flex:1 1 0;max-width:none;text-align:left;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:164px;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd .dd-v{flex:1 1 0;min-width:0;max-width:none;text-align:left;}
+@container composer (max-width:620px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]{width:150px;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:132px;}
+}
+@container composer (max-width:520px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]{width:120px;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:116px;}
+}
+@container composer (max-width:400px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]{width:104px;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:92px;}
+html body #app #view#view .ask-bar:has(.rw-chosen-tool) .desk-strip button[data-desk=project]{width:36px;}
+}
+@container composer (max-width:320px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project],html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:36px;}
+}
+#view#view .task-state-filter,#view#view .task-state-filter summary{width:150px;box-sizing:border-box;white-space:nowrap;}
+
+/* 回复里的文字、代码块、卡片、文件之间统一留 16px */
+#view#view .turn-ai .turn-p .dock-code{margin:16px 0;}
+#view#view .turn-ai .reply-files{margin-top:16px;}
+
+/* 搜索弹窗：切换 全部 / 对话 / 文件、输入关键词时高度都不变，内容在里面滚动 */
+#gs-dlg#gs-dlg .gs-list{height:min(424px,56vh);max-height:none;box-sizing:border-box;scrollbar-gutter:stable;}

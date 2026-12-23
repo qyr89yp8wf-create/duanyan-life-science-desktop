@@ -61,6 +61,10 @@ module.exports=async(win,dir)=>{
   const failed=await js('(async list=>{const bad=[];document.querySelectorAll("dialog[open]").forEach(d=>d.close());for(const text of list){newChat();go("chat");render();const ask=document.querySelector("#ask");ask.value=text;ask.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector(".desk-send").click();await new Promise(r=>setTimeout(r,120));const dialog=document.querySelector("dialog[open]");if(dialog||S.route!=="chat"||!convOf().some(m=>m.role==="me")||!convOf().some(m=>m.role==="ai"))bad.push(text);dialog?.close();}return bad})('+JSON.stringify(sentences)+')');
   assert.deepEqual(failed,[],'发送后没有进入对话：'+failed.join('、'));
   console.log('PASS every message enters the conversation');
+  // 切换选项、分类或展开项目时，控件自己的尺寸和节点不变。
+  const steady=await js('(async()=>{const tick=()=>new Promise(r=>setTimeout(r,60)),size=async s=>{for(let i=0;i<40&&!document.querySelector(s);i++)await tick();const r=document.querySelector(s)?.getBoundingClientRect();return r?Math.round(r.width)+"x"+Math.round(r.height):"missing"},same=list=>new Set(list).size===1;newChat();go("chat");render();const model=[],n=[...document.querySelector("#askmdl").options].filter(o=>o.value!=="__manage").length;for(let i=0;i<n;i++){const s=document.querySelector("#askmdl");s.selectedIndex=i;s.dispatchEvent(new Event("change",{bubbles:true}));await tick();model.push(await size(".ctl-mdl .ctl-dd"))}gsOpen();const search=[];for(const b of document.querySelectorAll("[data-gs-category]")){b.click();await tick();search.push(await size("#gs-dlg .gs-box"))}gsClose();const group=document.querySelector(".group-name"),was=group.getAttribute("aria-expanded");group.click();const kept=group.isConnected&&group.getAttribute("aria-expanded")!==was;group.click();return {model:n>1&&same(model)&&model[0]!=="missing",search:search.length===3&&same(search),kept}})()');
+  assert.deepEqual(steady,{model:true,search:true,kept:true});
+  console.log('PASS dropdown, search dialog and project folding stay in place');
  }
  fs.writeFileSync(path.join(dir,restart?'pass1':'pass0'),'ok');
  console.log('PASS Electron project and chat '+restart);

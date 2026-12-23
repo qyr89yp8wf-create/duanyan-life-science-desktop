@@ -313,7 +313,7 @@ function syncToggle(){
  const b=side.querySelector('.side-toggle'),txt=S.collapsed?'显示侧边栏':'隐藏侧边栏';
  b.title=txt;b.ariaLabel=txt;b.setAttribute('aria-expanded',String(!S.collapsed));b.dataset.st=String(S.collapsed);
 }
-// 界面动效：只在换页、收起侧栏、展开项目、换一组问题时各动一下；系统要求减弱动态效果时全部跳过。
+// 界面动效：只在换页、收起侧栏、换一组问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const glide='cubic-bezier(.22,.8,.24,1)';
 const appear=(nodes,from,duration=260,step=0)=>{
@@ -333,8 +333,6 @@ side.addEventListener('click',event=>{
   appear(side.querySelectorAll('.nav-tx,.brand-home>:not(.brand-mark),#mvSidebarHistory,.acct-b>:not(:first-child)'),{opacity:0},300);
   return;
  }
- const group=event.target.closest('.group-name')?.closest('section');
- if(group)requestAnimationFrame(()=>appear((group.isConnected?group:document.activeElement?.closest('section')||group).querySelectorAll('.history-item'),{opacity:0,transform:'translateY(-4px)'},220,24));
 });
 side.addEventListener('transitionend',event=>{if(event.target===side)placeFields();});
 window.v2Ready=true;
