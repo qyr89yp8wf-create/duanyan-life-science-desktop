@@ -1,4 +1,4 @@
-端砚 · 生命科学 Desktop MVP v1.1  |  跨平台体验版
+端砚 · 生命科学 Desktop MVP v1.2  |  跨平台体验版
 
 Windows 10 / 11 x64
 选择 win-x64。运行安装程序。

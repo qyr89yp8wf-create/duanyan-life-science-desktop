@@ -1,6 +1,6 @@
-# 端砚生命科学 Desktop MVP v1.1
+# 端砚生命科学 Desktop MVP v1.2
 
-**[开始这里](开始这里.md)** · [下载 Windows 与 Mac 客户端](../../releases/tag/desktop-mvp-v1.1) · [版本说明](RELEASE.md)
+**[开始这里](开始这里.md)** · [下载 Windows 与 Mac 客户端](../../releases/tag/desktop-mvp-v1.2) · [版本说明](RELEASE.md)
 
 评审请从「开始这里」进入，按 M01–M24 核对产品需求、设计规范、DSH 还原资料和验收记录。下载源码后请完整解压，保留目录结构。
 
