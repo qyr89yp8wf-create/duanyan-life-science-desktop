@@ -96,6 +96,7 @@ svg .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 class SeqView extends HTMLElement{
  connectedCallback(){
   if(!this.shadowRoot)this.build();
+  this.paint();
   this.watch.observe(this.$('.plot'));
  }
  disconnectedCallback(){this.watch?.disconnect()}
