@@ -1260,4 +1260,4 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view .card-actions+.rw-btn.link{margin:12px 0 0 12px;}
 #view#view#view :is(.turn-ai .rw-output,.rw-page .rw-output,.rw-page .rw-panel){padding:20px;border:0;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);}
 :is(#view#view#view,#threadDock#threadDock,dialog) mark{background:var(--v3-bg-selected);color:var(--v3-text-selected);border-radius:4px;padding:1px 2px;}
-#view#view#view .rw-page :is(.cell-result,.cell-comparison):is(section,div){border-radius:var(--v3-radius-panel);}
+#view#view#view .rw-page :is(.cell-result,.cell-comparison,.cell-file){border-radius:var(--v3-radius-panel);}
