@@ -1,21 +1,29 @@
-# 端砚生命科学 Desktop MVP v1.0
-
-[开始这里](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/blob/desktop-mvp-v1.0/开始这里.md) · [下载完整源码与评审资料](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/archive/refs/tags/desktop-mvp-v1.0.zip)
+# 端砚生命科学 Desktop MVP v1.1
 
 ## 下载与安装
 
+安装包在本页下方的 Assets 里。
+
 | 电脑 | 安装包 | 操作 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | [EXE](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-mvp-v1.0/Duanyan-MVP-v1.0-win-x64.exe) | 运行安装程序 |
-| Mac Apple 芯片 | [ARM64 DMG](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-mvp-v1.0/Duanyan-MVP-v1.0-mac-arm64.dmg) | 拖到应用程序文件夹 |
-| Mac Intel | [x64 DMG](https://github.com/qyr89yp8wf-create/duanyan-life-science-desktop/releases/download/desktop-mvp-v1.0/Duanyan-MVP-v1.0-mac-x64.dmg) | 拖到应用程序文件夹 |
+| Windows 10 / 11 x64 | Duanyan-MVP-v1.1-win-x64.exe | 运行安装程序 |
+| Mac Apple 芯片 | Duanyan-MVP-v1.1-mac-arm64.dmg | 拖到应用程序文件夹 |
+| Mac Intel | Duanyan-MVP-v1.1-mac-x64.dmg | 拖到应用程序文件夹 |
 
-## 本次交付
+## 本次更新
 
-- 从模拟登录进入本地项目，引用文件，体验科研对话、结果分栏、任务追踪和文件管理。
-- 在专家工具中查看插件、技能与连接器，用预置案例体验完整流程。
-- 随源码提供 M01–M24 需求、插件接入规范、设计变量、DSH 还原资料、验收脚本与走查截图。Windows-2.0.7 是保留的 WebView2 便携原型，跨平台安装包独立使用 MVP v1.0 版本号。
+- 界面整体改版：海军蓝浅色，点阵动效只出现在首页和登录页。
+- 对话里只留文字和文件卡片，图表、代码和长序列都在右侧面板打开；PDF 可以翻页和缩放。
+- 新增 DNA 和蛋白质序列组件：逐位解读、变异对照、续写结果、氨基酸与三维结构。
+- 输入框高度跟着内容走，翻看消息时收成一行。
+- 数据库收录每段对话生成的文件；删除对话时，它生成的文件一起移除，它发起的任务保留。
+- 首页的每个示例问题都有对应的结果和文件。
+- 定时任务可以删除；没有数据和搜不到结果的页面都有下一步操作。
+- 修复任务文件无法预览、部分表格在窄面板里显示不全等问题。
 
 ## 使用限制
 
-登录、上传和科研结果为演示，文件引用会在本机保存副本。请使用非敏感样例。Windows 未签名，macOS 使用临时签名且未经 Apple 公证，系统可能限制启动。可使用 SHA256SUMS.txt 校验下载文件。
+- 这个版本没有连接模型服务，不能回答自由提问，可以从首页的示例问题开始。
+- 登录、上传和科研结果为演示，文件引用会在本机保存副本，请使用非敏感样例。
+- Windows 安装包未签名；macOS 使用临时签名，未经 Apple 公证，首次打开可能被系统拦截。
+- 可以用 SHA256SUMS.txt 校验下载的文件。

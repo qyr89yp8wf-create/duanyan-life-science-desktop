@@ -1,7 +1,7 @@
 {
   "name": "duanyan-desktop-mvp",
   "productName": "Duanyan MVP",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "端砚生命科学桌面体验版",
   "private": true,
   "main": "electron/main.cjs",
@@ -27,7 +27,7 @@
       "package.json"
     ],
     "asar": true,
-    "artifactName": "Duanyan-MVP-v1.0-${os}-${arch}.${ext}",
+    "artifactName": "Duanyan-MVP-v1.1-${os}-${arch}.${ext}",
     "mac": {
       "target": [
         "dmg",
