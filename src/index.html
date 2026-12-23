@@ -5252,7 +5252,7 @@ function playCardIn(root){
   });
 }
 let userMessageBody=m=>esc(m.text);
-let replyBody=m=>m.html||esc(m.text);
+let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>');
 function cardHTML(c){const f=CARD[c.t];
   if(!f)return '';
   if(c._skel)return cardSkel(c);

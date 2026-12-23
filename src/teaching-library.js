@@ -554,12 +554,13 @@ actions.supplyProtein=(id,b)=>{
 };
 
 // Render the answer separately from visual evidence and file actions.
+const replyPlain=replyBody;
 replyBody=m=>{
   const card=m.cards?.length===1&&m.cards[0];
   if(card?.t==='proteinReply')return proteinMarkdown(m.text)+
     (card.key==='hemoglobin'?' <a href="'+uniprotSource+'" target="_blank" rel="noopener" aria-label="查看 UniProt 条目（在新标签页打开 uniprot.org）">查看 UniProt 条目<span aria-hidden="true"> ↗</span></a>':'');
   const r=card?.t==='reviewRun'&&getRun(card.run);
-  if(!r||!r.artifact)return m.html||esc(m.text);
+  if(!r||!r.artifact)return replyPlain(m);
   const a=r.artifact;
   if(r.teachingMethod){
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');

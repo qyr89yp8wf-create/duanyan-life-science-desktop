@@ -22,8 +22,8 @@ function dnaReply(session=sid()){
     usedTools:[dnaTool.name],sources:['粘贴的 DNA 片段'],cards:[registerDnaOutput(session,{t:'dnaContinuation',id:uid('card'),prefix:dnaPrefix,suffix:dnaSuffix})]};
 }
 const replyBeforeDNA=replyBody;
-replyBody=m=>m.cards?.some(c=>c.t==='dnaContinuation')?m.text.split('\n\n').map(s=>'<p>'+(
-  s===dnaSuffix?'<code style="overflow-wrap:anywhere">'+esc(s)+'</code>':esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+replyBody=m=>m.cards?.some(c=>c.t==='dnaContinuation')?m.text.split('\n\n').filter(s=>s!==dnaSuffix).map(s=>'<p>'+(
+  esc(s).replace(/再重复 5 次：$/,'再重复 5 次，完整序列在下方的 FASTA 文件里。').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
 )+'</p>').join(''):replyBeforeDNA(m);
 let updatedDNA=false;
 for(const messages of Object.values(CONV))for(const m of messages){

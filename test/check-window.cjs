@@ -76,6 +76,15 @@ module.exports=async(win,dir)=>{
    card().click();await tick();out.toggled=!threadDock.open;return out})()`);
   assert.deepEqual(files,{figures:0,closed:true,page:'2',zoomed:true,fit:true,toggled:true});
   console.log('PASS file cards and PDF preview');
+  // 代码和序列也只以文件卡片出现，在右侧查看和复制。
+  const code=await js(`(async()=>{
+   const tick=()=>new Promise(r=>setTimeout(r,300)),out={blocks:0};
+   for(const x of SESSIONS){openSession(x);await new Promise(r=>setTimeout(r,40));out.blocks+=document.querySelectorAll('#view .turn-ai pre').length}
+   openSession(SESSIONS.find(s=>s.id==='example-linker'));await tick();
+   const f=threadDock.cards.find(c=>c.name==='模拟蛋白质序列.fasta').file;out.fasta=(await f.d.make()).split('\\n')[1].length;
+   document.querySelector('#view .art-open[title="模拟蛋白质序列.fasta"]').click();await tick();out.copy=document.querySelectorAll('#threadDock .seq-view .dock-copy').length;return out})()`);
+  assert.deepEqual(code,{blocks:0,fasta:72,copy:1});
+  console.log('PASS code and sequences open in the side panel');
   // 序列组件：都在右侧面板打开，对话里不留图。换范围、换指标、换候选时高度不变，非法位置不会移动选中。
   const seq=await js(`(async()=>{
    const tick=()=>new Promise(r=>setTimeout(r,250)),out={};

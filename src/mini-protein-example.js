@@ -17,7 +17,7 @@ const miniBrief=`**设计目标**：设计一个全新的、热稳定性显著�
 
 **输出格式**：输出完整的一维氨基酸序列（单字母缩写），并标注 Ca²⁺ 结合位点位置。`;
 const miniSequence='AGSLTQNV'.repeat(9);
-const miniAnswer='我用一条 72 个氨基酸的模拟序列展示这个设计的输出。下面可以逐段查看序列，两个带颜色的区段示范了 Ca²⁺ 位点的标注方式。\n\n三维图可以拖动旋转，方便观察螺旋束的空间排布。这是示意构象；这条序列的实际折叠、钙结合能力和在 70°C 下的稳定性都尚未验证。';
+const miniAnswer='我用一条 72 个氨基酸的模拟序列展示这个设计的输出。完整序列在下方的 FASTA 文件里，可以直接复制；蛋白质序列图里，两个带颜色的区段示范了 Ca²⁺ 位点的标注方式。\n\n三维图可以拖动旋转，方便观察螺旋束的空间排布。这是示意构象；这条序列的实际折叠、钙结合能力和在 70°C 下的稳定性都尚未验证。';
 const renderBeforeMiniProtein=replyBody;
 replyBody=m=>{
   if(!m.cards?.some(c=>c.t==='miniDesign'))return renderBeforeMiniProtein(m);

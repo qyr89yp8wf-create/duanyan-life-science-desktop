@@ -94,20 +94,34 @@ function dockIcon(action,label){
   b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+dockGlyphs[action]+'</svg>';
   return b;
 }
+function dockCopy(label,text,shown){
+  const copy=dockIcon('copy',label);copy.className='dock-copy';copy.title=label;copy.insertAdjacentHTML('beforeend','<span>复制</span>');
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(await text());toast('已复制')}
+    catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(shown());selection.removeAllRanges();selection.addRange(range);toast('已选中，可按 Ctrl+C 或 ⌘C 复制')}
+  };
+  return copy;
+}
 function conversationCodeBlock(label,source,copyLabel){
   const block=document.createElement('section');block.className='dock-code';
   const head=document.createElement('header'),title=document.createElement('strong'),pre=document.createElement('pre'),code=document.createElement('code');
   title.textContent=label;code.textContent=source;
-  const copy=dockIcon('copy',copyLabel);
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(source);toast('已复制')}catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);toast('已选中，可按 Ctrl+C 或 ⌘C 复制')}};
-  head.append(title,copy);pre.append(code);block.append(head,pre);return block;
+  head.append(title,dockCopy(copyLabel,()=>source,()=>code));pre.append(code);block.append(head,pre);return block;
 }
-function formatReplyCodeBlocks(root){
-  for(const pre of root.querySelectorAll('.turn-p pre:not(.dock-code pre)')){
-    const legacy=pre.closest('.mini-sequence-block');
-    const label=pre.dataset.codeLabel||legacy?.querySelector('span')?.textContent||pre.querySelector('code')?.className.match(/(?:^|\s)language-([\w+-]+)/)?.[1]||'代码';
-    (legacy||pre).replaceWith(conversationCodeBlock(label,pre.textContent,pre.dataset.copyLabel||'复制代码'));
-  }
+// 回复里的代码和序列不铺在对话里：每一段变成一份文件，在右侧面板查看和复制。
+const codeExts={python:'py',py:'py',javascript:'js',js:'js',typescript:'ts',ts:'ts',bash:'sh',shell:'sh',sh:'sh',zsh:'sh',json:'json',sql:'sql',html:'html',css:'css',xml:'xml',yaml:'yaml',yml:'yaml',markdown:'md',md:'md',csv:'csv',tsv:'tsv',fasta:'fasta',r:'r'};
+function replyCodeFiles(turn,ti,taken){
+  const names=new Set(taken);
+  return [...turn.querySelectorAll('.turn-p pre')].map((pre,n)=>{
+    const block=pre.closest('.mini-sequence-block,.dock-code')||pre,source=pre.textContent.replace(/\n$/,'');
+    const label=(pre.dataset.codeLabel||'').replace(/\s*·.*$/,''),language=(pre.querySelector('code')?.className.match(/(?:^|\s)language-([\w+-]+)/)?.[1]||'').toLowerCase();
+    const bare=!language&&/^[A-Z*\s]{20,}$/.test(source)&&!/[A-Z] [A-Z]{1,9} /.test(source),ext=codeExts[language]||(bare||/^>.+\n[A-Z*\s]+/.test(source)?'fasta':'txt');
+    const base=(label||(ext==='fasta'?'序列':ext==='txt'?'文本片段':'代码片段')).replace(/[\\/:*?"<>|\s]+/g,'_');
+    let name=base+'.'+ext;for(let i=2;names.has(name);i++)name=base+'_'+i+'.'+ext;names.add(name);
+    const body=bare?'>'+base+'\n'+source.replace(/\s/g,'')+'\n':source+'\n';
+    block.remove();
+    return {id:'code:'+ti+':'+n,name,d:{make:()=>body}};
+  });
 }
 function dockView(page,key,preview,blocks){
   const tools=document.createElement('div'),body=document.createElement('div');
@@ -197,6 +211,8 @@ function paintThreadDock(){
     const f=d.files.find(f=>'file:'+f.id===active.key);
     fileHead();
     const box=document.createElement('article');page.append(box);
+    // 序列在每条的标题旁复制，表格和文档用下载；代码和文本整份复制。
+    if(f.d?.make&&/\.(py|js|ts|sh|json|sql|html|css|xml|yaml|r|txt)$/i.test(f.name))page.querySelector('.dock-file-head').lastElementChild.before(dockCopy('复制全部内容',async()=>{const data=await f.d.make();return data instanceof Blob?data.text():String(data)},()=>box));
     (async()=>{if(window.threadWorkspaceFileBody)await window.threadWorkspaceFileBody(f,box);
       else {const pre=document.createElement('pre');pre.textContent=await f.d.make?.()||f.d.note||'暂无内容预览';box.append(pre);}
       if(box.isConnected&&f.r?.virtualCell){
@@ -223,7 +239,6 @@ function figureExt(node){
 function syncThreadDock(){
   const d=threadDock;
   if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
-  formatReplyCodeBlocks(view);
   const session=S.sid||'new';
   if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
@@ -231,7 +246,9 @@ function syncThreadDock(){
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
   const figures=[],cards=[];
   view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
-    const slot=turn.querySelector('.reply-files'),own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
+    let slot=turn.querySelector('.reply-files');
+    if(!slot&&turn.querySelector('.turn-p pre')){slot=document.createElement('section');slot.className='reply-files';slot.setAttribute('aria-label','产出文件');slot.dataset.files='[]';[...turn.querySelectorAll('.turn-p')].at(-1).after(slot);}
+    const own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
     // 执行过程里写出的文件：内容按记录下来的改动还原。
     const data=turn.querySelector('.step-data');
     if(data&&slot&&![...turn.querySelectorAll('[data-kind=reviewRun]')].some(stillRunning))for(const op of JSON.parse(data.content.textContent)){
@@ -240,6 +257,7 @@ function syncThreadDock(){
       const file={id:'op:'+ti+':'+op.title,name:/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop(),path:op.title,d:{make:()=>body}};
       d.files.push(file);own.push(file);
     }
+    const code=replyCodeFiles(turn,ti,own.map(f=>f.name));d.files.push(...code);own.unshift(...code);
     const charts=[];
     const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],img)');
     for(const card of candidates){

@@ -960,10 +960,6 @@ html body #app #view#view .ask-bar .desk-strip button[data-desk=project],html bo
 }
 #view#view .task-state-filter,#view#view .task-state-filter summary{width:150px;box-sizing:border-box;white-space:nowrap;}
 
-/* 回复里的文字、代码块、卡片、文件之间统一留 16px */
-#view#view .turn-ai .turn-p .dock-code{margin:16px 0;}
-
-
 /* 搜索弹窗：切换 全部 / 对话 / 文件、输入关键词时高度都不变，内容在里面滚动 */
 #gs-dlg#gs-dlg .gs-list{height:min(424px,56vh);max-height:none;box-sizing:border-box;scrollbar-gutter:stable;}
 
@@ -1067,6 +1063,18 @@ html[data-frame] body.rw-drawer-open #app#app>#side#side{top:var(--bar);height:c
 /* 标签条只横向滚，不出滚动条（滚轮和方向键照样能翻） */
 html body #app :is(#threadDock .dock-tabs,#view .tabs){overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
 html body #app :is(#threadDock .dock-tabs,#view .tabs)::-webkit-scrollbar{display:none;}
+/* 回复的段落之间留空 */
+#view#view .turn-ai .turn-p>p+p{margin-top:12px;}
+/* 面板里的复制按钮：序列在每条标题旁，代码在文件名旁 */
+#threadDock#threadDock .dock-copy.dock-copy{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:32px;margin:0;padding:0 12px;border:1px solid var(--v3-border-strong);border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);color:var(--v3-text-primary);font:500 13px/20px var(--sans);cursor:pointer;}
+#threadDock#threadDock .dock-copy.dock-copy:hover{border-color:var(--v3-blue-700);background:var(--v3-blue-50);color:var(--v3-blue-700);}
+#threadDock#threadDock .dock-copy.dock-copy:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:1px;}
+#threadDock#threadDock .dock-copy.dock-copy svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+#threadDock#threadDock .dock-copy.dock-copy span{flex:none;color:inherit;font:inherit;}
+#threadDock#threadDock .dock-file-head .dock-copy{margin:0 0 0 auto;}
+#threadDock#threadDock .seq-view header{align-items:center;}
+#threadDock#threadDock .dock-page>article>pre{margin:0;padding:14px 16px;border-radius:var(--v3-radius-field);background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default);color:var(--v3-text-primary);font:400 13px/22px var(--mono);white-space:pre;overflow-x:auto;tab-size:2;}
+html body #threadDock#threadDock :is(.seq-view code,.dock-code pre,.dock-page>article>pre){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;}
 /* 视图切换和下载同一行 */
 #threadDock#threadDock .dock-file-head .dock-mode{flex:none;margin:0 4px 0 auto;padding:0;}
 

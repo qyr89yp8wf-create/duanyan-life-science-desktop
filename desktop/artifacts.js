@@ -4,7 +4,7 @@ const artifactTypes={
  png:['图片','image'],svg:['图片','image'],jpg:['图片','image'],
  csv:['表格','sheet'],tsv:['表格','sheet'],xlsx:['表格','sheet'],
  pdf:['文档','doc'],md:['报告','doc'],txt:['文本','doc'],
- py:['代码','code'],json:['数据','code'],
+ py:['代码','code'],js:['代码','code'],ts:['代码','code'],sh:['代码','code'],sql:['代码','code'],html:['代码','code'],css:['代码','code'],xml:['代码','code'],yaml:['代码','code'],r:['代码','code'],json:['数据','code'],
  fasta:['序列','seq'],fa:['序列','seq'],fna:['序列','seq'],pdb:['结构','seq'],h5ad:['矩阵','matrix']
 };
 const artifactExt=name=>(String(name).match(/\.([a-z0-9]+)$/i)?.[1]||'').toLowerCase();
@@ -252,6 +252,7 @@ window.artifactPreview=async(f,box)=>{
   const records=text.split(/^>/m).filter(part=>part.trim()).map(part=>{const [name,...rows]=part.trim().split(/\r?\n/);return {name,seq:rows.join('').replace(/\s/g,'')}});
   box.className='seq-view';
   box.innerHTML=records.map(r=>'<section><header><strong>'+esc(r.name)+'</strong><span>'+r.seq.length+(/^[ACGTUN]+$/i.test(r.seq)?' bp':' aa')+'</span></header><ol>'+(r.seq.match(/.{1,30}/g)||[]).map((row,i)=>'<li><i>'+(i*30+1)+'</i><code>'+esc(row.match(/.{1,10}/g).join(' '))+'</code></li>').join('')+'</ol></section>').join('');
+  box.querySelectorAll('section').forEach((part,i)=>part.querySelector('header').append(dockCopy('复制序列',()=>records[i].seq,()=>part.querySelector('ol'))));
   return true;
  }
  if(ext==='md'){
