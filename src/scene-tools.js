@@ -90,7 +90,7 @@ function scenePicker(){
   }).join('');
   const rows=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>
     '<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active===t.key)+'">'+toolIcon(t.key)+'<span>'+toolNameMarkup(t)+'</span></button>').join('');
-  return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="工具设置">'+toolIcon('settings')+'</button>'+
+  return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="选择工具">'+toolIcon('settings')+'</button>'+
     '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+rows+'</span></span>'+
     (chips?'<span class="rw-chosen-tools">'+chips+'</span>':'');
 }

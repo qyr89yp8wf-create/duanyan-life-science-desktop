@@ -1058,7 +1058,7 @@ html body #threadDock#threadDock :is(.seq-view code,.dock-code pre,.dock-page>ar
 /* 视图切换和下载同一行 */
 #threadDock#threadDock .dock-file-head .dock-mode{flex:none;margin:0 4px 0 auto;padding:0;}
 
-/* ---------- 下拉框：有边框、有箭头，一眼看得出能点开。旁边的「添加文件」「工具」是动作，不加边框 ---------- */
+/* ---------- 下拉框：有边框、有箭头，一眼看得出能点开。旁边的「添加文件」「工具」只有图标，不加边框 ---------- */
 html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd){box-sizing:border-box;height:32px;min-height:32px;padding:0 10px;gap:8px;border:1px solid var(--v3-border-strong);border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);color:var(--v3-text-primary);}
 html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd):not(:disabled):hover{border-color:var(--v3-blue-700);background:var(--v3-blue-50);color:var(--v3-blue-700);}
 html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd)[aria-expanded=true]{border-color:var(--v3-blue-700);background:var(--v3-blue-50);box-shadow:0 0 0 1px var(--v3-blue-700);}
@@ -1283,3 +1283,7 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view .td-card.td-chat{padding:20px 16px;}
 #view#view#view .td-chat .rw-table table{min-width:480px;}
 }
+/* 输入框里的添加文件和工具只留图标，名称在悬停提示里 */
+#view#view#view .ask-bar :is(.research-upload,.ctl-ic[data-act=askfile],.rw-picker-toggle){display:inline-grid;place-items:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;margin:0;gap:0;border-radius:var(--v3-radius-inner);color:var(--v3-text-secondary);}
+#view#view#view .ask-bar :is(.research-upload,.ctl-ic[data-act=askfile],.rw-picker-toggle) svg{width:18px;height:18px;}
+#view#view#view .ask-bar :is(.research-upload,.ctl-ic[data-act=askfile],.rw-picker-toggle):is(:hover,[aria-expanded=true]){background:var(--v3-bg-hover,#14294a0f);color:var(--v3-text-primary);}

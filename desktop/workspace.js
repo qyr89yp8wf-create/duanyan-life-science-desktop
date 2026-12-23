@@ -57,7 +57,7 @@ composer=function(){
  if(!bar||!strip)return markup;
  const tools=q('.rw-picker-toggle');
  if(tools&&!convOf().length){
-  tools.insertAdjacentHTML('beforeend','<span>工具</span>');
+  tools.title='选择工具';
   tools.setAttribute('aria-label','选择工具');
  }
  const attach=q('[data-act=askfile]'),location=q('[data-desk=project]');
@@ -67,7 +67,7 @@ composer=function(){
   location.insertAdjacentHTML('beforeend',svg('M6 9l6 6 6-6',12));
  }
  if(attach){
-  attach.innerHTML=clipIcon+'<span>添加文件</span>';
+  attach.innerHTML=clipIcon;
   attach.title=attach.ariaLabel='添加文件';
   attach.setAttribute('aria-haspopup','menu');
   bar.insertBefore(strip,attach);
