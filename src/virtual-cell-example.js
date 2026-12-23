@@ -28,7 +28,7 @@ V.runview=()=>{
   const r=getRun(ui.run);
   if(!r?.virtualCell)return previousVirtualDetails();
   return page(btn(runBackLabel(),'back','','back')+title(r.name,r.id+' · '+stamp(r.at),tag(r.state))+
-    '<section class="rw-panel"><h2>任务输入</h2>'+btn(virtualRef.name+' · v1','tcellOpen','','link')+hint('虚拟细胞· 模拟药物 A1 · 未扰动 T 细胞对照组')+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</section>'+
+    '<section class="detail-summary"><h2>任务输入</h2><dl><dt>输入文件</dt><dd>'+btn(virtualRef.name+' · v1','tcellOpen','','link')+'</dd><dt>处理条件</dt><dd>虚拟细胞 · 模拟药物 A1 · 未扰动 T 细胞对照组</dd>'+(liveThread(r.session)?'<dt>来源</dt><dd>'+btn('来源对话','thread',r.session,'link')+'</dd>':'')+'</dl></section>'+
     (r.state==='已完成'?virtualOutput(r):hint('任务执行中')));
 };
 const previousVirtualUser=userMessageBody;

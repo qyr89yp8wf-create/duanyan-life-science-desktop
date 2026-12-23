@@ -1224,3 +1224,18 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view .batch-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)){width:58px;}
 #view#view#view .batch-table :is(th,td):nth-child(6){width:128px;padding-left:20px;}
 }
+/* 单行省略的文字链接同样不留圆角 */
+#view#view#view [data-dataset-body] td .rw-btn.link,html body #app #view#view#view .rd-plan .rd-title.rd-title{border-radius:0;}
+/* ---------- 详情页概览：和下面的表格同一种卡片，左右边对齐 ---------- */
+#view#view#view .detail-summary:not(.td-overview){margin:0;padding:22px 20px;border:0;border-radius:var(--v3-radius-panel);background:linear-gradient(var(--v3-glass-inner),var(--v3-glass-inner)),var(--v3-glass);backdrop-filter:var(--v3-glass-blur);-webkit-backdrop-filter:var(--v3-glass-blur);box-shadow:var(--v3-shadow-glass);}
+#view#view#view .detail-summary:not(.td-overview)>:last-child{margin-bottom:0;}
+#view#view#view .detail-summary details{margin-top:14px;}
+#view#view#view .detail-summary details[open]>summary{margin-bottom:8px;}
+#view#view#view .detail-summary summary{display:inline-flex;align-items:center;gap:6px;list-style:none;padding:0;}
+#view#view#view .detail-summary summary::-webkit-details-marker{display:none;}
+#view#view#view .detail-summary summary::before{content:"";flex:none;width:6px;height:6px;margin:0 3px 0 1px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .16s ease-out;}
+#view#view#view .detail-summary details[open]>summary::before{transform:translateY(-2px) rotate(45deg);}
+#view#view#view .detail-summary .rw-btn.link{height:auto;min-height:0;padding:0;border-radius:0;color:var(--v3-text-link);}
+#view#view#view .detail-summary .rw-btn.link:hover{color:var(--v3-text-selected);}
+#view#view#view .detail-summary details+.rw-btn.link{display:block;margin-top:12px;}
+#view#view#view .detail-summary+:is(p,div,section){margin-top:28px;}
