@@ -28,7 +28,7 @@ function vcBoard(){
   const tabs=vcTasks.map(([name],i)=>'<button role="tab" aria-selected="'+(i===vcTask)+'" data-rw="benchTask" data-id="'+i+'">'+name+'</button>').join('');
   return page(btn('‹ 返回专家工具','benchShelf','','back')+
     title('虚拟细胞评测','VCBench · 扰动预测与分布外泛化评测',pluginAction('vcbench','primary'))+
-    '<section class="rw-panel"><h2>工具概述</h2><p>用于比较不同方法在留出条件下的扰动预测表现。切换任务可查看公开基准排名，点击方法旁的「对比基线」可查看名次差异。</p><p>新建评测时选择评测任务、已接入模型及指标。提交后可在批量任务中查看运行状态、各项指标和评测报告。</p></section>'+
+    '<section class="td-intro"><h2>概述</h2><div class="td-card td-lead"><p>用于比较不同方法在留出条件下的扰动预测表现。切换任务可查看公开基准排名，点击方法旁的「对比基线」可查看名次差异。</p><p>新建评测时选择评测任务、已接入模型及指标。提交后可在批量任务中查看运行状态、各项指标和评测报告。</p></div></section>'+
     pluginComponents('vcbench')+
     '<div class="dataset-sections" role="tablist" aria-label="评测任务">'+tabs+'</div>'+
     '<section class="rw-panel"><h2>'+task[0]+'</h2><p>'+task[2]+'。按六项核心指标的平均名次升序排列，越接近 1 越好。</p>'+
@@ -36,7 +36,7 @@ function vcBoard(){
     '<details><summary>成绩来源与计算方法</summary><p>在各留出设置内先对三个随机种子的指标取均值，再对九个方法排名。各核心指标和设置等权，排除随机划分。名次差不代表统计显著性。</p><a href="https://arxiv.org/html/2604.27646v2" target="_blank" rel="noopener">VCBench 论文</a> · <a href="'+vcRankSource+'" target="_blank" rel="noopener">作者发布的成绩表</a></details></section>'+
     '<article class="td-sheet"><section><h2>使用场景与输入输出</h2>'+
     table(['使用场景','适合解决的问题','用户提供','返回结果与文件'],[tr([''+btn('模型与基线对比','benchExample','','link')+'','相同条件下模型表现如何？','评测任务、模型版本与指标','分项成绩、基线对照与评测报告'])])+
-    '</section><section class="td-examples" id="benchmark-example"><h2>场景示例对话</h2><div class="chat-flow td-chat">'+detailTranscript(detailScenarios.vcell[2],'vcbench')+'</div></section></article>');
+    '</section><section class="td-examples" id="benchmark-example"><h2>场景示例对话</h2><div class="chat-flow td-card td-chat">'+detailTranscript(detailScenarios.vcell[2],'vcbench')+'</div></section></article>');
 }
 actions.benchExample=()=>document.getElementById('benchmark-example')?.scrollIntoView({block:'start'});
 actions.benchShelf=()=>go('shelf');

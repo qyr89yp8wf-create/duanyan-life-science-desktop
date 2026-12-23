@@ -21,7 +21,7 @@ const toolDetailContent={
     overview:'围绕脑区、神经活动和行为之间的关系，整理实验记录，按时间或分组比较信号，并将统计结果关联到原始片段。',
   },
   lit:{
-    graphic:['文献主题','细胞扰动','预测模型','评测方法'],
+    facts:['文献主题','细胞扰动、预测模型、评测方法'],
     overview:'从研究问题出发定位论文，按研究对象、数据来源和方法整理结果，再通过引用查看原文。',
   },
 
@@ -159,7 +159,7 @@ let detailSceneIndex=0;
 actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>go('shelf');
 function detailVisual(d){
-  if(d.graphic)return '<figure class="td-catalog-fig" aria-label="'+d.graphic.join('、')+'"><b>'+d.graphic[0]+'</b>'+d.graphic.slice(1).map(s=>'<span>'+s+'</span>').join('')+'</figure>';
+  if(!d.photo)return '';
   const photo=detailImages[d.photo];
   return '<figure class="td-photo"><img src="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+d.photo+'" alt="'+esc(d.alt)+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(photo.page)+'" title="'+esc(photo.author+' · '+photo.license)+'">'+esc(photo.author.replace('&amp;','&'))+' · '+esc(photo.license)+'</a></figcaption></figure>';
 }
@@ -171,7 +171,7 @@ function detailTranscript(scene,pluginKey=currentDetailTool){
     if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
       (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
     return '<div class="turn turn-ai" aria-label="助手回复"><div class="turn-b">'+
-      '<details class="cot" open><summary class="cot-t"><svg class="cot-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><svg class="cot-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/></svg><span class="cot-h">执行过程</span><span class="cot-sum">3 步</span></summary><div class="cot-b">'+
+      '<details class="cot"><summary class="cot-t"><svg class="cot-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><svg class="cot-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/></svg><span class="cot-h">执行过程</span><span class="cot-sum">3 步</span></summary><div class="cot-b">'+
       cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
       cotRow({k:'exec',n:scene.name,d:componentNames||scene.turns[index-1]?.text})+
       cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+
@@ -198,11 +198,11 @@ V.tooldetail=()=>{
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
     t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
-    '<section class="detail-summary td-overview"><div><h2>概述</h2><p>'+esc(d.overview)+'</p></div>'+detailVisual(d)+'</section>'+
+    '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(d.overview)+'</p>'+(d.facts?'<dl><dt>'+d.facts[0]+'</dt><dd>'+d.facts[1]+'</dd></dl>':'')+'</div>'+detailVisual(d)+'</div></section>'+
     pluginComponents(t.key)+
     '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','适合解决的问题','用户提供','返回结果与文件'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(pluginQuestions[t.key]?.[i]||s.name),esc(s.input),esc(s.output)])))+'</section>'+
-    '<section class="td-examples"><header><h2>场景示例对话</h2></header>'+
+    '<section class="td-examples"><header><h2>场景示例对话</h2>'+
     '<div class="td-scene-switch detail-switch" role="group" aria-label="选择场景示例">'+scenes.map((s,i)=>'<button type="button" data-rw="detailExample" data-id="'+i+'" aria-controls="td-transcript" aria-pressed="'+(s===scene)+'">'+esc(s.name)+'</button>').join('')+'</div>'+
-    '<div class="chat-flow td-chat" id="td-transcript" role="region" aria-label="'+esc(scene.name)+'示例对话" data-tool="'+t.key+'">'+detailTranscript(scene)+'</div></section></article>');
+    '</header><div class="chat-flow td-card td-chat" id="td-transcript" role="region" aria-label="'+esc(scene.name)+'示例对话" data-tool="'+t.key+'">'+detailTranscript(scene)+'</div></section></article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;
