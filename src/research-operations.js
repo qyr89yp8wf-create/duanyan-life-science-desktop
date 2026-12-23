@@ -242,7 +242,7 @@ actions.deskAttention=()=>{
   const section=document.getElementById('desk-exceptions');
   if(!section)return;
   section.querySelector('h2').focus({preventScroll:true});
-  section.scrollIntoView({block:'start',behavior:'instant'});
+  revealSection(section);
 };
 function deskSection(key,icon,label,items,extra=''){
   const size=key==='plans'?4:5;
@@ -267,16 +267,19 @@ V.researchdesk=()=>{
   const active=batches.filter(r=>['排队中','运行中'].includes(r.state));
   const attention=batches.filter(r=>needsAttention(r.state));
   const plans=watchPlans().sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.next-b.next);
-  const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['layers','进行中任务',active.length],
-    ['layers','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
+  const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['play','进行中任务',active.length],
+    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
   const summary='<div class="rd-summary">'+metrics.map(([icon,label,value])=>{
     const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
-    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
+    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
   }).join('')+'</div>';
+  // 需要处理的排最前；没有异常时让位给进行中的任务。
+  const issues=deskSection('exceptions','bell','异常待处理',attention);
   return page('<div class="research-desk">'+title('工作台')+summary+
-    deskSection('plans','calendar','定时任务',plans,btn('管理计划','watchList','','link'))+
+    (attention.length?issues:'')+
     deskSection('active','layers','进行中的任务',active,btn('全部任务','tab','批量任务','link'))+
-    deskSection('exceptions','bell','异常待处理',attention)+'</div>');
+    deskSection('plans','calendar','定时任务',plans,btn('管理计划','watchList','','link'))+
+    (attention.length?'':issues)+'</div>');
 };
 NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';NAVNAME.watchdetail='定时任务详情';
 function tickWatch(){
@@ -305,14 +308,14 @@ function threadFiles(){
   for(const d of conversationDocuments().filter(d=>d.sid===sid())){
     if(!files.some(f=>f.name===d.name))files.push({id:d.key,name:d.name,d,index:messages.findIndex(m=>m.cards?.some(c=>JSON.stringify(c).includes(d.key)))});
   }
+  if(window.artifactExtras)files.push(...window.artifactExtras(files));
   return files;
 }
 window.threadFileLinks=(m,i)=>{
   const last=convOf().findLastIndex(x=>x.role==='ai');
-  const files=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last));
-  if(!files.length)return '';
-  const rows=files.map(f=>'<div class="thread-file-row"><a class="thread-file-link" href="#chat" data-preview-file="'+esc(f.id)+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6l4 4v11H5z M11 2.5v4h4"/></svg><span>'+esc(f.name)+'</span><small>预览</small></a><button type="button" data-button="text" data-download-file="'+esc(f.id)+'" aria-label="下载 '+esc(f.name)+'">下载</button></div>');
-  return '<div class="reply-files" role="group" aria-label="产出文件">'+rows.join('')+'</div>';
+  const ids=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last)).map(f=>f.id);
+  // 卡片在 syncThreadDock 里填：图表节点要等这一轮画完才知道有哪些。
+  return '<section class="reply-files" aria-label="产出文件" data-files="'+esc(JSON.stringify(ids)).replace(/"/g,'&quot;')+'"></section>';
 };
 function threadDialog(label,cls,body){
   const d=document.createElement('dialog');d.className='thread-dialog '+cls;d.setAttribute('aria-label',label);
@@ -322,6 +325,7 @@ function threadDialog(label,cls,body){
 window.threadWorkspaceFiles=threadFiles;
 window.threadWorkspaceFileBody=async(f,box)=>{
   if(f.r?.virtualCell){box.innerHTML=virtualOutput(f.r);return;}
+  if(await window.artifactPreview?.(f,box))return;
   const data=f.r?outputBlob(f.r):await f.d.make?.();
   const pre=document.createElement('pre');
   pre.textContent=(data instanceof Blob?await data.text():data)||f.d?.note||'暂无内容预览';
@@ -343,15 +347,8 @@ function threadSearch(){
   };
 }
 document.addEventListener('click',e=>{
-  const download=e.target.closest('[data-download-file]');
-  if(download){
-    const file=threadFiles().find(f=>f.id===download.dataset.downloadFile);
-    if(file)window.threadWorkspaceDownload(file);
-    return;
-  }
-  const link=e.target.closest('[data-preview-file]'),button=e.target.closest('[data-thread-ui]');
-  if(link){e.preventDefault();openThreadWorkspace(link.dataset.previewFile);}
-  else if(button?.dataset.threadUi==='files')openThreadWorkspace();
+  const button=e.target.closest('[data-thread-ui]');
+  if(button?.dataset.threadUi==='files')openThreadWorkspace();
   else if(button?.dataset.threadUi==='search')threadSearch();
 
 });

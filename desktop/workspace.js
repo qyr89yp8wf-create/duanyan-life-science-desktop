@@ -121,29 +121,145 @@ window.toggleDesktopSidebar=()=>{
 // A question is one action. Group names only describe related questions.
 // Keep the same drafts, tool keys and dispatch path as the original start guide.
 let alternateQuestions=false;
+const cardPrompts=()=>[startPrompts,moreStartPrompts].flatMap(group=>Object.values(group).map(prompt=>prompt[1]));
+const showDraft=text=>{const input=document.getElementById('ask');if(input){input.value=text;input.focus();input.setSelectionRange(text.length,text.length);}};
+const fillPrompt=actions.startPrompt;
+actions.startPrompt=id=>{
+ const [key,variant]=id.split('/'),text=(variant?moreStartPrompts:startPrompts)[key][1];
+ // 再点一次已选中的卡片：取消选择，连同它带进来的工具和示例文件。
+ if(S.ask===text){
+  setDraft('');
+  const refs=runState.refs[sid()]||[],example=refs.findIndex(ref=>ref.examplePrompt);
+  if(example!==-1)refs.splice(example,1);
+  save();chooseSceneTool('auto');showDraft('');
+  return;
+ }
+ const own=S.ask?.trim()&&!cardPrompts().includes(S.ask)?S.ask:'';
+ const tools=[...(S.useTools||[])];
+ fillPrompt(id);
+ if(!own)return;
+ // 自己写的内容被卡片换掉时，留一个撤销。
+ toast('已换成示例问题');
+ // 普通提示 2.8 秒就消失，来不及点撤销；换成停留 7 秒的一条。
+ const brief=document.querySelector('.toast');
+ if(!brief)return;
+ const note=brief.cloneNode(true);
+ brief.replaceWith(note);setTimeout(()=>note.remove(),7000);
+ const undo=document.createElement('button');
+ undo.type='button';undo.className='toast-undo';undo.textContent='撤销';
+ undo.onclick=()=>{
+  const refs=runState.refs[sid()]||[],example=refs.findIndex(ref=>ref.examplePrompt);
+  if(example!==-1)refs.splice(example,1);
+  setDraft(own);save();chooseSceneTool('auto');S.useTools=tools;render();showDraft(own);note.remove();
+ };
+ note.append(undo);
+};
+// 点 logo 回首页：已经在首页，或当前对话还没开始时，保留输入框里的内容。
+actions.home=()=>{
+ if(document.body.classList.contains('rw-drawer-open'))actions.drawer();
+ if(convOf().length)newChat();
+ else if(S.route!=='chat')go('chat');
+ view.scrollTop=0;
+ document.getElementById('ask')?.focus({preventScroll:true});
+};
 actions.swapQuestions=()=>{
  alternateQuestions=!alternateQuestions;
  const current=document.querySelector('.quick-research');
  if(!current)return;
  current.outerHTML=quickResearch();
  document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
+ appear(document.querySelectorAll('.quick-card:not(.is-swap)>*'),{opacity:0,transform:'translateY(4px)'},260,8);
 };
+// 首页卡片的照片：文件: [画面, 作者, 许可, 来源]。裁切和调色说明见 assets/home/CREDITS.md。
+const homePhotos={
+ "protein": [
+  "溶菌酶晶体",
+  "Rohit Sharma",
+  "CC BY 4.0",
+  "https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg"
+ ],
+ "crop": [
+  "大麦穗",
+  "Richard Allaway",
+  "CC BY 2.0",
+  "https://www.flickr.com/photos/16287002@N00/7308760726"
+ ],
+ "virus": [
+  "SARS-CoV-2 病毒颗粒，电镜着色",
+  "NIH",
+  "公共领域",
+  "https://www.flickr.com/photos/132318516@N08/49655855606"
+ ],
+ "virus-2": [
+  "SARS 病毒颗粒，电镜着色",
+  "NIH",
+  "公共领域",
+  "https://www.flickr.com/photos/132318516@N08/44077359951"
+ ],
+ "tcell": [
+  "HeLa 细胞核，DAPI 染色",
+  "DrBib",
+  "CC BY 4.0",
+  "https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg"
+ ],
+ "cells": [
+  "BPAE 细胞，荧光显微",
+  "CodonAUG",
+  "CC BY 2.0",
+  "https://www.flickr.com/photos/63450246@N03/6126222546"
+ ],
+ "brain": [
+  "胚胎小鼠脑切片，DAPI 与 GFP",
+  "CodonAUG",
+  "CC BY 2.0",
+  "https://www.flickr.com/photos/63450246@N03/6884698095"
+ ],
+ "neuron": [
+  "小脑浦肯野细胞，荧光显微",
+  "Sbrandner",
+  "公共领域",
+  "https://commons.wikimedia.org/wiki/File:Cerebellum_PurkinjeCells.jpg"
+ ],
+ "library": [
+  "美国国会图书馆书库",
+  "Library of Congress Life",
+  "CC0",
+  "https://commons.wikimedia.org/wiki/File:Around_the_Library_of_Congress_in_the_Fall_and_Winter_of_2024_-_19.jpg"
+ ]
+};
+const cardPhoto={protein:'protein',resist:'crop',darkvirome:'virus','darkvirome/more':'virus-2',vcell:'tcell','vcell/more':'cells',sleep:'brain','sleep/more':'neuron',lit:'library'};
+// 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
+window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
+  Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 function quickResearch(){
  const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
  if(!available.length)return '';
- const groups=available.map((group,i)=>{
+ const cards=available.flatMap(group=>{
   const keys=[...group.tools];
   if(keys.length===2)keys.splice(1,0,keys[alternateQuestions?1:0]+'/other');
-  const links=keys.map(id=>{
+  return keys.map(id=>{
    const [key,more]=id.split('/');
    const variant=more?!alternateQuestions:alternateQuestions;
    const prompt=(variant?moreStartPrompts:startPrompts)[key];
-   return '<button type="button" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" aria-pressed="'+(S.ask===prompt[1])+'"><span>'+esc(prompt[0])+'</span>'+arrow+'</button>';
-  }).join('');
-  return '<section aria-labelledby="topic-'+i+'"><h2 id="topic-'+i+'">'+toolIcon(group.tools[0])+esc(group.name)+(i===available.length-1?'<button type="button" class="swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'换一组</button>':'')+'</h2>'+links+'</section>';
+   return '<button type="button" class="quick-card" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" aria-pressed="'+(S.ask===prompt[1])+'"><i class="quick-photo" aria-hidden="true"><img src="assets/home/'+(cardPhoto[key+(variant?'/more':'')]||cardPhoto[key])+'.jpg" alt="" width="560" height="280" decoding="async"></i><span>'+esc(prompt[0])+'</span><small>'+esc(group.name)+'</small></button>';
+  });
  }).join('');
- return '<div class="quick-research" role="group" aria-label="快速开始">'+groups+'</div>';
+ return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'<span>换一组</span></button></div>';
 }
+// 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；形体只在首页出现，其他页面只留底纹。
+const backdrop=cellField('home');
+document.getElementById('app').prepend(backdrop);
+let fieldQueued=0;
+function placeFields(){
+ if(fieldQueued)return;
+ fieldQueued=requestAnimationFrame(()=>{
+  fieldQueued=0;
+  backdrop.show(document.querySelector('#view .rw-home')?'home':'page');
+  backdrop.repaint();
+ });
+}
+new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
+new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
 startGuide=function(){
  return '<header class="start-greeting"><h1>今天想研究什么？</h1></header>'+
   '<div class="start-compose">'+composer()+'</div>'+
@@ -197,6 +313,28 @@ function syncToggle(){
  const b=side.querySelector('.side-toggle'),txt=S.collapsed?'显示侧边栏':'隐藏侧边栏';
  b.title=txt;b.ariaLabel=txt;b.setAttribute('aria-expanded',String(!S.collapsed));b.dataset.st=String(S.collapsed);
 }
+// 界面动效：只在换页、收起侧栏、换一组问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
+const calmMotion=matchMedia('(prefers-reduced-motion:reduce)');
+const glide='cubic-bezier(.22,.8,.24,1)';
+const appear=(nodes,from,duration=260,step=0)=>{
+ if(calmMotion.matches)return;
+ [...nodes].forEach((node,i)=>node.animate([from,{}],{duration,delay:i*step,easing:glide,fill:'backwards'}));
+};
+let shownRoute=document.body.dataset.route;
+new MutationObserver(()=>{
+ const route=document.body.dataset.route;
+ if(route===shownRoute)return;
+ shownRoute=route;
+ // 只移动、不改透明度：整页变透明会让卡片的磨砂效果闪一下。
+ appear(document.querySelectorAll('#view>.page'),{transform:'translateY(10px)'},340);
+}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
+side.addEventListener('click',event=>{
+ if(event.target.closest('.side-toggle')){
+  appear(side.querySelectorAll('.nav-tx,.brand-home>:not(.brand-mark),#mvSidebarHistory,.acct-b>:not(:first-child)'),{opacity:0},300);
+  return;
+ }
+});
+side.addEventListener('transitionend',event=>{if(event.target===side)placeFields();});
 window.v2Ready=true;
 requestAnimationFrame(fit);
 new MutationObserver(()=>{if(oldSplit!==document.body.classList.contains('thread-split'))fit()}).observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -208,13 +346,54 @@ matchMedia('(min-width:861px)').addEventListener('change',()=>requestAnimationFr
 document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
+// 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件在回答下方的卡片里。
+const stepTime=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(ms<10000?1:0)+' s';
+const cotIcon=(cls,path)=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
+ steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
+ cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
+CARD.cot=c=>{
+ const total=traceMs(c.steps);
+ return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
+  cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
+  '<span class="cot-h">执行过程</span><span class="cot-sum">'+c.steps.length+' 步</span>'+
+  (total>=1?'<span class="cot-time">'+stepTime(total)+'</span>':'')+'</button>'+
+  '<div class="cot-fold"><div class="cot-b">'+c.steps.map(cotRow).join('')+'</div></div></div>';
+};
+const view=document.getElementById('view');
+// 按钮自己绑了点击事件，所以在捕获阶段先接管。
+view.addEventListener('click',event=>{
+ const toggle=event.target.closest('.cot-t[data-act=cottoggle]');
+ if(toggle){
+  // 原地展开收起，不重画整段对话：焦点和滚动位置都不变。
+  event.stopPropagation();
+  const card=cardById(toggle.dataset.id);if(!card)return;
+  card.open=!card.open;
+  toggle.setAttribute('aria-expanded',String(card.open));toggle.closest('.cot').classList.toggle('is-open',card.open);
+ }
+},true);
+// 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
+let followEnd=true;
+view.addEventListener('wheel',event=>{if(event.deltaY<0)followEnd=false;},{passive:true});
+view.addEventListener('scroll',event=>{if(event.target===view&&view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;},true);
+const jumpEnd=scrollEnd;
+scrollEnd=function(){
+ if(!followEnd)return;
+ jumpEnd();
+};
+const pushMessage=push;
+push=function(message){if(message.role==='me')followEnd=true;return pushMessage.apply(this,arguments);};
 const existingRender=render;
-let lastRoute='';
+let lastRoute='',lastChat='';
 render=function(){
  const was=lastRoute;lastRoute=S.route;
+ const chat=S.route==='chat'&&was==='chat',sameChat=chat&&lastChat===S.sid;lastChat=S.sid;
+ // 停在最新一条时，回复补上按钮或图表后仍停在最新一条。
+ const atEnd=sameChat&&followEnd&&view.scrollTop>0&&view.scrollHeight-view.scrollTop-view.clientHeight<4;
  const r=existingRender.apply(this,arguments);
  const host=document.getElementById('view');
- if(was!==S.route&&S.route!=='chat')host.scrollTop=0;
+ if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
+ else if(atEnd)host.scrollTop=host.scrollHeight;
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
@@ -226,7 +405,7 @@ render=function(){
  return r;
 };
 const html=document.documentElement;
-window.addEventListener('keydown',()=>html.dataset.input='keyboard',true);
+window.addEventListener('keydown',event=>{if(!['Shift','Meta','Control','Alt'].includes(event.key))html.dataset.input='keyboard';},true);
 window.addEventListener('pointerdown',()=>html.dataset.input='pointer',true);
 const drop=document.createElement('div');
 drop.id='v2-drop';drop.hidden=true;drop.innerHTML=folderIcon+'<strong>松开以预览文件</strong>';

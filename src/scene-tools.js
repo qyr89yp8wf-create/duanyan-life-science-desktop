@@ -207,6 +207,11 @@ const exampleTraceSteps={
   'example-hemoglobin':['解析 UniProt 链接|从链接提取 P69905，定位人血红蛋白 α 亚基条目。','读取功能注释|核对蛋白名称、血红素结合与氧运输注释。','整理功能解读|分别说明单条 α 链和完整血红蛋白的作用。'],
   'example-pasted-protein':['读取粘贴序列|清理空白并确认氨基酸序列边界。','比对参考条目|与人血红蛋白 α 链记录核对，保留序列匹配依据。','整理注释|结合匹配结果解释氧结合功能。'],
   'example-linker':['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],
+  'example-seq-score':['读取序列文件|gene_fragment_840bp.fasta，1 条记录，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均，−1.4002 nats/base。'],
+  'example-seq-read':['读取序列文件|gene_fragment_840bp.fasta，1 条记录，840 bp。','计算逐位预测|为第 2–840 位给出四种碱基的概率。','换算两项指标|得到负对数似然和信息量。','写出结果|生成 PDF 报告和 CSV 表格。'],
+  'example-seq-variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基为 G，与提问一致。','分别评分|参考序列和 G6A 使用相同设置。','计算分差|−1.199935 减 −1.195333，得 −0.004602。'],
+  'example-seq-continue':['读取输入序列|hbb-seed-300nt.fasta，300 bp。','生成候选|续写 3 条，每条新增 180 bp。','拼接完整序列|输入加新增，每条 480 bp。'],
+  'example-seq-continue#3':['读取 3 条完整序列|沿用上一步的续写结果。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个氨基酸。','预测三维结构|为 3 条蛋白序列给出结构和 pLDDT。'],
   'example-continuation':['读取输入片段|校验粘贴序列的字符与长度。','读取续写结果|区分原始输入和示例返回的 100 bp。','生成 FASTA|核对输出记录和下载文件。'],
   'example-batch-score':['核对批量输入|读取三个 FASTA 文件的名称和大小，合计 518 MB。','提交评分任务|为每个文件建立评分条目并加入同一任务。','返回执行进度|关联任务详情，显示已提交文件的处理状态。'],
   'example-completed-fasta':['读取任务产物|核对三个文件的完成状态和评分记录。','汇总评分|按材料对齐各项评分与总分。','生成结果排名|按总分降序排列，关联原始文件和任务记录。'],
@@ -221,7 +226,7 @@ window.exampleProcess=function(message,thread){
     const id=Object.keys(exampleTraceSteps).find(key=>CONV[key]===thread);
     const clarification=id==='example-weekly-literature'&&thread.indexOf(message)===1;
     if(!clarification&&!names.size&&!example)return '';
-    const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:(exampleTraceSteps[id]||[]);
+    const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:(exampleTraceSteps[id+'#'+thread.indexOf(message)]||exampleTraceSteps[id]||[]);
     message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>{
       const [n,d]=line.split('|');return {k:i===0?'ctx':i===lines.length-1?'out':'exec',n,d};
     })};
@@ -238,7 +243,7 @@ window.exampleProcess=function(message,thread){
   }else if(example&&steps.length===0){
     records=[{n:'读取输入',d:example.title},...calls,{n:'整理结果',d:message.text?.slice(0,160)}];
   }
-  if(!example&&!records.some(s=>s.code||s.diff||s.command))return cardHTML({...trace,steps:records});
+  if(!example&&!records.some(s=>s.code||s.diff||s.command))return cardHTML({...trace,steps:records,running:!!message._live});
   const operations=[];
   const exampleAction=records.findLastIndex((s,i)=>i<records.length-1&&['calc','exec','tool','skill'].includes(s.k));
   const displaySteps=records.map((step,i)=>{
@@ -272,9 +277,10 @@ window.exampleProcess=function(message,thread){
         op={kind:'终端执行',title:n,code:code.join('\n'),output:lines.join('\n'),exit:step.st==='err'?1:0};
       }
     }
-    if(!op)return step;
-    return {...step,operationIndex:operations.push({...op,status})-1};
+    if(!op)return ms==null?step:{...step,ms};
+    operations.push({...op,status});
+    return ms==null?step:{...step,ms};
   });
-  return cardHTML({...trace,steps:displaySteps})+(operations.length?
+  return cardHTML({...trace,steps:displaySteps,running:!!message._live})+(operations.length?
     '<template class="step-data">'+esc(JSON.stringify(operations))+'</template>':'');
 };

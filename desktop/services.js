@@ -26,12 +26,12 @@
    const icon=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
-   dialog.append(loginArtwork());
+   dialog.append(cellField('login'));
    dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>2.0.7</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
-     main.innerHTML=head+'<h1 class="login-slogan">探索<br>生命科学<em>新知</em></h1><button class="primary">'+shield+'去网页端登录'+arrow+'</button>';
+     main.innerHTML=head+'<h1 class="login-slogan">探索生命科学新知</h1><button class="primary">'+shield+'去网页端登录'+arrow+'</button>';
      main.querySelector('button').onclick=authorize;
      main.focus({preventScroll:true});
    }

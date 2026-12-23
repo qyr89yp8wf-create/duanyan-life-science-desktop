@@ -23,7 +23,7 @@
       cell.classList.remove('row-action-strip');cell.append(host);host.append(...items);
     }
     const more=document.createElement('button');
-    more.type='button';more.textContent='…';more.className='row-action-more';more.hidden=true;
+    more.type='button';more.textContent='···';more.className='row-action-more';more.hidden=true;
     more.setAttribute('aria-label','更多操作');more.setAttribute('aria-expanded','false');
     const menu=document.createElement('div');menu.className='row-action-menu';menu.popover='manual';
     menu.setAttribute('role','group');menu.setAttribute('aria-label','更多操作');
@@ -64,7 +64,7 @@
     const rows=cells.map(c=>layouts.get(c)).filter(Boolean);
     if(!rows.length)return;
     if(openMenu&&table.contains(openMenu.menu))closeMenu();
-    let desired=table.closest('.research-desk')?220:68;
+    let desired=table.closest('.research-desk')?248:68;
     for(const r of rows){
       for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
       r.more.hidden=true;
@@ -76,11 +76,11 @@
       const style=getComputedStyle(r.host.closest('td'));
       desired=Math.max(desired,r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2);
     }
-    const share=table.closest('.ext-results') ? .25 : .22;
-    const width=table.closest('[data-dataset-body]')?188:Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
+    const share=table.closest('.research-desk') ? .27 : table.closest('.ext-results') ? .25 : .22;
+    const width=table.closest('[data-dataset-body]')?(innerWidth<=600?68:188):Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
     table.style.setProperty('--row-action-width',width+'px');
     // Keep reference and download aligned across files with different extra actions.
-    const myFiles=!!table.closest('[data-dataset-body]');
+    const myFiles=!!table.closest('[data-dataset-body]')&&innerWidth>600;
     const overflow=rows.filter(r=>{
       r.available=r.host.clientWidth;
       return r.available && ((myFiles&&r.items.length>2)||r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)>r.available+1);

@@ -212,7 +212,7 @@ function alNavigatePlanStep(index){
  const keepY=view.scrollTop;render();
   /* 切环节不挪视线：步骤条还在屏内就保持原滚动位置；被滚出去了才把它带回来，并在上方留 16px */
   const progress=view.querySelector('.al-plan-progress');view.scrollTop=keepY;
-  if(progress){const top=progress.getBoundingClientRect().top-view.getBoundingClientRect().top;if(top<0||top>view.clientHeight-120)view.scrollTop+=top-16;}
+  if(progress){const top=progress.getBoundingClientRect().top-(view.querySelector('.page-scroll')||view).getBoundingClientRect().top;if(top<0||top>view.clientHeight-120)view.scrollTop+=top-16;}
  progress?.querySelector('[aria-current=step]')?.focus({preventScroll:true});
 }
 function alComposerContent(f,readonly=false,legacyExecution=''){

@@ -20,8 +20,7 @@
   const mid=v=>(Math.max(...v)+Math.min(...v))/2;
   const span=v=>Math.max(...v)-Math.min(...v);
   const scale=Math.min(322/span(xs),248/span(ys)),cx=mid(xs),cy=mid(ys);
-  const colors=['var(--dry-ink)','var(--ok)','var(--attention)','var(--ink-3)','var(--dry)','var(--ok)','var(--attention)','var(--ink-2)','var(--dry-ink)','var(--ok-ink)'];
-  const tone=i=>i<4?colors[i]:'color-mix(in srgb,'+colors[i]+' '+(i<8?68:44)+'%,var(--surface))';
+  const tone=i=>'var(--v3-data-'+(i%10+1)+')';
   const marks=sample.groups.map(([name],i)=>'<g data-cloud="'+i+'" fill="'+tone(i)+'">'+sample.points.filter(p=>p[2]===i).map(([x,y])=>'<circle cx="'+(190+(x-cx)*scale).toFixed(2)+'" cy="'+(137-(y-cy)*scale).toFixed(2)+'" r="2.5"/>').join('')+'</g>').join('');
   const legend=sample.groups.map(([name,n],i)=>'<button type="button" data-cloud-key="'+i+'" aria-pressed="false" aria-label="'+esc(name)+'，'+n+' 个细胞"><i style="background:'+tone(i)+'"></i><span>'+esc(name)+'</span><b>'+n+'</b></button>').join('');
   return '<figure class="scanpy-figure"><figcaption>细胞类型分布 <small>UMAP · bulk_labels</small></figcaption>'+

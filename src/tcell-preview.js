@@ -1,10 +1,7 @@
 const tcellGroups=['CD4 memory','CD4 naive','CD8 effector'];
 const cellLabels={'CD4 memory':'CD4 记忆 T 细胞','CD4 naive':'CD4 初始 T 细胞','CD8 effector':'CD8 效应 T 细胞'};
-/* 三个亚型原来是紫 / 蓝 / 青三个不相干的色相，而且那个青（#319b89）
-   和基因线的 --m-gene 撞在同一族。改成虚拟细胞自己色相（243°）上的明度梯：
-   UMAP 上三簇本来就分得开，颜色只负责贴标签，单色相梯比三个杂色更稳、
-   也更不怕色觉差异。 */
-const cellColors=['var(--m-vcell-1,#918FB8)','var(--m-vcell-2,#6B689C)','var(--m-vcell-3,#474571)'];
+/* 三个亚型用同一组蓝绿色的明度梯，再配圆、方、三角三种形状，不只靠颜色区分。 */
+const cellColors=['#7FB8C4','#2A8C9C','#17395C'];
 const cellStates={};
 const cellDatasets={control:tcellData,predicted:predictedTcells};
 function cellState(key){return cellStates[key]??={group:'全部',color:'细胞亚型',layer:'X',page:0,size:8};}
@@ -19,8 +16,7 @@ function cellScatter(d,ids,s){
   const gene=d.genes.indexOf(s.color),max=gene>=0?Math.max(...d.x.map(row=>row[gene])):1;
   const dots=ids.map(i=>{
     const [x,y]=d.coords[i].map((v,j)=>(v-lo[j])/(hi[j]-lo[j]));
-    /* 表达着色原来是 hsl(215°)，正好是蛋白质线的色相——挪到虚拟细胞的 243° */
-    const color=gene<0?cellColors[tcellGroups.indexOf(d.types[i])]:'hsl(243,38%,'+(88-52*d.x[i][gene]/max)+'%)';
+    const color=gene<0?cellColors[tcellGroups.indexOf(d.types[i])]:'hsl(196,42%,'+(88-52*d.x[i][gene]/max)+'%)';
     const px=35+x*480,py=190-y*170,type=tcellGroups.indexOf(d.types[i]);
     const title='<title>'+d.ids[i]+' · '+cellLabels[d.types[i]]+(gene<0?'':' · '+s.color+' '+d.x[i][gene])+'</title>';
     const marker=gene>=0||type===0?'<circle cx="'+px+'" cy="'+py+'" r="3.6"/>':

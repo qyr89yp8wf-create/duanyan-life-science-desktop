@@ -21,7 +21,12 @@ const sample=JSON.parse(read('desktop/scanpy-example.json'));
 if(sample.points.length!==sample.shape[0]||require('node:crypto').createHash('sha256').update(fs.readFileSync('assets/examples/'+sample.file)).digest('hex')!==sample.sha256)throw Error('Scanpy example data mismatch');
 const scanExample=read('desktop/scanpy-example.js').replace('/* SCANPY_DATA */null',()=>JSON.stringify(sample));
 const skills=read('desktop/skills.js').replace('/* CONNECTORS */',()=>read('desktop/connectors.js')).replace('/* SCANPY_EXAMPLE */',()=>scanExample);
-replace('/* DESKTOP_MODULES */',read('desktop/login-art.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js')+'\n');
+replace('/* DESKTOP_MODULES */',read('desktop/page-frame.js')+'\n'+read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js')+'\n');
+const threadHead='/* Shared, non-modal output workspace for research conversations. */';
+const modules=(...names)=>names.map(name=>read('desktop/'+name+'.js')).join('\n')+'\n';
+// 序列组件放在 MVP 作用域里，那里才有示例会话和血红蛋白坐标；文件卡片两边都要用，放在外面。
+const blockEnd=src.slice(src.lastIndexOf('}',src.indexOf(threadHead)),src.indexOf(threadHead));
+replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view')+'}\n'+modules('pdf-view','artifacts')+threadHead);
 replace('aria-label="上传文件" title="上传文件"','aria-label="添加文件或引用" title="添加文件或引用"');
 replace('上传文件</span><span class="sb">从这台电脑选','添加本地文件</span><span class="sb">从这台电脑选');
 replace('data-go="__mat"','data-go="__project"><span class="ck"></span><span><span class="nm">从本地项目引用</span><span class="sb">浏览当前项目关联的文件夹</span></span></button><button class="menu-i is-go" type="button" data-go="__mat"');
@@ -30,7 +35,7 @@ replace("个人收藏、任务结果和导入文件","产出文件和上传文�
 replace("x.name+' · '+x.id","x.name+' · '+(x.local?x.version:x.id)");
 const storageRow='<span class="lbl me-lbl">本地文件</span><section class="desk-config"><div><strong>本地数据存储位置</strong><small data-storage-note></small></div><div class="storage-field"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-storage-path></span></div><button type="button" class="desk-action" data-desk="storage">更改</button></section>';
 replace('<span class="lbl me-lbl">账户管理</span>',storageRow+'<span class="lbl me-lbl">账户管理</span>');
-replace('<p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　Desktop V2</p>','<span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>2.0.7</span>　Windows x64</small><small data-update-status role="status" hidden></small></div><button type="button" class="desk-action" data-desk="update">检查更新</button></section>');
+replace('<p class="t-sm mut2" style="margin:0;text-align:center">端砚 · 生命科学　Desktop V2</p>','<span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>2.0.7</span>　Windows x64</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>');
 src=src.replace(/if\(v==='__mat'\)ceMaterialsMenu\(el\);\s*\}\);/,match=>match+"window.decorateFileMenu?.();");
 // Desktop ships a single light appearance, including when the OS prefers dark.
 replace('<html', '<html data-theme="light"');
@@ -40,7 +45,9 @@ src=src.replace(/function themeApply\(\)\{[\s\S]*?\n(?=themeApply\(\);)/,"functi
  .replace(/@media\s*\(prefers-color-scheme:\s*dark\)/gi,'@media not all');
 const end=src.lastIndexOf('</body></html>');
 if(end<0)throw Error('Missing application closing tag');
-src=src.slice(0,end)+'<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="home.css">'+src.slice(end);
+src=src.slice(0,end)+'<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="v3.css">'+src.slice(end);
+// The V3 layer is declared before every other layer, so its !important rules win over the older stacked styles.
+replace('<head>','<head><style>@layer v3;</style>');
 const glyphs=require('../design token/icons.cjs');
 const symbols=require('../design token/project-icons.json');
 const projectIcons=Object.fromEntries(symbols.map(([name,id,path])=>{
@@ -60,6 +67,9 @@ if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
 for(const f of ['desktop.css','workspace.css','home.css','3Dmol-min.js'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));
+const v3=read('desktop/v3.css').replace(/\/\*[\s\S]*?\*\//g,'');
+if(/@keyframes|!important|url\([^)]*;/.test(v3))throw Error('v3.css: keyframes, !important and data URLs are not allowed');
+fs.writeFileSync('dist/www/v3.css',read('desktop/v3-tokens.css')+'@layer v3{\n'+v3.replace(/([^;{}\s])(\s*})/g,'$1;$2').replace(/;/g,' !important;')+'\n}\n');
 fs.cpSync('assets','dist/www/assets',{recursive:true});
 glyphs.taskAssets('dist/www/assets/tasks');
 

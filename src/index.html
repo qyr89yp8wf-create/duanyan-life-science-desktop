@@ -187,7 +187,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .brand-mark{width:26px;height:1.625rem;flex:0 0 26px;background:transparent;color:var(--ink);
   display:grid;place-items:center;border-radius:var(--r1)}
-/* 展开态：品牌标记不可点，折叠键在右边；
+/* 展开态：点品牌标记回首页，折叠键在右边；
    折叠态：折叠键收起，品牌标记本身就是展开键（端砚的做法）。 */
 
 #side[data-collapsed="1"] .brand-home{padding:5px;margin:0}
@@ -1722,8 +1722,8 @@ select.sel-raw,.sel-raw{position:absolute!important;width:1px!important;height:1
 .sec{display:flex;align-items:center;gap:var(--s3);padding-bottom:2px}
 /* 区块标题和内容之间原先是 0——.page 的 gap 只作用在 .page 的直接子节点上，
    section 内部不受它管。 */
-.page>section{display:flex;flex-direction:column;gap:var(--s3)}
-.page>section.card{gap:0}
+:is(.page,.page>.page-scroll)>section{display:flex;flex-direction:column;gap:var(--s3)}
+:is(.page,.page>.page-scroll)>section.card{gap:0}
 .sec-h{display:flex;align-items:center;gap:var(--s3)}
 .sec h2{font-size:0.8125rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .ta-r{text-align:right}
@@ -2474,7 +2474,7 @@ body[data-route="me"] .acct-b{background:var(--surface-3)}
 #app{height:100dvh}
 #side{height:100dvh}
 #view{min-width:0}
-.page,.page>section,.cols>*{min-width:0}
+.page,.page>section,.page-scroll>*,.cols>*{min-width:0}
 .page{width:100%;margin-inline:auto}
 .tbl-wrap{max-width:100%;min-width:0}
 .dw .tbl-wrap{overflow-x:auto}
@@ -3115,7 +3115,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 <div id="app">
   <aside id="side" aria-label="主导航">
     <div class="brand">
-      <div class="brand-home">
+      <button class="brand-home" type="button" data-rw="home" aria-label="端砚生命科学，回到首页" title="回到首页">
         <span class="brand-mark">
           <!-- 2026-11-30 换成用户给的标记：一圈融在一起的圆珠，右侧脱出一个独立小圆。
                viewBox 用图形真实包围盒（居中在画布中心，边长 2540），
@@ -3129,7 +3129,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
           <strong class="brand-n">端砚</strong>
           <span class="brand-s">生命科学</span>
         </span>
-      </div>
+      </button>
       <button class="btn btn-gh btn-ic side-toggle" type="button" data-act="side"></button>
     </div>
     <!-- 导航分组单独滚动，这样矮屏下「设置」和账号行不会被挤出可视区（见 navigation.css #navScroll）。 -->
@@ -9511,22 +9511,12 @@ function cotOf(txt,r,cap,forced,pinned,stray){
 }
 /* 旧格式是 [名,值] 的二元组，新格式是对象。老消息不重画，所以两种都要认。 */
 function cotRow(x){
-  if(Array.isArray(x))return `<div class="cot-r">
-    <span class="t-xs mut2">${esc(x[0])}</span>
-    <span class="t-sm">${esc(x[1])}</span></div>`;
-  const st=x.st==='err'?' is-err':x.st==='skip'?' is-skip':'';
-  const ms=x.st==='skip'?'跳过':(x.ms==null?'':x.ms+' ms');
-  return `<div class="cot-s${st}">
-    <span class="cot-i" aria-hidden="true"></span>
-    <span class="cot-n"><span class="cot-k">${esc(TRACE_K[x.k]||'')}</span>${esc(x.n)}${Number.isInteger(x.operationIndex)?'<button type="button" class="trace-open" data-operation="'+x.operationIndex+'" aria-controls="threadDock" aria-label="查看详情" data-tooltip="查看详情"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="arrow-up-right"><path d="M5 19 19 5M6 5h13v13"/></svg></button>':''}</span>
-    <span class="cot-ms num">${esc(ms)}</span>
-    ${x.d||(x.io&&x.io.length)?`<span class="cot-x">
-      ${x.d?`<span class="t-sm mut">${esc(x.d)}</span>`:''}
-      ${(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>`<span class="cot-io">
-        <span class="t-xs mut2">${esc(p[0])}</span>
-        <span class="t-xs num">${esc(String(p[1]))}</span></span>`).join('')}
-    </span>`:''}
-  </div>`;
+  if(Array.isArray(x))x={n:x[0],d:x[1]};
+  const io=(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>p[0]+' '+p[1]).join(' · ');
+  const state=x.st==='err'?'失败':x.st==='skip'?'跳过':'';
+  const detail=[x.d,io].filter(Boolean).join(' ');
+  return `<div class="cot-s${x.st==='err'?' is-err':x.st==='skip'?' is-skip':''}"><span class="cot-n">${(x.k==='tool'||x.k==='skill')&&!detail?'调用 ':''}${esc(x.n)}</span>${
+    state?`<span class="cot-st">${state}</span>`:''}${detail?`<span class="cot-d">${esc(detail)}</span>`:''}</div>`;
 }
 CARD.cot=c=>`<div class="cot">
   <button class="cot-t" type="button" data-act="cottoggle" data-id="${c.id}"
@@ -17273,7 +17263,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);
 /* 页头在内容滚上去之后才显出分隔线——没滚动时一条线是多余的 */
 function bindScroll(){
   view.addEventListener('scroll',()=>{
-    view.classList.toggle('scrolled',view.scrollTop>4)},{passive:true});
+    view.classList.toggle('scrolled',view.scrollTop>4)},{passive:true,capture:true});
 }
 /* 必须在**挂进文档之前**调用。
    以前它在 view.innerHTML= 之后跑：第一次布局没有 .pg-hd，
@@ -17396,6 +17386,7 @@ function render(){
   const _frag=document.createElement('div');
   _frag.innerHTML=(V[ROUTE_HOME(S.route)]||V.chat)();
   dressHead(_frag);
+  window.framePage?.(_frag);         // 标题和筛选固定，只有内容区滚动
   const _oldDw=view.querySelector('.dw');
   const _dwScroll=!_moved&&_oldDw?_oldDw.querySelector('.dw-b').scrollTop:0;
   view.replaceChildren.apply(view,[].slice.call(_frag.childNodes));
@@ -20499,7 +20490,7 @@ function labPersistMutation(b,previous){
 }
 function labSave(draft){
  if(!can('edit')){toast('当前身份没有编辑权限');return false;}
- const f=labForm();LABUI.errors=labValidate(f,draft);if(Object.keys(LABUI.errors).length){render();requestAnimationFrame(()=>{const target=view.querySelector('[aria-invalid="true"]')||view.querySelector('.rs-error-summary');target?.focus();});return false;}
+ const f=labForm();LABUI.errors=labValidate(f,draft);if(Object.keys(LABUI.errors).length){render();requestAnimationFrame(()=>{const target=view.querySelector('[aria-invalid="true"]')||view.querySelector('.rs-error-summary');(window.revealField||(el=>el?.focus()))(target);});return false;}
  const old=f.editing&&BATCHES.find(b=>b.id===f.editing),oldSnapshot=old?labCopy(old):null,id=old?.id||nextBatchId(),p=DB.projects.find(p=>p.id===f.pid),at=nowStamp();
  const ids=[...new Set(f.samples.split(/[\s,，;；]+/).map(x=>x.trim()).filter(Boolean))];
  const b={id,pid:f.pid,round:p?.rounds?.slice(-1)[0]?.i||1,name:f.name.trim(),desc:f.desc.trim(),n:ids.length,vendor:'本机实验方案',status:draft?'draft':'waiting_for_confirmation',results:'none',localLab:true,log:[['draft',at]],ctx:{assay:f.assays.map(a=>a==='affinity'?(labDevice(f.steps.find(s=>s.id===a)?.deviceId)?.id==='biacore'?'SPR':'BLI'):a==='stability'?'nanoDSF':'活性')},workflow:{schema:1,source:'manual',phase:draft?'draft':'ready',template:f.template,mode:f.mode,assays:f.assays.slice(),sampleIds:ids,sampleSource:f.sourceRef.trim(),aliquot:f.aliquot.trim(),steps:f.steps.map(s=>Object.assign(labCopy(s),{contract:labCopy(labStage(s.stage)),deviceSnapshot:labDevice(s.deviceId)?labCopy(labDevice(s.deviceId)):null})),conclusion:null,events:[{at,text:draft?'保存方案草稿':'创建实验方案；未下发设备',by:'我 · 人工记录'}]}};
@@ -21007,7 +20998,7 @@ function rsResourceErrors(f,draft=false){const errors={};if(!/^[A-Za-z0-9_-]{2,3
  return errors;
 }
 async function rsSaveResource(draft=false){
- if(!can('edit'))throw new Error('当前身份没有创建权限');const f=RS.form;if(!f)throw new Error('表单不存在');f.errors=rsResourceErrors(f,draft);if(Object.keys(f.errors).length){if(f.kind==='tool')f.wizardStep=Object.keys(f.errors).some(k=>['slug','name','description','github','tags'].includes(k))?1:2;render();requestAnimationFrame(()=>view.querySelector('[aria-invalid="true"]')?.focus());return null;}
+ if(!can('edit'))throw new Error('当前身份没有创建权限');const f=RS.form;if(!f)throw new Error('表单不存在');f.errors=rsResourceErrors(f,draft);if(Object.keys(f.errors).length){if(f.kind==='tool')f.wizardStep=Object.keys(f.errors).some(k=>['slug','name','description','github','tags'].includes(k))?1:2;render();requestAnimationFrame(()=>(window.revealField||(el=>el?.focus()))(view.querySelector('[aria-invalid="true"]')));return null;}
  const next=rsClone(RS.data),old=next.resources.find(r=>r.id===f.editId);if(old?.state==='pending')throw new Error('请先撤回审核，再修改资源');
  const id=old?.id||rsId('resource'),history=old?.history||[];if(old&&!['draft','rejected'].includes(old.state)){const snapshot=Object.assign({},old);delete snapshot.history;history.push(snapshot);}
  const r={id,kind:f.kind,owner:'me',isExample:!!f.isExample,slug:f.slug,name:f.name.trim(),description:f.description.trim(),github:f.github.trim(),subjects:f.kind==='tool'?['生命科学']:f.subjects.slice(),tags:f.tags.slice(),cover:f.cover,version:f.version,visibility:f.visibility,toolMode:f.kind==='tool'?(f.toolMode||'skill'):undefined,language:f.language,code:f.code,endpoint:f.endpoint,method:f.method,auth:f.auth,credentialRef:f.credentialRef,requestExample:f.requestExample,responseExample:f.responseExample,sourceKind:f.kind==='tool'?(f.toolMode||'upload'):f.sourceKind,sourceUrl:f.sourceUrl.trim(),cap:f.cap||'',format:f.format,license:f.license,licenseUrl:f.licenseUrl.trim(),manifest:rsClone(f.manifest),preview:rsClone(f.preview),state:draft?'draft':f.visibility==='public'?'pending':'private',history,at:nowStamp(),events:(old?.events||[]).concat([{at:nowStamp(),text:draft?'保存草稿':f.visibility==='public'?'提交本机审核演示':'创建私有资源'}])};

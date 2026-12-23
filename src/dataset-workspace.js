@@ -41,19 +41,25 @@ function datasetTable(){
     const view=datasetViews.all,rows=datasetRows('all');
     const q=view.query.trim().toLowerCase();
     const visible=rows.filter(r=>r.search.includes(q));
-    for(const id of view.ids)if(!visible.some(r=>r.id===id))view.ids.delete(id);
+    // 搜索不会清掉已选；只去掉已经不存在的文件。
+    const existing=new Set(datasetRows(DBT.section).map(r=>r.id));
+    for(const id of view.ids)if(!existing.has(id))view.ids.delete(id);
+    const hidden=[...view.ids].filter(id=>!visible.some(r=>r.id===id)).length;
     const available=visible.filter(r=>!r.unavailable);
-    const box='<input type="checkbox" aria-label="全选当前搜索结果" data-dataset-all '+
-      (available.length&&available.every(r=>view.ids.has(r.id))?'checked':'')+'>';
-    const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'"><span>已选 '+view.ids.size+' 项</span>'+
-      [['批量引用到对话','datasetRefs'],['批量下载','datasetZip']]
-      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+'</div>';
-    const none=q?hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link'):hint('暂无文件。');
-    return bulk+(visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
+    const picked=available.filter(r=>view.ids.has(r.id)).length;
+    const box='<input type="checkbox" aria-label="全选当前列表" data-dataset-all '+
+      (available.length&&picked===available.length?'checked':'')+(picked&&picked<available.length?' aria-checked="mixed"':'')+(available.length?'':' disabled')+'>';
+    // 操作条放在表格后面、浮在窗口底部：出现和消失都不会把列表往下推。
+    const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'" role="toolbar" aria-label="批量操作"><span aria-live="polite">'+pickedText(view.ids.size,hidden)+'</span>'+
+      [['引用到对话','datasetRefs'],['下载','datasetZip']]
+      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+
+      '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<p class="rw-hint skill-empty">暂无文件。</p>';
+    return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
         '<span class="favorite-actions">'+r.tools+
-        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none);
+        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none)+bulk;
 }
 function selectFileKind(k){
   fileKind=k;
@@ -87,12 +93,49 @@ function refreshDatasetRows(){document.querySelector('[data-dataset-body]').inne
 document.addEventListener('input',e=>{
   if(e.target.matches('[data-dataset-search]')){datasetViews[DBT.section].query=e.target.value;refreshDatasetRows();}
 });
+// 勾选只改选中状态，不重画表格：焦点留在原来的勾选框上，键盘可以接着选。
+let datasetAnchor=null;
+function pickedText(total,hidden){return '已选 '+total+' 项'+(hidden?'，'+hidden+' 项不在当前列表':'');}
+const datasetBoxes=()=>[...document.querySelectorAll('[data-dataset-id]:not(:disabled)')];
+function paintDatasetSelection(){
+  const ids=datasetViews[DBT.section].ids,boxes=datasetBoxes(),all=document.querySelector('[data-dataset-all]'),bulk=document.querySelector('[data-dataset-body] .rw-bulk');
+  for(const box of boxes){box.checked=ids.has(box.dataset.datasetId);box.closest('tr').setAttribute('aria-selected',String(box.checked));}
+  const picked=boxes.filter(box=>box.checked).length;
+  if(all){all.checked=!!boxes.length&&picked===boxes.length;if(picked&&picked<boxes.length)all.setAttribute('aria-checked','mixed');else all.removeAttribute('aria-checked');}
+  if(!bulk)return;
+  bulk.classList.toggle('is-idle',!ids.size);
+  if(ids.size)bulk.querySelector('span').textContent=pickedText(ids.size,ids.size-picked);
+  for(const button of bulk.querySelectorAll('button'))button.disabled=!ids.size;
+}
+function pickDataset(box,checked,range){
+  const ids=datasetViews[DBT.section].ids,boxes=datasetBoxes(),end=boxes.indexOf(box),start=range?boxes.findIndex(b=>b.dataset.datasetId===datasetAnchor):-1;
+  for(const item of start<0?[box]:boxes.slice(Math.min(start,end),Math.max(start,end)+1))ids[checked?'add':'delete'](item.dataset.datasetId);
+  datasetAnchor=box.dataset.datasetId;
+  paintDatasetSelection();
+}
+actions.datasetClear=()=>{
+  datasetViews[DBT.section].ids.clear();datasetAnchor=null;paintDatasetSelection();
+  document.querySelector('[data-dataset-all]')?.focus({preventScroll:true});
+};
 document.addEventListener('change',e=>{
   if(!e.target.matches('[data-dataset-id],[data-dataset-all]'))return;
-  const view=datasetViews[DBT.section];
-  const ids=e.target.hasAttribute('data-dataset-all')?datasetRows(DBT.section).filter(r=>!r.unavailable&&r.search.includes(view.query.trim().toLowerCase())).map(r=>r.id):[e.target.dataset.datasetId];
-  for(const id of ids)if(e.target.checked)view.ids.add(id);else view.ids.delete(id);
-  refreshDatasetRows();
+  if(e.target.hasAttribute('data-dataset-all')){
+    const ids=datasetViews[DBT.section].ids;
+    for(const box of datasetBoxes())ids[e.target.checked?'add':'delete'](box.dataset.datasetId);
+    paintDatasetSelection();
+  }else pickDataset(e.target,e.target.checked,false);
+});
+// 点一行的任意空白处也能勾选；按住 Shift 选中间的一段。链接、按钮和选中文字不受影响。
+document.addEventListener('click',e=>{
+  const row=e.target.closest?.('[data-dataset-body] tbody tr'),box=row?.querySelector('[data-dataset-id]:not(:disabled)');
+  if(!box)return;
+  if(e.target===box){if(e.shiftKey)pickDataset(box,box.checked,true);return;}
+  if(e.target.closest('a,button,input,label,.row-action-more,.row-action-menu,.table-action-cell')||String(getSelection()))return;
+  pickDataset(box,!box.checked,e.shiftKey);
+});
+document.addEventListener('mousedown',e=>{if(e.shiftKey&&e.target.closest?.('[data-dataset-body] tbody tr'))e.preventDefault();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&S.route==='data'&&datasetViews[DBT.section].ids.size&&!document.querySelector('dialog[open],.menu:popover-open,#menu:not([hidden]) .menu-i'))actions.datasetClear();
 });
 function selectedDatasets(){return datasetRows(DBT.section).filter(r=>datasetViews[DBT.section].ids.has(r.id));}
 function referenceDatasets(rows){
@@ -102,7 +145,7 @@ function referenceDatasets(rows){
   save();go('chat');document.querySelector('#ask')?.focus();
 }
 actions.datasetRef=id=>referenceDatasets(datasetRows(DBT.section).filter(r=>r.id===id));
-actions.datasetRefs=()=>referenceDatasets(selectedDatasets());
+actions.datasetRefs=()=>{const rows=selectedDatasets();datasetViews[DBT.section].ids.clear();referenceDatasets(rows);};
 actions.datasetTask=()=>{
   const rows=selectedDatasets();
   if(!rows.length)return;

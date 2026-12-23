@@ -63,7 +63,7 @@ const actions={
 };
 function toggleDrawer(open){
   document.body.classList.toggle('rw-drawer-open',open);document.querySelector('#rw-menu')?.setAttribute('aria-expanded',String(open));
-  if(open)document.querySelector('#side .brand button,#side button')?.focus();else document.querySelector('#rw-menu')?.focus();
+  if(open)document.querySelector('#side .brand button:not(.brand-home),#side button')?.focus();else document.querySelector('#rw-menu')?.focus();
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
@@ -88,7 +88,7 @@ document.addEventListener('keydown',e=>{
     if(_menuAnchor){const a=_menuAnchor;queueMicrotask(()=>a.isConnected&&a.focus());}
   }
 },true);
-const mobileHeader=document.createElement('div');mobileHeader.className='rw-mobile';mobileHeader.innerHTML='<button id="rw-menu" data-rw="drawer" aria-expanded="false" aria-controls="side">☰　导航</button><strong>端砚 · 生命科学</strong>';
+const mobileHeader=document.createElement('div');mobileHeader.className='rw-mobile';mobileHeader.innerHTML='<button id="rw-menu" data-rw="drawer" aria-expanded="false" aria-controls="side">☰　导航</button><button type="button" class="rw-home-link" data-rw="home" aria-label="端砚生命科学，回到首页">端砚 · 生命科学</button>';
 document.getElementById('app').prepend(mobileHeader);
 const shade=document.createElement('button');shade.className='rw-shade';shade.dataset.rw='drawer';shade.setAttribute('aria-label','收起导航');document.getElementById('app').append(shade);
 // The rail and the mobile drawer share navigation, but only desktop uses a saved width.
@@ -172,7 +172,8 @@ document.addEventListener('change',e=>{
   const filter=box.closest('details'),checks=[...filter.querySelectorAll('input')];
   ui.statuses=box.dataset.taskState?checks.filter(c=>c.checked&&c.dataset.taskState).map(c=>c.dataset.taskState):[];
   checks.forEach(c=>c.checked=c.dataset.taskState?ui.statuses.includes(c.dataset.taskState):!ui.statuses.length);
-  filter.querySelector('summary').textContent=ui.statuses.join('、')||'全部状态';
+  filter.querySelector('summary').textContent=statusLabel(ui.statuses);
   remember();document.getElementById('rw-task-body').innerHTML=taskContent();
 });
 document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(d&&!d.contains(e.target))d.open=false;});
+document.addEventListener('keydown',e=>{const d=e.key==='Escape'&&document.querySelector('.task-state-filter[open]');if(d){d.open=false;d.querySelector('summary').focus();}});

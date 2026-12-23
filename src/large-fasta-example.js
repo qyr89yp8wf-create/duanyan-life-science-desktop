@@ -17,6 +17,7 @@ function scoreFastaEntry(e){
   e.rubricScores=values.slice();
   e.score=Number((values.reduce((sum,v,i)=>sum+v*fastaRubric[i].weight,0)/100).toFixed(1));
 }
+window.fastaScoreDims=fastaRubric;
 function fastaScoreArtifact(r){
   const rows=[['材料',...fastaRubric.map(d=>d.label+'（'+d.weight+'%）'),'加权总分（模拟）']];
   for(const e of [...r.entries].sort((a,b)=>b.score-a.score))rows.push([e.name,...e.rubricScores,e.score]);

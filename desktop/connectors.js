@@ -27,7 +27,7 @@ function connectorList(){
  (rows?'<ul>'+rows+'</ul>':'<div class="skill-empty">'+(connectorQuery?'暂无匹配的连接器':'暂无连接器')+'</div>')+'</section>';
 }
 function connectorPage(){
- return page('<header class="rw-head skill-head"><h1>专家工具</h1><div class="ds-bar"><div class="rw-filters"><input type="search" data-connector-query value="'+quoted(connectorQuery)+'" placeholder="搜索连接器名称或地址" aria-label="搜索连接器"></div></div></header>'+tabs()+'<div class="shelf-list" id="connector-list">'+connectorList()+'</div>');
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-connector-query value="'+quoted(connectorQuery)+'" placeholder="搜索连接器名称或地址" aria-label="搜索连接器"></div></div></div><div class="shelf-list" id="connector-list">'+connectorList()+'</div>');
 }
 function refreshConnectors(list){
  if(list)LS.set(connectorKey,list);

@@ -13,17 +13,17 @@ customElements.define('hemoglobin-views',class extends HTMLElement {
       h3{font-size:15px;margin:0;font-weight:600}small,footer{color:var(--ink-4,#637087);font-size:12px}footer{margin-top:12px}a{color:var(--m-protein,#40599a)}
       .row{display:grid;grid-template-columns:6em minmax(0,1fr);column-gap:var(--s3);align-items:center;min-height:31px;border-bottom:1px solid var(--line-2,#edf0f5)}
       .axis{display:flex;justify-content:space-between;font:11px var(--num,monospace);font-variant-numeric:tabular-nums;color:var(--ink-4,#68748b)}
-      .track{position:relative;background:var(--line-2,#f0f2f7);height:8px;border-radius:2px}.track i{position:absolute;height:100%;border-radius:2px;min-width:3px}
+      .track{position:relative;background:var(--line-2,#f0f2f7);height:10px;border-radius:5px}.track i{position:absolute;height:100%;border-radius:5px;min-width:5px}
       canvas{width:100%;height:260px;display:block;background:var(--surface-2,#f7f8fb);border-radius:8px;touch-action:none;cursor:grab;margin:12px 0}canvas:active{cursor:grabbing}
-      .legend{justify-content:flex-start}.legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+      .legend{justify-content:flex-start;gap:16px}.legend b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
       button{background:var(--surface,white);border:1px solid var(--line,#dce1eb);border-radius:8px;padding:4px 9px;color:inherit;cursor:pointer;font:inherit}
     </style><section><header><h3>序列特征</h3><small>P69905 · 142 aa</small></header>
     <div class="row"><span>序列位置</span><div class="axis"><span>1</span><span>36</span><span>72</span><span>107</span><span>142</span></div></div>
-    ${track('起始甲硫氨酸',[[1,1]],'var(--zhu,#c58545)')}${track('成熟 α 链',[[2,142]],'var(--m-protein,#7286c1)')}${track('螺旋区段',ranges,'color-mix(in srgb,var(--m-protein,#9682bf) 55%,white)')}${track('血红素铁配位',[[88,88]],'var(--zhu,#b56e46)')}
+    ${track('起始甲硫氨酸',[[1,1]],'var(--v3-data-coral,#E36B4E)')}${track('成熟 α 链',[[2,142]],'var(--v3-data-blue,#2B5BA8)')}${track('螺旋区段',ranges,'var(--v3-data-sky,#5FB5EB)')}${track('血红素铁配位',[[88,88]],'var(--v3-data-coral,#E36B4E)')}
     <footer>按输入序列编号 · His88 对应成熟链 His87</footer></section>
     <section><header><h3>三维结构</h3><small>PDB 4HHB · 1.74 Å</small></header>
     <canvas width="700" height="330" tabindex="0" aria-label="人脱氧血红蛋白四聚体主链，拖动或使用方向键旋转"></canvas>
-    <div class="legend"><span><b style="background:var(--m-protein,#3B5F9B)"></b>α 链 A / C</span><span><b style="background:var(--zhu,#A33B32)"></b>β 链 B / D</span></div>
+    <div class="legend"><span><b style="background:var(--v3-data-blue,#2B5BA8)"></b>α 链 A / C</span><span><b style="background:var(--v3-data-teal,#14998B)"></b>β 链 B / D</span></div>
     <footer><span>Cα 主链 · 拖动旋转</span><button type="button">复位</button><a href="https://www.rcsb.org/structure/4HHB" target="_blank" rel="noopener">结构来源 ↗</a></footer></section>`;
     if(this.dataset.panel==='sequence'){root.querySelector('section:last-child').remove();return;}
     if(this.dataset.panel==='structure')root.querySelector('section').remove();
@@ -39,23 +39,24 @@ function bindBackboneViewer(root,chains){
     function draw(){
       const w=canvas.clientWidth||500,h=260,dpr=window.devicePixelRatio||1;
       canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);
-      const scale=Math.min(w,h)/80,segments=[];
+      // 主链画成平滑的管子：相邻 Cα 之间插值 4 段，先描一圈底色再上色，前面的能压住后面的。
+      const scale=Math.min(w,h)/76,segments=[],tones=[[43,91,168],[20,153,139]],paper=[241,244,247];
+      const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);let near=1;
       chains.forEach((chain,index)=>{
-        let prev;
-        for(const pos of chain){
-          const [x,y,z]=pos.map((v,k)=>v-center[k]);
-          const u=x*Math.cos(yaw)+z*Math.sin(yaw),v=z*Math.cos(yaw)-x*Math.sin(yaw);
-          const p=[w/2+scale*u,h/2-scale*(y*Math.cos(pitch)-v*Math.sin(pitch)),v*Math.cos(pitch)+y*Math.sin(pitch)];
-          if(prev)segments.push({a:prev,b:p,z:(prev[2]+p[2])/2,index});
+        const at=i=>chain[Math.max(0,Math.min(chain.length-1,i))];let prev;
+        for(let i=0;i<chain.length-1;i++)for(let k=0;k<4;k++){
+          const t=k/4,[a,b,c,d]=[at(i-1),at(i),at(i+1),at(i+2)];
+          const [x,y,z]=center.map((m,n)=>.5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*t*t+(3*b[n]-a[n]-3*c[n]+d[n])*t*t*t)-m);
+          const u=x*cy+z*sy,v=z*cy-x*sy,p=[w/2+scale*u,h/2-scale*(y*cp-v*sp),v*cp+y*sp];
+          if(prev){segments.push({a:prev,b:p,z:(prev[2]+p[2])/2,index});near=Math.max(near,Math.abs(p[2]))}
           prev=p;
         }
       });
       ctx.lineCap='round';
       for(const {a,b,z,index} of segments.sort((a,b)=>a.z-b.z)){
-        /* 两条链的色相对齐产品的 token：蛋白质线 --m-protein #3B5F9B（216°）、
-           朱 --zhu #A33B32（4°）。明度仍跟着 z 走，近的亮、远的暗，保留景深。 */
-        ctx.strokeStyle='hsl('+(index%2?'4 53% ':'216 45% ')+(43+z*.42)+'%)';
-        ctx.lineWidth=scale*1.15;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+        const far=(1-z/near)*.36,wide=scale*(1.75+.35*z/near),line=(color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+        const mix=base=>'rgb('+base.map((c,i)=>Math.round(c*(1-far)+paper[i]*far)).join()+')';
+        ctx.lineCap='butt';line('rgb('+paper.join()+')',wide+2.4);ctx.lineCap='round';line(mix(tones[index%2]),wide);
       }
     }
     canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);

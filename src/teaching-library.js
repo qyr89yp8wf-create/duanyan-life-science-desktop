@@ -131,6 +131,70 @@ function teachingBatchDialog(method='protein',initial='',thread=sid()){
   d.querySelector('[data-seq-file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>1024*1024){toast('请选择小于 1 MB 的文件');return;}form.elements.records.value=await f.text();update();};
   form.addEventListener('input',update);update();
 }
+// 发送的消息一律先进对话。需要确认的批量输入做成对话里的卡片，不弹窗。
+const planLabels={quality:'文件质量检查',...batchLabels};
+const planSample=method=>method==='quality'?weekInputs().slice(0,5).map(e=>e.name).join('\n'):
+  method==='design'?'>需求 A\n设计一条 12 aa 的教学连接肽':
+  (method==='protein'?teachingPeptides:teachingWindows).map(x=>'>'+x.name+'\n'+x.seq).join('\n');
+function planBatch(text,method,records='',fromCard=false){
+  const files=[...(runState.refs[sid()]||[]).filter(x=>!x.catalog).map(x=>x.name),...(S.askFiles||[])];
+  if(!records&&method==='quality')records=files.join('\n');
+  const given=!!records;
+  if(fromCard)push({role:'me',text});else{acceptMessage(text);S.askFiles=[];}
+  push({role:'ai',text:given?'请核对这一批的输入，提交后在这里查看进度。':'没有收到输入清单，先填了示例。可以换成你的数据，或直接提交。',
+    cards:[{t:'batchPlan',id:uid('plan'),method,records:records||planSample(method)}]});
+  save();keepNow();render();
+}
+function planRows(c){
+  if(c.method!=='quality')return inspectRecords(readSequenceRows(c.records),c.method).map(e=>({name:e.name,seq:e.seq,reason:e.reason}));
+  const seen=new Set();
+  return c.records.split(/\r?\n/).map(n=>n.trim()).filter(Boolean).map(name=>{
+    const reason=!/\.(csv|tsv|txt)$/i.test(name)?'仅支持 CSV、TSV、TXT':seen.has(name)?'名称重复':'';
+    seen.add(name);return {name,reason};
+  });
+}
+function planCheck(c){
+  const rows=planRows(c),bad=rows.filter(e=>e.reason);
+  return hint('共 '+rows.length+' 项，'+(rows.length-bad.length)+' 项有效')+
+    (bad.length?'<ul class="plan-issues">'+bad.slice(0,5).map(e=>'<li><b>'+esc(e.name||'未命名')+'</b> '+esc(e.reason)+'</li>').join('')+(bad.length>5?'<li>另有 '+(bad.length-5)+' 项无效</li>':'')+'</ul>':'');
+}
+const findBatchPlan=id=>{for(const m of convOf()){const i=(m.cards||[]).findIndex(c=>c.id===id);if(i>=0)return {m,i,c:m.cards[i]};}return null;};
+CARD.batchPlan=c=>{
+  const allowed=k=>k==='quality'||k===c.method||pluginEnabled(['extend','score'].includes(k)?'resist':'protein');
+  const submit=btn('提交','planSubmit',c.id,'primary');
+  return '<section class="rw-run-card batch-plan" data-plan="'+esc(c.id)+'"><h3>批量任务</h3>'+
+    field('处理方式','<select data-plan-method>'+Object.entries(planLabels).filter(([k])=>allowed(k)).map(([k,v])=>'<option value="'+k+'" '+(k===c.method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
+    field(c.method==='quality'?'文件名，每行一个':'输入记录（FASTA、CSV 或 TSV）','<textarea data-plan-records rows="6" spellcheck="false">'+esc(c.records)+'</textarea>')+
+    '<div data-plan-check aria-live="polite">'+planCheck(c)+'</div>'+
+    '<div class="plan-actions">'+(planRows(c).some(e=>!e.reason)?submit:submit.replace('<button ','<button disabled '))+'</div></section>';
+};
+document.addEventListener('input',e=>{
+  if(!e.target.matches('[data-plan-records]'))return;
+  const box=e.target.closest('[data-plan]'),c=findBatchPlan(box.dataset.plan)?.c;if(!c)return;
+  c.records=e.target.value;
+  box.querySelector('[data-plan-check]').innerHTML=planCheck(c);
+  box.querySelector('.plan-actions button').disabled=!planRows(c).some(e=>!e.reason);
+});
+document.addEventListener('change',e=>{
+  if(!e.target.matches('[data-plan-method],[data-plan-records]'))return;
+  const c=findBatchPlan(e.target.closest('[data-plan]').dataset.plan)?.c;if(!c)return;
+  if(e.target.matches('[data-plan-method]')){
+    const untouched=!c.records.trim()||c.records===planSample(c.method);
+    c.method=e.target.value;if(untouched)c.records=planSample(c.method);
+    save();keepNow();render();document.querySelector('[data-plan="'+c.id+'"] [data-plan-method]')?.focus({preventScroll:true});
+  }else{save();keepNow();}
+});
+actions.planSubmit=id=>{
+  const found=findBatchPlan(id);if(found?.c.t!=='batchPlan')return;
+  const {m,i,c}=found,rows=planRows(c),valid=rows.filter(e=>!e.reason);if(!valid.length)return;
+  const r=c.method==='quality'?
+    record({name:'文件质量批量检查',source:'批量执行',batch:uid('BATCH'),session:sid(),entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'}):
+    makeTeachingBatch(c.method,readSequenceRows(c.records),sid());
+  r.tool=planLabels[c.method];
+  m.text='已提交 '+valid.length+' 项'+(rows.length>valid.length?'，'+(rows.length-valid.length)+' 项无效未运行':'')+'。';
+  m.cards[i]={t:'reviewRun',id:c.id,run:r.id};
+  save();keepNow();render();
+};
 const previousOutputPreview=outputPreview;
 outputPreview=function(r,compact){
   if(!r.teachingMethod)return previousOutputPreview(r,compact);
@@ -154,7 +218,7 @@ agentSend=function(){
   const text=(document.querySelector('#ask')?.value||S.ask||'').trim();
   if(text.startsWith('>')||/PRO-B07|CEN-B12|CEN-B13|批量.*(评分|续写|解读)/i.test(text)){
     const method=/B13|续写/i.test(text)?'extend':/B12|评分/i.test(text)?'score':'protein';
-    return teachingBatchDialog(method,text.startsWith('>')?text:'');
+    if(pluginEnabled(method==='protein'?'protein':'resist')){planBatch(text.startsWith('>')?'分析这几条序列':text,method,text.startsWith('>')?text:'');return;}
   }
   return previousSend();
 };
@@ -382,7 +446,7 @@ agentSend=function(){
     const d=runState.collection[ref.id],snapshot=ref.body||d?.versions.at(-1)?.body;
     if(pluginEnabled('protein')&&ref.id==='source-P69905'){acceptMessage(text);teachingConfirm('hemoglobin');return;}
     if(pluginEnabled('protein')&&ref.run&&getRun(ref.run)?.artifact?.file==='LNK-01.fasta'){acceptMessage(text);teachingConfirm('interpretation',ref.run);return;}
-    if(snapshot?.startsWith('>')){teachingBatchDialog(/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
+    if(snapshot?.startsWith('>')){planBatch(text,/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
   }
   if(/^https?:\/\//i.test(text)&&!text.includes('P69905')&&!text.includes('J00153')){
     acceptMessage(text);push({role:'ai',text:'当前目录没有找到这个链接。原始地址已保留，可改用 P69905 条目或上传 FASTA。'});save();render();return;
@@ -394,11 +458,11 @@ agentSend=function(){
     if(!pluginEnabled('resist'))return inputSend();
     acceptMessage(text);push({role:'ai',text:'需要续写还是评分？',cards:[{t:'choosePurpose',seq:text.toUpperCase()}]});save();render();return;
   }
-  if(/^[ACDEFGHIKLMNPQRSTVWY]{2,}$/i.test(text)){teachingBatchDialog('protein','>输入蛋白\n'+text);return;}
+  if(/^[ACDEFGHIKLMNPQRSTVWY]{2,}$/i.test(text)){planBatch(text,'protein','>输入蛋白\n'+text);return;}
   return inputSend();
 };
 CARD.choosePurpose=c=>'<section class="rw-run-card">'+short(c.seq)+btn('续写','dnaExtend',c.seq)+btn('评分','dnaScore',c.seq)+'</section>';
-actions.dnaExtend=seq=>teachingBatchDialog('extend','>窗口\n'+seq);actions.dnaScore=seq=>teachingBatchDialog('score','>窗口\n'+seq);
+actions.dnaExtend=seq=>planBatch('续写','extend','>窗口\n'+seq,true);actions.dnaScore=seq=>planBatch('评分','score','>窗口\n'+seq,true);
 actions.saveNcbi=()=>{runState.collection.J00153||={name:'J00153',kind:'DNA',tags:'来源链接',source:'NCBI',versions:[{file:'J00153.url',body:'https://www.ncbi.nlm.nih.gov/nuccore/J00153'}]};save();render();};
 document.addEventListener('input',e=>{
   if(!e.target.matches('[data-sample-find]'))return;
@@ -466,7 +530,7 @@ CARD.teachingConfirm=c=>{
 actions.replaceTeaching=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
   if(!c)return;
-  teachingBatchDialog(c.key==='continuation'?'extend':c.key==='linker'?'design':'protein','',sid());
+  planBatch('换一份输入',c.key==='continuation'?'extend':c.key==='linker'?'design':'protein','',true);
 };
 const routedSend=agentSend;
 agentSend=function(){
@@ -476,7 +540,7 @@ agentSend=function(){
   if(pasted.length===1&&pasted[0].toUpperCase()===proteinSnapshot&&/解释|解读|功能/.test(text)){
     acceptMessage(text);push(proteinReply('pastedProtein'));save();render();return;
   }
-  if(/批量.*设计|逐条.*设计/.test(text)){teachingBatchDialog('design');return;}
+  if(/批量.*设计|逐条.*设计/.test(text)){planBatch(text,'design');return;}
   if(/^(?:请|帮我)?(?:解读|分析|解释)(?:这条)?蛋白质[。？?]?$/.test(text)&&!runState.refs[sid()]?.length){
     acceptMessage(text);push({role:'ai',text:'请补充一个蛋白质编号，或粘贴 FASTA 记录。',cards:[{t:'missingProtein',id:uid('missing')}]});save();render();return;
   }
@@ -486,7 +550,7 @@ CARD.missingProtein=c=>'<section class="rw-run-card">'+field('输入蛋白质','
 actions.supplyProtein=(id,b)=>{
   const value=b.closest('section').querySelector('textarea').value.trim();if(!value)return;
   if(/\bP69905\b/i.test(value)){acceptMessage(value);teachingConfirm('hemoglobin');}
-  else teachingBatchDialog('protein',value.startsWith('>')?value:'>输入蛋白\n'+value);
+  else planBatch(value,'protein',value.startsWith('>')?value:'>输入蛋白\n'+value,true);
 };
 
 // Render the answer separately from visual evidence and file actions.

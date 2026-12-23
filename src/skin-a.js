@@ -45,26 +45,6 @@ function skinIcon(name,cls){
     +' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 }
 
-/* ── 2 执行过程：每一步按类型配图标 ─────────────────────────
-   判断、工具、执行这三类是「这一步做了实事」，标朱；
-   上下文、计算、成稿是过程，保持灰。 */
-const SKIN_STEP={think:'think',ctx:'ctx',tool:'tool',calc:'calc',exec:'exec',out:'out',
-  model:'think',write:'out'};
-const SKIN_KEY={think:1,tool:1,exec:1};
-if(typeof cotRow==='function'){
-  const prevCotRow=cotRow;
-  cotRow=function(x){
-    const html=prevCotRow(x);
-    if(Array.isArray(x)||!x||!x.k)return html;
-    const ic=skinIcon(SKIN_STEP[x.k]||'ctx','ic-s');
-    if(!ic)return html;
-    /* 图标插在第一个子元素（那个色点）之后；关键步骤给行加一个类 */
-    return html
-      .replace('<div class="cot-s','<div class="cot-s'+(SKIN_KEY[x.k]?' is-key':''))
-      .replace('</span>\n    <span class="cot-n"','</span>'+ic+'\n    <span class="cot-n"');
-  };
-}
-
 /* ── 3 渲染后补图标 ───────────────────────────────────────── */
 /* 分组名 → 图标和身份色。认的是组名里的关键词，不是顺序。 */
 const SKIN_GROUP=[
@@ -390,7 +370,7 @@ gsSearch=q=>{
       }
       if(score)hits.push({...row,score,group:(query?'':'最近')+kind});
     }
-    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:5);
+    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:filter==='全部'?5:10);
   });
 };
 

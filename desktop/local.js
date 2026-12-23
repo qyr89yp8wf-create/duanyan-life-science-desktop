@@ -63,7 +63,8 @@ function projectMenu(anchor){
   if(draft!==undefined&&draft!==S.ask)setDraft(draft);
   if(id==='newProject')return editProject(null,{id:sid(),fromComposer:true});
   if(active!==items[+id]){
-   assignChatGroup(sid(),items[+id]);saveChatGroups();refresh();
+   const started=convOf().length>0;
+   assignChatGroup(sid(),items[+id]);if(started)saveChatGroups();refresh();
   }
   document.getElementById('ask')?.focus();
  });
