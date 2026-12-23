@@ -32,7 +32,7 @@
 .steps [aria-selected=true]::before{transform:none}.steps.auto [aria-selected=true]::before{animation:walk 5.2s linear both}@keyframes walk{from{transform:scaleX(0)}}
 .steps.auto.hold [aria-selected=true]::before{animation-play-state:paused}
 .view{width:100%;aspect-ratio:16/9.4;max-height:max(440px,100svh - 230px)}.view .cam{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;transition:transform .9s cubic-bezier(.5,0,.15,1)}
-.view img{position:absolute;inset:0;width:1440px;height:900px;max-width:none;opacity:0;transition:opacity .45s}.view img.on{opacity:1}
+.view img{position:absolute;inset:0;width:1440px;height:900px;max-width:none;opacity:0;transition:opacity 0s .45s}.view img.on{opacity:1;z-index:1;transition:opacity .45s}
 /* 第二章：左边选领域，右边是结果面板的近景 */
 .fields{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;gap:0 72px}.fields h2{margin:0}.pick{align-self:end}.peek{grid-area:1/2/3/3}
 .pick{display:grid}.pick button{display:block;padding:22px 0;text-align:left;border-top:1px solid var(--line)}.pick button:last-child{border-bottom:1px solid var(--line)}
@@ -40,7 +40,7 @@
 .pick .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.1,1)}.pick [aria-selected=true] .more{grid-template-rows:1fr}
 .pick .more span{overflow:hidden;font-size:16px;line-height:1.75;color:var(--ink2)}.pick .more i{display:block;padding-top:10px;font-style:normal}.pick .more i+i{padding-top:4px;color:var(--ink3)}
 .peek{position:relative;height:640px;overflow:hidden;border-radius:16px;background:#F7F9FB;box-shadow:0 0 0 1px #14294a1f,0 40px 80px -40px #14294a59}
-.peek>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.peek>div.on{opacity:1;visibility:visible}
+.peek>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 0s .35s,visibility 0s .35s}.peek>div.on{opacity:1;visibility:visible;z-index:1;transition:opacity .35s}
 .peek img{position:absolute;left:0;top:0;width:100%}
 /* 第三章：两块列表的近景，右边和下边淡出 */
 .crop{position:relative;height:430px;overflow:hidden;border-radius:16px;background:#F7F9FB;box-shadow:0 0 0 1px #14294a1f,0 40px 80px -40px #14294a59}
@@ -96,8 +96,8 @@ const field=cellField('hero');$('.field').append(field);
 // 第一章：四张界面叠在一起，切换时淡入，同时把镜头推到对应的位置（按 1440×900 的坐标）
 const VIEW=[[424,230,850,520],[452,60,810,480],[272,0,1168,686],[272,0,1168,686]],SMALL=[[424,288,430,440],[466,123,540,560],[850,110,580,760],[850,110,580,760]];
 const view=$('.view'),cam=$('.cam'),shots=$$('img',cam),steps=$('.steps'),note=$('.note');let at=0;
-const aim=()=>{const w=view.clientWidth,h=view.clientHeight,v=(w<600?SMALL:VIEW)[at],min=Math.max(w/1440,h/900),s=clamp(Math.min(w/v[2],h/v[3]),min,min*3);
- cam.style.transform=`translate(${clamp(w/2-(v[0]+v[2]/2)*s,w-1440*s,0)}px,${clamp(h/2-(v[1]+v[3]/2)*s,h-900*s,0)}px) scale(${s})`;};
+const aim=()=>{const w=view.clientWidth,h=view.clientHeight,small=w<600,v=(small?SMALL:VIEW)[at],min=Math.max(w/1440,h/900),s=clamp(small?Math.min(w/v[2],h/v[3]):w/v[2],min,min*3),cy=Math.min(v[1]+v[3]/2,v[1]+h/s/2);
+ cam.style.transform=`translate(${clamp(w/2-(v[0]+v[2]/2)*s,w-1440*s,0)}px,${clamp(h/2-(small?v[1]+v[3]/2:cy)*s,h-900*s,0)}px) scale(${s})`;};
 const show=async i=>{at=i;note.textContent=$('#t'+i+' span').textContent;view.setAttribute('aria-labelledby','t'+i);shots[i].loading='eager';await shots[i].decode().catch(()=>{});if(at!==i)return;shots.forEach((s,k)=>s.classList.toggle('on',k===i));aim();};
 steps.addEventListener('pick',e=>show(e.detail));show(0);
 new ResizeObserver(()=>{cam.style.transition='none';aim();cam.offsetWidth;cam.style.transition='';}).observe(view);

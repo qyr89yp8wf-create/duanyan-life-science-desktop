@@ -35,7 +35,7 @@ def make(n,to,site=False):
   s=re.sub(r'\{\{src:([\w-]+)(?::(\d+))?\}\}',lambda m:pic(m[1],int(m[2] or 0))[0],s)
   def tag(m):
     u,(w,h)=pic(m[1],int(m[2] or 0));lazy='' if first[0] else ' loading="lazy"';first[0]=False
-    return f'<img src="{u}" width="{w}" height="{h}" alt="{m[3]}" decoding="async"{lazy}>'
+    return f'<img src="{u}" width="{w}" height="{h}" alt="{m[3]}" decoding="{"sync" if m[1].startswith("flow") or m[1].endswith("-dock") else "async"}"{lazy}>'
   s=re.sub(r'\{\{img:([\w-]+)(?::(\d+))?\|(.*?)\}\}',tag,s)
   assert '{{' not in s,s[s.index('{{'):][:80]
   os.makedirs(base,exist_ok=True);open(to,'w').write(s);print(to,round(len(s)/1e6,2),'MB')
