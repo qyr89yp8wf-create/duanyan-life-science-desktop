@@ -192,12 +192,6 @@ const homePhotos={
   "CC BY 4.0",
   "https://commons.wikimedia.org/wiki/File:Agarose_gel_electrophoresis_in_UV_light.jpg"
  ],
- "leaf": [
-  "芋头叶片，羽状症状",
-  "Plant pests and diseases",
-  "CC0",
-  "https://commons.wikimedia.org/wiki/File:%22Feathering%22_symptom_on_taro_leaf_-_15186016866.jpg"
- ],
  "phage": [
   "噬菌体，电镜",
   "AFADadcADSasd",
@@ -216,12 +210,6 @@ const homePhotos={
   "CC BY 4.0",
   "https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg"
  ],
- "crop": [
-  "大麦穗",
-  "Richard Allaway",
-  "CC BY 2.0",
-  "https://www.flickr.com/photos/16287002@N00/7308760726"
- ],
  "virus": [
   "SARS-CoV-2 病毒颗粒，电镜着色",
   "NIH",
@@ -234,18 +222,6 @@ const homePhotos={
   "公共领域",
   "https://www.flickr.com/photos/132318516@N08/44077359951"
  ],
- "tcell": [
-  "HeLa 细胞核，DAPI 染色",
-  "DrBib",
-  "CC BY 4.0",
-  "https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg"
- ],
- "cells": [
-  "BPAE 细胞，荧光显微",
-  "CodonAUG",
-  "CC BY 2.0",
-  "https://www.flickr.com/photos/63450246@N03/6126222546"
- ],
  "brain": [
   "胚胎小鼠脑切片，DAPI 与 GFP",
   "CodonAUG",
@@ -257,29 +233,21 @@ const homePhotos={
   "Sbrandner",
   "公共领域",
   "https://commons.wikimedia.org/wiki/File:Cerebellum_PurkinjeCells.jpg"
- ],
- "library": [
-  "美国国会图书馆书库",
-  "Library of Congress Life",
-  "CC0",
-  "https://commons.wikimedia.org/wiki/File:Around_the_Library_of_Congress_in_the_Fall_and_Winter_of_2024_-_19.jpg"
  ]
 };
 const cardPhoto={protein:'protein','protein/continue':'gel','protein/design':'crystal-2',
- vcell:'tcell','vcell/more':'cells',lit:'library','lit/more':'library',
  darkvirome:'virus','darkvirome/more':'virus-2','darkvirome/struct':'phage',
  sleep:'eeg','sleep/more':'neuron','sleep/n1':'brain',
- resist:'crop','resist/more':'leaf','resist/read':'gel','resist/variant':'gel-2','resist/score':'gel'};
-// 示例问题按领域分，领域和侧栏的项目对应；没选项目时按 quickMix 的顺序混着出，每批尽量来自不同领域。
+ 'resist/read':'gel','resist/variant':'gel-2','resist/score':'gel-3'};
+// 示例问题只有这四个领域，和侧栏的项目对应；没有对应领域的项目按 quickMix 混着出，每批三个来自不同领域。
 const quickTopics=[
  ['蛋白质',/蛋白/,['protein','protein/continue','protein/design']],
- ['病毒暗物质',/病毒/,['darkvirome','darkvirome/more','darkvirome/struct']],
+ ['暗病毒',/病毒/,['darkvirome','darkvirome/more','darkvirome/struct']],
  ['脑机理',/脑|神经|睡眠/,['sleep','sleep/n1','sleep/more']],
- ['虚拟细胞',/细胞/,['vcell','vcell/more','lit','lit/more']],
- ['基因序列',/基因|作物|DNA/i,['resist/read','resist','resist/variant','resist/more','resist/score']]
+ ['基因测序',/基因|DNA/i,['resist/read','resist/variant','resist/score']]
 ];
-const quickMix=['protein','vcell','darkvirome','sleep','resist/read','lit','resist','protein/continue','vcell/more','darkvirome/struct','sleep/more','resist/variant','protein/design','darkvirome/more','lit/more','resist/more','sleep/n1','resist/score'];
-const topicName=id=>id.startsWith('lit')?'文献检索':quickTopics.find(topic=>topic[2].includes(id))[0];
+const quickMix=['protein','darkvirome','resist/read','sleep','protein/continue','darkvirome/struct','resist/variant','sleep/more','protein/design','darkvirome/more','sleep/n1','resist/score'];
+const topicName=id=>quickTopics.find(topic=>topic[2].includes(id))[0];
 // 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
 window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
