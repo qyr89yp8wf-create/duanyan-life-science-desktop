@@ -61,8 +61,10 @@ function configure(){
     if(u.host!=='local'||!within(site,file))return new Response(null,{status:403});
     return net.fetch(pathToFileURL(file).href);
   });
-  session.defaultSession.setPermissionRequestHandler((_web,_perm,callback)=>callback(false));
-  session.defaultSession.setPermissionCheckHandler(()=>false);
+  // 只允许写剪贴板（复制按钮要用），读取剪贴板和其他权限一律拒绝。
+  const allowed=permission=>permission==='clipboard-sanitized-write';
+  session.defaultSession.setPermissionRequestHandler((_web,permission,callback)=>callback(allowed(permission)));
+  session.defaultSession.setPermissionCheckHandler((_web,permission)=>allowed(permission));
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(_d,done)=>done({cancel:true}));
   session.defaultSession.on('will-download',(event,item,sender)=>{
     if(sender!==win?.webContents||!isApp(sender.getURL())||!(/^(blob:|duanyan:|data:)/.test(item.getURL()))){event.preventDefault();return}

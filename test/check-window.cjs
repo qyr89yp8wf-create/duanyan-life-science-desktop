@@ -76,6 +76,8 @@ module.exports=async(win,dir)=>{
    card().click();await tick();out.toggled=!threadDock.open;return out})()`);
   assert.deepEqual(files,{figures:0,closed:true,page:'2',zoomed:true,fit:true,toggled:true});
   console.log('PASS file cards and PDF preview');
+  assert.deepEqual(await js(`Promise.all(['clipboard-write','clipboard-read','geolocation','notifications'].map(async name=>(await navigator.permissions.query({name})).state))`),['granted','denied','denied','denied']);
+  console.log('PASS copy is allowed and other permissions stay denied');
   // 代码和序列也只以文件卡片出现，在右侧查看和复制。
   const code=await js(`(async()=>{
    const tick=()=>new Promise(r=>setTimeout(r,300)),out={blocks:0};
