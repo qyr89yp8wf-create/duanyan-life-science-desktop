@@ -1,6 +1,6 @@
 /* Shared, non-modal output workspace for research conversations. */
 const threadDock={
-  session:null, figures:[], files:[], fileTabs:[], seen:new Set(), closedFigures:new Set(),
+  session:null, figures:[], files:[], cards:[], fileTabs:[], seen:new Set(), closedFigures:new Set(),
   active:'files', sourceViews:new Set(), open:false, width:Number(LS.get('thread_dock_width',0))||0
 };
 function dockBounds(){
@@ -67,35 +67,21 @@ function openThreadWorkspace(fileId){
 function openDockFigure(key){
   threadDock.closedFigures.delete(key);threadDock.active=key;threadDock.open=true;paintThreadDock();
 }
-function openDockFiles(target=''){
-  Object.assign(threadDock,{listFiles:true,target,active:'files',open:true});paintThreadDock();
+// 点文件卡片：打开预览；再点一次收起。
+function toggleArtifact(key){
+  const d=threadDock,card=d.cards.find(c=>c.key===key);
+  if(!card)return;
+  if(d.open&&d.active===key){d.open=false;paintThreadDock();return;}
+  // 面板打开后对话变窄会重新折行，把刚点的卡片留在原来的高度。
+  const button=view.querySelector('.reply-files [data-artifact="'+CSS.escape(key)+'"]'),top=button?.getBoundingClientRect().top;
+  if(card.node)openDockFigure(key);else openThreadWorkspace(card.file.id);
+  if(button)view.scrollTop+=button.getBoundingClientRect().top-top;
 }
-function dockInventory(d){
-  const rows=[];
-  const represented=new Set();
-  for(const figure of d.figures){
-    if(figure.trace){
-      figure.ops.forEach((op,i)=>{if(op.diff)rows.push({label:op.title,type:'文件修改',open:()=>{figure.selected=i;openDockFigure(figure.key);}});});
-      continue;
-    }
-    figure.items.forEach((item,index)=>{
-      const file=d.files.find(f=>f.id===item.node.dataset.outputId);
-      if(file)represented.add(file.id);
-      rows.push({label:item.label,type:'可视化',file,open:()=>{
-        openDockFigure(figure.key);
-        if(index && !d.sourceViews.has(figure.key))item.node.scrollIntoView({block:'start'});
-      }});
-    });
-  }
-  for(const f of d.files)if(!represented.has(f.id))rows.push({file:f,standalone:true,label:f.name,type:(f.name.split('.').pop()||'文件').toUpperCase(),open:()=>openThreadWorkspace(f.id)});
-  return rows;
-}
-function dockDownloadButton(file){
+function dockDownloadButton(card){
   const button=document.createElement('button');
   button.type='button';button.className='btn';button.textContent='下载';
-  button.dataset.tooltip='下载 '+file.name;
-  button.disabled=!file.r&&!file.d?.make;
-  button.onclick=()=>window.threadWorkspaceDownload?window.threadWorkspaceDownload(file):docDl(file.d);
+  button.dataset.tooltip='下载 '+card.name;
+  button.onclick=()=>artifactDownload(card);
   return button;
 }
 const dockGlyphs={
@@ -154,37 +140,21 @@ function dockFigureSources(items){
   }
   return blocks;
 }
-function paintOperation(trace,page){
-  const op=trace.ops[trace.selected]||trace.ops[0];
-  const list=trace.ops.map((item,i)=>'<button type="button" aria-pressed="'+(item===op)+'" title="'+esc(item.title).replace(/"/g,'&quot;')+'"><small>'+esc(item.kind)+'</small><span>'+esc(item.title)+'</span></button>').join('');
-  const code=String(op.code).split('\n').map(line=>{
-    const cls=op.diff&&!/^(---|\+\+\+)/.test(line)?line.startsWith('+')?'plus':line.startsWith('-')?'minus':'':'';
-    return '<span class="'+cls+'">'+(esc(line)||' ')+'</span>';
-  }).join('\n');
-  page.innerHTML='<div class="execution-log"><nav aria-label="本轮操作">'+list+'</nav><article><h3>'+esc(op.kind)+'</h3><p>'+esc(op.title)+'</p>'+
-    '<section><header>'+(op.diff?'文件差异':'运行代码')+'</header><pre>'+code+'</pre></section>'+
-    '<section><header>输出 <small>'+esc([op.exit==null?'':'退出 '+op.exit,op.status].filter(Boolean).join(' · '))+'</small></header><pre>'+esc(String(op.output||'无输出'))+'</pre></section></article></div>';
-  page.querySelectorAll('nav button').forEach((button,i)=>button.onclick=()=>{
-    trace.selected=i;paintThreadDock();
-    page.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-  });
-  page.querySelector('nav [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
-}
 function paintThreadDock(){
   const d=threadDock,el=document.getElementById('threadDock')||(d.open?createThreadDock():null);
   if(!el)return;
   const visible=d.open&&S.route==='chat';
   document.body.classList.toggle('thread-split',visible);
   el.hidden=!visible;
-  const markExpanded=()=>d.figures.forEach(f=>{
-    const active=visible&&d.active===f.key;
-    if(!f.trace)f.button.setAttribute('aria-expanded',String(active));
+  const markExpanded=()=>view.querySelectorAll('[data-artifact]').forEach(b=>{
+    const on=visible&&d.active===b.dataset.artifact;
+    b.setAttribute('aria-expanded',String(on));b.parentElement.classList.toggle('is-open',on);
   });
   const page=el.querySelector('.dock-page');
   if(!visible){markExpanded();page.replaceChildren();return;}
   sizeThreadDock(d.width);
   const tabs=[...d.figures.filter(f=>!d.closedFigures.has(f.key)),...d.fileTabs.map(id=>d.files.find(f=>f.id===id)).filter(Boolean).map(f=>({key:'file:'+f.id,label:f.name,file:true}))];
-  if(!tabs.length||d.listFiles)tabs.unshift({key:'files',label:'产出物',file:true});
+  if(!tabs.length||d.listFiles||d.active==='files')tabs.unshift({key:'files',label:'产出文件',file:true});
   const active=tabs.find(t=>t.key===d.active)||tabs[0];
   d.active=active.key;markExpanded();
   const strip=el.querySelector('.dock-tabs');
@@ -213,34 +183,21 @@ function paintThreadDock(){
   const previousKey=page.dataset.content,scroll=page.scrollTop;
   page.dataset.content=d.session+'/'+active.key;
   page.replaceChildren();
-  if(active.trace){paintOperation(active,page);}
-  else if(active.node){
+  const card=d.cards.find(c=>c.key===active.key);
+  const fileHead=()=>{const header=document.createElement('header');header.className='dock-file-head';header.innerHTML='<h2>'+esc(card.name)+'</h2>';header.append(dockDownloadButton(card));page.append(header);};
+  if(active.node){
+    fileHead();
     dockView(page,active.key,active.node,()=>dockFigureSources(active.items));
   }else if(active.key==='files'){
-    const rows=dockInventory(d);
-    page.innerHTML='<h2>产出物 <small>'+rows.length+'</small></h2>';
-    if(!rows.length)page.insertAdjacentHTML('beforeend','<p class="dock-empty">当前对话暂无产出物</p>');
-    for(const row of rows){
-      const b=document.createElement('button');b.type='button';b.className='dock-file-row';b.innerHTML='<small>'+esc(row.type)+'</small><span>'+esc(row.label)+'</span><span aria-hidden="true">›</span>';
-      b.onclick=row.open;
-      const line=document.createElement('div');line.className='dock-inventory-row'+(d.target&&row.label===d.target?' is-target':'');line.append(b);
-      if(row.file){
-        if(!row.standalone){
-          const fileButton=document.createElement('button');fileButton.type='button';fileButton.className='btn';
-          fileButton.textContent='查看文件';fileButton.dataset.tooltip=row.file.name;
-          fileButton.onclick=()=>openThreadWorkspace(row.file.id);line.append(fileButton);
-        }
-        line.append(dockDownloadButton(row.file));
-      }
-      page.append(line);
-    }
+    page.innerHTML='<h2>产出文件 <small>'+d.cards.length+'</small></h2>'+(d.cards.length?'':'<p class="dock-empty">当前对话暂无产出文件</p>');
+    if(d.cards.length)page.insertAdjacentHTML('beforeend','<section class="reply-files">'+artifactCards(d.cards)+'</section>');
   }else{
     const f=d.files.find(f=>'file:'+f.id===active.key);
-    const header=document.createElement('header');header.className='dock-file-head';header.innerHTML='<h2>'+esc(f.name)+'</h2>';header.append(dockDownloadButton(f));
-    const box=document.createElement('article');page.append(header,box);
+    fileHead();
+    const box=document.createElement('article');page.append(box);
     (async()=>{if(window.threadWorkspaceFileBody)await window.threadWorkspaceFileBody(f,box);
       else {const pre=document.createElement('pre');pre.textContent=await f.d.make?.()||f.d.note||'暂无内容预览';box.append(pre);}
-      if(box.isConnected&&box.querySelector('figure,svg,canvas,table,.cell-result,.cell-scatter')){
+      if(box.isConnected&&f.r?.virtualCell){
         box.remove();
         dockView(page,active.key,box,()=>[[f.name,'HTML',dockMarkup(box)]]);
       }})().catch(()=>{box.textContent='文件预览暂不可用。'});
@@ -248,33 +205,46 @@ function paintThreadDock(){
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
 }
 const dockKindLabels={miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
+// 图表对应的文件：已经有登记文件的直接用那一份，其余按内容决定格式。
+const figureOwners={matrix:/\.h5ad$/,dnaContinuation:/\.fasta$/,reviewRun:/\.csv$/};
+function figureFile(figure,files){
+  const id=figure.node.dataset.outputId;
+  if(figure.kind==='virtualCell')return null;
+  return files.find(f=>id?f.id===id:f.r&&figureOwners[figure.kind]?.test(f.name));
+}
+// 任务还没跑完时没有文件，任务卡片留在对话里显示进度。
+const stillRunning=card=>!card.querySelector('hemoglobin-views,.rw-output')&&/运行中|等待/.test(card.textContent);
+function figureExt(node){
+  if(node.querySelector('.sb-recipe'))return 'md';
+  return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
+}
 function syncThreadDock(){
   const d=threadDock;
   if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
   formatReplyCodeBlocks(view);
   const session=S.sid||'new';
-  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.target='';d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
+  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
-  if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出物面板';}
-  const figures=[];
-  let latest;
+  if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
+  const figures=[],cards=[];
   view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
+    const slot=turn.querySelector('.reply-files'),own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
+    // 执行过程里写出的文件：内容按记录下来的改动还原。
     const data=turn.querySelector('.step-data');
-    if(data){
-      const key='trace:'+ti,ops=JSON.parse(data.content.textContent);
-      const previous=d.session===session&&d.seen.has(key)?d.figures.find(f=>f.key===key):null;
-      const trace={key,label:'操作详情'+(ti?' · '+(ti+1):''),ops,selected:previous?.selected||0,trace:true};
-      if(!previous)d.closedFigures.add(key);
-      figures.push(trace);
+    if(data&&slot&&![...turn.querySelectorAll('[data-kind=reviewRun]')].some(stillRunning))for(const op of JSON.parse(data.content.textContent)){
+      if(!op.diff)continue;
+      const body=op.code.split('\n').filter(line=>/^[ +]/.test(line)&&!/^\+\+\+/.test(line)).map(line=>line.slice(1)).join('\n')+'\n';
+      const file={id:'op:'+ti+':'+op.title,name:/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop(),path:op.title,d:{make:()=>body}};
+      d.files.push(file);own.push(file);
     }
     const charts=[];
-    const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],table,img)');
+    const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],img)');
     for(const card of candidates){
       if(!card.dataset.kind && card.parentElement.closest('figure,table,svg,[data-kind]'))continue;
       const kind=card.dataset.kind||'inlineFigure';
       const matched=kind==='inlineFigure'||card.matches('[data-kind^=dv],[data-kind=sbTrack],[data-kind=sbStats],[data-kind=sbStage],[data-kind=sbConfusion]')||!!dockKindLabels[kind]||card.querySelector('figure,svg[role=img],svg[role=group],canvas,table,hemoglobin-views,.bv-bars,.cell-scatter');
-      if(!matched||kind==='cot'||(kind==='virtualCell'&&!card.querySelector('.cell-result')))continue;
+      if(!matched||kind==='cot'||/^seq[A-Z]/.test(kind)||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
       let node=card;
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
       if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output')||card;
@@ -310,49 +280,25 @@ function syncThreadDock(){
 
     }
     charts.forEach((first,index)=>{
-    const key='fig:'+ti+':'+index;
-    const {kind}=first;
-    const label=figures.some(f=>f.label===first.label)?first.label+' · '+(ti+1)+'-'+(index+1):first.label;
-    const button=document.createElement('button');button.type='button';button.className='dock-chart-link';
-    button.innerHTML='<span class="dock-link-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 3v13h14M6 12l3-4 3 2 4-6"/></svg></span><span><b>'+esc(label)+'</b>'+'</span><i aria-hidden="true">↗</i>';
-    if(kind==='matrix'){
-      const file=d.files.find(f=>f.id===first.node.dataset.outputId);
-      if(file){
-        button.dataset.tooltip=file.name;
-        button.setAttribute('aria-label',label);
-        turn.querySelectorAll('.thread-file-link').forEach(link=>{
-          if(link.dataset.previewFile===file.id){
-            const row=link.closest('.thread-file-row');
-            if(row){
-              const download=row.querySelector('[data-download-file]');
-
-              if(download)first.download=download;
-              row.remove();
-            }else link.remove();
-          }
-        });
-      }
-    }
-    button.setAttribute('aria-controls','threadDock');
-    button.onclick=()=>{
-      if(d.open&&d.active===key){d.open=false;paintThreadDock();}
-      else openDockFigure(key);
-    };
-    first.node.replaceWith(button);
-    if(first.download){
-      const row=document.createElement('div');
-      row.className='cell-matrix-row';
-      button.replaceWith(row);
-      row.append(button,first.download);
-    }
-    figures.push({key,label,node:first.node,items:[first],button});
-    if(!d.seen.has(key)&&!latest)latest=key;
+      const key='fig:'+ti+':'+index,node=first.node;
+      const twin=charts.some((c,n)=>n<index&&c.label===first.label);
+      const file=figureFile(first,own);
+      const name=file?file.name:(first.label+(twin?'_'+(index+1):'')).replace(/[\s·/、]+/g,'_')+'.'+figureExt(node);
+      if(file)own.splice(own.indexOf(file),1);
+      node.remove();
+      figures.push({key,label:name,node,items:[first]});
+      cards.push({key,name,node,file});
+      if(!d.seen.has(key))d.closedFigures.add(key);
     });
+    turn.querySelectorAll('.turn-b>[data-kind]').forEach(box=>{if(!box.childNodes.length)box.remove();});
+    if(!slot)return;
+    for(const file of own)cards.push({key:'file:'+file.id,name:file.name,file});
+    const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;});
+    if(mine.length)slot.innerHTML=artifactCards(mine);else slot.remove();
   });
-  d.figures=figures;
-  if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=dockInventory(d).length;if(name)name.textContent='产出物';}
+  d.figures=figures;d.cards=cards;
+  if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=cards.length;if(name)name.textContent='产出文件';}
   d.seen=new Set(figures.map(f=>f.key));
-  if(latest){d.open=true;d.active=latest;}
   paintThreadDock();
 }
 const renderBeforeThreadDock=render;

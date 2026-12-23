@@ -171,7 +171,7 @@ function detailTranscript(scene,pluginKey=currentDetailTool){
     if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
       (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
     return '<div class="turn turn-ai" aria-label="助手回复"><div class="turn-b">'+
-      '<details class="cot" open><summary class="cot-t">执行过程 <span class="t-xs mut2">3 步</span></summary><div class="cot-b">'+
+      '<details class="cot" open><summary class="cot-t"><svg class="cot-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><svg class="cot-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/></svg><span class="cot-h">执行过程</span><span class="cot-sum">3 步</span></summary><div class="cot-b">'+
       cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
       cotRow({k:'exec',n:scene.name,d:componentNames||scene.turns[index-1]?.text})+
       cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+

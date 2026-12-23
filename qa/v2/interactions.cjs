@@ -37,18 +37,15 @@ const open=async id=>{await p.evaluate(id=>openSession(SESSIONS.find(s=>s.id===i
 const inspect=sel=>p.locator(sel).evaluateAll(nodes=>nodes.slice(0,12).map(el=>{const s=getComputedStyle(el);return [el.className,s.borderTopWidth,s.borderBottomWidth,s.boxShadow,s.backgroundColor,s.padding,s.width,s.maxWidth,s.height,s.overflow,getComputedStyle(el,'::after').content]}));
 const dims=async(width,height)=>{await p.setViewportSize({width,height});await wait(200)};
 const esc=async()=>{await p.keyboard.press('Escape');await wait(150)};
-const dock='.dock-chart-link';
+const dock='.art-open';
 await open('example-nexominer-struct');
-for(const flag of [true,false,true,false,true]){
+for(const flag of [false,true,false,true]){
  await p.mouse.move(1,1);await wait(160);
  assert.equal(await p.locator('#threadDock').isVisible(),flag);
- assert.equal(await bg(dock),flag?'rgb(221, 230, 237)':'rgba(255, 255, 255, 0.7)');
- await p.locator(dock).first().hover();await wait(160);
- assert.equal(await bg(dock),flag?'rgb(221, 230, 237)':'rgb(241, 244, 247)');
  assert.equal(await p.locator(dock).first().getAttribute('aria-expanded'),String(flag));
  await click(dock);await wait(180);
 }
-console.log('Dock toggles after automatic and explicit opening');
+console.log('Dock opens and closes from the file card');
 await click('[data-reply-action=more]');await click('[data-pick=feedback]');await wait();
 const feedback='.reply-feedback';
 await shot('feedback');
@@ -77,11 +74,9 @@ await add([imageList[6]]);assert.equal(await p.locator('.feedback-images img').c
 assert(!await p.locator('.feedback-warning').isVisible());
 await click(feedback+' [type=submit]');await p.waitForSelector(feedback,{state:'detached'});
 await dims(1366,820);await open('example-completed-fasta');
-await p.locator('.reply-files').first().scrollIntoViewIfNeeded();await wait(1600);await hover('.reply-files .thread-file-link');await shot('files');
-assert.equal(await bg('.reply-files .thread-file-link'),'rgba(0, 0, 0, 0)');
-assert.equal(await bg('.reply-files .thread-file-row'),'rgb(237, 241, 244)');
-const rows=await inspect('.reply-files>.thread-file-row');console.log('files',rows.map(r=>r.slice(1,3)));
-assert.deepEqual(rows.map(r=>r.slice(1,3)),[['0px','0px'],['1px','0px']]);
+await p.locator('.reply-files').first().scrollIntoViewIfNeeded();await wait(1600);await hover('.art-card');await shot('files');
+const cards=await p.locator('.art-card').evaluateAll(l=>l.map(e=>[e.offsetWidth,e.offsetHeight]));console.log('files',cards);
+assert(cards.length>1&&cards.every(c=>c.join()===cards[0].join()));
 await goTo('shelf');await click('[data-key=skills]');await click('[data-kind=local] [data-sk=detail]');
 for(const selector of ['h1','h2','strong','pre code'])assert(await p.locator('.skill-markdown '+selector).count(),selector);
 assert(!await p.locator('.skill-markdown script,.skill-markdown img').count());

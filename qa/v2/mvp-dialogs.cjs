@@ -16,8 +16,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  for(const state of ['split','full']){
    await shot('scanpy-'+state,steps);
    const rects=await steps.locator('.cot-n').evaluateAll(es=>es.map(e=>[e.offsetWidth,e.offsetHeight]));
-   console.log(rects);assert(rects.length>=5&&rects.every(([w,h])=>w>110&&h<36));
-   if(state==='split')await p.locator('.dock-chart-link').first().click();
+   console.log(rects);assert(rects.length>=5&&rects.every(([w,h])=>w>40&&h<36));
+   if(state==='split')await p.locator('.art-open').first().click();
  }
  // Older saved examples have no typed steps and use the fallback labels.
  await p.evaluate(()=>{
@@ -28,12 +28,10 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  const fallback=steps.locator('.cot-n').filter({hasText:'打开数据文件'});
  assert((await fallback.boundingBox()).height<36);
  await open('example-virtual-cell-drug');
- const card=p.locator('[data-kind=virtualCell]:has(.cell-run)').first();
- await shot('drug-split',card);
- const matrix=card.locator('.cell-matrix-row .dock-chart-link');
- await matrix.click();await shot('drug-matrix',card);
+ const card=p.locator('.art-card').filter({has:p.locator('.art-open[title$=".h5ad"]')}).first(),matrix=card.locator('.art-open');
+ await shot('drug-split',card);await matrix.click();await shot('drug-matrix',card);
  assert.equal(await matrix.getAttribute('aria-expanded'),'true');
- const download=card.locator('[data-download-file]');
+ const download=card.locator('button:not(.art-open)').first();
  const [a,c]=await Promise.all([matrix.boundingBox(),download.boundingBox()]);
  assert(Math.abs(a.y+a.height/2-c.y-c.height/2)<2);
  await matrix.click();await shot('drug-full',card);

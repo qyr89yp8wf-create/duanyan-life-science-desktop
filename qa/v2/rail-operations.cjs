@@ -31,16 +31,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await shot('process');
  await click('[data-reply-action=more]');await click('[data-pick=feedback]');
  assert.match(await p.inputValue('.feedback-log input'),/^LOG-/);await shot('reply-feedback');await click('.feedback-close');
- // 执行过程只展示：点步骤没有反应，只有写出文件的步骤带一个文件按钮。
- const rows=await p.locator('.cot-s').count(),files=await p.locator('.cot-n .step-file').count();
- assert(files>0&&files<rows);assert.equal(await p.locator('.trace-open').count(),0);
+ // 执行过程是纯文字，没有按钮；产物是对话下方的文件卡片，点一下在右侧打开，再点一下收起。
+ assert(await p.locator('.cot-s').count()>0);assert.equal(await p.locator('.cot-n button').count(),0);
  const tabs=await p.locator('.dock-tabs [role=tab]').count();
  await p.locator('.cot-s').first().click();assert.equal(await p.locator('.dock-tabs [role=tab]').count(),tabs);
- await p.locator('.step-file').last().click();await p.locator('.dock-inventory-row.is-target').waitFor();await shot('folder');
- await p.locator('.is-target .dock-file-row').click();await p.locator('.execution-log .plus').first().waitFor();
- await shot('diff');await p.locator('.execution-log nav button').first().click();await shot('code');
- await click('.cot-t');await p.waitForTimeout(450);assert.equal(await p.locator('.step-file:visible').count(),0);
- await click('.cot-t');await p.locator('.cot-n .step-file').first().waitFor();
+ await p.locator('.art-open').last().click();await p.locator('.art-card.is-open').waitFor();await shot('file');
+ await p.locator('.art-open').last().click();assert.equal(await p.locator('.art-card.is-open').count(),0);
+ await click('.cot-t');await p.waitForTimeout(450);assert.equal(await p.locator('.cot-s:visible').count(),0);
+ await click('.cot-t');await p.locator('.cot-s').first().waitFor();
  await p.setViewportSize({width:995,height:740});await shot('compact');
  await click('.app-feedback');await click('.feedback-close');await click('.gs-trigger');await p.keyboard.press('Escape');
  assert.deepEqual(errors,[]);console.log('PASS');

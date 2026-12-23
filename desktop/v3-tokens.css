@@ -33,11 +33,11 @@
  --v3-green-700:#1F6E56;
  --v3-data-1:#17395C;
  --v3-data-2:#0E8C8C;
- --v3-data-3:#D9657B;
+ --v3-data-3:#E36B4E;
  --v3-data-4:#7F8FA0;
  --v3-data-5:#7FB8C4;
  --v3-data-6:#4DBBA4;
- --v3-data-7:#E3A07E;
+ --v3-data-7:#F0B860;
  --v3-data-8:#44596A;
  --v3-data-9:#A3B6EC;
  --v3-data-10:#BFCAD3;
@@ -152,4 +152,9 @@
  --v3-shadow-chip:0 0 0 1px #14294a1a;
  --v3-shadow-button:none;
  --v3-shadow-rest:var(--v3-shadow-glass);
+ /* 科研图的颜色：三个冷色一个暖色。暖色只用在要人注意的地方 */
+ --v3-data-teal:#14998B;
+ --v3-data-blue:#2B5BA8;
+ --v3-data-sky:#5FB5EB;
+ --v3-data-coral:#E36B4E;
 }

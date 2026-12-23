@@ -308,14 +308,14 @@ function threadFiles(){
   for(const d of conversationDocuments().filter(d=>d.sid===sid())){
     if(!files.some(f=>f.name===d.name))files.push({id:d.key,name:d.name,d,index:messages.findIndex(m=>m.cards?.some(c=>JSON.stringify(c).includes(d.key)))});
   }
+  if(window.artifactExtras)files.push(...window.artifactExtras(files));
   return files;
 }
 window.threadFileLinks=(m,i)=>{
   const last=convOf().findLastIndex(x=>x.role==='ai');
-  const files=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last));
-  if(!files.length)return '';
-  const rows=files.map(f=>'<div class="thread-file-row"><a class="thread-file-link" href="#chat" data-preview-file="'+esc(f.id)+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6l4 4v11H5z M11 2.5v4h4"/></svg><span>'+esc(f.name)+'</span><small>预览</small></a><button type="button" data-button="text" data-download-file="'+esc(f.id)+'" aria-label="下载 '+esc(f.name)+'">下载</button></div>');
-  return '<div class="reply-files" role="group" aria-label="产出文件">'+rows.join('')+'</div>';
+  const ids=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last)).map(f=>f.id);
+  // 卡片在 syncThreadDock 里填：图表节点要等这一轮画完才知道有哪些。
+  return '<section class="reply-files" aria-label="产出文件" data-files="'+esc(JSON.stringify(ids)).replace(/"/g,'&quot;')+'"></section>';
 };
 function threadDialog(label,cls,body){
   const d=document.createElement('dialog');d.className='thread-dialog '+cls;d.setAttribute('aria-label',label);
@@ -325,6 +325,7 @@ function threadDialog(label,cls,body){
 window.threadWorkspaceFiles=threadFiles;
 window.threadWorkspaceFileBody=async(f,box)=>{
   if(f.r?.virtualCell){box.innerHTML=virtualOutput(f.r);return;}
+  if(await window.artifactPreview?.(f,box))return;
   const data=f.r?outputBlob(f.r):await f.d.make?.();
   const pre=document.createElement('pre');
   pre.textContent=(data instanceof Blob?await data.text():data)||f.d?.note||'暂无内容预览';
@@ -346,15 +347,8 @@ function threadSearch(){
   };
 }
 document.addEventListener('click',e=>{
-  const download=e.target.closest('[data-download-file]');
-  if(download){
-    const file=threadFiles().find(f=>f.id===download.dataset.downloadFile);
-    if(file)window.threadWorkspaceDownload(file);
-    return;
-  }
-  const link=e.target.closest('[data-preview-file]'),button=e.target.closest('[data-thread-ui]');
-  if(link){e.preventDefault();openThreadWorkspace(link.dataset.previewFile);}
-  else if(button?.dataset.threadUi==='files')openThreadWorkspace();
+  const button=e.target.closest('[data-thread-ui]');
+  if(button?.dataset.threadUi==='files')openThreadWorkspace();
   else if(button?.dataset.threadUi==='search')threadSearch();
 
 });

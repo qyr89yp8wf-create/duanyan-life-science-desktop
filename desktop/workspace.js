@@ -346,19 +346,21 @@ matchMedia('(min-width:861px)').addEventListener('change',()=>requestAnimationFr
 document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
-// 执行过程：一张卡片，标题行固定，步骤在卡片里滚动，回答始终紧跟在下面。
+// 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件在回答下方的卡片里。
 const stepTime=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(ms<10000?1:0)+' s';
+const cotIcon=(cls,path)=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
+ steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
+ cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
 CARD.cot=c=>{
  const total=traceMs(c.steps);
  return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
-  '<span class="cot-h">执行过程</span><span class="cot-sum num">'+c.steps.length+' 步'+(total>=1?' · '+stepTime(total):'')+'</span>'+
-  '<svg class="cot-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>'+
-  '<div class="cot-fold"><div class="cot-b" data-steps="'+c.id+'" tabindex="-1">'+c.steps.map(cotRow).join('').replace(/(<span class="cot-ms num">)(\d+) ms</g,(_,head,ms)=>head+stepTime(+ms)+'<')+'</div></div></div>';
+  cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
+  '<span class="cot-h">执行过程</span><span class="cot-sum">'+c.steps.length+' 步</span>'+
+  (total>=1?'<span class="cot-time">'+stepTime(total)+'</span>':'')+'</button>'+
+  '<div class="cot-fold"><div class="cot-b">'+c.steps.map(cotRow).join('')+'</div></div></div>';
 };
 const view=document.getElementById('view');
-const markSteps=()=>view.querySelectorAll('.cot-b').forEach(box=>box.classList.toggle('has-more',box.scrollHeight-box.scrollTop-box.clientHeight>6));
-view.addEventListener('scroll',event=>{if(event.target.matches?.('.cot-b'))markSteps();},true);
-new ResizeObserver(markSteps).observe(view);
 // 按钮自己绑了点击事件，所以在捕获阶段先接管。
 view.addEventListener('click',event=>{
  const toggle=event.target.closest('.cot-t[data-act=cottoggle]');
@@ -368,24 +370,16 @@ view.addEventListener('click',event=>{
   const card=cardById(toggle.dataset.id);if(!card)return;
   card.open=!card.open;
   toggle.setAttribute('aria-expanded',String(card.open));toggle.closest('.cot').classList.toggle('is-open',card.open);
-  markSteps();
  }
 },true);
-// 步骤本身只展示。写出文件的步骤带一个文件按钮，打开文件所在的文件夹。
-view.addEventListener('click',event=>{
- const file=event.target.closest('[data-step-file]')?.dataset.stepFile;
- if(file)window.showOutputFolder(file);
-});
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
 let followEnd=true;
-view.addEventListener('wheel',event=>{if(event.deltaY<0&&!event.target.closest('.cot-b'))followEnd=false;},{passive:true});
-view.addEventListener('scroll',event=>{if(!event.target.matches('.cot-b')&&view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;},true);
+view.addEventListener('wheel',event=>{if(event.deltaY<0)followEnd=false;},{passive:true});
+view.addEventListener('scroll',event=>{if(event.target===view&&view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;},true);
 const jumpEnd=scrollEnd;
 scrollEnd=function(){
  if(!followEnd)return;
  jumpEnd();
- const running=[...view.querySelectorAll('.cot.is-open .cot-b')].at(-1);
- if(running){running.scrollTop=running.scrollHeight;markSteps();}
 };
 const pushMessage=push;
 push=function(message){if(message.role==='me')followEnd=true;return pushMessage.apply(this,arguments);};
@@ -396,11 +390,8 @@ render=function(){
  const chat=S.route==='chat'&&was==='chat',sameChat=chat&&lastChat===S.sid;lastChat=S.sid;
  // 停在最新一条时，回复补上按钮或图表后仍停在最新一条。
  const atEnd=sameChat&&followEnd&&view.scrollTop>0&&view.scrollHeight-view.scrollTop-view.clientHeight<4;
- const steps=new Map([...document.querySelectorAll('.cot-b[data-steps]')].map(box=>[box.dataset.steps,box.scrollTop]));
  const r=existingRender.apply(this,arguments);
  const host=document.getElementById('view');
- for(const box of host.querySelectorAll('.cot-b[data-steps]'))box.scrollTop=steps.get(box.dataset.steps)||0;
- markSteps();
  if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
  else if(atEnd)host.scrollTop=host.scrollHeight;
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});

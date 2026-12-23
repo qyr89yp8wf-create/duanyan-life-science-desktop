@@ -9511,22 +9511,12 @@ function cotOf(txt,r,cap,forced,pinned,stray){
 }
 /* 旧格式是 [名,值] 的二元组，新格式是对象。老消息不重画，所以两种都要认。 */
 function cotRow(x){
-  if(Array.isArray(x))return `<div class="cot-r">
-    <span class="t-xs mut2">${esc(x[0])}</span>
-    <span class="t-sm">${esc(x[1])}</span></div>`;
-  const st=x.st==='err'?' is-err':x.st==='skip'?' is-skip':'';
-  const ms=x.st==='skip'?'跳过':(x.ms==null?'':x.ms+' ms');
-  return `<div class="cot-s${st}">
-    <span class="cot-i" aria-hidden="true"></span>
-    <span class="cot-n"><span class="cot-k">${esc(TRACE_K[x.k]||'')}</span>${esc(x.n)}${x.file?'<button type="button" class="step-file" data-step-file="'+esc(x.file)+'" aria-label="打开 '+esc(x.file)+' 所在的文件夹" data-tooltip="打开所在文件夹"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5V5h6l2 2h10v12H3zM3 10h18"/></svg><span>'+esc(x.file.split('/').pop())+'</span></button>':''}</span>
-    <span class="cot-ms num">${esc(ms)}</span>
-    ${x.d||(x.io&&x.io.length)?`<span class="cot-x">
-      ${x.d?`<span class="t-sm mut">${esc(x.d)}</span>`:''}
-      ${(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>`<span class="cot-io">
-        <span class="t-xs mut2">${esc(p[0])}</span>
-        <span class="t-xs num">${esc(String(p[1]))}</span></span>`).join('')}
-    </span>`:''}
-  </div>`;
+  if(Array.isArray(x))x={n:x[0],d:x[1]};
+  const io=(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>p[0]+' '+p[1]).join(' · ');
+  const state=x.st==='err'?'失败':x.st==='skip'?'跳过':'';
+  const detail=[x.d,io].filter(Boolean).join(' ');
+  return `<div class="cot-s${x.st==='err'?' is-err':x.st==='skip'?' is-skip':''}"><span class="cot-n">${(x.k==='tool'||x.k==='skill')&&!detail?'调用 ':''}${esc(x.n)}</span>${
+    state?`<span class="cot-st">${state}</span>`:''}${detail?`<span class="cot-d">${esc(detail)}</span>`:''}</div>`;
 }
 CARD.cot=c=>`<div class="cot">
   <button class="cot-t" type="button" data-act="cottoggle" data-id="${c.id}"

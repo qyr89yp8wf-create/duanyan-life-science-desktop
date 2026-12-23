@@ -44,7 +44,7 @@ module.exports=async(win,dir)=>{
   await click('[data-desk=attach]');
   await wait("document.querySelector('.rw-ref')?.textContent.includes('sample.csv')");
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
-  await wait("document.body.innerText.includes('检查文件质量表.csv') && document.body.innerText.includes('已上传')");
+  await wait("document.querySelector('.art-open[title=\"检查文件质量表.csv\"]') && document.body.innerText.includes('已上传')");
   assert.equal(await js("document.querySelectorAll('[data-thread-ui=share]').length"),0);
   await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");
   await wait("!document.getElementById('desk-note').hidden");
@@ -65,6 +65,31 @@ module.exports=async(win,dir)=>{
   const steady=await js('(async()=>{const tick=()=>new Promise(r=>setTimeout(r,60)),size=async s=>{for(let i=0;i<40&&!document.querySelector(s);i++)await tick();const r=document.querySelector(s)?.getBoundingClientRect();return r?Math.round(r.width)+"x"+Math.round(r.height):"missing"},same=list=>new Set(list).size===1;newChat();go("chat");render();const model=[],n=[...document.querySelector("#askmdl").options].filter(o=>o.value!=="__manage").length;for(let i=0;i<n;i++){const s=document.querySelector("#askmdl");s.selectedIndex=i;s.dispatchEvent(new Event("change",{bubbles:true}));await tick();model.push(await size(".ctl-mdl .ctl-dd"))}gsOpen();const search=[];for(const b of document.querySelectorAll("[data-gs-category]")){b.click();await tick();search.push(await size("#gs-dlg .gs-box"))}gsClose();const group=document.querySelector(".group-name"),was=group.getAttribute("aria-expanded");group.click();const kept=group.isConnected&&group.getAttribute("aria-expanded")!==was;group.click();return {model:n>1&&same(model)&&model[0]!=="missing",search:search.length===3&&same(search),kept}})()');
   assert.deepEqual(steady,{model:true,search:true,kept:true});
   console.log('PASS dropdown, search dialog and project folding stay in place');
+  // 产物只以文件卡片出现在对话里，点一下在右侧打开，再点一下收起；PDF 能翻页和缩放。
+  const files=await js(`(async()=>{
+   const tick=t=>new Promise(r=>setTimeout(r,t||250)),open=id=>openSession(SESSIONS.find(s=>s.id==='example-'+id)),q=s=>document.querySelector(s),out={};
+   open('seekbrain-turn');await tick();out.figures=document.querySelectorAll('#view .turn-ai :is(figure,canvas)').length;
+   open('seq-read');await tick();const card=()=>q('#view .art-open[title$=".pdf"]');out.closed=!threadDock.open;
+   card().click();await tick(600);const box=q('#threadDock .pdf-view'),pages=box.querySelector('.pdf-pages'),wide=pages.offsetWidth;
+   box.querySelector('[data-pdf=next]').click();await tick(900);out.page=box.querySelector('input').value;
+   box.querySelector('[data-pdf=in]').click();out.zoomed=pages.offsetWidth>wide*1.2;box.querySelector('[data-pdf=fit]').click();out.fit=pages.offsetWidth===wide;
+   card().click();await tick();out.toggled=!threadDock.open;return out})()`);
+  assert.deepEqual(files,{figures:0,closed:true,page:'2',zoomed:true,fit:true,toggled:true});
+  console.log('PASS file cards and PDF preview');
+  // 序列组件：换范围、换指标、换候选时高度不变，非法位置不会移动选中。
+  const seq=await js(`(async()=>{
+   const tick=()=>new Promise(r=>setTimeout(r,250)),out={};
+   for(const id of ['score','read','variant','continue']){
+    openSession(SESSIONS.find(s=>s.id==='example-seq-'+id));await tick();
+    for(const v of document.querySelectorAll('#view seq-view')){
+     const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]);
+     for(const b of v.shadowRoot.querySelectorAll('[data-span],[data-tab],[data-cand]')){b.click();heights.add(v.offsetHeight)}
+     const go=n=>{q('form input').value=n;q('form').requestSubmit()};go(v.total);const last=v.st.sel;heights.add(v.offsetHeight);go(v.total+1);
+     out[v.getAttribute('kind')]=heights.size===1&&last===v.total&&v.st.sel===last&&q('form').classList.contains('bad');
+    }
+   }return out})()`);
+  assert.deepEqual(seq,{seqScore:true,seqRead:true,seqVariant:true,seqGrow:true,seqProtein:true});
+  console.log('PASS sequence views');
  }
  fs.writeFileSync(path.join(dir,restart?'pass1':'pass0'),'ok');
  console.log('PASS Electron project and chat '+restart);

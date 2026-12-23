@@ -51,14 +51,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    assert(await p.locator('.turn-ai .cot-t').count()>0,id);
    const closed=p.locator('.turn-ai .cot-t[aria-expanded=false]');
    if(await closed.count())await closed.first().click();
-   assert(await p.locator('.cot-n .step-file').count()>0,id);
-   console.log(id,await p.locator('.step-file').count(),await p.locator('.dock-chart-link').allTextContents());
+   assert.equal(await p.locator('.cot-n button').count(),0,id);assert.equal(await p.locator('.turn-ai :is(figure,canvas)').count(),0,id);
+   console.log(id,await p.locator('.art-open').evaluateAll(l=>l.map(e=>e.title)));
    if(id==='example-nexominer-mine'){
+     for(let i=0;i<4;i++)await p.locator('.art-open').nth(i).click();
      assert.equal(await p.locator('.dock-tabs [role=tab]').count(),4);
      await p.locator('.dock-tabs [role=tab]').nth(1).click();await shot('multiple');
    }
    if(id==='example-virtual-cell-drug'||id==='example-scanpy-pbmc'){
-     await shot(id);await p.locator('.step-file').first().click();await p.locator('.is-target .dock-file-row').click();await p.locator('.execution-log').waitFor();await shot(id+'-log');
+     await shot(id);await p.locator('.art-open').first().click();await p.locator('.art-card.is-open').waitFor();await shot(id+'-file');
    }
  }
  const old=await p.evaluate(()=>{
