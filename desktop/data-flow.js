@@ -64,7 +64,23 @@ const toolOf=key=>sceneTools.find(t=>t.key===key).name;
 const card=(t,more)=>({t,id:uid('card'),...more});
 const doi=p=>'https://doi.org/'+p.doi;
 const seqTurn=(id,n)=>seqExamples.find(e=>e.id===id).turns[n];
+// 每一步写的都是回答里能对上的内容。
+const stepsOf={
+ resist:['读取评分记录|三份作物材料，每份四项指标。','计算加权总分|权重 40%、30%、20%、10%。','按总分排序|材料 B 91，材料 A 82，材料 C 76。'],
+ 'resist/more':['读取评分细则|四项指标，每项满分 100。','核对算例|材料 A 按权重相加得 82。'],
+ darkvirome:['读取样本报告|三张表：新颖度分层、结构比对、qPCR 回传。','逐项核对来源|每项注释对应一张来源表。','整理结论|只写能查到出处的内容。'],
+ 'darkvirome/more':['读取两份记录|送检清单 195 条，qPCR 回传 195 条。','按 votu_id 对照|全部对得上，没有遗漏或重复。','核对改判依据|32 条首轮阴性，引物覆盖度都低于 0.6。'],
+ sleep:['读取分期记录|985 个 epoch，两名评分者一致的有 912 个。','计算各阶段一致率|REM 90.5% 最高，N1 63.0% 最低。','查看误判去向|N1 有 21% 判成 N2，11% 判成 W。'],
+ lit:['打开保存的检索结果|PubMed，2026-12-23 保存。','筛选相关论文|3 篇，都研究虚拟细胞扰动预测。','提取信息|研究问题、数据和出处。'],
+ 'lit/more':['打开保存的检索结果|PubMed，2026-12-23 保存。','按研究方法分组|隐空间模型 2 篇，知识图谱模型 1 篇。'],
+ protein:['定位条目|UniProt P69905，人血红蛋白 α 链。','读取功能注释|血红素结合、氧运输。','核对序列特征|142 个氨基酸，标出铁配位的组氨酸。'],
+ 'protein/continue':['读取序列文件|hbb-seed-300nt.fasta，300 bp。','续写序列|3 条，每条新增 180 bp。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个。','给出三维结构|每条附 pLDDT。'],
+ 'resist/read':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','计算逐位预测|第 2–840 位，四种碱基的概率。','换算指标|负对数似然和信息量。'],
+ 'resist/variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基是 G。','分别评分并相减|−1.199935 减 −1.195333，得 −0.004602。'],
+ 'resist/score':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均。']
+};
 const exampleReplies=[
+ ['protein',startPrompts.protein[1],()=>proteinReply('hemoglobin')],
  ['resist',startPrompts.resist[1],()=>{
   const r=makeFastaRun(sid(),'三份作物材料的评分对比');r.started=Date.now()-180000;fastaProgress(r);
   return {text:'三份示例材料里，材料 B 的加权总分最高，为 91 分；材料 A 82 分，材料 C 76 分。\n\nB 在四项里有三项领先：抗病表型匹配度 95、参考证据支持度 90、预测一致性 88。输入数据质量是 A 最高，为 90 分。\n\n分值是模拟结果，实际抗病效果还需要表型试验确认。',cards:[card('reviewRun',{run:r.id})]};
@@ -93,14 +109,16 @@ agentSend=function(){
  if(!found||runState.refs[sid()]?.length||S.askFiles?.length)return sendExample.apply(this,arguments);
  acceptMessage(text);
  if(found[3])convOf().at(-1).seqFile=found[3];
- push({role:'ai',usedTools:[toolOf(found[0])],...found[2]()});
+ const id=[...Object.keys(startPrompts),...Object.keys(moreStartPrompts).map(k=>k+'/more'),...Object.keys(extraPrompts)].find(k=>promptFor(k)[1]===text);
+ const reply=found[2]();
+ push({role:'ai',usedTools:[toolOf(found[0])],...(!reply.cot&&stepsOf[id]?{steps:stepsOf[id]}:{}),...reply});
  save();keepNow();render();
  document.querySelector('.desk-send')?.classList.add('just-sent');
 };
 // 安装版没有连接模型服务，照实说明，不让人反复检查网络。
 const describeModelError=modelErr;
 modelErr=function(error){
- return String(error?.message||error).startsWith('NET:')?'这个版本没有连接模型服务，暂时不能回答自由提问。可以从首页的示例问题开始，或引用文件后做质量检查和汇总。':describeModelError(error);
+ return String(error?.message||error).startsWith('NET:')?'体验版没有接入大模型，暂时不能回答这个问题。':describeModelError(error);
 };
 
 // 用户删掉的示例对话，启动时补建的这一份也去掉。

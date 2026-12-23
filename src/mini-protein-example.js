@@ -59,7 +59,7 @@ CARD.miniDesign=()=>{
     '<small>色带表示示例标注位置。实际钙结合能力尚未验证。</small></section>';
   return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section>'+features+'<section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
 };
-function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],cards:[{t:'miniDesign',id:uid('card')}]};}
+function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],steps:['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],cards:[{t:'miniDesign',id:uid('card')}]};}
 const sendProteinExample=agentSend;
 agentSend=function(){
   const input=(document.querySelector('#ask')?.value||S.ask||'').trim();

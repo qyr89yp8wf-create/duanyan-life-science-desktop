@@ -221,6 +221,7 @@ html body #app #view .ask-bar button.desk-send:enabled:active{background:color-m
  .desk-send[data-output]::after{animation:desk-turn 1.25s linear infinite}
  .desk-send[data-output]:hover::after{animation-play-state:paused;opacity:.4}
  .desk-send.just-sent{animation:desk-press 180ms ease-out}
+ @keyframes desk-rise{from{opacity:0;transform:translateY(6px)}}
  @keyframes desk-turn{to{transform:rotate(360deg)}}
  @keyframes desk-press{from{scale:.86}to{scale:1}}
 }

@@ -119,19 +119,19 @@ CARD.sbStats=()=>'<div class="kard-h"><strong class="t-md">统计结果</strong>
 const sbChecks=[
  ['数据完整性','60 尾幼鱼的 1,800 个试次全部能对上行为轨迹，无缺帧','通过'],
  ['统计前提','两组方差齐性 Levene P = 0.31，满足非参数检验的使用条件','通过'],
- ['多重比较','本次只有一个主假设，未做多重校正；若后续加指标需改用 Holm 校正','通过（已记）'],
+ ['多重比较','只检验一个假设，不需要校正；增加指标时改用 Holm 校正','通过'],
  ['可复现','固定随机种子重跑两次，左转比例差值均为 +0.13','通过']
 ];
 CARD.sbCheck=()=>'<div class="kard-h"><strong class="t-md">出结论前的自检</strong>'+
-  '<span class="grow"></span><span class="t-xs mut2">4 项 · 本次 0 轮退回</span></div>'+
+  '<span class="grow"></span><span class="t-xs mut2">4 项全部通过</span></div>'+
   '<div class="kard-b sb-check">'+sbChecks.map(([n,d,s])=>
    '<div class="sb-ck"><span class="sb-dot"></span><span class="sb-c"><strong>'+esc(n)+'</strong>'+
    '<span>'+esc(d)+'</span></span><span class="sb-s">'+esc(s)+'</span></div>').join('')+
-  '<p class="rw-hint">四项里任意一项不通过，就退回「分析执行」重做，最多 3 轮；3 轮后仍不通过，结论会带着局限发出来，并在成稿里写明是哪一项没过。</p></div>';
+  '</div>';
 
 /* ── 菜谱卡 ───────────────────────────────────────────────────
    结构照用户那份框架拆解写，字段一个没改。 */
-CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">沉淀成菜谱</strong>'+
+CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">复用这套分析</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">zebrafish-turn-bias</span></div>'+
   '<div class="kard-b sb-recipe">'+
   '<pre>'+esc(
@@ -146,11 +146,11 @@ CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">沉淀成菜谱</str
     tr(['输入 / 输出','NWB + events.csv　→　左转比例、检验统计量、分布图']),
     tr(['何时别用','有强流场或个体被遮挡超过 10% 帧时，转向方向判不准']),
     tr(['常见坑','用试次数而不是个体数当 n，会把伪重复算进去'])])+
-  hint('菜谱在 SeekBrain 的评测里值 12.6 分：关掉菜谱后 BrainArena 从 75.8 掉到 63.2（Wilcoxon P<0.0001）。这是论文里的数，不是本产品实测。')+
+  ''+
   /* 这里原本有一颗「存入方法库」。端砚现在没有方法库，所以那颗键点了只能弹个提示——
      按这个产品自己的规矩（没有的能力照实说，不编一个入口填上去），它不该存在。
      缺口写成一句话，比一颗假按钮诚实。 */
-  hint('这份菜谱保存在当前对话里，需要在别处复用时可以下载。')+'</div>';
+  hint('需要在别处复用时，可以下载这份说明。')+'</div>';
 
 /* ── 混淆矩阵 ─────────────────────────────────────────────────
    总体一致率会盖住 N1。所以分期这一问，矩阵比一个总数有用。 */
@@ -169,7 +169,7 @@ CARD.sbConfusion=()=>{
   return '<div class="kard-h"><strong class="t-md">五分期混淆矩阵</strong>'+
     '<span class="grow"></span><span class="t-xs mut2">行＝人工　列＝模型　单位 %</span></div>'+
     '<div class="kard-b"><div class="sb-mx"><table>'+head+body+'</table></div>'+
-    hint('对角线是判对的比例。N1 这一行只有 63 落在对角线上，21 被判成 N2、11 被判成 W——错得不均匀，所以不能只报总体一致率。')+
+    hint('对角线是判对的比例。N1 有 63% 判对，21% 判成 N2，11% 判成 W。')+
     hint('矩阵里的格子是按上面那组分阶段一致率构造的演示数据；有来源的是边缘的分期一致率，不是逐格的混淆去向。')+
     '</div>';
 };
@@ -181,7 +181,7 @@ CARD.sbStage=()=>{
      '<div class="bv-bar"><span class="n">'+n+'</span><span class="t"><i style="width:'+v+'%"></i>'+
      '<em class="sb-ref" style="left:82.6%"></em></span><span class="v num">'+v.toFixed(1)+'%</span>'+
      '<span class="p">'+(v>=82.6?'达线':'低于总体线')+'</span></div>').join('')+'</div>'+
-    hint('竖线是总体一致率 82.6%（κ 0.76）。N1 和 N3 明显在它下面——把五期平均成一个数，正好把这两期盖掉。')+
+    hint('竖线是总体一致率 82.6%（κ 0.76）。N1 和 N3 明显低于这条线。')+
     '</div>';
 };
 CARD.sbLimit=()=>'<div class="kard-h"><strong class="t-md">结论与局限</strong></div>'+
@@ -189,7 +189,7 @@ CARD.sbLimit=()=>'<div class="kard-h"><strong class="t-md">结论与局限</stro
   ['N1 一致率 63.0%，低于总体 82.6%；主要混淆方向是 N1 → N2（21%）和 N1 → W（11%）。',
    'N1 本身就是人类评分者分歧最大的一期，所以「低」要和人类基线比，不能和 100% 比。',
    '本次只有一夜、一个中心的记录，换中心能不能重现没有测过。',
-   '两名评分者的分歧段落已挑出 20 段，可送第三人复核——这一步产品现在还连不上人工评分队列。'
+   '两名评分者意见不一致的段落里，建议请第三人复核分歧最大的 20 段。'
   ].map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>';
 /* 同样的道理：原本这里有一颗「挑分歧最大的 20 段」。人工评分队列没接，
    挑出来也没地方送，所以不摆这颗键——最后一条局限已经把这件事说清楚了。 */
@@ -203,17 +203,16 @@ function sbTurnMessages(){
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
       {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
       {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次定的判定线，不是通用标准——换这个值结论会变，所以它写进了菜谱的关键参数',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次设定的判定线，不是通用标准；换一个值，结论可能不同',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
       {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
       {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
-      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现——四项全过，没有退回'},
+      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过'},
       {k:'out',n:'成稿',ms:90,d:'结论、图、统计量、代码一起给出'}]},
     text:'处理组的左转比例是 0.62，对照组 0.49，高出 0.13（Mann-Whitney U = 231，P = 0.004，Cliff\'s δ = 0.41）。\n\n'+
-      '这个差来自转向角分布整体右移，不是少数几尾鱼拉上去的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
-      'n 取的是个体数 30/30，不是试次数——按试次算会把同一尾鱼的多次转向当成独立样本。四项自检都过了，这次没有退回重做。',
+      '差异来自转向角分布整体右移，不是少数几尾鱼造成的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
+      '样本量按个体数算，每组 30 尾，没有按试次数算，否则同一尾鱼的多次转向会被当成独立样本。四项自检全部通过。',
     usedTools:['脑机理分析'],
-    cards:[{t:'sbPlan',id:uid('card'),note:'SeekBrain · 本次 0 轮退回'},
-           {t:'sbTrack',id:uid('card')},
+    cards:[{t:'sbTrack',id:uid('card')},
            {t:'sbStats',id:uid('card')},
            {t:'sbCheck',id:uid('card')},
            {t:'sbRecipe',id:uid('card')}]}];
@@ -230,9 +229,9 @@ function sbPsgMessages(){
       {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']]},
       {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限'},
       {k:'out',n:'成稿',ms:70}]},
-    text:'N1 的一致率是 63.0%，确实是五期里最低的，但它低得不意外——N1 本来就是人类评分者之间分歧最大的一期。\n\n'+
-      '把矩阵拉开看，N1 的错不是散的：21% 被判成 N2，11% 被判成 W，合起来占了错的九成。这是 N1 的定义本身造成的——它是清醒到浅睡之间的过渡段，两头都挨着。\n\n'+
-      '总体一致率 82.6%、κ 0.76，和 AASM 评分者间信度持平。但把五期平均成一个数，正好把 N1（63.0%）和 N3（67.4%）盖掉了，所以分期任务要分阶段报。',
+    text:'N1 的一致率是 63.0%，在五期里最低。人工评分时，N1 也是分歧最大的一期。\n\n'+
+      'N1 的误判很集中：21% 被判成 N2，11% 被判成 W，合起来接近九成。N1 是清醒到浅睡的过渡阶段，和前后两期都相近。\n\n'+
+      '总体一致率 82.6%、κ 0.76，和 AASM 评分者间信度持平。只看总数会看不到 N1（63.0%）和 N3（67.4%）偏低，所以要分阶段报告。',
     usedTools:['脑机理分析'],
     cards:[{t:'sbConfusion',id:uid('card')},
            {t:'sbStage',id:uid('card')},
@@ -250,6 +249,8 @@ function sbRestore(){
   for(const [id,name,make] of seeds){
     if(!SESSIONS.some(s=>s.id===id)){SESSIONS.unshift({id,title:name,at:nowStamp(),example:true});changed=true;}
     if(!(CONV[id]||[]).length){CONV[id]=make();changed=true;}
+    // 旧版在回答里又列了一遍步骤，和执行过程重复，去掉。
+    for(const m of CONV[id])if(m.cards?.some(c=>c.t==='sbPlan')){m.cards=m.cards.filter(c=>c.t!=='sbPlan');changed=true;}
     if(!group.members.includes(id)){group.members.unshift(id);changed=true;}
     MV_DIR[id]='sleep';
   }

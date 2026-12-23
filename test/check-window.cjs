@@ -44,7 +44,7 @@ module.exports=async(win,dir)=>{
   await click('[data-desk=attach]');
   await wait("document.querySelector('.rw-ref')?.textContent.includes('sample.csv')");
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
-  await wait("document.querySelector('.art-open[title=\"检查文件质量表.csv\"]') && document.body.innerText.includes('已上传')");
+  await wait("document.querySelector('.art-open[title=\"文件质量检查.csv\"]') && document.querySelector('#view .sent-files')?.innerText.includes('sample.csv') && /\\d+ 行，\\d+ 列/.test(document.querySelector('#view .turn-ai').innerText)");
   assert.equal(await js("document.querySelectorAll('[data-thread-ui=share]').length"),0);
   await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");
   await wait("!document.getElementById('desk-note').hidden");

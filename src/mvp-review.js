@@ -73,7 +73,7 @@ const teachingCases={
   continuation:{id:'CEN-201',name:'DNA 续写示例',scope:'ACGTTCAGGTCA · 1 条 · 输入 12 bp，新增 8 bp',file:'CEN-201.fasta',body:'>CEN-201\nACGTTCAGGTCATACGGTAC'}
 };
 function teachingConfirm(key,parent=''){
-  push({role:'ai',text:'请确认本次分析的输入和参数。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
+  push({role:'ai',text:'请核对输入，然后开始分析。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
 }
 CARD.teachingConfirm=c=>{
   const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);

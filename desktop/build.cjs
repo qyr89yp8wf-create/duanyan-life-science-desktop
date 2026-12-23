@@ -27,7 +27,12 @@ const threadHead='/* Shared, non-modal output workspace for research conversatio
 const modules=(...names)=>names.map(name=>read('desktop/'+name+'.js')).join('\n')+'\n';
 // 序列组件放在 MVP 作用域里，那里才有示例会话和血红蛋白坐标；文件卡片两边都要用，放在外面。
 const blockEnd=src.slice(src.lastIndexOf('}',src.indexOf(threadHead)),src.indexOf(threadHead));
-replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow')+'}\n'+modules('pdf-view','artifacts')+threadHead);
+replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow','chat-flow')+'}\n'+modules('pdf-view','artifacts')+threadHead);
+// 对话流：回答带上序号，停止后的空回答也有操作；没有模型时不走关键词猜测。
+replace('<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>','<div class="turn turn-ai${m._live?" is-playing":""}" data-i="${i}"><span class="turn-g" aria-hidden="true"></span>');
+replace("window.DY_MVP&&!m._live&&m.text?replyToolbar(m,i):''","window.DY_MVP&&!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''");
+replace("S.ask='';S.useTools=[];\n  traceBegin();","S.ask='';S.useTools=[];\n  if(window.plainReply?.(txt))return;\n  traceBegin();");
+replace("(example?82+((i+3)*137+thread.indexOf(message)*31)%710:null)","null");
 replace('aria-label="上传文件" title="上传文件"','aria-label="添加文件或引用" title="添加文件或引用"');
 replace('上传文件</span><span class="sb">从这台电脑选','添加本地文件</span><span class="sb">从这台电脑选');
 replace('data-go="__mat"','data-go="__project"><span class="ck"></span><span><span class="nm">从本地项目引用</span><span class="sb">浏览当前项目关联的文件夹</span></span></button><button class="menu-i is-go" type="button" data-go="__mat"');

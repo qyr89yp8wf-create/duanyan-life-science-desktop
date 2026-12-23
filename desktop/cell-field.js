@@ -164,7 +164,7 @@ function cellField(first='page'){
   gl.bindFramebuffer(gl.FRAMEBUFFER,ink[1].frame);
   gl.bindTexture(gl.TEXTURE_2D,raw.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
   soften.use();soften.unit('S',0);soften.unit('Q',1);soften.set('N',W,H);soften.set('R',cols*PITCH,rows*PITCH);
-  soften.set('K',dt?1-Math.exp(-dt*(born<1.6?2.2:6)):1);soften.set('G',dt?1-Math.exp(-dt*7):1);soften.list('V[0]',zones);
+  soften.set('K',dt?1-Math.exp(-dt*(goal[6]?born<1.6?2.2:6:24)):1);soften.set('G',dt?1-Math.exp(-dt*7):1);soften.list('V[0]',zones);
   gl.drawArrays(gl.TRIANGLES,0,3);ink.reverse();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
@@ -179,7 +179,7 @@ function cellField(first='page'){
   // 位置和大小走弹簧：先慢慢加速，再慢慢停下，不回弹。
   // 淡出比淡入快，进到内容页很快就安静下来。
   now=now.map((v,i)=>{
-   const pull=i===6&&!goal[6]?7:2.7,decay=Math.exp(-pull*dt);
+   const pull=i===6&&!goal[6]?20:2.7,decay=Math.exp(-pull*dt);
    if(still.matches){speed[i]=0;return goal[i];}
    const off=v-goal[i],push=(speed[i]+pull*off)*dt,next=goal[i]+(off+push)*decay;speed[i]=(speed[i]-pull*push)*decay;
    if(Math.abs(next-goal[i])<.0008&&Math.abs(speed[i])<.0008){speed[i]=0;return goal[i];}

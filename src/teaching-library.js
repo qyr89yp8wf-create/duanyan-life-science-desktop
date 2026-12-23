@@ -250,7 +250,7 @@ const pastedReport=[
   '**协同结合**——四个亚基会相互影响。一个血红素结合氧后，整个四聚体更倾向于高亲和力的 R 态，其余位点也更容易结合氧。这种协同性使血红蛋白的氧解离曲线呈 S 形。',
   '**CO₂ 和酸碱缓冲**——血红蛋白的末端氨基可以结合部分 CO₂，蛋白质上的多个残基也能结合 H⁺。在代谢活跃的组织中，较低的 pH 会降低血红蛋白对氧的亲和力，使氧更容易释放，这称为 Bohr 效应。',
   '**临床意义**——HBA1 和 HBA2 编码相同的 α 链。影响这些基因的缺失或其他致病变异可使 α 链合成减少，引起 α-地中海贫血。',
-  '如果你想进一步分析，可以把这条序列与 β 链比对，或在血红蛋白结构中查看 α 链与血红素的位置。'
+  '打开产出文件，可以在血红蛋白结构里查看 α 链与血红素的位置。'
 ].join('\n\n');
 teachingCases.pastedProtein={...teachingCases.hemoglobin,scope:'用户粘贴的氨基酸序列 · 1 条 · '+proteinSnapshot.length+' aa',file:'粘贴序列-功能解读.md',body:pastedReport};
 const proteinTool=sceneTools.find(tool=>tool.key==='protein');
@@ -269,7 +269,7 @@ if(!runState.proteinCatalogUpdated){
   if(S.useTools)S.useTools=rename(S.useTools);
   runState.proteinCatalogUpdated=true;save();keepNow();
 }
-const linkedProteinReport=`根据你贴出的 UniProt 条目，**P69905** 是**人源血红蛋白 α 链（Hemoglobin subunit alpha）**。*HBA1* 和 *HBA2* 都能编码这条链，它是成人血红蛋白（HbA）的组成亚基。
+const linkedProteinReport=`根据 UniProt 条目，**P69905** 是**人源血红蛋白 α 链（Hemoglobin subunit alpha）**。*HBA1* 和 *HBA2* 都能编码这条链，它是成人血红蛋白（HbA）的组成亚基。
 
 它的核心功能如下：
 
@@ -278,9 +278,7 @@ const linkedProteinReport=`根据你贴出的 UniProt 条目，**P69905** 是**�
 3. **协同结合氧气** — 一个亚基结合氧气后，整个四聚体的构象随之改变，其余亚基也更容易结合氧。这种协同作用有助于血红蛋白在肺部充分载氧，在氧分压较低的组织中释放氧。
 4. **参与二氧化碳运输与酸碱平衡** — 血红蛋白的末端氨基可以结合一部分组织产生的 CO₂。血红蛋白还能结合氢离子，帮助缓冲血液的 pH 变化。
 
-UniProt 收录的完整序列有 **142 个氨基酸**。去掉起始甲硫氨酸后，成熟 α 链有 **141 个氨基酸**。它具有典型的球蛋白折叠（globin fold），血红素位于 E 和 F 螺旋之间的口袋中。下方的序列特征图标出了参与血红素铁配位的组氨酸，三维结构图则显示了 α 链在四聚体中的位置。
-
-如果你想进一步了解，可以继续问我血红素结合位点的作用，或 α 链与 α-地中海贫血的关系。`;
+UniProt 收录的完整序列有 **142 个氨基酸**。去掉起始甲硫氨酸后，成熟 α 链有 **141 个氨基酸**。它具有典型的球蛋白折叠（globin fold），血红素位于 E 和 F 螺旋之间的口袋中。产出文件里有两张图：序列特征图标出了参与血红素铁配位的组氨酸，三维结构图显示了 α 链在四聚体中的位置，可以拖动旋转。`;
 function proteinMarkdown(text){
   const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
   return text.split('\n\n').map(block=>/^1\. /.test(block)
@@ -449,7 +447,7 @@ agentSend=function(){
     if(snapshot?.startsWith('>')){planBatch(text,/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
   }
   if(/^https?:\/\//i.test(text)&&!text.includes('P69905')&&!text.includes('J00153')){
-    acceptMessage(text);push({role:'ai',text:'当前目录没有找到这个链接。原始地址已保留，可改用 P69905 条目或上传 FASTA。'});save();render();return;
+    acceptMessage(text);push({role:'ai',text:'体验版还读不了这个链接。可以直接粘贴 FASTA 序列，或输入编号 P69905。'});save();render();return;
   }
   if(/J00153/i.test(text)){
     acceptMessage(text);push({role:'ai',text:'已识别 NCBI 核酸条目 J00153。可保存来源链接；分析输入请使用具体窗口文件。',cards:[{t:'ncbiSource'}]});save();render();return;
@@ -585,9 +583,10 @@ CARD.reviewRun=c=>{
   const r=getRun(c.run);
   if(!r?.artifact)return runCard(r);
   const a=r.artifact, visual=r.teachingMethod||a.id==='CEN-201'||a.file.endsWith('.csv');
-  if(visual)return outputPreview(r)+btn('查看运行','run',r.id,'link');
+  // 表格原文在右侧打开，对话里只留文字结论和文件卡片。
+  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看运行','run',r.id,'link')+'</div>';
   const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
-  return figures+'<div class="conversation-file-actions"><small>本地演示</small>'+btn(a.file.endsWith('.md')?'下载报告':'下载 FASTA','download',r.id,'link')+
+  return figures+'<div class="conversation-file-actions">'+
     
     (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看运行','run',r.id,'link')+'</div>';
 };

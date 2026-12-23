@@ -297,6 +297,7 @@ window.pickUpload=()=>perform('pick');
 window.localProjects=()=>showWorkspace().catch(problem);
 function importFiles(input){
  if(!input.length)return;
+ if(!dialog.open&&S.route==='chat')return attachNow([...input]).catch(problem);
  ++seq;
  if(!dialog.open)project=currentGroup();
  const prior=files.length?files:[...selected].map(([key,r])=>({...r,key}));
@@ -304,6 +305,17 @@ function importFiles(input){
  files=prior.concat(Array.from(input,(file,i)=>({name:file.name,size:file.size,file,key:'direct:'+crypto.randomUUID()})));
  preview=null;dir='';listing={rows:files};
  files.slice(offset).forEach(r=>selected.set(r.key,r));paint();inspect(offset).catch(problem);
+}
+// 在对话页选好、粘贴或拖进来的文件直接挂到输入框，不再弹窗确认一遍。
+async function attachNow(input){
+ const thread=sid(),staged=[];
+ for(const file of input){
+  const id=uid('upload');await window.desktopUploads.put(id,file);
+  staged.push({id,source:'direct:'+file.name+'|'+file.size+'|'+file.lastModified,name:file.name,size:file.size});
+ }
+ const held=new Set((runState.refs[thread]||[]).map(x=>x.source)),fresh=staged.filter(x=>!held.has(x.source));
+ for(const x of staged)if(!fresh.includes(x)||sid()!==thread)window.desktopUploads.remove(x.id);
+ if(sid()===thread){project=null;commitUploads(fresh);}
 }
 async function inspect(i){
  const r=listing.rows[i],key=pathKey(r);

@@ -4648,8 +4648,10 @@ function modal(title,bodyHTML,okText,onOk){
   d.innerHTML=`<form method="dialog"><div class="card-h"><strong>${esc(title)}</strong></div>
     <div class="card-b">${bodyHTML}</div>
     <div class="card-h" style="border-top:1px solid var(--line-2);border-bottom:0;justify-content:flex-end">
-      <button class="btn" value="cancel" type="submit">取消</button>
+      <button class="btn" value="cancel" type="button">取消</button>
       <button class="btn btn-pri" value="ok" type="submit">${esc(okText)}</button></div></form>`;
+  /* 取消不能是表单的第一个提交按钮：在输入框里按回车触发的是它，填好的内容会直接丢掉。 */
+  d.querySelector('button[value="cancel"]').onclick=()=>d.close('cancel');
   /* 校验要能拦住关闭。原先在 onclose 里做校验，等于先把弹窗关掉、把用户填的东西丢掉，
      再弹一句「必填项还空着」——那时已经没地方改了。
      约定：onOk 返回 false 表示校验未过，弹窗保持打开。 */
@@ -5322,7 +5324,9 @@ function atToken(ta){
   /* 光标前只要有一个触发符就认。原先要求它前面是开头或空格，
      于是「帮我设计一对引物@」唤不起来——打了字又没敲空格的时候，
      等于这个入口不存在。匹配不到东西时面板本来就不显示。 */
-  const m=v.match(/([@\/])([^\s@\/]*)$/);
+  /* 但紧跟在字母、数字和网址符号后面的不算：网址、路径、mg/ml、邮箱里都有它，
+     弹出面板会让回车变成选插件，网址还会被截掉一段。 */
+  const m=v.match(/(?<![\w:\/.%~+-])([@\/])([^\s@\/]*)$/);
   if(!m)return null;
   return {sym:m[1],mode:m[1]==='/'?'cap':'doc',q:m[2],start:v.length-m[2].length-1};
 }
@@ -15746,10 +15750,10 @@ const PROVIDERS=[
 ];
 function provOf(id){return PROVIDERS.find(x=>x.id===id)||PROVIDERS[PROVIDERS.length-1]}
 /* 系列名：自定义接入的那条用自己填的系列名称，其余就是服务商的名字。 */
-function msSeries(x){return x.builtin?'后端代理':(x.sname||provOf(x.prov).n)}
+function msSeries(x){return x.builtin?'内置模型':(x.sname||provOf(x.prov).n)}
 /* 内置的一条：后端代理。不可删、没有密钥（密钥在后端）。
    留在表里是为了「请求从哪儿发出去」这件事仍然在一张表里看得全。 */
-function msProxy(){return {id:'proxy',prov:'proxy',label:'后端代理',
+function msProxy(){return {id:'proxy',prov:'proxy',label:'内置模型',
   base:LS.get('modelEp',MC.ENDPOINT),models:DS_MODELS.map(n=>({name:n,st:'na'})),
   st:'na',builtin:true}}
 const MS_SEED=[
@@ -15967,7 +15971,7 @@ V.set=()=>{
     <div class="row wrap" style="align-items:flex-end">
       <div class="col grow" style="gap:6px">
         <h1>模型服务接入</h1>
-        <p class="mut t-md" style="margin:0">管理对话与推理使用的外部模型</p>
+        <p class="mut t-md" style="margin:0">体验版还没有连接模型服务。这里添加的配置只保存在本机，暂时不用于对话。</p>
       </div>
       <button class="btn btn-pri" type="button" data-act="msnew">接入外部大模型</button>
     </div>

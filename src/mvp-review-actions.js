@@ -43,6 +43,7 @@ const actions={
     if(!c||runs().some(r=>r.confirmation===id))return;
     const a=teachingCases[c.key],r=record({name:a.name,scope:a.scope,source:'对话分析',session:sid(),state:'已完成',entries:[{name:a.id,version:'v1',status:'完成',records:1}]});
     r.confirmation=id;r.artifact={...a,sourceRun:c.parent};
+    for(const m of convOf())if(m.cards?.some(x=>x.id===id))m.text='输入已确认。';
     push({role:'ai',text:'本次教学示例已完成。',cards:[{t:'reviewRun',run:r.id,id:uid('card')}]});save();render();
   },
   teachingTail:id=>{const r=getRun(id);exportOutput({...r,artifact:{file:'CEN-201-tail.fasta',body:'>CEN-201-tail\nTACGGTAC'}});},

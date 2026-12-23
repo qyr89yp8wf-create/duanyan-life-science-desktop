@@ -101,6 +101,7 @@ document.addEventListener('click',e=>{
  if(!stop)return;
  e.preventDefault();e.stopImmediatePropagation();
  for(const m of convOf().filter(m=>m._live)){
+  if(window.haltReply?.(m))continue;
   m._live=0;m._full=m.text;m._q=[];
   (m.cards||[]).forEach(c=>delete c._skel);
  }
@@ -253,6 +254,12 @@ const topicName=id=>quickTopics.find(topic=>topic[2].includes(id))[0];
 // 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
 window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
+// 没有模型时，回答里给三个能直接运行的示例：先看项目，再看问题里的词，都对不上就混着给。
+window.tryQuestions=text=>{
+ const project=currentGroup()?.name||'',words=[[/蛋白|残基|氨基酸|肽|抗体|酶/,'蛋白质'],[/病毒|vOTU|噬菌|宏基因/i,'暗病毒'],[/脑|神经|睡眠|EEG|PSG/i,'脑机理'],[/基因|DNA|碱基|变异|测序|序列|作物/i,'基因测序']];
+ const name=quickTopics.find(([,match])=>match.test(project))?.[0]||words.find(([match])=>match.test(text))?.[1];
+ return (quickTopics.find(([label])=>label===name)?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0])).slice(0,3);
+};
 function quickResearch(){
  const project=currentGroup()?.name||'',topic=quickTopics.find(([,match])=>match.test(project));
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
@@ -369,17 +376,15 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
 // 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件在回答下方的卡片里。
-const stepTime=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(ms<10000?1:0)+' s';
 const cotIcon=(cls,path)=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
  steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
  cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
 CARD.cot=c=>{
- const total=traceMs(c.steps);
  return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
   cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
   '<span class="cot-h">执行过程</span><span class="cot-sum">'+c.steps.length+' 步</span>'+
-  (total>=1?'<span class="cot-time">'+stepTime(total)+'</span>':'')+'</button>'+
+  '</button>'+
   '<div class="cot-fold"><div class="cot-b">'+c.steps.map(cotRow).join('')+'</div></div></div>';
 };
 const view=document.getElementById('view');
@@ -404,6 +409,7 @@ scrollEnd=function(){
  jumpEnd();
 };
 const pushMessage=push;
+window.followLatest=()=>{followEnd=true};
 push=function(message){if(message.role==='me')followEnd=true;return pushMessage.apply(this,arguments);};
 const existingRender=render;
 let lastRoute='',lastChat='';
@@ -417,8 +423,9 @@ render=function(){
  const host=document.getElementById('view');
  if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
  else if(atEnd)host.scrollTop=host.scrollHeight;
+ if(S.route==='chat'){if(!sameChat)window.openPlace?.();window.afterChatRender?.();}
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
- if(folded())foldHint();
+ foldHint();
  if(!folded())lastTop=messages()?.scrollTop||0;
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
@@ -440,7 +447,7 @@ const foldHint=()=>{
  const ask=document.getElementById('ask');if(!ask)return;
  const refs=ask.closest('.ask')?.querySelectorAll('.rw-refs .rw-ref').length||0;
  ask.dataset.hint||=ask.placeholder;
- ask.placeholder=folded()&&refs?'已引用 '+refs+' 个文件':ask.dataset.hint;
+ ask.placeholder=refs?folded()?'已引用 '+refs+' 个文件':'要对这些文件做什么？例如：检查质量':ask.dataset.hint;
 };
 function foldAsk(on,now){
  if(on===folded())return;
@@ -482,7 +489,7 @@ for(const type of ['click','input','keyup'])view.addEventListener(type,event=>{
 window.addEventListener('keydown',event=>{if(!['Shift','Meta','Control','Alt'].includes(event.key))html.dataset.input='keyboard';},true);
 window.addEventListener('pointerdown',()=>html.dataset.input='pointer',true);
 const drop=document.createElement('div');
-drop.id='v2-drop';drop.hidden=true;drop.innerHTML=folderIcon+'<strong>松开以预览文件</strong>';
+drop.id='v2-drop';drop.hidden=true;drop.innerHTML=folderIcon+'<strong>松开，添加到对话</strong>';
 document.body.append(drop);
 let leaveTimer;
 window.addEventListener('dragenter',e=>{
