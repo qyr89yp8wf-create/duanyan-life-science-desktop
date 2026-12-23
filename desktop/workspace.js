@@ -373,10 +373,10 @@ view.addEventListener('click',event=>{
   markSteps();
  }
 },true);
+// 步骤本身只展示。写出文件的步骤带一个文件按钮，打开文件所在的文件夹。
 view.addEventListener('click',event=>{
- // 有详情的步骤，点整行都能打开。
- const open=!event.target.closest('button,a')&&!String(getSelection())&&event.target.closest('.cot-s')?.querySelector('.trace-open');
- if(open)open.click();
+ const file=event.target.closest('[data-step-file]')?.dataset.stepFile;
+ if(file)window.showOutputFolder(file);
 });
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
 let followEnd=true;

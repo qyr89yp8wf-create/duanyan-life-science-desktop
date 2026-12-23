@@ -63,7 +63,7 @@ const needsAttention=state=>attentionStates.includes(state);
 function statusMatches(state){return !ui.statuses.length||ui.statuses.includes(state);}
 function batchActions(r){
   const download=count(r,'完成')?btn('结果下载','download',r.id,'link'):'<button class="rw-btn link" disabled>结果下载</button>';
-  const retry=r.state==='部分成功'?'仅重跑失败项':r.state==='失败'?'重跑':'';
+  const retry=attentionStates.includes(r.state)?'重跑':'';
   return '<div class="batch-row-actions">'+download+btn('详情','batch',r.batch,'link')+(retry?btn(retry,'retry',r.id,'link'):'')+'</div>';
 }
 // 进度条只在没跑完时出现；总数、完成、失败的数字已经在前面三列。

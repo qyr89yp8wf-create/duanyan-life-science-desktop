@@ -359,10 +359,8 @@ agentSend=function(){
  const cmd=request(text),key=picked(),s=get(key);
  if(!text||(!cmd&&!key))return baseSend(...arguments);
  const thread=sid(),refs=runState.refs[thread]||[];
- if(!cmd&&(refs.length||S.askFiles?.length)){
-  toast('技能处理输入框中的文本，请先移除附件并粘贴要处理的内容。');return;
- }
- if(cmd&&(refs.length||S.askFiles?.length)){toast('管理技能只需输入文件夹路径或名称，请先移除附件。');return}
+ // 带着附件也照常发送，回复里说明附件没有读取。
+ const unread=refs.length||S.askFiles?.length?'附件没有读取：技能目前只处理文字。\n\n':'';
  acceptMessage(text);S.useTools=[];S.askFiles=[];
  const reply={role:'ai',at:nowStamp(),text:cmd?'正在核对本地技能…':'正在使用「'+(s?.name||'技能')+'」…'};
  if(!cmd&&s){reply.usedTools=[s.name];reply.usedSkills=[s.name]}
@@ -371,7 +369,7 @@ agentSend=function(){
  const result=cmd?manage(cmd):runSelected(s,text);
  return result.catch(e=>e.message||'技能操作失败，请重试。').then(message=>{
   if(!history.includes(reply))return;
-  reply.text=message;save();keepNow();
+  reply.text=unread+message;save();keepNow();
   if(thread===sid()&&S.route==='chat'){render();scrollEnd()}
  });
 };

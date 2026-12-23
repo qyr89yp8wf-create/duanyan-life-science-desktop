@@ -289,6 +289,20 @@ async function openDir(next,rel=''){
  paint();if(err)problem(err);
 }
 window.localProjects=()=>showWorkspace().catch(problem);
+// 桌面版直接打开系统文件夹；网页里没有本地文件夹，改为在右侧列出本次对话的文件。
+window.showOutputFolder=async file=>{
+ if(!native)return openDockFiles(file);
+ try{
+  const root=currentGroup()?.root||await loadWorkspace();
+  if(!root)return openDockFiles(file);
+  const folder=file.split('/').slice(0,-1).join('/');
+  try{await call('show',root.id,folder)}
+  catch(e){
+   if(!folder)throw e;
+   await call('show',root.id,'');toast('没有找到 '+file+'，已打开项目文件夹');
+  }
+ }catch(e){problem(e)}
+};
 function importFiles(input){
  if(!input.length)return;
  ++seq;

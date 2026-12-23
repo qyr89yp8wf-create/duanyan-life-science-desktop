@@ -95,7 +95,7 @@ agentSend=function(){
     push({role:'ai',text:r?('这次运行有 '+r.entries.length+' 项输入，'+runSummary(r)+'。汇总包含 '+count(r,'完成')+' 项。'):'该运行的本地记录暂不可用。'});save();render();return;
   }
   if(/批量|检查|质量|汇总|比较.*矩阵|生成报告|生成图表|画图/.test(text)){
-    if(/批量/.test(text)){batchWizard(sid(),text);return;}
+    if(/批量/.test(text)){planBatch(text,/序列|蛋白|肽/.test(text)&&pluginEnabled('protein')?'protein':'quality');return;}
     acceptMessage(text);const ready=refs.filter(x=>!x.catalog).concat(attachments);S.askFiles=[];
     const r=record({name:text.slice(0,36),source:'对话分析',session:sid(),entries:ready.map(x=>({name:x.name,version:x.version,status:'完成',records:null})),state:ready.length?'已完成':'待补充',scope:ready.map(x=>x.id).join('、')||'等待输入文件'});
     r.format=/报告/.test(text)?'report':/图表|画图/.test(text)?'chart':'table';

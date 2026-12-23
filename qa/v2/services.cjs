@@ -51,14 +51,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    assert(await p.locator('.turn-ai .cot-t').count()>0,id);
    const closed=p.locator('.turn-ai .cot-t[aria-expanded=false]');
    if(await closed.count())await closed.first().click();
-   assert(await p.locator('.cot-n .trace-open').count()>0,id);
-   console.log(id,await p.locator('.trace-open').count(),await p.locator('.dock-chart-link').allTextContents());
+   assert(await p.locator('.cot-n .step-file').count()>0,id);
+   console.log(id,await p.locator('.step-file').count(),await p.locator('.dock-chart-link').allTextContents());
    if(id==='example-nexominer-mine'){
      assert.equal(await p.locator('.dock-tabs [role=tab]').count(),4);
      await p.locator('.dock-tabs [role=tab]').nth(1).click();await shot('multiple');
    }
    if(id==='example-virtual-cell-drug'||id==='example-scanpy-pbmc'){
-     await shot(id);await click('.trace-open');await p.locator('.execution-log').waitFor();await shot(id+'-log');
+     await shot(id);await p.locator('.step-file').first().click();await p.locator('.is-target .dock-file-row').click();await p.locator('.execution-log').waitFor();await shot(id+'-log');
    }
  }
  const old=await p.evaluate(()=>{

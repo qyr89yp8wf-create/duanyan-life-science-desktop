@@ -67,11 +67,17 @@ function openThreadWorkspace(fileId){
 function openDockFigure(key){
   threadDock.closedFigures.delete(key);threadDock.active=key;threadDock.open=true;paintThreadDock();
 }
+function openDockFiles(target=''){
+  Object.assign(threadDock,{listFiles:true,target,active:'files',open:true});paintThreadDock();
+}
 function dockInventory(d){
   const rows=[];
   const represented=new Set();
   for(const figure of d.figures){
-    if(figure.trace)continue;
+    if(figure.trace){
+      figure.ops.forEach((op,i)=>{if(op.diff)rows.push({label:op.title,type:'文件修改',open:()=>{figure.selected=i;openDockFigure(figure.key);}});});
+      continue;
+    }
     figure.items.forEach((item,index)=>{
       const file=d.files.find(f=>f.id===item.node.dataset.outputId);
       if(file)represented.add(file.id);
@@ -172,14 +178,13 @@ function paintThreadDock(){
   el.hidden=!visible;
   const markExpanded=()=>d.figures.forEach(f=>{
     const active=visible&&d.active===f.key;
-    if(f.trace)f.buttons.forEach(b=>b.setAttribute('aria-expanded',String(active&&Number(b.dataset.operation)===f.selected)));
-    else f.button.setAttribute('aria-expanded',String(active));
+    if(!f.trace)f.button.setAttribute('aria-expanded',String(active));
   });
   const page=el.querySelector('.dock-page');
   if(!visible){markExpanded();page.replaceChildren();return;}
   sizeThreadDock(d.width);
   const tabs=[...d.figures.filter(f=>!d.closedFigures.has(f.key)),...d.fileTabs.map(id=>d.files.find(f=>f.id===id)).filter(Boolean).map(f=>({key:'file:'+f.id,label:f.name,file:true}))];
-  if(!tabs.length)tabs.push({key:'files',label:'产出物',file:true});
+  if(!tabs.length||d.listFiles)tabs.unshift({key:'files',label:'产出物',file:true});
   const active=tabs.find(t=>t.key===d.active)||tabs[0];
   d.active=active.key;markExpanded();
   const strip=el.querySelector('.dock-tabs');
@@ -218,7 +223,7 @@ function paintThreadDock(){
     for(const row of rows){
       const b=document.createElement('button');b.type='button';b.className='dock-file-row';b.innerHTML='<small>'+esc(row.type)+'</small><span>'+esc(row.label)+'</span><span aria-hidden="true">›</span>';
       b.onclick=row.open;
-      const line=document.createElement('div');line.className='dock-inventory-row';line.append(b);
+      const line=document.createElement('div');line.className='dock-inventory-row'+(d.target&&row.label===d.target?' is-target':'');line.append(b);
       if(row.file){
         if(!row.standalone){
           const fileButton=document.createElement('button');fileButton.type='button';fileButton.className='btn';
@@ -248,24 +253,19 @@ function syncThreadDock(){
   if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
   formatReplyCodeBlocks(view);
   const session=S.sid||'new';
-  if(d.session!==session){d.session=session;d.open=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
+  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.target='';d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出物面板';}
   const figures=[];
   let latest;
   view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
-    const buttons=[...turn.querySelectorAll('.trace-open')];
     const data=turn.querySelector('.step-data');
     if(data){
       const key='trace:'+ti,ops=JSON.parse(data.content.textContent);
       const previous=d.session===session&&d.seen.has(key)?d.figures.find(f=>f.key===key):null;
-      const trace={key,label:'操作详情'+(ti?' · '+(ti+1):''),buttons,ops,selected:previous?.selected||0,trace:true};
+      const trace={key,label:'操作详情'+(ti?' · '+(ti+1):''),ops,selected:previous?.selected||0,trace:true};
       if(!previous)d.closedFigures.add(key);
-      buttons.forEach(b=>b.onclick=()=>{
-        trace.selected=Number(b.dataset.operation);
-        openDockFigure(key);
-      });
       figures.push(trace);
     }
     const charts=[];

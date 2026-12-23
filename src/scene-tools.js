@@ -273,7 +273,8 @@ window.exampleProcess=function(message,thread){
       }
     }
     if(!op)return step;
-    return {...step,operationIndex:operations.push({...op,status})-1};
+    operations.push({...op,status});
+    return op.diff?{...step,file:op.title}:step;
   });
   return cardHTML({...trace,steps:displaySteps})+(operations.length?
     '<template class="step-data">'+esc(JSON.stringify(operations))+'</template>':'');

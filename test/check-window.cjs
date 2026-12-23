@@ -55,6 +55,13 @@ module.exports=async(win,dir)=>{
   await js('window.localProjects()');
   await wait("document.querySelector('[title=\"sample.csv\"]')");
  }
+ // 发送的消息必须进入对话，不能弹窗拦下，也不能离开对话页。
+ if(restart){
+  const sentences=['批量检查这些文件','批量分析这 20 条蛋白序列','批量设计连接肽','批量评分这些窗口','检查数据质量','每周一汇总新论文','新建项目','>A\nGGGGSGGGGSGS','GGGGSGGGGSGSAAKL','ACGTTCAGGTCA','解读 P69905 的功能','从数据库引用一份数据'];
+  const failed=await js('(async list=>{const bad=[];document.querySelectorAll("dialog[open]").forEach(d=>d.close());for(const text of list){newChat();go("chat");render();const ask=document.querySelector("#ask");ask.value=text;ask.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector(".desk-send").click();await new Promise(r=>setTimeout(r,120));const dialog=document.querySelector("dialog[open]");if(dialog||S.route!=="chat"||!convOf().some(m=>m.role==="me")||!convOf().some(m=>m.role==="ai"))bad.push(text);dialog?.close();}return bad})('+JSON.stringify(sentences)+')');
+  assert.deepEqual(failed,[],'发送后没有进入对话：'+failed.join('、'));
+  console.log('PASS every message enters the conversation');
+ }
  fs.writeFileSync(path.join(dir,restart?'pass1':'pass0'),'ok');
  console.log('PASS Electron project and chat '+restart);
 };

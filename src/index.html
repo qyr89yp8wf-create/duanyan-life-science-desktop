@@ -9518,7 +9518,7 @@ function cotRow(x){
   const ms=x.st==='skip'?'跳过':(x.ms==null?'':x.ms+' ms');
   return `<div class="cot-s${st}">
     <span class="cot-i" aria-hidden="true"></span>
-    <span class="cot-n"><span class="cot-k">${esc(TRACE_K[x.k]||'')}</span>${esc(x.n)}${Number.isInteger(x.operationIndex)?'<button type="button" class="trace-open" data-operation="'+x.operationIndex+'" aria-controls="threadDock" aria-label="查看详情" data-tooltip="查看详情"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="arrow-up-right"><path d="M5 19 19 5M6 5h13v13"/></svg></button>':''}</span>
+    <span class="cot-n"><span class="cot-k">${esc(TRACE_K[x.k]||'')}</span>${esc(x.n)}${x.file?'<button type="button" class="step-file" data-step-file="'+esc(x.file)+'" aria-label="打开 '+esc(x.file)+' 所在的文件夹" data-tooltip="打开所在文件夹"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5V5h6l2 2h10v12H3zM3 10h18"/></svg><span>'+esc(x.file.split('/').pop())+'</span></button>':''}</span>
     <span class="cot-ms num">${esc(ms)}</span>
     ${x.d||(x.io&&x.io.length)?`<span class="cot-x">
       ${x.d?`<span class="t-sm mut">${esc(x.d)}</span>`:''}
