@@ -113,7 +113,9 @@ function dockView(page,key,preview,blocks){
   const tools=document.createElement('div'),body=document.createElement('div');
   tools.className='dock-mode';tools.setAttribute('role','group');tools.setAttribute('aria-label','预览视图');
   const render=dockIcon('render','渲染视图'),source=dockIcon('source','源码视图');
-  tools.append(render,source);page.append(tools,body);
+  tools.append(render,source);page.append(body);
+  const head=page.querySelector('.dock-file-head');
+  if(head)head.lastElementChild.before(tools);else body.before(tools);
   function show(isSource){
     if(isSource)threadDock.sourceViews.add(key);else threadDock.sourceViews.delete(key);
     render.setAttribute('aria-pressed',String(!isSource));source.setAttribute('aria-pressed',String(isSource));
@@ -204,7 +206,7 @@ function paintThreadDock(){
   }
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
 }
-const dockKindLabels={miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
+const dockKindLabels={seqScore:'整体评分',seqRead:'逐位解读',seqVariant:'变异对照',seqGrow:'续写结果',seqProtein:'氨基酸与三维结构',miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
 // 图表对应的文件：已经有登记文件的直接用那一份，其余按内容决定格式。
 const figureOwners={matrix:/\.h5ad$/,dnaContinuation:/\.fasta$/,reviewRun:/\.csv$/};
 function figureFile(figure,files){
@@ -244,7 +246,7 @@ function syncThreadDock(){
       if(!card.dataset.kind && card.parentElement.closest('figure,table,svg,[data-kind]'))continue;
       const kind=card.dataset.kind||'inlineFigure';
       const matched=kind==='inlineFigure'||card.matches('[data-kind^=dv],[data-kind=sbTrack],[data-kind=sbStats],[data-kind=sbStage],[data-kind=sbConfusion]')||!!dockKindLabels[kind]||card.querySelector('figure,svg[role=img],svg[role=group],canvas,table,hemoglobin-views,.bv-bars,.cell-scatter');
-      if(!matched||kind==='cot'||/^seq[A-Z]/.test(kind)||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
+      if(!matched||kind==='cot'||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
       let node=card;
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
       if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output')||card;

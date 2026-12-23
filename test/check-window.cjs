@@ -76,19 +76,21 @@ module.exports=async(win,dir)=>{
    card().click();await tick();out.toggled=!threadDock.open;return out})()`);
   assert.deepEqual(files,{figures:0,closed:true,page:'2',zoomed:true,fit:true,toggled:true});
   console.log('PASS file cards and PDF preview');
-  // 序列组件：换范围、换指标、换候选时高度不变，非法位置不会移动选中。
+  // 序列组件：都在右侧面板打开，对话里不留图。换范围、换指标、换候选时高度不变，非法位置不会移动选中。
   const seq=await js(`(async()=>{
    const tick=()=>new Promise(r=>setTimeout(r,250)),out={};
    for(const id of ['score','read','variant','continue']){
     openSession(SESSIONS.find(s=>s.id==='example-seq-'+id));await tick();
-    for(const v of document.querySelectorAll('#view seq-view')){
+    out.inline=(out.inline||0)+document.querySelectorAll('#view seq-view').length;
+    for(const key of threadDock.cards.filter(c=>c.node?.querySelector('seq-view')).map(c=>c.key)){
+     document.querySelector('#view .art-open[data-artifact="'+key+'"]').click();await tick();const v=document.querySelector('#threadDock .dock-page seq-view');
      const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]),log=[v.offsetWidth,v.offsetHeight];
      for(const b of v.shadowRoot.querySelectorAll('[data-span],[data-tab],[data-cand]')){b.click();heights.add(v.offsetHeight);log.push(b.innerText.trim().slice(0,6)+' '+v.offsetHeight)}
      const go=n=>{q('form input').value=n;q('form').requestSubmit()};go(v.total);const last=v.st.sel;heights.add(v.offsetHeight);go(v.total+1);
      out[v.getAttribute('kind')]=heights.size===1&&last===v.total&&v.st.sel===last&&q('form').classList.contains('bad')||log.concat('末位 '+last,'越界后 '+v.st.sel,q('form').className).join(' | ');
     }
    }return out})()`);
-  assert.deepEqual(seq,{seqScore:true,seqRead:true,seqVariant:true,seqGrow:true,seqProtein:true});
+  assert.deepEqual(seq,{inline:0,seqScore:true,seqRead:true,seqVariant:true,seqGrow:true,seqProtein:true});
   console.log('PASS sequence views');
  }
  fs.writeFileSync(path.join(dir,restart?'pass1':'pass0'),'ok');

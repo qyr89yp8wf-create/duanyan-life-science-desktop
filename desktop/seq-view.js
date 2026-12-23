@@ -21,6 +21,10 @@ const seqKinds={
 };
 const seqViewCSS=seqBaseCSS+`
 .card{container-type:inline-size;padding:20px;border-radius:16px;background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default)}
+/* 在右侧面板里：面板本身就是底，标题用面板上的，不再套一层 */
+:host-context(.dock-page) .card{padding:0;border-radius:0;background:transparent;box-shadow:none}:host-context(#threadDock:not(.art-stage)) h3{display:none}
+/* 导出图片：留标题、数据和图，不画按钮和操作提示 */
+:host([export]) h3{display:block!important}:host([export]) :is(.ctl,[data-copy],.home,.cap>span,.seg [aria-pressed=false],.tabs [aria-selected=false]){display:none}
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:32px}
 h3{margin:0;font:600 15px/22px var(--sans)}
 .top .cand{margin-left:auto}.sample{color:var(--v3-text-tertiary);font-size:12px}

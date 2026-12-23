@@ -103,6 +103,7 @@ else{
   app.on('second-instance',()=>{if(win){win.restore();win.focus()}});
   app.on('window-all-closed',()=>{if(!isMac)app.quit()});
   app.whenReady().then(async()=>{
+    if(isMac&&!app.isPackaged)app.dock?.setIcon(path.join(__dirname,'../desktop/logo.png')); // 从源码运行时也用端砚图标
     db=await openLibrary(path.join(app.getPath('userData'),'projects.json'));
     configure();
     await openWindow();

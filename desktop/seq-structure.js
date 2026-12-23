@@ -33,6 +33,7 @@ customElements.define('seq-structure',class extends HTMLElement{
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;border-radius:inherit}
 canvas:active{cursor:grabbing}canvas.hit{cursor:pointer}canvas:focus-visible{outline-offset:-2px}
 .tools{position:absolute;right:10px;top:10px;display:flex;border-radius:8px;background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-strong)}.hint{position:absolute;left:12px;bottom:10px;color:var(--v3-text-tertiary);font-size:12px;pointer-events:none}
+:host-context(seq-view[export]) :is(.tools,.hint){display:none}
 .under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:10px}
 .under small{color:var(--v3-text-tertiary);font-size:12px}
 </style><div class="stage"><canvas tabindex="0" role="img"></canvas><div class="tools"><button class="ico" type="button" data-do="out" aria-label="缩小结构" title="缩小">`+seqGlyph(seqGlyphs.minus)+'</button><button class="ico" type="button" data-do="in" aria-label="放大结构" title="放大">'+seqGlyph(seqGlyphs.plus)+'</button><button class="ico" type="button" data-do="reset" aria-label="恢复默认视角" title="恢复默认视角">'+seqGlyph(seqGlyphs.reset)+'</button></div><span class="hint">拖动旋转，点一处看氨基酸</span><div class="tip" role="status"></div></div><div class="under"><ul class="key" aria-label="pLDDT 分档"><li>pLDDT</li>'+[...seqLevels].reverse().map(l=>'<li><i style="background:'+l[2]+'"></i>'+l[0]+'</li>').join('')+'</ul><small>示意构象</small></div>';

@@ -18,7 +18,7 @@ function artifactCards(cards){
  return '<header><strong>产出文件</strong><span>'+cards.length+'</span>'+
   (cards.length>1?'<button type="button" class="art-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button>':'')+'</header><ul>'+
   cards.map(card=>'<li class="art-card" data-card-key="'+esc(card.key)+'"><button type="button" class="art-open" data-artifact="'+esc(card.key)+'" aria-expanded="false" aria-controls="threadDock" title="'+esc(card.name)+'">'+
-   artifactIcon(card.name)+'<span class="art-text"><span class="art-name"><span>'+esc(card.name.replace(/\.[a-z0-9]+$/i,''))+'</span></span><small>'+(artifactTypes[artifactExt(card.name)]?.[0]||'文件')+'</small></span></button>'+
+   artifactIcon(card.name)+'<span class="art-text"><span class="art-name"><span>'+esc(card.name.replace(/\.[a-z0-9]+$/i,''))+'</span></span><small>'+(card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件')+'</small></span></button>'+
    '<button type="button" class="art-down" data-artifact-down="'+esc(card.key)+'" aria-label="下载 '+esc(card.name)+'">'+artifactDown+'</button></li>').join('')+'</ul>';
 }
 
@@ -141,9 +141,20 @@ function flattenNode(node){
  const copy=node.localName==='canvas'?new Image():node.localName.includes('-')||node.localName==='button'?document.createElement('div'):node.cloneNode(false);
  if(node.localName==='canvas')copy.src=node.toDataURL();
  copy.removeAttribute('class');copy.removeAttribute('id');
- let css='';for(const key of cs)if(!/^(-webkit-(locale|user|app)|transition|animation|cursor|content-visibility)/.test(key))css+=key+':'+cs.getPropertyValue(key)+';';
+ const inline=from=>{let css='';for(const key of from)if(!/^(-webkit-(locale|user|app)|transition|animation|cursor|content-visibility)/.test(key))css+=key+':'+from.getPropertyValue(key)+';';return css};
+ let css=inline(cs);
+ if(node.localName==='button'&&!node.children.length)css+='display:flex;align-items:center;justify-content:center;';
+ // 图片里用不了网页字体，字会略宽：原本一行的保持一行。
+ if(!node.ownerSVGElement&&node.getBoundingClientRect().height<parseFloat(cs.lineHeight)*1.7)css+='white-space:nowrap;flex-wrap:nowrap;';
  copy.setAttribute('style',css);
  for(const child of (node.shadowRoot||node).childNodes){const c=flattenNode(child);if(c)copy.append(c)}
+ // 条形、色块有些是伪元素画的
+ if(!node.ownerSVGElement&&node.localName!=='svg')for(const side of ['::before','::after']){
+  const ps=getComputedStyle(node,side);
+  if(ps.display==='none'||!/^["']/.test(ps.content))continue;
+  const mark=document.createElement('span');mark.setAttribute('style',inline(ps));mark.textContent=ps.content.replace(/^["']|["']$/g,'');
+  side==='::before'?copy.prepend(mark):copy.append(mark);
+ }
  return copy;
 }
 async function nodePng(node){
@@ -156,9 +167,11 @@ async function nodePng(node){
   stage.innerHTML='<div class="dock-page"></div>';stage.firstChild.append(node);dock.after(stage);
   await new Promise(done=>requestAnimationFrame(()=>setTimeout(done,60)));
  }
+ const seq=node.querySelector('seq-view');
  try{
+  seq?.toggleAttribute('export',true);
   const box=node.getBoundingClientRect(),w=Math.ceil(box.width),h=Math.ceil(Math.max(box.height,node.scrollHeight)),pad=24;
-  const copy=flattenNode(node);copy.style.margin='0';
+  const copy=flattenNode(node);copy.style.margin='0';seq?.removeAttribute('export');
   const holder=document.createElement('div');holder.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
   holder.setAttribute('style','box-sizing:border-box;width:'+(w+pad*2)+'px;height:'+(h+pad*2)+'px;padding:'+pad+'px;background:#fff');holder.append(copy);
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+(w+pad*2)+'" height="'+(h+pad*2)+'"><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(holder)+'</foreignObject></svg>';
@@ -166,7 +179,7 @@ async function nodePng(node){
   const canvas=document.createElement('canvas');canvas.width=(w+pad*2)*2;canvas.height=(h+pad*2)*2;
   const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.drawImage(image,0,0);
   return await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('png')),'image/png'));
- }finally{if(stage){node.remove();stage.remove()}}
+ }finally{seq?.removeAttribute('export');if(stage){node.remove();stage.remove()}}
 }
 
 /* ---- 取内容、下载 ---- */

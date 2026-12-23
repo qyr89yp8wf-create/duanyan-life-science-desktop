@@ -1000,6 +1000,7 @@ html body #app #view#view .ask-bar .desk-strip button[data-desk=project],html bo
 @container files (max-width:620px){:is(#view#view,#threadDock#threadDock) .reply-files>ul{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @container files (max-width:400px){:is(#view#view,#threadDock#threadDock) .reply-files>ul{grid-template-columns:minmax(0,1fr);}}
 .art-stage{position:fixed;left:-9999px;top:0;width:680px;height:auto;border:0;background:var(--v3-ink-0);animation:none;}
+.art-stage *{animation:none;}
 .art-stage>.dock-page{overflow:visible;padding:0;}
 /* 预览：表格、PDF、报告 */
 #threadDock#threadDock .dock-page .sheet-note{margin:0 0 10px;color:var(--v3-text-tertiary);font:400 13px/20px var(--sans);}
@@ -1062,3 +1063,9 @@ html[data-frame] #app#app>.cell-field{top:82px;height:calc(100% - 82px);}
 html[data-frame] body #app#app>#threadDock#threadDock{top:var(--bar);height:calc(100dvh - var(--bar));}
 html[data-frame] body.rw-drawer-open #app#app>#side#side{top:var(--bar);height:calc(100dvh - var(--bar));}
 }
+
+/* 标签条只横向滚，不出滚动条（滚轮和方向键照样能翻） */
+html body #app :is(#threadDock .dock-tabs,#view .tabs){overflow-x:auto;overflow-y:hidden;scrollbar-width:none;}
+html body #app :is(#threadDock .dock-tabs,#view .tabs)::-webkit-scrollbar{display:none;}
+/* 视图切换和下载同一行 */
+#threadDock#threadDock .dock-file-head .dock-mode{flex:none;margin:0 4px 0 auto;padding:0;}
