@@ -199,6 +199,9 @@ function paintThreadDock(){
   page.setAttribute('aria-label',active.label);
   const previousKey=page.dataset.content,scroll=page.scrollTop;
   page.dataset.content=d.session+'/'+active.key;
+  // 同一份 PDF 已经打开时原样保留：对话刷新不该打断翻页、缩放和焦点。
+  const reading=previousKey===page.dataset.content&&page.querySelector('.pdf-view');
+  if(reading){const f=d.files.find(f=>'file:'+f.id===active.key);if(f?.d?.pages&&f.d.pages()===reading.pdfSource)return;}
   page.replaceChildren();
   const card=d.cards.find(c=>c.key===active.key);
   const fileHead=()=>{const header=document.createElement('header');header.className='dock-file-head';header.innerHTML='<h2>'+esc(card.name)+'</h2>';header.append(dockDownloadButton(card));page.append(header);};

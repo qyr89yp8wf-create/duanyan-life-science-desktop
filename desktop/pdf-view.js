@@ -3,7 +3,7 @@ const pdfSpots=new Map(),pdfZooms=[.5,.75,1,1.25,1.5,2,3];
 function pdfView(box,pages,key){
  const spot=pdfSpots.get(key)||{page:0,at:0,zoom:1};pdfSpots.set(key,spot);
  const glyph=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',total=pages.length;
- box.className='pdf-view';
+ box.className='pdf-view';box.pdfSource=pages;
  box.innerHTML='<div class="pdf-bar" role="toolbar" aria-label="PDF 工具栏"><div class="pdf-set">'
   +'<button type="button" data-pdf="prev" aria-label="上一页" title="上一页">'+glyph('m6 15 6-6 6 6')+'</button>'
   +'<label class="pdf-no"><input inputmode="numeric" aria-label="页码，共 '+total+' 页" value="1"><span>/ '+total+'</span></label>'
@@ -40,7 +40,15 @@ function pdfView(box,pages,key){
  const go=i=>{
   target=Math.max(0,Math.min(total-1,i));paint();
   scroller.scrollTo({top:offset(target),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  clearTimeout(settling);settling=setTimeout(()=>{if(target!=null)spot.page=target;target=null;paint()},700);
+  // 滚动真正到位才交还页码；电脑慢时动画会拖长，中途不能跳回上一页。
+  const until=performance.now()+3000,settle=()=>{
+   if(target==null)return;
+   const there=Math.abs(scroller.scrollTop-Math.min(offset(target),scroller.scrollHeight-scroller.clientHeight))<=2;
+   if(!there&&performance.now()<until){settling=setTimeout(settle,120);return}
+   const page=target;target=null;
+   if(there){spot.top=locate(0);spot.page=page;paint()}else track();
+  };
+  clearTimeout(settling);settling=setTimeout(settle,400);
  };
  const step=dir=>zoom(dir>0?pdfZooms.find(z=>z>spot.zoom+.001)??3:[...pdfZooms].reverse().find(z=>z<spot.zoom-.001)??.5);
  box.querySelector('.pdf-bar').onclick=e=>{
@@ -58,7 +66,7 @@ function pdfView(box,pages,key){
   if(act&&!e.altKey){e.preventDefault();act()}
  };
  // 放大后可以按住拖动。
- scroller.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===0&&spot.zoom>1&&e.target.localName==='img'){scroller.setPointerCapture(e.pointerId);scroller.classList.add('is-pan')}};
+ scroller.onpointerdown=e=>{target=null;if(e.pointerType==='mouse'&&e.button===0&&spot.zoom>1&&e.target.localName==='img'){scroller.setPointerCapture(e.pointerId);scroller.classList.add('is-pan')}};
  scroller.onpointermove=e=>{if(scroller.classList.contains('is-pan')){scroller.scrollLeft-=e.movementX;scroller.scrollTop-=e.movementY}};
  scroller.onpointerup=scroller.onpointercancel=()=>scroller.classList.remove('is-pan');
  sheet.style.setProperty('--zoom',spot.zoom);paint();
