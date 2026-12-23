@@ -23,6 +23,17 @@ const moreStartPrompts={
 
   lit:['按研究方法整理文献','请将相关文献按研究方法整理，并列出每篇论文的出处。'],
 };
+// 只在首页卡片里出现的示例问题，结果在 data-flow.js。
+const extraPrompts={
+  'protein/continue':['续写序列并看结构','请用 hbb-seed-300nt.fasta 续写 3 条序列，每条新增 180 个碱基，并展示翻译后的氨基酸和三维结构。'],
+  'protein/design':['设计钙结合微蛋白','设计一个全新的、热稳定性显著的微蛋白，在 70°C、pH 6.0–8.0 的条件下可逆地结合钙离子。'],
+  'darkvirome/struct':['查找蛋白功能线索','vOTU_00417 的蛋白序列找不到同源，请用结构比对查找功能线索。'],
+  'sleep/n1':['分析 N1 分期误差','这一夜的睡眠自动分期里，N1 的一致率为什么偏低？请列出混淆矩阵。'],
+  'resist/read':['逐位解读基因序列','请逐位解读 gene_fragment_840bp.fasta 里的基因序列。'],
+  'resist/variant':['比较单碱基替换','请比较 reference_dna_444nt.fasta 第 6 位 G 改成 A 前后，整条序列的评分变化。'],
+  'resist/score':['给 DNA 片段评分','请给 gene_fragment_840bp.fasta 打分，只看总分。']
+};
+const promptFor=id=>extraPrompts[id]||(id.includes('/')?moreStartPrompts:startPrompts)[id.split('/')[0]];
 let startScene=0;
 function startGuide(){
   const active=sceneTools.find(t=>S.useTools?.includes(t.name));
@@ -43,9 +54,8 @@ actions.startScene=id=>{
   else render();
 };
 actions.startPrompt=id=>{
-  const [key,variant]=id.split('/');
-  const prompt=(variant?moreStartPrompts:startPrompts)[key][1];
-  setDraft(prompt);
+  const [key]=id.split('/');
+  setDraft(promptFor(id)[1]);
   const refs=runState.refs[sid()]||=[];
   const prior=refs.findIndex(r=>r.examplePrompt);
   if(prior!==-1)refs.splice(prior,1);

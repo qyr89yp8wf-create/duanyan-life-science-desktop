@@ -21,7 +21,8 @@ const sample=JSON.parse(read('desktop/scanpy-example.json'));
 if(sample.points.length!==sample.shape[0]||require('node:crypto').createHash('sha256').update(fs.readFileSync('assets/examples/'+sample.file)).digest('hex')!==sample.sha256)throw Error('Scanpy example data mismatch');
 const scanExample=read('desktop/scanpy-example.js').replace('/* SCANPY_DATA */null',()=>JSON.stringify(sample));
 const skills=read('desktop/skills.js').replace('/* CONNECTORS */',()=>read('desktop/connectors.js')).replace('/* SCANPY_EXAMPLE */',()=>scanExample);
-replace('/* DESKTOP_MODULES */',read('desktop/page-frame.js')+'\n'+read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js')+'\n');
+const homeImages=Object.fromEntries(fs.readdirSync('assets/home').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),'data:image/jpeg;base64,'+fs.readFileSync('assets/home/'+f,'base64')]));
+replace('/* DESKTOP_MODULES */',read('desktop/page-frame.js')+'\n'+read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js').replace('/* HOME_IMAGES */{}',()=>JSON.stringify(homeImages))+'\n');
 const threadHead='/* Shared, non-modal output workspace for research conversations. */';
 const modules=(...names)=>names.map(name=>read('desktop/'+name+'.js')).join('\n')+'\n';
 // 序列组件放在 MVP 作用域里，那里才有示例会话和血红蛋白坐标；文件卡片两边都要用，放在外面。

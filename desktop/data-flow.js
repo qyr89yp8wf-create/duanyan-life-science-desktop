@@ -63,6 +63,7 @@ replyBody=m=>m.cards?.some(c=>c.t==='litTable')?
 const toolOf=key=>sceneTools.find(t=>t.key===key).name;
 const card=(t,more)=>({t,id:uid('card'),...more});
 const doi=p=>'https://doi.org/'+p.doi;
+const seqTurn=(id,n)=>seqExamples.find(e=>e.id===id).turns[n];
 const exampleReplies=[
  ['resist',startPrompts.resist[1],()=>{
   const r=makeFastaRun(sid(),'三份作物材料的评分对比');r.started=Date.now()-180000;fastaProgress(r);
@@ -78,6 +79,10 @@ const exampleReplies=[
  ['sleep',moreStartPrompts.sleep[1],()=>sbTurnMessages()[1]],
  ['lit',startPrompts.lit[1],()=>({text:'找到 3 篇和虚拟细胞扰动预测直接相关的论文。\n\n'+papers.map((p,i)=>(i+1)+'. '+p.name+'\n研究问题：'+p.ask+'\n数据：'+p.data+'\n出处：'+p.by+'，'+doi(p)).join('\n\n')+'\n\n'+paperNote,cards:[card('litTable')]})],
  ['lit',moreStartPrompts.lit[1],()=>({text:'按研究方法，这 3 篇论文分成两类。\n\n隐空间模型：先把表达谱压缩到低维空间，再推算扰动后的位置。\n'+papers.filter(p=>p.kind==='隐空间模型').map(p=>'· '+p.name+'，'+p.by+'，'+doi(p)).join('\n')+'\n\n知识图谱模型：把基因之间的关系加进模型，用来预测没有做过实验的基因组合。\n'+papers.filter(p=>p.kind==='知识图谱模型').map(p=>'· '+p.name+'，'+p.by+'，'+doi(p)).join('\n')+'\n\n'+paperNote,cards:[card('litTable',{byMethod:true})]})],
+ ['protein',promptFor('protein/continue')[1],()=>({text:seqTurn('example-seq-continue',0).text+'\n\n'+seqTurn('example-seq-continue',1).text,cards:[card('seqGrow'),card('seqProtein')]}),'hbb-seed-300nt.fasta'],
+ ['darkvirome',promptFor('darkvirome/struct')[1],()=>dvStructMessages()[1]],
+ ['sleep',promptFor('sleep/n1')[1],()=>sbPsgMessages()[1]],
+ ...[['resist/read','example-seq-read'],['resist/variant','example-seq-variant'],['resist/score','example-seq-score']].map(([id,from])=>['resist',promptFor(id)[1],()=>({text:seqTurn(from,0).text,cards:[card(seqTurn(from,0).card)]}),seqTurn(from,0).file]),
  ['protein',moreStartPrompts.protein[1],()=>({text:'请先补充要解读的序列：粘贴 FASTA 记录，或填写蛋白质编号。',cards:[card('missingProtein')]})]
 ];
 const sendExample=agentSend;
@@ -87,6 +92,7 @@ agentSend=function(){
  // 带了自己的文件，就按文件来处理，不套用示例。
  if(!found||runState.refs[sid()]?.length||S.askFiles?.length)return sendExample.apply(this,arguments);
  acceptMessage(text);
+ if(found[3])convOf().at(-1).seqFile=found[3];
  push({role:'ai',usedTools:[toolOf(found[0])],...found[2]()});
  save();keepNow();render();
  document.querySelector('.desk-send')?.classList.add('just-sent');

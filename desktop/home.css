@@ -277,7 +277,6 @@ html body #app #view .ask-bar .skin-pick .dd-v{max-width:132px!important;white-s
 }
 @container composer (max-width:400px){
  html body #app #view .ask-bar .desk-strip button[data-desk=project] span{max-width:70px}
- html body #app #view .ask-bar:has(.rw-chosen-tool) .desk-strip button[data-desk=project] span{display:none!important}
  html body #app #view .ask-bar .skin-pick .dd-v{max-width:56px!important}
 }
 @container composer (max-width:320px){

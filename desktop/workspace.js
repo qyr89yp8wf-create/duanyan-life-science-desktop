@@ -120,12 +120,12 @@ window.toggleDesktopSidebar=()=>{
 };
 // A question is one action. Group names only describe related questions.
 // Keep the same drafts, tool keys and dispatch path as the original start guide.
-let alternateQuestions=false;
-const cardPrompts=()=>[startPrompts,moreStartPrompts].flatMap(group=>Object.values(group).map(prompt=>prompt[1]));
+let quickPage=0,quickTopic='';
+const cardPrompts=()=>[startPrompts,moreStartPrompts,extraPrompts].flatMap(group=>Object.values(group).map(prompt=>prompt[1]));
 const showDraft=text=>{const input=document.getElementById('ask');if(input){input.value=text;input.focus();input.setSelectionRange(text.length,text.length);}};
 const fillPrompt=actions.startPrompt;
 actions.startPrompt=id=>{
- const [key,variant]=id.split('/'),text=(variant?moreStartPrompts:startPrompts)[key][1];
+ const text=promptFor(id)[1];
  // 再点一次已选中的卡片：取消选择，连同它带进来的工具和示例文件。
  if(S.ask===text){
   setDraft('');
@@ -163,15 +163,53 @@ actions.home=()=>{
  document.getElementById('ask')?.focus({preventScroll:true});
 };
 actions.swapQuestions=()=>{
- alternateQuestions=!alternateQuestions;
+ quickPage++;
  const current=document.querySelector('.quick-research');
  if(!current)return;
  current.outerHTML=quickResearch();
- document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
- appear(document.querySelectorAll('.quick-card:not(.is-swap)>*'),{opacity:0,transform:'translateY(4px)'},260,8);
+ const swap=document.querySelector('[data-rw=swapQuestions]');
+ swap?.focus({preventScroll:true});
+ if(swap)appear(swap.querySelectorAll('svg'),{transform:'rotate(-180deg)'},420);
+ appear(document.querySelectorAll('.quick-card>*'),{opacity:0,transform:'translateY(4px)'},260,8);
 };
+// 网络不稳时图片会加载失败：最多重试 3 次，仍失败就藏起破图标记，只留底色。
+document.addEventListener('error',event=>{
+ const img=event.target;
+ if(!(img instanceof HTMLImageElement)||/^(data|blob):/.test(img.src))return;
+ const tries=Number(img.dataset.tries||0);
+ if(tries>=3){img.dataset.failed='';return;}
+ img.dataset.tries=tries+1;
+ setTimeout(()=>{if(img.isConnected)img.src=img.src;},600*2**tries);
+},true);
+document.addEventListener('load',event=>{if(event.target instanceof HTMLImageElement)delete event.target.dataset.failed;},true);
+// 首页照片在打包时写进页面（见 build.cjs），不单独请求。
+const homeImages=/* HOME_IMAGES */{};
 // 首页卡片的照片：文件: [画面, 作者, 许可, 来源]。裁切和调色说明见 assets/home/CREDITS.md。
 const homePhotos={
+ "gel": [
+  "琼脂糖凝胶电泳，紫外光下",
+  "YTEDG72.k",
+  "CC BY 4.0",
+  "https://commons.wikimedia.org/wiki/File:Agarose_gel_electrophoresis_in_UV_light.jpg"
+ ],
+ "leaf": [
+  "芋头叶片，羽状症状",
+  "Plant pests and diseases",
+  "CC0",
+  "https://commons.wikimedia.org/wiki/File:%22Feathering%22_symptom_on_taro_leaf_-_15186016866.jpg"
+ ],
+ "phage": [
+  "噬菌体，电镜",
+  "AFADadcADSasd",
+  "CC BY 4.0",
+  "https://commons.wikimedia.org/wiki/File:Bacteriophage.jpg"
+ ],
+ "eeg": [
+  "脑机接口实验",
+  "Laurens R. Krol",
+  "CC BY 4.0",
+  "https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg"
+ ],
  "protein": [
   "溶菌酶晶体",
   "Rohit Sharma",
@@ -227,24 +265,38 @@ const homePhotos={
   "https://commons.wikimedia.org/wiki/File:Around_the_Library_of_Congress_in_the_Fall_and_Winter_of_2024_-_19.jpg"
  ]
 };
-const cardPhoto={protein:'protein',resist:'crop',darkvirome:'virus','darkvirome/more':'virus-2',vcell:'tcell','vcell/more':'cells',sleep:'brain','sleep/more':'neuron',lit:'library'};
+const cardPhoto={protein:'protein','protein/continue':'gel','protein/design':'crystal-2',
+ vcell:'tcell','vcell/more':'cells',lit:'library','lit/more':'library',
+ darkvirome:'virus','darkvirome/more':'virus-2','darkvirome/struct':'phage',
+ sleep:'eeg','sleep/more':'neuron','sleep/n1':'brain',
+ resist:'crop','resist/more':'leaf','resist/read':'gel','resist/variant':'gel-2','resist/score':'gel'};
+// 示例问题按领域分，领域和侧栏的项目对应；没选项目时按 quickMix 的顺序混着出，每批尽量来自不同领域。
+const quickTopics=[
+ ['蛋白质',/蛋白/,['protein','protein/continue','protein/design']],
+ ['病毒暗物质',/病毒/,['darkvirome','darkvirome/more','darkvirome/struct']],
+ ['脑机理',/脑|神经|睡眠/,['sleep','sleep/n1','sleep/more']],
+ ['虚拟细胞',/细胞/,['vcell','vcell/more','lit','lit/more']],
+ ['基因序列',/基因|作物|DNA/i,['resist/read','resist','resist/variant','resist/more','resist/score']]
+];
+const quickMix=['protein','vcell','darkvirome','sleep','resist/read','lit','resist','protein/continue','vcell/more','darkvirome/struct','sleep/more','resist/variant','protein/design','darkvirome/more','lit/more','resist/more','sleep/n1','resist/score'];
+const topicName=id=>id.startsWith('lit')?'文献检索':quickTopics.find(topic=>topic[2].includes(id))[0];
 // 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
 window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 function quickResearch(){
- const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
- if(!available.length)return '<div class="quick-none"><p>插件都停用了，这里没有可以试的示例问题。</p><button type="button" class="rw-btn" data-go="shelf">管理插件</button></div>';
- const cards=available.flatMap(group=>{
-  const keys=[...group.tools];
-  if(keys.length===2)keys.splice(1,0,keys[alternateQuestions?1:0]+'/other');
-  return keys.map(id=>{
-   const [key,more]=id.split('/');
-   const variant=more?!alternateQuestions:alternateQuestions;
-   const prompt=(variant?moreStartPrompts:startPrompts)[key];
-   return '<button type="button" class="quick-card" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" aria-pressed="'+(S.ask===prompt[1])+'"><i class="quick-photo" aria-hidden="true"><img src="assets/home/'+(cardPhoto[key+(variant?'/more':'')]||cardPhoto[key])+'.jpg" alt="" width="560" height="280" decoding="async"></i><span>'+esc(prompt[0])+'</span><small>'+esc(group.name)+'</small></button>';
-  });
+ const project=currentGroup()?.name||'',topic=quickTopics.find(([,match])=>match.test(project));
+ if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
+ const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
+ if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个项目用到的插件已停用，暂时没有示例问题。':'插件都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-go="shelf">管理插件</button></div>';
+ const start=quickPage%Math.ceil(ids.length/3)*3,batch=ids.slice(start,start+3);
+ // 最后一批不满 3 个时，用前面照片不重复的问题补齐。
+ for(const id of ids)if(batch.length<3&&!batch.some(k=>cardPhoto[k]===cardPhoto[id]))batch.push(id);
+ const cards=batch.map(id=>{
+  const [title,text]=promptFor(id);
+  return '<button type="button" class="quick-card" data-rw="startPrompt" data-id="'+id+'" aria-pressed="'+(S.ask===text)+'"><i class="quick-photo" aria-hidden="true"><img src="'+homeImages[cardPhoto[id]]+'" alt="" width="560" height="280"></i><span>'+esc(title)+'</span><small>'+esc(topicName(id))+'</small></button>';
  }).join('');
- return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'<span>换一组</span></button></div>';
+ const swap=ids.length>3?'<button type="button" class="quick-swap" data-rw="swapQuestions">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'<span>换一批</span></button>':'';
+ return '<div class="quick-research" role="group" aria-label="示例问题"><div class="quick-bar"><span>示例问题</span>'+swap+'</div>'+cards+'</div>';
 }
 // 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；形体只在首页出现，其他页面只留底纹。
 const backdrop=cellField('home');
@@ -313,7 +365,7 @@ function syncToggle(){
  const b=side.querySelector('.side-toggle'),txt=S.collapsed?'显示侧边栏':'隐藏侧边栏';
  b.title=txt;b.ariaLabel=txt;b.setAttribute('aria-expanded',String(!S.collapsed));b.dataset.st=String(S.collapsed);
 }
-// 界面动效：只在换页、收起侧栏、换一组问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
+// 界面动效：只在换页、收起侧栏、换一批问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const glide='cubic-bezier(.22,.8,.24,1)';
 const appear=(nodes,from,duration=260,step=0)=>{

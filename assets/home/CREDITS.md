@@ -38,3 +38,23 @@
   - 作者：Library of Congress Life
   - 许可：CC0
   - 来源：https://commons.wikimedia.org/wiki/File:Around_the_Library_of_Congress_in_the_Fall_and_Winter_of_2024_-_19.jpg
+- `gel.jpg`、`gel-2.jpg`：琼脂糖凝胶电泳，紫外光下
+  - 作者：YTEDG72.k
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Agarose_gel_electrophoresis_in_UV_light.jpg
+- `leaf.jpg`：芋头叶片，羽状症状
+  - 作者：Plant pests and diseases
+  - 许可：CC0
+  - 来源：https://commons.wikimedia.org/wiki/File:%22Feathering%22_symptom_on_taro_leaf_-_15186016866.jpg
+- `phage.jpg`：噬菌体，电镜
+  - 作者：AFADadcADSasd
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Bacteriophage.jpg
+- `eeg.jpg`：脑机接口实验
+  - 作者：Laurens R. Krol
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg
+- `crystal-2.jpg`：溶菌酶晶体，与 `protein.jpg` 同一张照片的另一处裁切
+  - 作者：Rohit Sharma
+  - 许可：CC BY 4.0
+  - 来源：https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg
