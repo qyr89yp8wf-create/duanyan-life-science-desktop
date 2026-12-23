@@ -80,7 +80,10 @@ function configure(){
   Menu.setApplicationMenu(isMac?Menu.buildFromTemplate([{role:'appMenu'},{role:'editMenu'},{role:'windowMenu'}]):null);
 }
 async function openWindow(){
-  win=new BrowserWindow({show:false,width:1380,height:890,minWidth:840,minHeight:580,title:'端砚 · 生命科学',webPreferences:{
+  win=new BrowserWindow({show:false,width:1380,height:890,minWidth:840,minHeight:580,title:'端砚 · 生命科学',
+    // 不要系统标题栏（里面有图标和名字），只留窗口按钮，按钮下面透出页面底色
+    titleBarStyle:'hidden',trafficLightPosition:{x:18,y:8},...(!isMac&&{titleBarOverlay:{color:'#00000000',symbolColor:'#0b1a2e',height:28}}),
+    webPreferences:{
     preload:path.join(__dirname,'preload.cjs'),sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true,webviewTag:false
   }});
   win.webContents.on('will-navigate',(event,url)=>{if(!isApp(url))event.preventDefault()});

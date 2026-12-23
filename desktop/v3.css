@@ -278,9 +278,11 @@ dialog:not(#desktop-login) :is(h1,h2){font:var(--v3-type-section);letter-spacing
 #desktop-login .cell-field{left:0;top:0;width:100vw;height:100vh;transform:none;}
 #desktop-login main{width:auto;max-width:46vw;}
 #desktop-login main:focus,#desktop-login main:focus-visible{outline:0;}
-#desktop-login .login-logo{color:var(--v3-text-primary);font-size:20px;}
-#desktop-login .login-logo span{color:var(--v3-text-tertiary);letter-spacing:0;}
-#desktop-login .login-logo strong{font-weight:600;}
+/* 和侧栏左上角那一组同一比例，整体放大 1.25 倍。侧栏：图形 22，字 16 和 13，图字间距 9，两段字间距 2 */
+#desktop-login .login-logo{align-items:baseline;gap:0;color:var(--v3-text-primary);font:400 20px/25px var(--sans);}
+#desktop-login .login-logo svg{align-self:center;width:27.5px;height:27.5px;margin-right:11px;color:inherit;}
+#desktop-login .login-logo strong{margin-right:2.5px;font:600 20px/27.5px var(--sans);}
+#desktop-login .login-logo span{font:400 16.25px/25px var(--sans);letter-spacing:0;color:var(--v3-text-tertiary);}
 #desktop-login .login-slogan{font:600 clamp(36px,3.6vw,56px)/1.3 var(--sans);letter-spacing:-.03em;color:var(--v3-text-primary);margin:clamp(40px,9vh,88px) 0 40px;}
 #desktop-login .login-auth{color:var(--v3-text-primary);letter-spacing:-.02em;}
 #desktop-login button.primary{width:320px;max-width:100%;height:48px;border-radius:12px;background:var(--v3-action-primary);box-shadow:none;font:500 15px/24px var(--sans);}
@@ -1041,3 +1043,22 @@ html body #app #threadDock#threadDock .dock-page:has(.pdf-view){display:flex;fle
 #threadDock#threadDock .seq-view li{display:flex;gap:16px;margin:0;white-space:nowrap;}
 #threadDock#threadDock .seq-view i{flex:none;width:32px;color:var(--v3-text-tertiary);font:400 12px/24px var(--sans);font-variant-numeric:tabular-nums;text-align:right;}
 #threadDock#threadDock .seq-view code{padding:0;background:transparent;color:var(--v3-text-primary);font:400 13px/24px var(--mono);}
+
+/* ---------- 窗口顶部（只在桌面端） ---------- */
+/* 没有系统标题栏，最上面 28px 用来拖动窗口和放窗口按钮，对话页右上角的按钮正好从 28px 开始。侧栏本来就有 12px 外边距，所以只多让 20px */
+html[data-frame]{--bar:20px;}
+#window-drag{position:fixed;inset:0 0 auto;height:28px;z-index:0;-webkit-app-region:drag;}
+/* 弹窗和菜单伸到顶部时照常能点 */
+:is(dialog:not(#desktop-login),[popover],.menu,.rw-shade){-webkit-app-region:no-drag;}
+html[data-frame] #app#app{box-sizing:border-box;padding-top:var(--bar);}
+@media(min-width:861px){
+html[data-frame] #app#app>#side#side{height:calc(100vh - 24px - var(--bar));}
+html[data-frame] body #app#app>#threadDock#threadDock{height:calc(100dvh - 24px - var(--bar));}
+}
+@media(max-width:870px){html[data-frame] body #app#app>#threadDock#threadDock{top:var(--bar);}}
+@media(max-width:860px){
+html[data-frame]{--bar:32px;}
+html[data-frame] #app#app>.cell-field{top:82px;height:calc(100% - 82px);}
+html[data-frame] body #app#app>#threadDock#threadDock{top:var(--bar);height:calc(100dvh - var(--bar));}
+html[data-frame] body.rw-drawer-open #app#app>#side#side{top:var(--bar);height:calc(100dvh - var(--bar));}
+}

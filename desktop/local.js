@@ -19,6 +19,11 @@ if(!window.desktopAPI)native?.addEventListener('message',e=>{
  if(error)item.reject(Error(error));else item.resolve(value);
 });
 window.desktopAPI?.onSaved(saved);
+// 桌面端没有系统标题栏：顶部留一条能拖动窗口的空白，样式见 v3.css「窗口顶部」
+if(window.desktopAPI){
+ document.documentElement.dataset.frame='';
+ const bar=document.createElement('div');bar.id='window-drag';document.body.prepend(bar);
+}
 async function call(action,id='',rel='',text=''){
  if(window.desktopAPI){
   const {value,error}=await native.request(action,id,rel,text);
