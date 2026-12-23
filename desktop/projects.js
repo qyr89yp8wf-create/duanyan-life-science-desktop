@@ -45,8 +45,8 @@ function commitProject(id){
 }
 function assignChatGroup(sessionId,group){
   if(!CONV[sessionId]?.length&&!SESSIONS.some(s=>s.id===sessionId)){
+    // 还没发消息，只是选一下：侧栏不展开、不重排，等发出第一条消息再归进去。
     pendingProject=group?{session:sessionId,project:group.id}:null;
-    if(group)group.folded=false;
     return;
   }
   for(const g of chatGroups)g.members=g.members.filter(id=>id!==sessionId);
@@ -117,8 +117,9 @@ function paintChatGroups(){
   const fold=host.querySelector('[data-fold-groups]');
   if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
-    const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',projectForChat(S.sid)===g);
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span></button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
+    const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
+    const count=g.members.filter(id=>rows.has(id)).length;
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');

@@ -187,7 +187,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .brand-mark{width:26px;height:1.625rem;flex:0 0 26px;background:transparent;color:var(--ink);
   display:grid;place-items:center;border-radius:var(--r1)}
-/* 展开态：品牌标记不可点，折叠键在右边；
+/* 展开态：点品牌标记回首页，折叠键在右边；
    折叠态：折叠键收起，品牌标记本身就是展开键（端砚的做法）。 */
 
 #side[data-collapsed="1"] .brand-home{padding:5px;margin:0}
@@ -3115,7 +3115,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
 <div id="app">
   <aside id="side" aria-label="主导航">
     <div class="brand">
-      <div class="brand-home">
+      <button class="brand-home" type="button" data-rw="home" aria-label="端砚生命科学，回到首页" title="回到首页">
         <span class="brand-mark">
           <!-- 2026-11-30 换成用户给的标记：一圈融在一起的圆珠，右侧脱出一个独立小圆。
                viewBox 用图形真实包围盒（居中在画布中心，边长 2540），
@@ -3129,7 +3129,7 @@ dialog.rs-copy-dialog{width:min(600px,calc(100vw - 32px));max-width:600px;overfl
           <strong class="brand-n">端砚</strong>
           <span class="brand-s">生命科学</span>
         </span>
-      </div>
+      </button>
       <button class="btn btn-gh btn-ic side-toggle" type="button" data-act="side"></button>
     </div>
     <!-- 导航分组单独滚动，这样矮屏下「设置」和账号行不会被挤出可视区（见 navigation.css #navScroll）。 -->

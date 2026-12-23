@@ -154,11 +154,18 @@ actions.startPrompt=id=>{
  };
  note.append(undo);
 };
+// 点 logo 回首页：已经在首页，或当前对话还没开始时，保留输入框里的内容。
+actions.home=()=>{
+ if(document.body.classList.contains('rw-drawer-open'))actions.drawer();
+ if(convOf().length)newChat();
+ else if(S.route!=='chat')go('chat');
+ view.scrollTop=0;
+ document.getElementById('ask')?.focus({preventScroll:true});
+};
 actions.swapQuestions=()=>{
  alternateQuestions=!alternateQuestions;
  const current=document.querySelector('.quick-research');
  if(!current)return;
- if(current.nextElementSibling?.matches('.photo-credit'))current.nextElementSibling.remove();
  current.outerHTML=quickResearch();
  document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
  appear(document.querySelectorAll('.quick-card:not(.is-swap)>*'),{opacity:0,transform:'translateY(4px)'},260,8);
@@ -221,6 +228,9 @@ const homePhotos={
  ]
 };
 const cardPhoto={protein:'protein',resist:'crop',darkvirome:'virus','darkvirome/more':'virus-2',vcell:'tcell','vcell/more':'cells',sleep:'brain','sleep/more':'neuron',lit:'library'};
+// 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
+window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
+  Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 function quickResearch(){
  const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
  if(!available.length)return '';
@@ -234,9 +244,7 @@ function quickResearch(){
    return '<button type="button" class="quick-card" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" aria-pressed="'+(S.ask===prompt[1])+'"><i class="quick-photo" aria-hidden="true"><img src="assets/home/'+(cardPhoto[key+(variant?'/more':'')]||cardPhoto[key])+'.jpg" alt="" width="560" height="280" decoding="async"></i><span>'+esc(prompt[0])+'</span><small>'+esc(group.name)+'</small></button>';
   });
  }).join('');
- return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'<span>换一组</span></button></div>'+
-  '<div class="photo-credit"><button type="button" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
-  Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div></div>';
+ return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'<span>换一组</span></button></div>';
 }
 // 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；换页时细胞慢慢移到新位置。
 const backdrop=cellField('home');
