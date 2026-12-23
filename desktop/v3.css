@@ -637,7 +637,7 @@ dialog:not(#desktop-login) .wc-controls label{border-radius:var(--v3-radius-fiel
 #view#view .is-empty-result .rw-hint{margin:0;font-size:14px;color:var(--v3-text-secondary);}
 #view#view .is-empty-result .rw-btn{padding:7px 16px;min-height:34px;border-radius:var(--v3-radius-full);background:var(--v3-bg-accent);}
 /* 结果面板里的图表 */
-#threadDock#threadDock .cell-controls label{display:inline-flex;align-items:center;gap:8px;}
+:is(#threadDock#threadDock,#view#view) .cell-controls label{display:inline-flex;align-items:center;gap:8px;}
 #threadDock#threadDock .bv-bars+.rw-table{margin-top:var(--v3-gap-stack);}
 #threadDock#threadDock .rw-table :is(td,th){padding-inline:0 14px;}
 #threadDock#threadDock .rw-table td:is(:first-child,:nth-child(2)){white-space:nowrap;}
@@ -773,7 +773,7 @@ html input[type=checkbox][aria-checked=mixed]:not(:checked)::after{content:"";wi
 #view#view .batch-plan [data-plan-check]{display:grid;gap:8px;}
 #view#view .batch-plan .plan-issues{margin:0;padding:0;list-style:none;color:var(--v3-status-danger);font:400 13px/20px var(--sans);}
 #view#view .batch-plan .plan-issues b{font-weight:500;}
-#view#view .batch-plan .plan-actions{display:flex;justify-content:flex-end;}
+#view#view .batch-plan .plan-actions{display:flex;}
 #view#view .page.chat .turn-ai .turn-p{max-width:none;}
 @media(prefers-reduced-motion:no-preference){
 #view#view .cot-fold{transition:grid-template-rows .32s cubic-bezier(.22,.8,.24,1),visibility .32s;}
@@ -1239,3 +1239,25 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view .detail-summary .rw-btn.link:hover{color:var(--v3-text-selected);}
 #view#view#view .detail-summary details+.rw-btn.link{display:block;margin-top:12px;}
 #view#view#view .detail-summary+:is(p,div,section){margin-top:28px;}
+
+/* ---------- 对话里的确认卡片：内容 8 一档，按钮行离内容 16 ---------- */
+#view#view#view .rw-run-card:has(>.card-actions){display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
+#view#view#view .rw-run-card:has(>.card-actions)>*{margin:0;max-width:100%;}
+#view#view#view .rw-run-card:has(>.card-actions)>:is(.rw-field,label,details){width:100%;}
+#view#view#view .rw-run-card>.card-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;}
+#view#view#view .rw-run-card>a{color:var(--v3-text-link);text-decoration:none;}
+#view#view#view .rw-run-card>a:hover{color:var(--v3-text-selected);}
+#view#view#view .rw-run-card>details>summary{display:inline-flex;align-items:center;gap:6px;width:fit-content;list-style:none;padding:0;}
+#view#view#view .rw-run-card>details>summary::-webkit-details-marker{display:none;}
+#view#view#view .rw-run-card>details>summary::before{content:"";flex:none;width:6px;height:6px;margin:0 3px 0 1px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .16s ease-out;}
+#view#view#view .rw-run-card>details[open]>summary::before{transform:translateY(-2px) rotate(45deg);}
+#view#view#view .rw-run-card>details[open]>code{display:block;margin-top:8px;padding:12px 14px;border-radius:var(--v3-radius-inner);background:var(--v3-bg-subtle);font:400 13px/20px var(--mono,ui-monospace,monospace);}
+#view#view#view .rw-run-card .rw-field{display:flex;flex-direction:column;align-items:flex-start;gap:8px;}
+#view#view#view .rw-run-card .rw-field>*{margin:0;max-width:100%;}
+#view#view#view .rw-run-card .rw-field>textarea{width:100%;}
+/* 结果卡片后面的操作行 */
+#view#view#view .rw-output+.card-actions,#view#view#view .rw-output+details+.card-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;}
+#view#view#view .card-actions+.rw-btn.link{margin:12px 0 0 12px;}
+#view#view#view :is(.turn-ai .rw-output,.rw-page .rw-output,.rw-page .rw-panel){padding:20px;border:0;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);}
+:is(#view#view#view,#threadDock#threadDock,dialog) mark{background:var(--v3-bg-selected);color:var(--v3-text-selected);border-radius:4px;padding:1px 2px;}
+#view#view#view .rw-page :is(.cell-result,.cell-comparison):is(section,div){border-radius:var(--v3-radius-panel);}

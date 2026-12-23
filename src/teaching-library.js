@@ -331,7 +331,7 @@ CARD.teachingConfirm=c=>{
   if(c.answered)return hint('已完成蛋白质功能解读');
   if(c.key!=='hemoglobin'||runs().some(r=>r.confirmation===c.id))return priorConfirmCard(c);
   const fetched=runState.collection['source-P69905']?.ready;
-  return '<section class="rw-run-card"><small>UniProt · 公共条目快照 v1</small><h3>人血红蛋白 α 链</h3>'+hint('P69905 · 1 条 · 142 aa')+'<a href="'+uniprotSource+'" target="_blank" rel="noopener">原始条目</a><details><summary>预览输入</summary><code style="overflow-wrap:anywhere">'+proteinSnapshot+'</code></details>'+btn(fetched?'已获取':'获取快照','fetchProtein')+(fetched?btn('开始分析','teachingStart',c.id,'primary'):'')+'</section>';
+  return '<section class="rw-run-card"><small>UniProt · 公共条目快照 v1</small><h3>人血红蛋白 α 链</h3>'+hint('P69905 · 1 条 · 142 aa'+(fetched?' · 已获取':''))+'<a href="'+uniprotSource+'" target="_blank" rel="noopener">原始条目</a><details><summary>预览输入</summary><code style="overflow-wrap:anywhere">'+proteinSnapshot+'</code></details>'+(fetched?btn('开始分析','teachingStart',c.id,'primary'):btn('获取快照','fetchProtein','','primary'))+'</section>';
 };
 function proteinSource(ready){
   const id='source-P69905';
@@ -402,8 +402,8 @@ userMessageBody=m=>esc(m.text);
 const teachingPreviewWithBatch=outputPreview;
 outputPreview=function(r,compact){
   let html=teachingPreviewWithBatch(r,compact);
-  if(r.artifact?.id==='CEN-201')html+=btn('继续评分','rangeReview',r.id);
-  if(r.teachingMethod==='score')html+=btn('比较两次评分','compareSample',r.id)+btn('复核变异','variantSample',r.id);
+  if(r.artifact?.id==='CEN-201')html+='<div class="card-actions">'+btn('继续评分','rangeReview',r.id)+'</div>';
+  if(r.teachingMethod==='score')html+='<div class="card-actions">'+btn('比较两次评分','compareSample',r.id)+btn('复核变异','variantSample',r.id)+'</div>';
   return html;
 };
 actions.rangeReview=id=>{

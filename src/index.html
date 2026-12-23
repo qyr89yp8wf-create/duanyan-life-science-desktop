@@ -5253,7 +5253,11 @@ function playCardIn(root){
 }
 let userMessageBody=m=>esc(m.text);
 let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>');
-function cardHTML(c){const f=CARD[c.t];
+// 卡片末尾的按钮收进同一行，主按钮排最前。各种卡片都从这里出，间距只写一处。
+const cardActions=html=>html.replace(/(?:<button type="button" class="rw-btn[^>]*>[^<]*<\/button>)+(?=<\/section>$)/,row=>{
+  const list=row.match(/<button.*?<\/button>/g),main=list.filter(b=>/class="rw-btn [^"]*primary/.test(b));
+  return '<div class="card-actions">'+[...main,...list.filter(b=>!main.includes(b))].join('')+'</div>'});
+function cardHTML(c){const draw=CARD[c.t],f=draw&&(c=>{const html=draw(c);return typeof html==='string'&&html.startsWith('<section class="rw-run-card')?cardActions(html):html});
   if(!f)return '';
   if(c._skel)return cardSkel(c);
   const cls='';
