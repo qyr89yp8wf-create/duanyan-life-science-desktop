@@ -1069,3 +1069,20 @@ html body #app :is(#threadDock .dock-tabs,#view .tabs){overflow-x:auto;overflow-
 html body #app :is(#threadDock .dock-tabs,#view .tabs)::-webkit-scrollbar{display:none;}
 /* 视图切换和下载同一行 */
 #threadDock#threadDock .dock-file-head .dock-mode{flex:none;margin:0 4px 0 auto;padding:0;}
+
+/* ---------- 下拉框：有边框、有箭头，一眼看得出能点开。旁边的「添加文件」「工具」是动作，不加边框 ---------- */
+html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd){box-sizing:border-box;height:32px;min-height:32px;padding:0 10px;gap:8px;border:1px solid var(--v3-border-strong);border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);color:var(--v3-text-primary);}
+html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd):not(:disabled):hover{border-color:var(--v3-blue-700);background:var(--v3-blue-50);color:var(--v3-blue-700);}
+html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd)[aria-expanded=true]{border-color:var(--v3-blue-700);background:var(--v3-blue-50);box-shadow:0 0 0 1px var(--v3-blue-700);}
+html body #app #view#view .ask-bar .desk-strip{margin-right:4px;}
+html body #app #view#view .ask-bar .research-send-controls{gap:8px;}
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]>svg:last-child{width:15px;height:15px;margin-right:-2px;stroke-width:2.2;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd>:not(.car){margin-inline:0;color:inherit;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd .dd-v,html body #app #view#view .ask-bar .desk-strip button[data-desk=project]>span{color:inherit;font:400 14px/20px var(--sans);}
+/* 全站下拉框同一种箭头，打开时朝上 */
+html body .ctl-dd.ctl-dd.ctl-dd>.car{box-sizing:border-box;flex:none;width:6px;height:6px;margin:-3px 2px 0 auto;border:solid currentColor;border-width:0 1.4px 1.4px 0;opacity:1;transform:rotate(45deg);}
+html body .ctl-dd.ctl-dd.ctl-dd[aria-expanded=true]>.car{margin-top:3px;transform:rotate(225deg);}
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project][aria-expanded=true]>svg:last-child{transform:rotate(180deg);}
+@container composer (max-width:400px){
+html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd){padding:0 8px;gap:6px;}
+}
