@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>端砚生命科学 · 下载桌面版</title>
+<meta name="description" content="给生命科学研究者用的桌面工作台。从提问到可以复核的结果，都在同一个项目里。">
+<style>{{base.css}}
+:root{--canvas:#F4F6F8;--wide:1280px}
+.hero{position:relative;padding:212px 0 0}
+.hero canvas.cell-field{z-index:-1;top:64px;height:calc(100% - 64px)}
+.hero .wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:end}
+.hero h1{font-size:clamp(42px,5.7vw,82px);line-height:1.12;letter-spacing:-.04em}
+.hero .side p:first-child{color:var(--ink2);font-size:18px}.hero .side .acts{margin:24px 0 12px}
+/* 一个窗口讲完：镜头在同一张截图上移动 */
+.walk{position:relative;margin-top:64px}
+.win{position:sticky;top:88px;height:calc(100vh - 128px);width:min(1280px,100% - var(--pad)*2);margin:0 auto;border-radius:18px;overflow:hidden;background:#EDF1F4;box-shadow:0 0 0 1px #14294a1f,0 40px 90px -50px #14294a66}
+.cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.cam img{width:100%;height:auto;max-width:none}
+.spot{position:absolute;border-radius:18px;box-shadow:0 0 0 4000px #dfe6ecc4,0 0 0 1.5px var(--navy);opacity:0;transition:opacity .35s}
+.steps{height:340vh}
+.note{position:absolute;left:28px;bottom:28px;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .3s,transform .4s,visibility 0s .3s;width:min(380px,100% - 32px);padding:26px 28px 28px;background:var(--navy);color:#fff;border-radius:18px}.note.on{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
+.note h2{font-size:26px;margin-bottom:8px}.note p{font-size:16px;color:#D5DEE8}
+.note ol{display:flex;gap:6px;margin-bottom:20px}.note li{height:3px;flex:1;border-radius:2px;background:#ffffff30}.note li.on{background:#5FC7C2}
+.same{padding:150px 0 0}
+.same .wrap>h2,.keep h2,.get h2{font-size:clamp(32px,3.7vw,52px);letter-spacing:-.03em}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;margin-top:48px;align-items:start}
+.ask [role=tablist]{display:grid}
+.ask [role=tab]{text-align:left;padding:24px 0;border-top:1px solid var(--line);color:var(--ink3);transition:color .2s}
+.ask [role=tab]:last-child{border-bottom:1px solid var(--line)}
+.ask [role=tab] small{display:block;font-size:14px;line-height:1.5;color:var(--ink3)}
+.ask [role=tab] strong{display:block;font-weight:500;font-size:21px;line-height:1.5;margin-top:4px;text-wrap:pretty}
+.ask [role=tab] em{display:grid;grid-template-rows:0fr;font-style:normal;font-size:16px;line-height:1.7;color:var(--ink2);transition:grid-template-rows .35s,margin .35s}.ask [role=tab] em span{overflow:hidden}
+.ask [role=tab]:hover{color:var(--ink)}.ask [role=tab][aria-selected=true]{color:var(--ink)}.ask [role=tab][aria-selected=true] em{grid-template-rows:1fr;margin-top:10px}.ask [role=tab][aria-selected=true] small{color:var(--teal);font-weight:500}
+.dock{position:relative;height:640px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #14294a1f;background:#EFF3F6}.dock [role=tabpanel]{position:absolute;inset:0;padding:0}.dock img{width:100%}
+.keep{padding:150px 0 0}.keep .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:28px;margin-top:48px}
+.keep figure{position:relative}.keep figcaption{margin-top:16px;color:var(--ink2);font-size:16px}.keep figcaption b{display:block;color:var(--ink);font-size:20px;font-weight:600}
+.keep .a{grid-column:1/8}.keep .b{grid-column:8/13;margin-top:88px}
+.crop{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #14294a1f;aspect-ratio:var(--r);position:relative}.crop img{position:absolute;max-width:none;width:var(--w);left:var(--l);top:var(--t);height:auto}
+.get{margin-top:150px;background:var(--navy2);color:#fff;padding:110px 0 100px}.get .top{display:grid;grid-template-columns:1fr 1.35fr;gap:64px;align-items:start}.get .top p{margin-top:14px;color:#C6D1DD}
+.get .dl-card{color:var(--ink)}.get .helps{margin-top:64px;padding-top:36px;border-top:1px solid #ffffff24}.get .helps p{color:#C6D1DD}.get .helps a{color:#7FD6D1;text-decoration-color:#7fd6d166}
+footer .wrap{border:0;padding-top:0}
+@media (max-width:820px){.hero{padding-top:108px}.hero .wrap{grid-template-columns:1fr;gap:24px}.hero .side .acts .btn{flex:1}.walk{margin-top:36px}.win{top:76px;border-radius:14px}.steps{height:300vh}.win{height:calc(100svh - 100px)}.note{left:16px;bottom:16px;padding:18px 20px 20px}.note h2{font-size:21px}.note p{font-size:15px}.note ol{margin-bottom:14px}
+ .same,.keep{padding-top:96px}.ask{grid-template-columns:1fr;gap:28px;margin-top:28px}.ask [role=tab]{padding:18px 0}.ask [role=tab] strong{font-size:18px}.dock{height:460px}.keep .grid{display:block}.keep .b{margin-top:40px}.get{margin-top:96px;padding:72px 0 64px}.get .top{grid-template-columns:1fr;gap:28px}.get .helps{margin-top:40px}}
+</style></head><body id="top">
+{{py:nav([('#walk','看一次研究'),('#same','研究领域'),('#keep','任务与文件')])}}
+<section class="hero"><div class="wrap"><h1 class="quiet">一次研究，<br>从头到尾都看得见</h1><div class="side"><p class="quiet">端砚是给生命科学研究者用的桌面工作台。提问、执行过程、图表和文件，都在同一个窗口里。</p><div class="acts">{{py:MAIN}}{{py:TRY}}</div><p class="fine quiet" data-for></p></div></div></section>
+<section class="walk" id="walk"><div class="win"><div class="cam">{{img:gene:2880|端砚窗口：逐位解读一段基因序列}}<div class="spot"></div></div><div class="note"><ol><li class="on"><li><li><li></ol><h2>先提问</h2><p>附上一份 FASTA 文件，用一句话说明要做什么。</p></div><div class="note"><ol><li class="on"><li class="on"><li><li></ol><h2>看它怎么做</h2><p>读取、计算、换算、写出。每一步都按顺序记在对话里，可以逐条核对。</p></div><div class="note"><ol><li class="on"><li class="on"><li class="on"><li></ol><h2>点开结果</h2><p>图表在右侧打开。逐位查看，拖动范围，切换指标。</p></div><div class="note"><ol><li class="on"><li class="on"><li class="on"><li class="on"></ol><h2>带走文件</h2><p>图、报告、表格和分析记录一起生成，可以下载，也可以引用到下一次对话。</p></div></div>
+ <div class="steps"></div></section>
+<main>
+<section class="same" id="same"><div class="wrap"><h2>换一个领域，也是这样走</h2><div class="ask"><div role="tablist" aria-label="研究领域" aria-orientation="vertical">
+ <button role="tab" aria-selected="true" aria-controls="q1"><small>蛋白质</small><strong>再看一下刚才三条完整结果的氨基酸和三维结构。</strong><em><span>核酸、氨基酸和预测结构对照着看，点一位就能定位到对应的残基。</span></em></button>
+ <button role="tab" aria-selected="false" tabindex="-1" aria-controls="q2"><small>暗病毒</small><strong>vOTU_00417 序列比不出东西，结构比对能不能找到功能线索？</strong><em><span>三条参考结构的 TM-score 超过 0.5，最高 0.71。低于 0.5 的一条没有写进结论。</span></em></button>
+ <button role="tab" aria-selected="false" tabindex="-1" aria-controls="q3"><small>脑机理</small><strong>这一夜的 PSG 自动分期，N1 的一致率为什么这么低？</strong><em><span>总体一致率 82.6%，N1 是 63.0%，主要被判成了 N2。</span></em></button>
+ <button role="tab" aria-selected="false" tabindex="-1" aria-controls="q4"><small>基因测序</small><strong>把第 6 位 G 改成 A 后，整条序列的评分有什么变化？</strong><em><span>两条序列上下对齐，分差 −0.0046，对应的氨基酸没有变。</span></em></button></div>
+ <div class="dock"><div id="q1" role="tabpanel">{{img:protein-dock|氨基酸与三维结构}}</div><div id="q2" role="tabpanel" hidden>{{img:virus-dock|结构比对看板}}</div><div id="q3" role="tabpanel" hidden>{{img:brain2-dock|分阶段一致率}}</div><div id="q4" role="tabpanel" hidden>{{img:variant-dock|变异对照}}</div></div></div></div></section>
+<section class="keep" id="keep"><div class="wrap"><h2>样本多了，也找得回每一份结果</h2><div class="grid">
+ <figure class="a"><div class="crop" style="--r:1.62;--w:128%;--l:-26%;--t:0">{{img:tasks:2400|批量任务列表}}</div><figcaption><b>成批跑，只重跑失败的</b>部分失败时，已完成的结果会保留。</figcaption></figure>
+ <figure class="b"><div class="crop" style="--r:1.08;--w:190%;--l:-39%;--t:0">{{img:data:2400|数据库文件列表}}</div><figcaption><b>文件记得自己从哪来</b>按名称、编号或来源查找，再引用到下一次对话。</figcaption></figure></div></div></section>
+</main>
+<section class="get" id="download"><div class="wrap"><div class="top"><div><h2>下载端砚</h2><p>v1.1 体验版，支持 macOS 和 Windows。</p></div>{{py:ROWS}}</div>{{py:HELPS}}</div></section>
+<div style="padding-top:32px">{{py:foot()}}</div>
+<script>{{cell.js}}</script><script>{{lib.js}}
+CELL_SCENES.hero={cx:.82,at:[0,.24],size:.5,tilt:-1.12,ink:.95,reach:.8,form:1,cycle:['helix','divide','cell']};
+$('.hero').append(cellField('hero'));
+// 每一步看截图上的哪一块（按 1440×900 的坐标），第一步是全景
+const VIEW=[null,[545,48,285,142],[278,226,560,186],[846,22,582,866],[270,508,566,206]];
+const cam=$('.cam'),spot=$('.spot'),win=$('.win'),steps=$('.steps'),notes=$$('.note'),W=1440,H=900;
+const frame=i=>{const w=win.clientWidth,h=win.clientHeight,small=innerWidth<=820,v=VIEW[i];
+ if(!v){const s=small?h/H:Math.max(w/W,h/H);return [s,small?-(278*s):(w-W*s)/2,0];}
+ // 说明卡在左下角，镜头把重点放到右侧
+ const L=small?14:Math.min(460,w*.36),aw=w-L-(small?14:48),ah=h-(small?250:72),s=Math.min(aw/v[2],ah/v[3],2.1*Math.max(w/W,h/H));
+ return [s,L+(aw-v[2]*s)/2-v[0]*s,(small?16:36)+(ah-v[3]*s)/2-v[1]*s];};
+onScroll(()=>{
+ const r=$('.walk').getBoundingClientRect(),p=clamp((76-r.top)/(r.height-win.clientHeight-40)*4.5,0,4),i=Math.floor(p),t=span(p-i,.28,.86),a=frame(i),b=frame(Math.min(4,i+1)),m=calmMotion?(t>.5?1:0):t;
+ const [s,x,y]=a.map((v,k)=>v+(b[k]-v)*m);cam.style.width=W+'px';cam.style.transform=`translate(${x}px,${y}px) scale(${s})`;
+ const at=m>.5?Math.min(4,i+1):i,v=VIEW[at];const still=v&&Math.abs(m-.5)>.3;spot.style.opacity=still?1:0;notes.forEach((n,k)=>n.classList.toggle('on',!!still&&k===at-1));
+ if(v)Object.assign(spot.style,{left:v[0]+'px',top:v[1]+'px',width:v[2]+'px',height:v[3]+'px'});
+});
+</script></body></html>

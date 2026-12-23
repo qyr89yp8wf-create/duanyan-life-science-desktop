@@ -2,7 +2,7 @@ const fs=require('node:fs'),cp=require('node:child_process');
 process.chdir(__dirname+'/..');
 fs.mkdirSync('dist/www',{recursive:true});
 cp.execFileSync(process.execPath,['wrap.js','src/index.html','dist/www/index.html']);
-const read=name=>fs.readFileSync(name,'utf8');
+const read=name=>fs.readFileSync(name,'utf8').replace(/\r\n/g,'\n');
 let src=read('dist/www/index.html');
 function replace(target,value){
  if(!src.includes(target))throw Error(target);

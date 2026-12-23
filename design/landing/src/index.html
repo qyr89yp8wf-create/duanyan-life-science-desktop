@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>端砚生命科学 · 下载桌面版</title>
+<meta name="description" content="生命科学研究的桌面工作台。过程、图表和文件，都留在同一个项目里。支持 macOS 和 Windows。">
+<link rel="icon" href="{{icon}}"><meta property="og:title" content="端砚生命科学"><meta property="og:description" content="生命科学研究的桌面工作台。支持 macOS 和 Windows。"><meta property="og:type" content="website"><meta name="theme-color" content="#EDF1F4">
+<style>{{base.css}}
+/* 点阵铺在整页底下：开场是螺旋，往下只留底纹，到下载处再长出来 */
+.field{position:fixed;inset:0;z-index:-1}
+.hero{height:200vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh}
+.name,.line{position:absolute;inset-inline:0;text-align:center;padding-inline:var(--pad)}
+.name{top:64%}
+.name h1{font-size:clamp(44px,6.4vw,92px);line-height:1.15;letter-spacing:-.035em}
+.name p{margin-top:12px;font-size:clamp(17px,1.5vw,21px);color:var(--ink3)}
+.cue{position:absolute;bottom:20px;left:50%;width:44px;height:44px;margin-left:-22px;display:grid;place-items:center;border-radius:50%;color:var(--ink3)}
+.cue svg{width:20px;animation:bob 2.4s ease-in-out infinite}.cue:hover{color:var(--ink)}@keyframes bob{50%{transform:translateY(5px)}}
+.line{top:13vh;display:flex;flex-direction:column;align-items:center}
+.line h2{font-size:clamp(32px,4.1vw,58px);line-height:1.2;letter-spacing:-.03em}
+.line>p:not(.fine){margin:16px 0 28px;font-size:18px;color:var(--ink2);text-wrap:balance}
+.line .acts{justify-content:center}.line .fine{margin-top:16px}.fine a{margin-left:12px;color:var(--ink2);text-decoration:underline;text-decoration-color:#43556955;text-underline-offset:4px}.fine a:hover{color:var(--ink);text-decoration-color:currentColor}
+.rise{position:absolute;left:50%;top:calc(13svh + 330px);width:min(var(--wide),100% - var(--pad)*2);translate:-50% 0;will-change:transform}
+.name,.line,.rise,.cue{opacity:var(--o,1);transform:translateY(var(--y,0))}
+/* 三章共用一条左边线：标题、页签、画面都从这里开始 */
+.ch{padding-top:140px}.how{--gap:calc(13svh + 330px + min(var(--wide),100vw - 80px)*.625 - 100svh + 130px);padding-top:max(0px,var(--gap));margin-top:min(0px,var(--gap))}
+.ch h2{scroll-margin-top:120px;font-size:clamp(30px,3.3vw,46px);letter-spacing:-.03em;margin-bottom:36px}
+.shot{position:relative}.rise.shot{position:absolute}
+/* 第一章：一段对话。页签下的细线走完就到下一步，用户一动手就停 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:28px}
+.steps button{position:relative;display:block;padding:16px 0 0;text-align:left;border-top:2px solid var(--line);transition:border-color .2s}
+.steps b{display:block;font-weight:500;font-size:17px;line-height:1.5;color:var(--ink3);transition:color .2s}.steps span{display:block;font-size:15px;line-height:1.6;color:var(--ink3)}
+.steps button:hover b,.steps [aria-selected=true] b{color:var(--ink)}.steps button:hover{border-color:#AEBCC8}
+.steps button::before{content:"";position:absolute;inset:-2px 0 auto;height:2px;background:var(--navy);transform:scaleX(0);transform-origin:0 0}
+.steps [aria-selected=true]::before{transform:none}.steps.auto [aria-selected=true]::before{animation:walk 5.2s linear both}@keyframes walk{from{transform:scaleX(0)}}
+.steps.auto.hold [aria-selected=true]::before{animation-play-state:paused}
+.view{width:100%;aspect-ratio:16/9.4;max-height:max(440px,100svh - 230px)}.view .cam{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0;transition:transform .9s cubic-bezier(.5,0,.15,1)}
+.view img{position:absolute;inset:0;width:1440px;height:900px;max-width:none;opacity:0;transition:opacity .45s}.view img.on{opacity:1}
+/* 第二章：左边选领域，右边是结果面板的近景 */
+.fields{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;gap:0 72px}.fields h2{margin:0}.pick{align-self:end}.peek{grid-area:1/2/3/3}
+.pick{display:grid}.pick button{display:block;padding:22px 0;text-align:left;border-top:1px solid var(--line)}.pick button:last-child{border-bottom:1px solid var(--line)}
+.pick b{display:block;font-weight:600;font-size:22px;line-height:1.4;letter-spacing:-.01em;color:var(--ink3);transition:color .2s}.pick button:hover b,.pick [aria-selected=true] b{color:var(--ink)}
+.pick .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.4,0,.1,1)}.pick [aria-selected=true] .more{grid-template-rows:1fr}
+.pick .more span{overflow:hidden;font-size:16px;line-height:1.75;color:var(--ink2)}.pick .more i{display:block;padding-top:10px;font-style:normal}.pick .more i+i{padding-top:4px;color:var(--ink3)}
+.peek{position:relative;height:640px;overflow:hidden;border-radius:16px;background:#F7F9FB;box-shadow:0 0 0 1px #14294a1f,0 40px 80px -40px #14294a59}
+.peek>div{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.peek>div.on{opacity:1;visibility:visible}
+.peek img{position:absolute;left:0;top:0;width:100%}
+/* 第三章：两块列表的近景，右边和下边淡出 */
+.crop{position:relative;height:430px;overflow:hidden;border-radius:16px;background:#F7F9FB;box-shadow:0 0 0 1px #14294a1f,0 40px 80px -40px #14294a59}
+.crop img{position:absolute;width:var(--w);max-width:none;left:var(--l);top:var(--t)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 32px}.duo .full{grid-column:1/-1}
+.duo h3{margin:24px 0 4px;font-size:20px;letter-spacing:-.01em}.duo p{font-size:16px;color:var(--ink2)}
+.zoom{position:absolute;right:14px;top:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#fffffff0;color:var(--navy);box-shadow:0 0 0 1px #14294a1f;opacity:0;transition:opacity .2s,background .2s}.zoom svg{width:20px}:is(.shot,.crop,.peek):hover .zoom,.zoom:focus-visible{opacity:1}.zoom:hover{background:#fff}@media (hover:none){.zoom{opacity:1}}
+.big{border:0;padding:0;margin:auto;max-width:none;max-height:none;width:min(100vw - 152px,(100vh - 48px)*1.6);background:none;border-radius:16px;overflow:hidden}.big::backdrop{background:#0b1a2ecc}.big .in{overflow:auto;border-radius:inherit}.big img{width:100%}.big .zoom{opacity:1;position:fixed;right:16px;top:16px;background:#fff}
+.end{padding:170px 0 80px}.end .head{text-align:center;margin-bottom:40px}.end h2{font-size:clamp(34px,4.2vw,58px);letter-spacing:-.03em}.end .head p{margin-top:12px;color:var(--ink3)}
+.end :is(.dl-card,.helps){width:min(820px,100%);margin-inline:auto}
+@media (max-width:1000px){.fields{grid-template-columns:1fr;grid-template-rows:none;gap:24px}.fields h2 br{display:none}.peek{grid-area:auto}.pick{grid-template-columns:repeat(4,auto);justify-content:start;gap:0 24px;position:relative;padding-bottom:112px}.pick button,.pick button:last-child{padding:0 0 10px;border:0;border-bottom:2px solid transparent}.pick button[aria-selected=true]{border-color:var(--navy)}.pick b{font-size:17px;font-weight:500}
+ .pick .more{position:absolute;left:0;right:0;top:56px;grid-template-rows:1fr;opacity:0;visibility:hidden;transition:none}.pick [aria-selected=true] .more{opacity:1;visibility:visible}.peek{height:auto;aspect-ratio:1/1.02}}
+@media (max-width:820px){.hero{height:210vh}.name{top:66%}.line{top:92px}.line>p:not(.fine){margin:12px 0 20px;font-size:17px}.line .acts{width:100%}.rise{top:350px;width:calc(100% - 40px)}.ch{padding-top:96px}.how{--gap:calc(350px + (100vw - 40px)*.625 - 100svh + 110px);padding-top:max(0px,var(--gap))}.ch h2{margin-bottom:24px}
+ .steps{gap:12px}.steps span{display:none}.steps button{padding-top:12px}.steps b{font-size:16px}.note{display:block!important}.end{padding:120px 0 48px}
+ .duo{grid-template-columns:1fr;gap:40px}.crop{height:340px}.zoom{right:10px;top:10px}.big{width:100vw;height:100svh;border-radius:0}.big .in{height:100%;display:flex;align-items:center}.big img{width:auto;height:min(100%,680px);max-width:none}}
+.note{display:none;margin:-8px 0 20px;font-size:16px;color:var(--ink2)}
+@media (max-width:640px){.view{aspect-ratio:4/5;max-height:none}.line .acts .btn{flex:1}.pick{gap:0 20px;padding-bottom:158px}.peek{aspect-ratio:570/660}}
+@media (prefers-reduced-motion:reduce){.cue svg,.steps [aria-selected=true]::before{animation:none!important}}
+</style></head><body id="top">
+<div class="field"></div>
+{{py:nav([('#how','产品'),('#fields','示例')])}}
+<section class="hero"><div class="stage">
+ <div class="name quiet"><h1>端砚生命科学</h1><p>生命科学研究的桌面工作台</p></div>
+ <div class="line"><h2>从问题，到可复核的结果</h2><p>过程、图表和文件，都留在同一个项目里。</p><div class="acts">{{py:MAIN}}{{py:TRY}}</div><p class="fine" data-for><span></span><a href="#download">全部版本</a></p></div>
+ <div class="rise shot">{{img:home:2240|端砚首页：输入框和三个示例问题}}</div>
+ <a class="cue" href="#how" aria-label="向下浏览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13m-5-5 5 5 5-5"/></svg></a>
+</div></section>
+<main>
+<section class="ch how"><div class="wrap"><h2 id="how">一次分析，在一段对话里走完</h2>
+ <div class="steps" role="tablist" data-cam aria-label="一次分析的步骤"><button role="tab" id="t0" aria-selected="true" aria-controls="view"><b>提问</b><span>用一句话说明要做什么</span></button><button role="tab" id="t1" aria-selected="false" tabindex="-1" aria-controls="view"><b>过程</b><span>每一步都写在对话里</span></button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="view"><b>结果</b><span>图表可以逐位查看</span></button><button role="tab" id="t3" aria-selected="false" tabindex="-1" aria-controls="view"><b>报告</b><span>翻页、缩放，或下载</span></button></div>
+ <p class="note" aria-hidden="true"></p>
+ <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam">{{img:flow1:2400|在首页输入框写下问题}}{{img:flow2:2400|对话里依次出现执行步骤}}{{img:flow3:2400|右侧打开逐位解读图}}{{img:flow4:2400|右侧打开 PDF 报告}}</div></div></div></section>
+
+<section class="ch"><div class="wrap">
+ <div class="fields"><h2 id="fields">四个领域，<br>12 个示例</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
+ <button role="tab" id="p0" aria-selected="true" aria-controls="f0"><b>蛋白质</b><span class="more"><span><i>续写三条序列后，翻译出的蛋白长什么样？</i><i>核酸、氨基酸和预测结构对照显示，点一位就能定位到对应残基。</i></span></span></button>
+ <button role="tab" id="p1" aria-selected="false" tabindex="-1" aria-controls="f1"><b>暗病毒</b><span class="more"><span><i>序列找不到同源，结构比对能不能给出线索？</i><i>四条命中里，三条 TM-score 超过 0.5，最高 0.71。</i></span></span></button>
+ <button role="tab" id="p2" aria-selected="false" tabindex="-1" aria-controls="f2"><b>脑机理</b><span class="more"><span><i>处理后，幼鱼转向会不会偏向一侧？</i><i>左转比例从对照组的 0.49 升到 0.62，P = 0.004。</i></span></span></button>
+ <button role="tab" id="p3" aria-selected="false" tabindex="-1" aria-controls="f3"><b>基因测序</b><span class="more"><span><i>第 6 位 G 改成 A，整条序列的评分怎么变？</i><i>两条序列上下对齐，分差 −0.0046。</i></span></span></button></div>
+ <div class="peek"><div id="f0" role="tabpanel" aria-labelledby="p0" class="on">{{img:protein-dock:1140|核酸、氨基酸和预测结构对照}}</div><div id="f1" role="tabpanel" aria-labelledby="p1">{{img:virus-dock:1140|结构比对看板}}</div><div id="f2" role="tabpanel" aria-labelledby="p2">{{img:brain-dock:1140|处理组幼鱼的游动轨迹}}</div><div id="f3" role="tabpanel" aria-labelledby="p3">{{img:variant-dock:1140|参考序列和 G6A 替换后的评分对照}}</div></div></div></div></section>
+
+<section class="ch" id="more"><div class="wrap"><h2>样本多了，结果也找得到</h2>
+ <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px">{{img:tasks:2824|批量任务列表：编号、名称、完成数和状态}}</div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，只重跑失败的几项。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-142px">{{img:data:2440|数据库里的文件列表}}</div><h3>数据库</h3><p>按名称、编号或来源查找，再引用到下一段对话。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|专家工具列表}}</div><h3>专家工具</h3><p>六个专业插件，按需要开关。</p></div></div></div></section>
+
+<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.2 体验版，支持 macOS 和 Windows</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
+</main>{{py:foot()}}
+<dialog class="big" aria-label="放大的界面截图"><div class="in"></div><button class="zoom" type="button" aria-label="关闭" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
+<script>{{cell.js}}</script><script>{{lib.js}}
+CELL_SCENES.hero={cx:.5,at:[0,.365],size:.27,tilt:-.62,ink:1,reach:.41,form:1,cycle:['helix','cell','divide']};
+const field=cellField('hero');$('.field').append(field);
+// 第一章：四张界面叠在一起，切换时淡入，同时把镜头推到对应的位置（按 1440×900 的坐标）
+const VIEW=[[424,230,850,520],[452,60,810,480],[272,0,1168,686],[272,0,1168,686]],SMALL=[[424,288,430,440],[466,123,540,560],[850,110,580,760],[850,110,580,760]];
+const view=$('.view'),cam=$('.cam'),shots=$$('img',cam),steps=$('.steps'),note=$('.note');let at=0;
+const aim=()=>{const w=view.clientWidth,h=view.clientHeight,v=(w<600?SMALL:VIEW)[at],min=Math.max(w/1440,h/900),s=clamp(Math.min(w/v[2],h/v[3]),min,min*3);
+ cam.style.transform=`translate(${clamp(w/2-(v[0]+v[2]/2)*s,w-1440*s,0)}px,${clamp(h/2-(v[1]+v[3]/2)*s,h-900*s,0)}px) scale(${s})`;};
+const show=async i=>{at=i;note.textContent=$('#t'+i+' span').textContent;view.setAttribute('aria-labelledby','t'+i);shots[i].loading='eager';await shots[i].decode().catch(()=>{});if(at!==i)return;shots.forEach((s,k)=>s.classList.toggle('on',k===i));aim();};
+steps.addEventListener('pick',e=>show(e.detail));show(0);
+new ResizeObserver(()=>{cam.style.transition='none';aim();cam.offsetWidth;cam.style.transition='';}).observe(view);
+// 进入画面后自动走一遍，走完停在最后一步；点、按键或碰一下就交给用户
+if(!calmMotion){
+ const stop=()=>steps.classList.remove('auto','hold');let begun=false;
+ steps.addEventListener('animationend',()=>{if(!steps.classList.contains('auto'))return;if(at<3)steps.pick(at+1);if(at===3)stop();});
+ ['pointerdown','keydown'].forEach(n=>steps.addEventListener(n,stop,true));view.addEventListener('pointerdown',stop);
+ new IntersectionObserver(([e])=>{if(e.isIntersecting&&!begun){begun=true;steps.classList.add('auto');}steps.classList.toggle('hold',!e.isIntersecting);},{threshold:.6}).observe(view);
+}
+// 第二章
+let pk=0;
+$('[data-peek]').addEventListener('pick',async e=>{const all=$$('.peek>div'),i=pk=e.detail,img=$('img',all[i]);img.loading='eager';await img.decode().catch(()=>{});if(pk===i)all.forEach((d,k)=>d.classList.toggle('on',k===i));});
+// 滚到这一章附近时，把整组图一起加载，切换时不会先空白
+const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('img',e.target).forEach(i=>i.loading='eager');near.unobserve(e.target);}}),{rootMargin:'700px'});
+$$('.ch').forEach(c=>near.observe(c));
+// 放大看完整界面
+const big=$('.big');
+$$('.crop').forEach(b=>{const img=$('img',b),z=document.createElement('button');z.className='zoom';z.type='button';z.title='查看完整界面';z.setAttribute('aria-label','查看完整界面：'+img.alt);
+ z.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';b.append(z);
+ z.onclick=()=>{const c=img.cloneNode();c.loading='eager';$('.in',big).replaceChildren(c);big.showModal();$('.in',big).scrollLeft=innerWidth*.35;};});
+big.onclick=e=>{if(e.target===big||e.target.closest('.zoom'))big.close();};
+$('.cue').onclick=e=>{e.preventDefault();scrollTo({top:innerHeight*.98,behavior:calmMotion?'auto':'smooth'});};
+const set=(e,o,y)=>{e.style.setProperty('--o',o);e.style.setProperty('--y',y+'px');e.style.pointerEvents=o<.4?'none':'';e.style.visibility=o<.01?'hidden':'';};
+const end=$('#download');let mode='';
+onScroll(y=>{
+ const vh=innerHeight,t=y/vh;
+ set($('.name'),1-span(t,.06,.34),-90*span(t,0,.4));set($('.cue'),1-span(t,.02,.16),0);
+ const l=span(t,.3,.58);set($('.line'),l,50*(1-l));const w=span(t,.34,.95);set($('.rise'),w,(1-w)*vh*.4);
+ // 开场的螺旋随滚动推近，化进底纹；到下载处从两侧回来
+ const atEnd=end.getBoundingClientRect().top<vh*.55,next=atEnd?'end':t<.62?'zoom':'rest';
+ if(next==='zoom')field.pose({cx:.5,at:[0,.365+.14*t],size:.27+1.5*span(t,0,.6),reach:.41+1.6*span(t,0,.5),ink:1-.72*span(t,.12,.5),form:1-span(t,.16,.42)});
+ else if(next!==mode)field.pose(next==='end'?{cx:innerWidth<1400?1:.95,at:[0,.24],size:.3,reach:.36,ink:.8,form:innerWidth>1100?1:0}:{cx:.95,at:[0,.24],size:.3,reach:.36,form:0,ink:.3});
+ mode=next;
+});
+</script></body></html>

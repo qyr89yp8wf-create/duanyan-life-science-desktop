@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>端砚生命科学 · 下载桌面版</title>
+<meta name="description" content="给生命科学研究者用的桌面工作台。从提问到可以复核的结果，都在同一个项目里。">
+<style>{{base.css}}
+:root{--canvas:#fff;--wide:1320px}
+/* 首屏：四幅样本照片印成点阵，指到哪幅，哪幅翻开成分析结果 */
+.hero{height:100vh;height:100svh;min-height:720px;display:flex;flex-direction:column;padding-top:104px}
+.hero .wrap{display:grid;grid-template-columns:1fr auto;gap:24px 48px;align-items:end}
+.hero h1{font-size:clamp(34px,4.7vw,68px);line-height:1.14;letter-spacing:-.035em}
+.hero .wrap>div p{margin-top:12px;color:var(--ink2);max-width:36em}
+.hero .fine{grid-column:1/-1;display:none}
+.wall{flex:1;min-height:0;display:flex;align-items:flex-end;gap:14px;padding:36px var(--pad) 0}
+.wall button{position:relative;flex:1 1 0;min-width:0;height:var(--h);text-align:left;border-radius:18px 18px 0 0;overflow:hidden;background:#EAEFF3;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1),height .7s cubic-bezier(.3,.7,.2,1)}
+.wall button.on{flex-grow:2.3;height:100%}
+.wall canvas{position:absolute;inset:0;width:100%;height:100%}
+.wall .res{position:absolute;left:24px;right:24px;top:112px;bottom:0;border-radius:14px 14px 0 0;overflow:hidden;box-shadow:0 0 0 1px #14294a1f,0 24px 60px -24px #0b1a2e80;opacity:0;transform:translateY(60px);transition:opacity .45s,transform .7s cubic-bezier(.3,.7,.2,1)}
+.wall .res img{width:max(100%,520px);max-width:none}
+.wall .on .res{opacity:1;transform:none;transition-delay:.18s}
+.wall .lab{position:absolute;left:0;right:0;top:0;padding:18px 24px 20px;color:var(--ink);background:linear-gradient(#EAEFF3 62%,#EAEFF300)}
+.wall .lab b{display:block;font-size:20px;font-weight:600;line-height:1.4}.wall .lab span{display:block;font-size:15px;line-height:1.55;color:var(--ink2);opacity:0;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wall .on .lab span{opacity:1;transition-delay:.25s}
+.how{padding:150px 0 0}.how .wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:64px;align-items:start}
+.how h2,.set h2,.get h2{font-size:clamp(30px,3.4vw,46px);letter-spacing:-.03em}
+.how ol{margin-top:28px;counter-reset:n}.how li{padding:18px 0;border-top:1px solid var(--line)}.how li b{display:block;font-size:17px;font-weight:600}.how li span{display:block;font-size:15px;line-height:1.7;color:var(--ink2)}
+.how .shot{margin-right:calc((100vw - min(1320px,100vw - 80px))/-2);border-radius:18px 0 0 18px}
+.set{padding:150px 0 0}.set .wrap>h2{max-width:14em}
+.shelf{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:28px;margin-top:52px;align-items:end}
+.shelf .crop{position:relative;height:var(--h);border-radius:16px;overflow:hidden;background:#EDF1F4;box-shadow:0 0 0 1px #14294a1f}.shelf .crop img{position:absolute;top:0;left:var(--l);width:var(--w);max-width:none}
+.shelf figcaption{padding-top:18px;min-height:104px;color:var(--ink2);font-size:16px}.shelf b{display:block;font-size:20px;font-weight:600;color:var(--ink)}
+.get{margin-top:160px;background:#EDF1F4;padding:110px 0 96px}.get .wrap>p{margin:12px 0 40px;color:var(--ink2)}
+.get .dl-list{display:grid;grid-template-columns:repeat(3,1fr);background:none;box-shadow:none;gap:16px;overflow:visible}
+.get .dl-row{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:26px 26px 24px;border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #14294a12}.get .dl-row em{margin:22px 0 14px}.get .dl-row .btn{width:100%}
+@media (max-width:820px){.hero{height:auto;min-height:0;padding-top:96px}.hero .wrap{grid-template-columns:1fr}.hero .acts .btn{flex:1}.hero .fine{display:block}.wall{flex-direction:column;gap:10px;padding-top:28px;align-items:stretch}.wall button,.wall button.on{flex:none;height:132px;border-radius:14px}.wall button.on{height:440px}.wall .lab{padding:14px 18px}.wall .res{left:16px;right:16px;top:104px}.wall .on .lab span{white-space:normal}
+ .how,.set{padding-top:96px}.how .wrap{grid-template-columns:1fr;gap:32px}.how .shot{margin-right:-20px;overflow-x:auto}.how .shot img{width:760px;max-width:none}.shelf{grid-template-columns:1fr;margin-top:32px}.shelf .crop{height:300px}.shelf figcaption{min-height:0;padding-top:14px}.get{margin-top:96px;padding:72px 0 56px}.get .dl-list{grid-template-columns:1fr}.get .dl-row em{margin:10px 0 12px}}
+</style></head><body id="top">
+{{py:nav([('#how','怎么用'),('#set','任务与文件')])}}
+<section class="hero"><div class="wrap"><div><h1>从一份样本，到一个能复核的结果</h1><p>端砚是给生命科学研究者用的桌面工作台。用一句话提问，过程、图表和文件都留在同一个项目里。</p></div><div class="acts">{{py:MAIN}}{{py:TRY}}</div><p class="fine" data-for></p></div>
+ <div class="wall" aria-label="四个研究领域">
+ <button style="--h:78%" data-src="{{src:crystal-2}}"><canvas></canvas><div class="lab"><b>蛋白质</b><span>三条候选序列的氨基酸和三维结构</span></div><div class="res">{{img:protein-dock|氨基酸与三维结构}}</div></button>
+ <button style="--h:92%" data-src="{{src:virus}}"><canvas></canvas><div class="lab"><b>暗病毒</b><span>序列比不出的家族，用结构找功能线索</span></div><div class="res">{{img:virus-dock|结构比对看板}}</div></button>
+ <button style="--h:70%" data-src="{{src:neuron}}"><canvas></canvas><div class="lab"><b>脑机理</b><span>一夜 PSG 自动分期，各期一致率</span></div><div class="res">{{img:brain2-dock|分阶段一致率}}</div></button>
+ <button style="--h:84%" data-src="{{src:gel-2}}"><canvas></canvas><div class="lab"><b>基因测序</b><span>840 位序列，逐位查看预测偏好</span></div><div class="res">{{img:gene-dock|逐位解读}}</div></button></div></section>
+<main>
+<section class="how" id="how"><div class="wrap"><div><h2>一个窗口，走完一次分析</h2><ol><li><b>提问</b><span>附上一份 FASTA，用一句话说明要做什么。</span></li><li><b>核对过程</b><span>读取、计算、写出，每一步按顺序记在对话里。</span></li><li><b>查看结果</b><span>图表在右侧打开，可以逐位查看、拖动范围。</span></li><li><b>带走文件</b><span>图、报告、表格和分析记录一起生成。</span></li></ol></div><div class="shot">{{img:gene:2400|端砚窗口：逐位解读一段基因序列}}</div></div></section>
+<section class="set" id="set"><div class="wrap"><h2>样本多了，也找得回每一份结果</h2>
+ <div class="shelf"><figure><div class="crop" style="--h:460px;--w:920px;--l:-186px">{{img:tasks:1840|批量任务列表}}</div><figcaption><b>成批跑，只重跑失败的</b>部分失败时，已完成的结果会保留。</figcaption></figure>
+ <figure><div class="crop" style="--h:560px;--w:1100px;--l:-222px">{{img:data:2200|数据库文件列表}}</div><figcaption><b>文件记得自己从哪来</b>按名称、编号或来源查找，再引用到下一次对话。</figcaption></figure>
+ <figure><div class="crop" style="--h:380px;--w:1000px;--l:-202px">{{img:tools:2000|专家工具列表}}</div><figcaption><b>工具按需要开关</b>六个专业插件，也可以安装本地技能。</figcaption></figure></div></div></section>
+</main>
+<section class="get" id="download"><div class="wrap"><h2>下载端砚</h2><p>v1.1 体验版，支持 macOS 和 Windows。</p>{{py:ROWS}}{{py:HELPS}}</div></section>
+<div style="padding-top:32px">{{py:foot('首屏照片来自 Rohit Sharma、NIH、Sbrandner、YTEDG72.k，经点阵处理。')}}</div>
+<script>{{lib.js}}
+// 照片印成点阵：亮的地方点大。翻开时点从中心往外收小，露出结果
+const walls=$$('.wall button').map(el=>{
+ const c=$('canvas',el),g=c.getContext('2d'),im=new Image(),P=6;let px,cols,rows,k=0,to=0,f=0;
+ const sample=()=>{const w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w||!im.naturalWidth)return;c.width=w*d;c.height=h*d;cols=Math.ceil(w/P);rows=Math.ceil(h/P);
+  const t=document.createElement('canvas');t.width=cols;t.height=rows;const q=t.getContext('2d',{willReadFrequently:true}),r=Math.max(cols/im.naturalWidth,rows/im.naturalHeight);q.imageSmoothingQuality='high';q.drawImage(im,(cols-im.naturalWidth*r)/2,(rows-im.naturalHeight*r)/2,im.naturalWidth*r,im.naturalHeight*r);px=q.getImageData(0,0,cols,rows).data;
+  let lo=255,hi=0;const v=[];for(let i=0;i<px.length;i+=4){const l=px[i]*.3+px[i+1]*.59+px[i+2]*.11;v.push(l);}const s=[...v].sort((a,b)=>a-b);lo=s[s.length*.04|0];hi=s[s.length*.985|0];px=v.map(l=>clamp((l-lo)/(hi-lo||1)));draw();};
+ const draw=()=>{if(!px)return;const d=c.width/el.clientWidth;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.width,c.height);
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const v=px[y*cols+x],r=(.6+Math.pow(v,.8)*P*.47)*(1-.72*k);g.fillStyle=v>.86?'#0F8F8E':v>.16?'#14294A':'#9FB0BF';g.beginPath();g.arc(x*P+P/2,y*P+P/2,r,0,7);g.fill();}};
+ const step=()=>{f=0;k+=(to-k)*.14;if(Math.abs(to-k)<.01)k=to;draw();if(k!==to)f=requestAnimationFrame(step);};
+ im.onload=sample;im.src=el.dataset.src;let w=0;new ResizeObserver(()=>{cancelAnimationFrame(w);w=requestAnimationFrame(sample);}).observe(el);
+ return {el,open:on=>{el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);to=on?1:0;if(calmMotion){k=to;draw();}else f||=requestAnimationFrame(step);}};
+});
+let cur=-1,auto=0;const show=i=>{if(i===cur)return;cur=i;walls.forEach((w,k)=>w.open(k===i));};
+walls.forEach((w,i)=>{w.el.onpointerenter=e=>{if(e.pointerType==='mouse'){clearInterval(auto);show(i);}};w.el.onclick=w.el.onfocus=()=>{clearInterval(auto);show(i);};});
+show(1);if(!calmMotion&&innerWidth>820)auto=setInterval(()=>{if(scrollY<innerHeight*.5&&!document.hidden)show((cur+1)%4);},4200);
+</script></body></html>

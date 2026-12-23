@@ -4,3 +4,6 @@ electron/*.cjs text eol=lf
 test/*.cjs text eol=lf
 *.png binary
 *.ico binary
+src/*.js text eol=lf
+src/*.html text eol=lf
+desktop/*.css text eol=lf
