@@ -98,15 +98,17 @@ function cellField(first='page'){
   vec4 f=(texture2D(S,u+h)+texture2D(S,u-h)+texture2D(S,u+vec2(h.x,-h.y))+texture2D(S,u+vec2(-h.x,h.y)))*.25;
   float light=f.z>.01?(f.y-.5*(1.-f.z))/f.z:0.;
   float calm=f.w,swell=.5+.5*sin(c.x*.0052+c.y*.0041+T*.22)*sin(c.y*.0068-c.x*.0023-T*.15);
-  vec2 away=c-M.xy;float near=M.z*exp(-dot(away,away)/16000.);
+  vec2 away=c-M.xy;
+  // 鼠标附近只比底纹大一点、深一点；到了标题和控件旁边就让开。
+  float near=M.z*calm*exp(-dot(away,away)/12000.);
   float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I);
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
-  float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*1.1);
+  float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*.45);
   float lit=smoothstep(.62,.96,light)*step(.02,f.z);
   vec3 col=mix(A,B,max(lit,(1.-I)*.75));
   float body=smoothstep(.015,.08,tone),k=smoothstep(r+.55/D,r-.55/D,length(s-c));
-  col=mix(mix(E,col,body),B,near*.8);
-  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+near*.25*(1.-body);
+  col=mix(mix(E,col,body),B,near*.4);
+  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+near*.06*(1.-body);
   k=min(k,1.);gl_FragColor=vec4(col*k,k);}`;
  function program(fragment){
   const p=gl.createProgram();
