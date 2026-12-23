@@ -82,10 +82,10 @@ module.exports=async(win,dir)=>{
    for(const id of ['score','read','variant','continue']){
     openSession(SESSIONS.find(s=>s.id==='example-seq-'+id));await tick();
     for(const v of document.querySelectorAll('#view seq-view')){
-     const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]);
-     for(const b of v.shadowRoot.querySelectorAll('[data-span],[data-tab],[data-cand]')){b.click();heights.add(v.offsetHeight)}
+     const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]),log=[v.offsetWidth,v.offsetHeight];
+     for(const b of v.shadowRoot.querySelectorAll('[data-span],[data-tab],[data-cand]')){b.click();heights.add(v.offsetHeight);log.push(b.innerText.trim().slice(0,6)+' '+v.offsetHeight)}
      const go=n=>{q('form input').value=n;q('form').requestSubmit()};go(v.total);const last=v.st.sel;heights.add(v.offsetHeight);go(v.total+1);
-     out[v.getAttribute('kind')]=heights.size===1&&last===v.total&&v.st.sel===last&&q('form').classList.contains('bad');
+     out[v.getAttribute('kind')]=heights.size===1&&last===v.total&&v.st.sel===last&&q('form').classList.contains('bad')||log.concat('末位 '+last,'越界后 '+v.st.sel,q('form').className).join(' | ');
     }
    }return out})()`);
   assert.deepEqual(seq,{seqScore:true,seqRead:true,seqVariant:true,seqGrow:true,seqProtein:true});

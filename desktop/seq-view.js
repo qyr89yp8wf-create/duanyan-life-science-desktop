@@ -31,7 +31,7 @@ h3{margin:0;font:600 15px/22px var(--sans)}
 .three{justify-content:flex-start;gap:12px 40px}.three .metric strong{font-size:22px;line-height:30px}
 dl{display:flex;gap:8px 28px;margin:0 0 4px}dt{color:var(--v3-text-tertiary);font-size:12px}dd{margin:0;font-weight:500}
 .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--v3-border-subtle)}
-.where{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;white-space:nowrap}.where b{font-weight:600}.where i{font-style:normal;color:var(--v3-text-tertiary)}.where .bad{color:var(--v3-status-danger)}
+.where{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;white-space:nowrap}.where b{font-weight:600}.where>span{font-variant-numeric:tabular-nums}.room{display:block;height:0;visibility:hidden}.where i{font-style:normal;color:var(--v3-text-tertiary)}.where .bad{color:var(--v3-status-danger)}
 .ctl{display:flex;align-items:center;gap:8px}
 .seg{display:flex;gap:2px;padding:2px;border-radius:var(--v3-radius-control);background:var(--v3-bg-surface);box-shadow:inset 0 0 0 1px var(--v3-border-strong)}
 .btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);box-shadow:inset 0 0 0 1px var(--v3-border-strong);color:var(--v3-text-secondary);font-weight:500;white-space:nowrap}
@@ -83,7 +83,7 @@ svg .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .peaks{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;color:var(--v3-text-tertiary)}
 .peaks button{height:30px;padding:0 10px;border:0;border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);box-shadow:inset 0 0 0 1px var(--v3-border-strong);color:var(--v3-text-primary)}
 .peaks button:hover{background:var(--v3-blue-50);box-shadow:inset 0 0 0 1px var(--v3-blue-700)}.peaks button[aria-pressed=true]{background:var(--v3-blue-700);color:#fff}
-.peaks span{margin-right:4px}.peaks small{opacity:.75;font-size:12px}
+.peaks button{min-width:7.8em;font-variant-numeric:tabular-nums}.peaks span{min-width:8.6em;margin-right:4px}.peaks small{opacity:.75;font-size:12px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px}
 .fold{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:20px;padding-top:20px;border-top:1px solid var(--v3-border-subtle)}
 .fold h4{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;font:600 14px/20px var(--sans)}.fold h4 small{color:var(--v3-text-tertiary);font:400 13px/20px var(--sans)}
@@ -191,10 +191,12 @@ class SeqView extends HTMLElement{
   }
  }
  zoomTo(span){const r=this.range(),keep=this.st.sel;this.show(span>=this.total?1:span<r.span?keep-Math.floor((span-1)/2):r.start-Math.floor((span-r.span)/2),span)}
- async copy(){const r=this.range(),text=this.seq.slice(r.start-1,r.end);try{await navigator.clipboard.writeText(text);this.note='已复制 '+r.span+' 位'}catch{this.note='没有复制成功'}this.where();clearTimeout(this.back);this.back=setTimeout(()=>{this.note='';this.where()},1600)}
+ async copy(){const r=this.range(),text=this.seq.slice(r.start-1,r.end);try{await navigator.clipboard.writeText(text);this.note='已复制 '+r.span+' 位'}catch{this.note='复制失败'}this.where();clearTimeout(this.back);this.back=setTimeout(()=>{this.note='';this.where()},1600)}
  where(){
-  const r=this.range(),el=this.$('.where span');
-  el.innerHTML=this.bad?'<span class="bad">请输入 1–'+this.total+' 之间的整数</span>':'<b>第 '+r.start+'–'+r.end+' 位</b> <i>'+(this.note||'共 '+this.total+' bp')+'</i>';
+  const r=this.range(),el=this.$('.where span'),t=this.total;
+  // 宽度按最长的一种文字预留，工具条折不折行只取决于卡片宽度。
+  el.innerHTML=this.bad?'<span class="bad">请输入 1–'+this.total+'</span>':'<b>第 '+r.start+'–'+r.end+' 位</b> <i>'+(this.note||'共 '+t+' bp')+'</i>';
+  el.insertAdjacentHTML('beforeend','<span class="room" aria-hidden="true"><b>第 '+t+'–'+t+' 位</b> <i>共 '+t+' bp</i></span>');
  }
  paint(){
   const width=this.$('.main').clientWidth;if(!width)return;
