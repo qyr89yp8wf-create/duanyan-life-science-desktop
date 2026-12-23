@@ -222,7 +222,7 @@ function paintThreadDock(){
   }
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
 }
-const dockKindLabels={seqScore:'整体评分',seqRead:'逐位解读',seqVariant:'变异对照',seqGrow:'续写结果',seqProtein:'氨基酸与三维结构',miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
+const dockKindLabels={seqScore:'整体评分',seqRead:'逐位解读',seqVariant:'变异对照',seqGrow:'续写结果',seqProtein:'氨基酸与三维结构',miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细',litTable:'文献列表',cropRubric:'评分细则'};
 // 图表对应的文件：已经有登记文件的直接用那一份，其余按内容决定格式。
 const figureOwners={matrix:/\.h5ad$/,dnaContinuation:/\.fasta$/,reviewRun:/\.csv$/};
 function figureFile(figure,files){
@@ -236,28 +236,24 @@ function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
 }
-function syncThreadDock(){
-  const d=threadDock;
-  if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
-  const session=S.sid||'new';
-  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
-  d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
-  const trigger=view.querySelector('.outbar-b');
-  if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
-  const figures=[],cards=[];
-  view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
+// 把一段对话里的图表、代码和写出的文件整理成文件卡片；数据库用同一份清单，两处不会对不上。
+function collectThreadCards(root,files){
+  const figures=[],cards=[],taken=new Set(files.map(f=>f.name));
+  // 同一段对话里不出现两个同名文件，第二个起加序号。
+  const unique=name=>{let next=name;for(let i=2;taken.has(next);i++)next=name.replace(/(\.[^.]+)?$/,ext=>'_'+i+ext);taken.add(next);return next;};
+  root.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
     let slot=turn.querySelector('.reply-files');
     if(!slot&&turn.querySelector('.turn-p pre')){slot=document.createElement('section');slot.className='reply-files';slot.setAttribute('aria-label','产出文件');slot.dataset.files='[]';[...turn.querySelectorAll('.turn-p')].at(-1).after(slot);}
-    const own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
+    const own=slot?JSON.parse(slot.dataset.files).map(id=>files.find(f=>f.id===id)).filter(Boolean):[];
     // 执行过程里写出的文件：内容按记录下来的改动还原。
     const data=turn.querySelector('.step-data');
     if(data&&slot&&![...turn.querySelectorAll('[data-kind=reviewRun]')].some(stillRunning))for(const op of JSON.parse(data.content.textContent)){
       if(!op.diff)continue;
       const body=op.code.split('\n').filter(line=>/^[ +]/.test(line)&&!/^\+\+\+/.test(line)).map(line=>line.slice(1)).join('\n')+'\n';
-      const file={id:'op:'+ti+':'+op.title,name:/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop(),path:op.title,d:{make:()=>body}};
-      d.files.push(file);own.push(file);
+      const file={id:'op:'+ti+':'+op.title,name:unique(/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop()),path:op.title,d:{make:()=>body}};
+      files.push(file);own.push(file);
     }
-    const code=replyCodeFiles(turn,ti,own.map(f=>f.name));d.files.push(...code);own.unshift(...code);
+    const code=replyCodeFiles(turn,ti,taken);code.forEach(f=>taken.add(f.name));files.push(...code);own.unshift(...code);
     const charts=[];
     const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],img)');
     for(const card of candidates){
@@ -301,14 +297,12 @@ function syncThreadDock(){
     }
     charts.forEach((first,index)=>{
       const key='fig:'+ti+':'+index,node=first.node;
-      const twin=charts.some((c,n)=>n<index&&c.label===first.label);
       const file=figureFile(first,own);
-      const name=file?file.name:(first.label+(twin?'_'+(index+1):'')).replace(/[\s·/、]+/g,'_')+'.'+figureExt(node);
+      const name=file?file.name:unique(first.label.replace(/[\s·/、]+/g,'_')+'.'+figureExt(node));
       if(file)own.splice(own.indexOf(file),1);
       node.remove();
       figures.push({key,label:name,node,items:[first]});
       cards.push({key,name,node,file});
-      if(!d.seen.has(key))d.closedFigures.add(key);
     });
     turn.querySelectorAll('.turn-b>[data-kind]').forEach(box=>{if(!box.childNodes.length)box.remove();});
     if(!slot)return;
@@ -316,6 +310,18 @@ function syncThreadDock(){
     const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;});
     if(mine.length)slot.innerHTML=artifactCards(mine);else slot.remove();
   });
+  return {figures,cards};
+}
+function syncThreadDock(){
+  const d=threadDock;
+  if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
+  const session=S.sid||'new';
+  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
+  d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
+  const trigger=view.querySelector('.outbar-b');
+  if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
+  const {figures,cards}=collectThreadCards(view,d.files);
+  for(const {key} of figures)if(!d.seen.has(key))d.closedFigures.add(key);
   d.figures=figures;d.cards=cards;
   if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=cards.length;if(name)name.textContent='产出文件';}
   d.seen=new Set(figures.map(f=>f.key));
@@ -323,3 +329,4 @@ function syncThreadDock(){
 }
 const renderBeforeThreadDock=render;
 render=function(){const sideOnly=S._sideOnly;const result=renderBeforeThreadDock.apply(this,arguments);if(!sideOnly)syncThreadDock();return result;};
+window.threadOutputsReady=true;

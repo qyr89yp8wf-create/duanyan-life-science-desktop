@@ -108,10 +108,23 @@ function retryRun(r,items=r.entries){
   const entries=items.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
   if(!entries.length)return null;
   const retry=record({name:r.name,session:r.session,batch:r.batch,plan:r.plan,parent:r.id,source:'重试',entries,state:'已完成',scope:r.scope});
-  if(r.session)convOf(r.session).push({role:'ai',text:'失败项的演示重试已完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
+  if(liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败项的演示重试已完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
   save();return retry;
 }
+const liveThread=id=>!!id&&SESSIONS.some(s=>s.id===id);
+// 删除对话时，正文、分组、草稿、引用和未读标记一起清掉，不留下找不到主人的数据。
+function forgetThread(id){
+  const i=SESSIONS.findIndex(s=>s.id===id);if(i>=0)SESSIONS.splice(i,1);
+  delete CONV[id];delete runState.refs[id];delete runState.drafts[id];
+  setHistoryUpdate(id,false);
+  for(const g of chatGroups)g.members=g.members.filter(m=>m!==id);
+  // 示例对话和定时任务的对话启动时会补建，记下来就不再补。
+  if(/^(example-|chat-PLAN|seq-)/.test(id)||id.startsWith('example'))runState.removedThreads=[...new Set([...(runState.removedThreads||[]),id])];
+  if(sid()===id){S.sid='s'+Date.now();CONV[S.sid]=[];S.ask='';S.askFiles=[];S.useTools=[];runState.active='';}
+  saveChatGroups();saveDrafts();save();keepNow();
+}
 function selectThread(id){
+  if(!liveThread(id)&&!CONV[id]?.length){toast('来源对话已删除');return;}
   setHistoryUpdate(id,false);
   S.sid=id;S.ask=runState.drafts[id]||'';S.useTools=[];S.useDocs=[];S.askFiles=[];S.outOpen=false;
   const x=SESSIONS.find(x=>x.id===id);
@@ -132,7 +145,7 @@ function addRef(ref,thread){
   save();go('chat');document.getElementById('ask')?.focus();
 }
 function referenceOutput(r){
-  if(!r.session){
+  if(!liveThread(r.session)){
     newChat();r.session=sid();ensureThread(r.name);
     convOf().push({role:'ai',text:'这份汇总来自以下运行。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
   }

@@ -195,9 +195,8 @@ if(typeof sessDel==='function'){
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，这条对话不再出现在列表里，且无法恢复。'+
-      '由它发起的任务与结果不受影响，仍留在所属项目里。</p>','删除',()=>{
-      const i=SESSIONS.indexOf(x);if(i>=0)SESSIONS.splice(i,1);
-      if(S.sid===x.id)S.sid=null;
+      '对话里生成的文件会一起从数据库移除；由它发起的任务和任务结果会保留。</p>','删除',()=>{
+      forgetThread(x.id);
       setTimeout(render,0);toast('已删除');
     });
     /* 产品自己就有 .btn-danger。只加不减的话 .btn-pri 还在同一个按钮上，

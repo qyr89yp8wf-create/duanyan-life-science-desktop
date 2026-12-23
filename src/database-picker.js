@@ -34,6 +34,12 @@ function databaseReferenceRows(){
     rows.push({category:'对话产出',session:doc.sid,doc,detail:SESSIONS.find(s=>s.id===doc.sid)?.title||'来源对话',
       ref:{id,name:doc.name,version:'v1',body:doc.body}});
   }
+  for(const {id:sid} of SESSIONS)for(const file of window.conversationOutputs?.(sid)||[]){
+    const id='DOC:'+sid+':'+file.key;
+    if(hidden.chat?.includes(id)||rows.some(x=>x.ref.id===id||x.session===sid&&x.ref.name===file.name))continue;
+    rows.push({category:'对话产出',session:sid,doc:file,detail:SESSIONS.find(s=>s.id===sid)?.title||'来源对话',
+      ref:{id,name:file.name,version:'v1',body:file.body}});
+  }
   for(const ref of runState.uploads||[]){
     if(hidden.upload?.includes(ref.id))continue;
     rows.push({category:'上传文件',session:ref.session,ref,detail:ref.version});

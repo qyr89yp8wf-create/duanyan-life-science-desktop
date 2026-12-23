@@ -219,7 +219,7 @@ actions.extLocal=async key=>{
 actions.extRef=key=>{const r=extCache.get(key);addRef({id:'link:'+key,name:r.source+' · '+r.id,version:'来源链接',body:r.url});};
 actions.extPage=()=>{extState.saved=false;DBT.tab='external';go('data');};
 const extDetail=V.tooldetail;
-V.tooldetail=()=>currentDetailTool==='externaldb'?extDetail().replace('<nav class="detail-actions">','<nav class="detail-actions">'+btn('打开综合检索','extPage','','link')+btn('查看示例对话','thread','example-external-database','link')):extDetail();
+V.tooldetail=()=>currentDetailTool==='externaldb'?extDetail().replace('<nav class="detail-actions">','<nav class="detail-actions">'+btn('打开综合检索','extPage','','link')+(liveThread(extHistory)?btn('查看示例对话','thread',extHistory,'link'):'')):extDetail();
 CARD.externalResults=c=>c.notes.filter(n=>!n.includes('接口暂不可用')).map(n=>hint(n)).join('')+(c.rows.length?extRows(c.rows,'chat'):c.notes.includes('检索中…')?'':hint('暂无匹配记录'));
 const extHistory='example-external-database';
 const extMessages=CONV[extHistory]||[];

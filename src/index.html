@@ -4192,7 +4192,7 @@ function paintNav(force){
           /* 「新建对话」要真的开一段新的。原先它只是 go('chat')，
              而 chat 页画的是 S.sid 那一段——点下去回到的是刚才那段旧对话。
              旧的那段不丢：有内容就先登记进「最近对话」，再换一个新的 sid。 */
-          if(id==='chat'){newChat();return}
+          if(id==='chat'){if(!window.resumeDraft?.())newChat();return}
           if(id.indexOf('pw:')===0){S.pid=id.slice(3);go('pw');return}
           if(id.indexOf('task:')===0){const t=TASKS.find(x=>x.id===id.slice(5));
             if(t&&t.pid){S.pid=t.pid;go('pw')}else go('tasks');return}

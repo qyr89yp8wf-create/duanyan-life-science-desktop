@@ -233,7 +233,7 @@ window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 function quickResearch(){
  const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
- if(!available.length)return '';
+ if(!available.length)return '<div class="quick-none"><p>插件都停用了，这里没有可以试的示例问题。</p><button type="button" class="rw-btn" data-go="shelf">管理插件</button></div>';
  const cards=available.flatMap(group=>{
   const keys=[...group.tools];
   if(keys.length===2)keys.splice(1,0,keys[alternateQuestions?1:0]+'/other');

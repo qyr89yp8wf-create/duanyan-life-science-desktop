@@ -1109,3 +1109,19 @@ html[data-ask=fold] body #app #view#view .chat-ask .ask-bar .desk-send{pointer-e
 html[data-ask=fold] body #app #view#view .chat-ask .rw-refs{max-height:0;margin-bottom:-12px;opacity:0;overflow:hidden;}
 html[data-ask=fold] body #app #view#view .chat-ask .ask-bar>:not(.research-send-controls),html[data-ask=fold] body #app #view#view .chat-ask .ask-bar .skin-pick{opacity:0;visibility:hidden;}
 @media(prefers-reduced-motion:reduce){html body #app #view#view .chat-ask :is(textarea#ask,.ask-b,.ask-bar,.ask-bar *,.rw-refs){transition:none;}}
+
+/* 插件全部停用时，首页留一句说明和入口 */
+#view .quick-none{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px;}
+#view .quick-none p{margin:0;font-size:14px;color:var(--v3-ink-500);}
+
+/* 文献列表：面板窄，每篇论文竖排成一段，下载的仍是完整表格 */
+#threadDock .lit-list table,#threadDock .lit-list tbody{display:block;width:100%;min-width:0;}
+#threadDock .lit-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+#threadDock .lit-list tr{display:block;padding:16px 0;border-bottom:1px solid var(--v3-ink-200);}
+#threadDock .lit-list tr:first-child{padding-top:4px;}
+#threadDock .lit-list tr:last-child{border-bottom:0;}
+#threadDock .lit-list td{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:3px 0;border:0;height:auto;white-space:normal;text-align:left;font-size:14px;line-height:1.6;color:var(--v3-ink-700);}
+#threadDock .lit-list td::before{content:attr(data-label);color:var(--v3-ink-500);}
+#threadDock .lit-list td:first-child{display:block;padding-bottom:6px;font-size:15px;font-weight:600;color:var(--v3-ink-950);}
+#threadDock .lit-list td:first-child::before{content:none;}
+#threadDock .lit-list a,#view .turn-p a.doi{color:var(--v3-ink-900);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}

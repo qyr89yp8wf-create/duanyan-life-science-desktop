@@ -208,8 +208,8 @@ outputPreview=function(r,compact){
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
 actions.sampleRetry=id=>{
-  const r=getRun(id);for(const e of r.entries)if(e.status==='失败'){r.retryLog||=[];r.retryLog.push({name:e.name,reason:e.reason,at:Date.now()});e.status='完成';e.reason='';e.retried=true;}
-  r.state=r.entries.some(e=>e.reason)?'部分成功':'已完成';batchProduct(r);save();render();
+  const r=getRun(id),redone=count(r,'失败');for(const e of r.entries)if(e.status==='失败'){r.retryLog||=[];r.retryLog.push({name:e.name,reason:e.reason,at:Date.now()});e.status='完成';e.reason='';e.retried=true;}
+  r.state=r.entries.some(e=>e.reason)?'部分成功':'已完成';batchProduct(r);save();render();toast('已重跑 '+redone+' 项，全部完成');
 };
 const oldRetry=actions.retry;actions.retry=id=>getRun(id)?.teachingMethod?actions.sampleRetry(id):oldRetry(id);
 const oldCreateBatch=actions.createBatch;actions.createBatch=()=>formDialog('新建批次',field('处理方式','<select name="method"><option value="protein">蛋白质组成解读</option><option value="design">教学连接肽设计</option><option value="score">候选评分</option><option value="extend">教学窗口续写</option><option value="quality">文件质量检查</option></select>'),'选择输入',v=>v.method==='quality'?oldCreateBatch():teachingBatchDialog(v.method));
