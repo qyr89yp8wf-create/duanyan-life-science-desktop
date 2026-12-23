@@ -388,6 +388,7 @@ let lastRoute='',lastChat='';
 render=function(){
  const was=lastRoute;lastRoute=S.route;
  const chat=S.route==='chat'&&was==='chat',sameChat=chat&&lastChat===S.sid;lastChat=S.sid;
+ if(!sameChat)foldAsk(false,true);
  // 停在最新一条时，回复补上按钮或图表后仍停在最新一条。
  const atEnd=sameChat&&followEnd&&view.scrollTop>0&&view.scrollHeight-view.scrollTop-view.clientHeight<4;
  const r=existingRender.apply(this,arguments);
@@ -395,6 +396,8 @@ render=function(){
  if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
  else if(atEnd)host.scrollTop=host.scrollHeight;
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
+ if(folded())foldHint();
+ if(!folded())lastTop=messages()?.scrollTop||0;
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
  const toggle=host.querySelector('[data-thread-ui="files"]');
@@ -405,6 +408,55 @@ render=function(){
  return r;
 };
 const html=document.documentElement;
+// 翻看消息时输入框收成一行；点它、打字或滚到最新一条时展开。
+// 收起多出来的高度用等量的底部留白抵掉，消息的滚动位置不变。
+const foldTo=52;
+let foldFrom={top:0,at:0},foldEnd=0,lastTop=0; // lastTop：滚轮事件到的时候画面可能已经动了，起点用上一次记下的位置
+const folded=()=>html.dataset.ask==='fold';
+const messages=()=>S.route==='chat'?view.querySelector('.page.chat>.page-scroll'):null;
+const foldHint=()=>{
+ const ask=document.getElementById('ask');if(!ask)return;
+ const refs=ask.closest('.ask')?.querySelectorAll('.rw-refs .rw-ref').length||0;
+ ask.dataset.hint||=ask.placeholder;
+ ask.placeholder=folded()&&refs?'已引用 '+refs+' 个文件':ask.dataset.hint;
+};
+function foldAsk(on,now){
+ if(on===folded())return;
+ const box=view.querySelector('.chat-ask .ask');
+ clearTimeout(foldEnd);foldFrom.at=-1e4; // 之后要再有新的滚动才会改变
+ if(on){
+  if(!box)return;
+  html.style.setProperty('--ask-fold',Math.max(0,box.offsetHeight-foldTo)+'px');
+  html.dataset.ask='fold';document.getElementById('ask').scrollTop=0;
+ }else{
+  delete html.dataset.ask;
+  if(now)html.style.removeProperty('--ask-fold');
+  else foldEnd=setTimeout(()=>html.style.removeProperty('--ask-fold'),260);
+ }
+ foldHint();
+}
+const byUser=()=>{ // 停手超过 0.4 秒再滚，算新的一次
+ const now=performance.now();
+ if(now-foldFrom.at>400)foldFrom.top=lastTop;
+ foldFrom.at=now;
+};
+for(const type of ['wheel','touchmove','pointerdown'])view.addEventListener(type,byUser,{passive:true});
+view.addEventListener('keydown',event=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)&&!event.target.closest('input,textarea,select'))byUser();});
+view.addEventListener('scroll',event=>{
+ const box=messages();if(!box||event.target!==box)return;
+ lastTop=box.scrollTop;
+ const rest=box.scrollHeight-box.clientHeight-box.scrollTop;
+ if(rest<=4){foldAsk(false);return;}
+ if(folded()||performance.now()-foldFrom.at>1500||rest<48||Math.abs(box.scrollTop-foldFrom.top)<24)return;
+ if(document.querySelector('.chat-ask [aria-expanded=true],.chat-ask :popover-open,.atbox'))return;
+ foldAsk(true);
+},{capture:true,passive:true});
+// 重画后焦点会自动还给输入框，那不算用户操作，所以不听 focus，只认点击、打字和 Tab。
+for(const type of ['click','input','keyup'])view.addEventListener(type,event=>{
+ if(!folded()||type==='keyup'&&event.key!=='Tab'||!event.target.closest('.chat-ask .ask')||event.target.closest('.desk-send'))return;
+ foldAsk(false);
+ if(type==='click')document.getElementById('ask')?.focus({preventScroll:true});
+});
 window.addEventListener('keydown',event=>{if(!['Shift','Meta','Control','Alt'].includes(event.key))html.dataset.input='keyboard';},true);
 window.addEventListener('pointerdown',()=>html.dataset.input='pointer',true);
 const drop=document.createElement('div');

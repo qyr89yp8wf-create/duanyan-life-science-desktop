@@ -95,7 +95,6 @@ function scenePicker(){
     (chips?'<span class="rw-chosen-tools">'+chips+'</span>':'');
 }
 function installScenePicker(){
-  let timer;
   function open(button,focus){
     const panel=button.nextElementSibling;
     if(!panel.matches(':popover-open'))panel.showPopover();
@@ -112,21 +111,9 @@ function installScenePicker(){
       if(current&&panel.querySelector('.skill-options'))current.scrollIntoView({block:'nearest'});
     }
   }
-  document.addEventListener('pointerover',e=>{
-    if(e.pointerType==='touch'||!e.target.closest('.rw-picker'))return;
-    clearTimeout(timer);
-    const button=e.target.closest('.rw-picker-toggle');
-    if(button&&!button.closest('.rw-home'))open(button,false);
-  });
-  document.addEventListener('pointerout',e=>{
-    const picker=e.target.closest('.rw-picker');
-    if(!picker||picker.contains(e.relatedTarget))return;
-    const panel=picker.querySelector('[popover]');
-    timer=setTimeout(()=>{if(panel.matches(':popover-open')&&!panel.contains(document.activeElement))panel.hidePopover();},220);
-  });
   document.addEventListener('click',e=>{
     const button=e.target.closest('.rw-picker-toggle');
-    if(button){const panel=button.nextElementSibling;if(button.closest('.rw-home')&&panel.matches(':popover-open'))panel.hidePopover();else open(button,e.detail===0)}
+    if(button){const panel=button.nextElementSibling;if(panel.matches(':popover-open'))panel.hidePopover();else open(button,e.detail===0)}
   });
   function dismissOutside(e){
     if(!e.target.closest?.('.rw-picker'))document.querySelector('#rw-tool-choices:popover-open')?.hidePopover();

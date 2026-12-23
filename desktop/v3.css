@@ -918,7 +918,7 @@ dialog [role=alert].c-err:empty{display:block;min-height:20px;}
 /* 检查更新的结果出现在下面一行，按钮不跟着挪 */
 #view#view .desk-config .about-actions{display:flex;flex:none;gap:8px;align-self:flex-start;margin-top:4px;}
 #view#view#view .page.chat.is-framed{--pad:0px;}
-#view#view#view .page.chat.is-framed>.page-scroll{padding:0 0 0 10px;}
+#view#view#view .page.chat.is-framed>.page-scroll{padding:0 0 var(--ask-fold,0px) 10px;}
 #view#view#view .page.chat.is-framed .chat-flow{width:min(100%,800px);padding:32px 14px 32px;}
 #view#view#view .page.chat.is-framed>.chat-ask{position:relative;width:min(calc(100% - 20px),800px);margin-inline:auto;padding-inline:14px;}
 #view#view#view .ms-shell.is-framed{--pad:0px;display:grid;grid-template-rows:minmax(0,1fr);}
@@ -1094,3 +1094,18 @@ html body #app #view#view .ask-bar .desk-strip button[data-desk=project][aria-ex
 @container composer (max-width:400px){
 html body #app #view#view .ask-bar :is(.desk-strip button[data-desk=project],.ctl-mdl .ctl-dd){padding:0 8px;gap:6px;}
 }
+
+/* ---------- 对话输入框：高度跟着内容走，翻看消息时收成一行 ---------- */
+html body #app #view#view .chat-ask textarea#ask{field-sizing:content;height:auto;min-height:24px;max-height:min(168px,20vh);line-height:24px;transition:max-height .22s cubic-bezier(.3,.7,.2,1);}
+html body #app #view#view .chat-ask .ask .ask-b{transition:padding .22s cubic-bezier(.3,.7,.2,1);}
+html body #app #view#view .chat-ask .ask-bar{transition:margin .22s cubic-bezier(.3,.7,.2,1);}
+html body #app #view#view .chat-ask .rw-refs{transition:max-height .22s cubic-bezier(.3,.7,.2,1),margin .22s cubic-bezier(.3,.7,.2,1),opacity .16s;}
+html body #app #view#view .chat-ask .ask-bar>:not(.research-send-controls),html body #app #view#view .chat-ask .ask-bar .skin-pick{transition:opacity .16s,visibility .16s;}
+html[data-ask=fold] body #app #view#view .chat-ask .ask{cursor:text;}
+html[data-ask=fold] body #app #view#view .chat-ask .ask .ask-b{padding-bottom:6px;}
+html[data-ask=fold] body #app #view#view .chat-ask textarea#ask{max-height:24px;padding-right:44px;overflow:hidden;white-space:nowrap;}
+html[data-ask=fold] body #app #view#view .chat-ask .ask-bar{margin-top:-44px;pointer-events:none;}
+html[data-ask=fold] body #app #view#view .chat-ask .ask-bar .desk-send{pointer-events:auto;}
+html[data-ask=fold] body #app #view#view .chat-ask .rw-refs{max-height:0;margin-bottom:-12px;opacity:0;overflow:hidden;}
+html[data-ask=fold] body #app #view#view .chat-ask .ask-bar>:not(.research-send-controls),html[data-ask=fold] body #app #view#view .chat-ask .ask-bar .skin-pick{opacity:0;visibility:hidden;}
+@media(prefers-reduced-motion:reduce){html body #app #view#view .chat-ask :is(textarea#ask,.ask-b,.ask-bar,.ask-bar *,.rw-refs){transition:none;}}
