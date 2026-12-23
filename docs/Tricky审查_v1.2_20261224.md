@@ -38,5 +38,5 @@
 
 ## 没有检查的部分
 
-- Windows 和 Intel Mac 的真机操作【未验证】，只在自动构建里运行了启动测试。
+- Windows 和 Intel Mac 的真机操作【未验证】。Windows 版在自动构建里通过了启动测试；Intel 版在 Apple 芯片电脑上用 Rosetta 完整跑通了一段对话，启动比 Apple 芯片版慢。
 - 屏幕阅读器朗读【未验证】，只检查了键盘顺序和控件名称。
