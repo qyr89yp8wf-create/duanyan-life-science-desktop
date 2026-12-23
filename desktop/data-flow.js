@@ -99,3 +99,6 @@ modelErr=function(error){
 
 // 用户删掉的示例对话，启动时补建的这一份也去掉。
 for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forgetThread(id);
+
+// 旧版批次结果用编号当文件名，换成任务名称。
+for(const r of runs())if(r.teachingMethod&&r.artifact?.file?.startsWith(r.id))r.artifact.file=r.name+r.artifact.file.slice(r.id.length);

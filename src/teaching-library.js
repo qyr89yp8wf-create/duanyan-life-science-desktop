@@ -86,7 +86,7 @@ function readSequenceRows(text,idCol=0,seqCol=1){
 }
 function batchProduct(r){
   const good=r.entries.filter(e=>e.status==='完成'),method=r.teachingMethod;
-  const file=r.id+((method==='extend'||method==='design')?'.fasta':method==='score'?'.csv':'.md');
+  const file=r.name+((method==='extend'||method==='design')?'.fasta':method==='score'?'.csv':'.md');
   const body=method==='design'?good.map(e=>'>'+e.name+'\nGGGGSGGGGSGS').join('\n'):method==='extend'?good.map(e=>'>'+e.name+'\n'+e.seq+'TACGGTAC').join('\n'):
     method==='score'?['候选,长度(bp),参与评分(bp),平均对数似然',...good.map(e=>[e.name,e.seq.length,e.seq.length-1,e.score].join(','))].join('\n'):
     good.map(e=>'## '+e.name+'\n'+e.seq+' · '+e.seq.length+' aa\n'+[...new Set(e.seq)].map(c=>c+' × '+(e.seq.split(c).length-1)).join('，')).join('\n\n');

@@ -194,7 +194,8 @@ function paintThreadDock(){
     b.onkeydown=e=>{if(e.key==='Delete'){e.preventDefault();dismiss();}};
     group.append(b,close);return group;
   }));
-  strip.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  const current=strip.querySelector('[aria-selected=true]');
+  (current.closest('.dock-tab-group')||current).scrollIntoView({block:'nearest',inline:'nearest'});
   page.setAttribute('aria-label',active.label);
   const previousKey=page.dataset.content,scroll=page.scrollTop;
   page.dataset.content=d.session+'/'+active.key;

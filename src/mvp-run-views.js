@@ -80,7 +80,7 @@ function taskContent(){
   if(ui.tab==='定时任务')return watchListContent();
   const q=ui.query.trim().toLowerCase();
   const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&(r.name+r.id+r.batch+stamp(r.at)).toLowerCase().includes(q));
-  return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+hint('没有匹配的任务。')+'</div>';
+  return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){

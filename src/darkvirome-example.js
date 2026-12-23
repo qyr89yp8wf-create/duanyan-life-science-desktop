@@ -50,7 +50,7 @@ CARD.dvTiers=()=>{
      '<div class="bv-bar"><span class="n">'+esc(n)+'</span><span class="t"><i style="width:'+
      (v/max*100).toFixed(1)+'%"></i></span><span class="v num">'+v.toLocaleString()+'</span>'+
      '<span class="p num">'+(v/total*100).toFixed(1)+'%</span></div>').join('')+'</div>'+
-    hint('判据是与 ICTV MSL40 最近参考的平均氨基酸一致度。科级及以上的 4 439 个要人工复核，这一步产品现在还没有队列。')+
+    hint('判据是与 ICTV MSL40 最近参考的平均氨基酸一致度。科级及以上的 4,439 个需要人工复核，请导出后在外部完成。')+
     '</div>';
 };
 
@@ -178,7 +178,7 @@ function dvMineMessages(){
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种'},
       {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']]},
-      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1 806'],['结构比对补回','512'],['合计','2,318']]},
+      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']]},
       {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']]},
       {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']]},
       {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']]},
@@ -186,7 +186,7 @@ function dvMineMessages(){
       {k:'out',n:'成稿',ms:80}]},
     text:'这批数据聚出 63,938 个 vOTU。按 ICTV MSL40 分层，科级新 4,128 个（6.5%），目级及以上新 311 个（0.5%）。\n\n'+
       '召回率 71.2%，比最强基线 59.4% 高 11.8 个百分点。这个差主要来自结构比对那一步：只做序列筛是 52.8%，补上结构比对补回的 512 条发散序列后才上到 71.2%。\n\n'+
-      '科级及以上的 4 439 个要人工复核才能定稿——这一步产品现在还没有复核队列，需要导出后在外部完成。',
+      '科级及以上的 4,439 个需要人工复核才能定稿，请导出后在外部完成。',
     usedTools:['病毒暗物质挖掘'],
     cards:[{t:'dvFunnel',id:uid('card')},
            {t:'dvTiers',id:uid('card')},

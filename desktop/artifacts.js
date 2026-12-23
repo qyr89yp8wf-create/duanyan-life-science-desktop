@@ -257,7 +257,7 @@ window.artifactPreview=async(f,box)=>{
  }
  if(ext==='md'){
   box.className='md-view';
-  box.innerHTML=window.markdownit?window.markdownit({html:false,linkify:false}).render(text.replace(/^\uFEFF/,'')):'<pre>'+esc(text)+'</pre>';return true;
+  box.innerHTML=window.markdownit?window.markdownit({html:false,linkify:true,breaks:true}).render(text.replace(/^\uFEFF/,'')):'<pre>'+esc(text)+'</pre>';return true;
  }
  box.innerHTML=sheetView(parseSeparated(text,ext==='csv'?',':'\t'));return true;
 };

@@ -293,6 +293,7 @@ async function openDir(next,rel=''){
  dir=rel;files=[];project=next;listing=result;preview=null;
  paint();if(err)problem(err);
 }
+window.pickUpload=()=>perform('pick');
 window.localProjects=()=>showWorkspace().catch(problem);
 function importFiles(input){
  if(!input.length)return;

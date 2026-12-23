@@ -54,7 +54,7 @@ function datasetTable(){
       [['引用到对话','datasetRefs'],['下载','datasetZip']]
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+
       '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
-    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<p class="rw-hint skill-empty">暂无文件。</p>';
+    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'还没有上传文件。上传后会引用到对话，并保存在这里。':'暂无文件。对话和任务生成的文件会出现在这里。')+(fileKind==='upload'?btn('上传文件','pickUpload','','primary'):'')+'</div>';
     return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
@@ -65,6 +65,7 @@ function selectFileKind(k){
   fileKind=k;
   datasetViews.all.ids.clear();
 }
+actions.pickUpload=()=>window.pickUpload?.();
 actions.clearFileSearch=()=>{
   const input=document.querySelector('[data-dataset-search]');
   input.value='';

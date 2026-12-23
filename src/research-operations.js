@@ -156,10 +156,12 @@ function watchListContent(){
   const query=ui.query.trim().toLowerCase();
   const plans=watchPlans().filter(p=>statusMatches(p.enabled?'已启用':'已暂停')&&
     (p.name+' '+p.id+' '+p.scope).toLowerCase().includes(query));
-  return planCards(plans,query||ui.statuses.length?'没有符合条件的定时任务。':'暂无定时任务。')+
+  if(!plans.length)return '<div class="is-empty-result">'+(query||ui.statuses.length?hint('没有匹配的定时任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','primary'))+'</div>';
+  return planCards(plans)+
     hint('定时任务仅在应用运行时执行。关闭期间错过的任务，重新打开后不会补跑。');
 }
 actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
+actions.clearTaskFilter=()=>{ui.query='';ui.statuses=[];ui.status='全部';remember();render();document.querySelector('[data-rw-query]')?.focus();};
 actions.watchList=()=>changeTab('定时任务');
 actions.watchEdit=id=>{
   const p=runState.plans[id]||{name:'',scope:'',content:'',weekday:1,time:'09:00',period:'weekly'};

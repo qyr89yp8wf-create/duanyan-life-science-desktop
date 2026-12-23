@@ -1115,6 +1115,7 @@ html[data-ask=fold] body #app #view#view .chat-ask .ask-bar>:not(.research-send-
 #view .quick-none p{margin:0;font-size:14px;color:var(--v3-ink-500);}
 
 /* 文献列表：面板窄，每篇论文竖排成一段，下载的仍是完整表格 */
+#threadDock .lit-list{padding:0 16px;}
 #threadDock .lit-list table,#threadDock .lit-list tbody{display:block;width:100%;min-width:0;}
 #threadDock .lit-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 #threadDock .lit-list tr{display:block;padding:16px 0;border-bottom:1px solid var(--v3-ink-200);}
@@ -1125,3 +1126,70 @@ html[data-ask=fold] body #app #view#view .chat-ask .ask-bar>:not(.research-send-
 #threadDock .lit-list td:first-child{display:block;padding-bottom:6px;font-size:15px;font-weight:600;color:var(--v3-ink-950);}
 #threadDock .lit-list td:first-child::before{content:none;}
 #threadDock .lit-list a,#view .turn-p a.doi{color:var(--v3-ink-900);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
+
+/* ---------- 审查修复：残留的淡紫色换成海军蓝浅色，进度条底色看得见，箭头统一 ---------- */
+html dialog .ref-categories button{color:var(--v3-ink-500);border-radius:var(--v3-radius-small);}
+html dialog .ref-categories button:hover{background:var(--v3-bg-hover);}
+html dialog .ref-categories [aria-pressed=true]{background:var(--v3-bg-selected);color:var(--v3-text-selected);font-weight:500;}
+html dialog .ref-results{border-color:var(--v3-border-subtle);}
+html dialog .ref-result{border-color:var(--v3-border-subtle);}
+html dialog .ref-result:hover,html dialog .ref-result:focus-within{background:var(--v3-bg-hover);}
+html dialog .ref-result input{accent-color:var(--v3-action-primary);}
+html dialog :is(.ref-result small,.ref-empty){color:var(--v3-ink-500);}
+html dialog .ref-result em{background:var(--v3-bg-selected);color:var(--v3-ink-700);}
+#view#view .reply-tool-tag{background:var(--v3-bg-selected);color:var(--v3-ink-700);}
+#view#view .sequence-bookmark mark{background:#d6e4ec;color:var(--v3-ink-900);}
+#view#view .sequence-bookmark button{color:var(--v3-ink-700);border-color:var(--v3-border-default);}
+#view#view .fasta-score{color:var(--v3-ink-700);}
+html body #app #view#view .run-bar{background:var(--v3-ink-200);}
+html body #app #view#view progress::-webkit-progress-bar{background:var(--v3-ink-200);border-radius:4px;}
+html input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) brightness(.7);cursor:pointer;}
+html .ui-temporal-trigger.ui-temporal-trigger::after{box-sizing:border-box;flex:none;width:6px;height:6px;margin:-3px 2px 0 auto;border:solid currentColor;border-width:0 1.4px 1.4px 0;}
+html body #app #view#view .task-state-filter summary::after{box-sizing:border-box;flex:none;width:6px;height:6px;margin:-3px 2px 0 auto;border:solid currentColor;border-width:0 1.4px 1.4px 0;}
+html body #app #view#view .task-state-filter[open] summary::after{margin-top:3px;}
+/* 分栏时输入框窄，去掉图标把位置留给名字 */
+@container composer (max-width:520px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]>svg:first-child,html body #app #view#view .ask-bar .ctl-mdl .dd-ic{display:none;}
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]{width:112px;padding:0 8px;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:146px;padding:0 8px;}
+}
+@container composer (max-width:400px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]{width:96px;}
+html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:92px;}
+}
+@container composer (max-width:320px){
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project]>svg:first-child,html body #app #view#view .ask-bar .ctl-mdl .dd-ic{display:inline-flex;}
+html body #app #view#view .ask-bar .desk-strip button[data-desk=project],html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{width:36px;}
+}
+/* 小字下限 12px，图表标题 14px */
+:is(#view#view,#threadDock#threadDock,html dialog) :is(.t-xs,small,.label){font-size:12px;}
+:is(#view#view,#threadDock#threadDock) strong.t-md{font-size:14px;line-height:20px;}
+html dialog .label{font-size:13px;}
+#threadDock#threadDock .fasta-score,#threadDock#threadDock .fasta-score :is(b,meter){color:var(--v3-ink-700);}
+
+/* ---------- 侧边面板里的图表和表格 ---------- */
+#threadDock#threadDock .md-view{overflow-wrap:anywhere;}
+#threadDock#threadDock .kard .rw-hint{margin-top:12px;}
+#threadDock#threadDock .sb-tri{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;}
+#threadDock#threadDock .sb-tri .sb-nums{order:-1;min-width:0;}
+#threadDock#threadDock :is(.sb-tri,.sb-recipe) pre{font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;overscroll-behavior-x:contain;}
+#threadDock#threadDock .kard .rw-table{overflow-x:auto;}
+#threadDock#threadDock .sb-recipe .rw-table td{white-space:normal;overflow-wrap:anywhere;}
+#threadDock#threadDock .sb-recipe .rw-table td:first-child{white-space:nowrap;}
+#threadDock#threadDock .kard .bv-bars+.rw-table{margin-top:20px;}
+#threadDock#threadDock .kard .bv-bars+.rw-table td:not(:nth-child(5)){white-space:nowrap;}
+#threadDock#threadDock .kard>div:only-child{padding:14px 16px;}
+/* 名字很长时：标题和列表各两行，完整名称在详情里；面包屑里保留项目名 */
+#view#view :is(.detail-name h1,.rw-table td>.rw-btn.link){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
+#view#view .rw-chat-title .v2-context{flex:0 0 auto;max-width:40%;}
+#view#view .rw-chat-title>strong{flex:0 1 auto;min-width:0;}
+#view#view .rw-chat-title .thread-controls{flex:none;margin-left:auto;}
+#view#view .rw-table td>.rw-btn.link{width:100%;margin:0;padding-inline:0;text-align:left;}
+#threadDock#threadDock .sb-nums .rw-table{margin-inline:0;padding-inline:0;}
+:is(#view#view,#threadDock#threadDock) .sb-b2{fill:#8595a9;stroke:none;}
+:is(#view#view,#threadDock#threadDock) .sb-k2{background:#8595a9;box-shadow:none;}
+#threadDock#threadDock .rw-table+h3{margin-top:28px;}
+#threadDock#threadDock .kard .bv-bars+.rw-table :is(th,td){padding-inline:6px;font-size:13px;}
+#threadDock#threadDock .kard .bv-bars+.rw-table td:nth-child(5){min-width:132px;}
+:is(#view#view,#threadDock#threadDock) .fasta-score meter::-webkit-meter-optimum-value{background:var(--v3-action-primary);}
+#threadDock#threadDock .md-view a{color:var(--v3-ink-900);text-decoration:underline;text-underline-offset:3px;}

@@ -8,6 +8,7 @@ function outputBlob(r){
   if(r.artifact){body=r.artifact.body+'\n';type='text/plain;charset=utf-8';}
   return new Blob([body],{type});
 }
+window.outputBlob=outputBlob;
 function exportOutput(r){if(r.virtualCell){const a=document.createElement("a");a.href=(location.pathname.includes("/mvp/")?"../":"")+"assets/cases/"+outputName(r);a.download=outputName(r);a.click();return;}downloadDatasetBlob(outputBlob(r),outputName(r));}
 function downloadDatasetBlob(blob,name){
   const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

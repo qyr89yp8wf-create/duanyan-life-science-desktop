@@ -256,7 +256,7 @@ window.exampleProcess=function(message,thread){
         ];
         op={kind:last?'文件修改':'终端执行',title:last?'plots/umap.py':n,code:scripts[i].join('\n'),diff:last,exit:last?null:0,output:['10x_pbmc68k_reduced.h5ad','(700, 765)','(700, 2)','10 700','已更新 plots/umap.py · +5 −1'][i]};
       }else if(last&&i>0){
-        const summary=String(message.text||desc||n).split('\n').filter(Boolean);
+        const summary=String(message.text||desc||n).split('\n').filter(Boolean).flatMap(x=>['',x]);
         const patch=['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n');
         op={kind:'文件修改',title:file,code:patch,output:'已更新 '+file+' · +'+summary.length+' −1',diff:true};
       }else{
