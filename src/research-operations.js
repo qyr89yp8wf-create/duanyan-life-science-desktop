@@ -242,7 +242,7 @@ actions.deskAttention=()=>{
   const section=document.getElementById('desk-exceptions');
   if(!section)return;
   section.querySelector('h2').focus({preventScroll:true});
-  section.scrollIntoView({block:'start',behavior:'instant'});
+  revealSection(section);
 };
 function deskSection(key,icon,label,items,extra=''){
   const size=key==='plans'?4:5;

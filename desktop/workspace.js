@@ -158,6 +158,7 @@ actions.swapQuestions=()=>{
  alternateQuestions=!alternateQuestions;
  const current=document.querySelector('.quick-research');
  if(!current)return;
+ if(current.nextElementSibling?.matches('.photo-credit'))current.nextElementSibling.remove();
  current.outerHTML=quickResearch();
  document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
  appear(document.querySelectorAll('.quick-card:not(.is-swap)>*'),{opacity:0,transform:'translateY(4px)'},260,8);
@@ -372,7 +373,7 @@ view.addEventListener('click',event=>{
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
 let followEnd=true;
 view.addEventListener('wheel',event=>{if(event.deltaY<0&&!event.target.closest('.cot-b'))followEnd=false;},{passive:true});
-view.addEventListener('scroll',()=>{if(view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;});
+view.addEventListener('scroll',event=>{if(!event.target.matches('.cot-b')&&view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;},true);
 const jumpEnd=scrollEnd;
 scrollEnd=function(){
  if(!followEnd)return;
@@ -383,15 +384,19 @@ scrollEnd=function(){
 const pushMessage=push;
 push=function(message){if(message.role==='me')followEnd=true;return pushMessage.apply(this,arguments);};
 const existingRender=render;
-let lastRoute='';
+let lastRoute='',lastChat='';
 render=function(){
  const was=lastRoute;lastRoute=S.route;
+ const chat=S.route==='chat'&&was==='chat',sameChat=chat&&lastChat===S.sid;lastChat=S.sid;
+ // 停在最新一条时，回复补上按钮或图表后仍停在最新一条。
+ const atEnd=sameChat&&followEnd&&view.scrollTop>0&&view.scrollHeight-view.scrollTop-view.clientHeight<4;
  const steps=new Map([...document.querySelectorAll('.cot-b[data-steps]')].map(box=>[box.dataset.steps,box.scrollTop]));
  const r=existingRender.apply(this,arguments);
  const host=document.getElementById('view');
  for(const box of host.querySelectorAll('.cot-b[data-steps]'))box.scrollTop=steps.get(box.dataset.steps)||0;
  markSteps();
- if(was!==S.route&&S.route!=='chat')host.scrollTop=0;
+ if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
+ else if(atEnd)host.scrollTop=host.scrollHeight;
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();

@@ -189,7 +189,7 @@ actions.detailExample=(id,button)=>{
   for(const item of document.querySelectorAll('.td-scene-switch button'))item.setAttribute('aria-pressed',String(item.dataset.id===id));
   if(!button.closest('.td-scene-switch')){
     document.querySelector('.td-scene-switch button[aria-pressed="true"]').focus({preventScroll:true});
-    document.querySelector('.td-examples').scrollIntoView({block:'start'});
+    revealSection(document.querySelector('.td-examples'));
   }
 };
 V.tooldetail=()=>{

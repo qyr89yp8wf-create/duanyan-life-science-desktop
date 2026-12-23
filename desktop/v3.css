@@ -441,7 +441,7 @@ html body #app #threadDock#threadDock .dock-tab-group ::after,html body #app #th
 #view#view .settings-content .desk-config{padding:18px 20px;border-radius:var(--v3-radius-panel);}
 /* 空状态、表单、筛选和图片跟着新的圆角 */
 #view#view .skill-section .skill-empty,#view#view [data-dataset-body] .skill-empty,#view#view .rs-form-card{border-radius:var(--v3-radius-panel);}
-#view#view .rs-form-card{overflow:hidden;}
+#view#view .rs-form-card{overflow:clip;}
 #view#view .rs-choice{border-radius:var(--v3-radius-field);background:var(--v3-glass-inner);border-color:var(--v3-glass-line);}
 #view#view .rs-form-card :is(input:not([type=checkbox],[type=radio]),select){height:40px;background-color:var(--v3-ink-0);}
 #view#view .task-state-filter summary{height:36px;border:0;border-radius:var(--v3-radius-full);padding-inline:16px 12px;background:var(--v3-glass-field);box-shadow:var(--v3-shadow-chip);}
@@ -496,9 +496,9 @@ dialog [data-uninstall]{margin-left:-16px;}
 #view#view .detail-back{margin:0 0 var(--v3-gap-stack);}
 #view#view .detail-header{margin:0;padding:0 0 var(--v3-gap-block);}
 #view#view .detail-summary.td-overview{margin:0;padding:var(--v3-gap-block) 0;gap:40px;}
-#view#view .td-sheet>section:not(.td-overview){margin-top:var(--v3-gap-section);}
+#view#view :is(.td-sheet,.td-sheet>.page-scroll)>section:not(.td-overview){margin-top:var(--v3-gap-section);}
 #view#view .td-overview+section:not(.td-overview){margin-top:32px;}
-#view#view .td-sheet>section>:is(h2,header){margin:0 0 var(--v3-gap-stack);}
+#view#view :is(.td-sheet,.td-sheet>.page-scroll)>section>:is(h2,header){margin:0 0 var(--v3-gap-stack);}
 #view#view .td-sheet .chat-flow.td-chat{padding-top:var(--v3-gap-block);}
 /* 设置 */
 #view#view .settings-layout{gap:0;}
@@ -518,8 +518,8 @@ dialog [data-uninstall]{margin-left:-16px;}
 #view#view .rs-form-footer{padding:16px 24px;gap:var(--v3-gap-inline);}
 /* 对话：标题、气泡和输入框两侧都留 24，和侧栏、结果面板分开 */
 #view#view .rw-chat-title{padding-inline:24px;}
-#view#view .page.chat>:is(.chat-flow,.chat-ask){padding-inline:24px;}
-#view#view .page.chat>.chat-flow{gap:32px;padding-top:32px;}
+#view#view .page.chat :is(.chat-flow,.chat-ask){padding-inline:24px;}
+#view#view .page.chat .chat-flow{gap:32px;padding-top:32px;}
 #view#view .page.chat>.chat-ask{padding-bottom:12px;}
 #view#view .turn-ai .dock-chart-link{margin-top:var(--v3-gap-tight);}
 /* 弹窗 */
@@ -573,7 +573,7 @@ html[data-mvp-skin] body #app #side#side[data-collapsed="1"] .brand{height:auto;
 #view#view .rw-home{padding:32px 20px;}
 #view#view .start-greeting h1{font-size:32px;line-height:1.3;margin-bottom:24px;}
 #view#view .quick-research{grid-template-columns:repeat(2,minmax(0,1fr));}
-#view#view .page.chat>:is(.chat-flow,.chat-ask),#view#view .rw-chat-title{padding-inline:20px;}
+#view#view .page.chat :is(.chat-flow,.chat-ask),#view#view .rw-chat-title{padding-inline:20px;}
 }
 
 /* ---------- 22 走查补丁 ---------- */
@@ -603,10 +603,10 @@ dialog:not(#desktop-login) .wc-controls label{border-radius:var(--v3-radius-fiel
 #view#view .detail-summary{margin:0;padding:var(--v3-gap-stack) 0 var(--v3-gap-block);}
 #view#view .detail-summary dl{gap:8px 16px;}
 #view#view .detail-summary summary{margin-top:4px;}
-#view#view .rw-page>.rw-section-head{margin:32px 0 var(--v3-gap-stack);gap:var(--v3-gap-inline);}
-#view#view .rw-page>h2{margin:var(--v3-gap-section) 0 var(--v3-gap-stack);}
-#view#view .rw-page>section:not(.detail-summary){margin-top:32px;}
-#view#view .rw-page>.rw-section-head+section{margin-top:0;}
+#view#view :is(.rw-page,.rw-page>.page-scroll)>.rw-section-head{margin:32px 0 var(--v3-gap-stack);gap:var(--v3-gap-inline);}
+#view#view :is(.rw-page,.rw-page>.page-scroll)>h2{margin:var(--v3-gap-section) 0 var(--v3-gap-stack);}
+#view#view :is(.rw-page,.rw-page>.page-scroll)>section:not(.detail-summary){margin-top:32px;}
+#view#view :is(.rw-page,.rw-page>.page-scroll)>.rw-section-head+section{margin-top:0;}
 #view#view .rw-run-card.fasta-task{padding:20px;gap:var(--v3-gap-stack);border:0;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);}
 #view#view .rw-run-card.fasta-task .rw-hint{margin:-8px 0 0;}
 #view#view .rw-run-card.fasta-task h3{margin:16px 0 0;}
@@ -638,7 +638,7 @@ dialog:not(#desktop-login) .wc-controls label{border-radius:var(--v3-radius-fiel
 dialog:not(#desktop-login) .wc-compose textarea:not(#ask#ask),dialog:not(#desktop-login) .wc-compose textarea:not(#ask#ask):focus{border:0;outline:0;background:transparent;box-shadow:none;resize:none;}
 #view#view .settings-section-tools .row{align-items:center;}
 #view#view .settings-section-tools .col{align-self:center;}
-#view#view .rw-page>section:has(>.rd-records){gap:0;}
+#view#view :is(.rw-page,.rw-page>.page-scroll)>section:has(>.rd-records){gap:0;}
 #view#view .fasta-task .rw-table:has(.fasta-score) :is(th,td):first-child{width:88px;text-align:left;}
 #view#view .watch-report p{max-width:none;}
 #threadDock#threadDock .rw-table table{min-width:0;}
@@ -873,4 +873,57 @@ body[data-route=chat] #view#view .cell-matrix-row [data-download-file]:hover{bac
 #view#view [data-dataset-body] table :is(th,td):nth-child(2){width:190px;min-width:190px;max-width:190px;}
 #view#view .rw-bulk{bottom:16px;padding-left:16px;}
 #view#view .rw-bulk .rw-btn{padding:0 12px;}
+}
+
+/* ---------- 26 滑动范围 ----------
+   标题、返回、页签、筛选固定；只有 .page-scroll 滚动，滚动条只有内容区那么高。
+   两边的留白写在每一块自己身上，滚动条占的 10 像素从右边留白里扣，上下始终对齐。 */
+#view#view:has(.is-framed){display:flex;flex-direction:column;padding:0;overflow:clip;}
+/* 外框用 clip 不用 hidden：hidden 仍会被聚焦和定位拽动，标题会被顶出窗口 */
+:is(html,body,#app,#app #main,#view#view:has(>.rs-framed-form)){overflow:clip;}
+#view#view :is(.page-scroll,.rs-form-scroll){position:relative;}
+#view#view .rs-form-scroll{scroll-padding-block:24px;overflow-anchor:none;padding-bottom:calc(24px + var(--hold,0px));}
+dialog [role=alert].c-err:empty{display:block;min-height:20px;}
+#view#view#view .is-framed{--pad:max(var(--v3-gap-page),calc((100% - var(--v3-size-page)) / 2));display:flex;flex-direction:column;align-items:stretch;flex:1 1 0;gap:0;width:100%;max-width:none;height:auto;min-height:0;margin:0;padding:0;}
+#view#view#view .is-framed>:not(.is-framed,.page-scroll){flex:none;margin-inline:var(--pad);}
+#view#view#view .is-framed>.rw-head{margin-block:16px var(--v3-gap-block);}
+#view#view#view .is-framed>.my-files-title{margin-block:0 var(--v3-gap-stack);}
+#view#view#view .is-framed>:is(.rw-tabs,.rw-filters,.file-controls){margin-bottom:var(--v3-gap-stack);}
+#view#view#view .is-framed>.detail-header{margin-block:0;padding-top:16px;}
+#view#view#view .is-framed>.page-scroll{flex:1 1 0;min-height:0;padding:0 calc(var(--pad) - 10px) calc(32px + var(--hold,0px)) var(--pad);overflow:hidden auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:auto;scrollbar-color:auto;}
+#view#view .is-framed>.page-scroll>:first-child{margin-top:0;}
+#view#view#view .is-framed>.pg-hd{position:relative;top:auto;margin-block:0;padding-top:28px;background:transparent;box-shadow:none;}
+#view#view#view .is-framed>.pg-hd::after{display:none;}
+#view#view#view .is-framed>:is(.lv-toolbar,.lv-filters){margin-block:0 var(--v3-gap-stack);}
+/* 内容滚上去以后，标题下面出现一条细线 */
+#view#view#view.scrolled .is-framed:not(.chat)>.page-scroll{background:linear-gradient(var(--v3-border-default),var(--v3-border-default)) var(--pad) 0/calc(100% - 2 * var(--pad)) 1px no-repeat;}
+#view#view .research-desk>.page-scroll{display:flex;flex-direction:column;gap:var(--v3-gap-section);}
+#view#view .research-desk>.page-scroll>*{flex:none;}
+#view#view#view .settings-layout.is-framed>.settings-menu{flex-direction:row;align-self:flex-start;margin-bottom:var(--v3-gap-block);}
+/* 整页只有一张表：卡片固定不动，表头钉在卡片顶上，只滚里面的行 */
+#view#view#view .is-framed>.page-scroll:has(>:is([data-dataset-body],#rw-task-body)>.rw-table){flex:0 1 auto;margin:0 var(--pad) 24px;padding:0;overflow:auto;border-radius:var(--v3-radius-panel);background:var(--v3-glass);backdrop-filter:var(--v3-glass-blur);-webkit-backdrop-filter:var(--v3-glass-blur);box-shadow:var(--v3-shadow-glass);scrollbar-gutter:auto;}
+#view#view#view .page-scroll>:is([data-dataset-body],#rw-task-body)>.rw-table{overflow:visible;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;}
+#view#view#view .page-scroll>:is([data-dataset-body],#rw-task-body)>.rw-table th{position:sticky;top:0;z-index:3;background:var(--v3-glass-solid);}
+#view#view#view .page-scroll>[data-dataset-body]>.rw-bulk{bottom:16px;margin-bottom:16px;}
+/* 对话：只滚消息，输入框固定在下面 */
+/* 检查更新的结果出现在下面一行，按钮不跟着挪 */
+#view#view .desk-config:has([data-update-status])>button{align-self:flex-start;margin-top:4px;}
+#view#view#view .page.chat.is-framed{--pad:0px;}
+#view#view#view .page.chat.is-framed>.page-scroll{padding:0 0 0 10px;}
+#view#view#view .page.chat.is-framed .chat-flow{width:min(100%,800px);padding:32px 14px 32px;}
+#view#view#view .page.chat.is-framed>.chat-ask{position:relative;width:min(calc(100% - 20px),800px);margin-inline:auto;padding-inline:14px;}
+#view#view#view .ms-shell.is-framed{--pad:0px;display:grid;grid-template-rows:minmax(0,1fr);}
+#view#view#view .ms-shell>.ms-sidebar{height:100%;}
+#view#view#view .ms-main.is-framed{--pad:36px;height:100%;padding-top:28px;}
+@media(max-width:860px){#view#view#view .is-framed{--pad:20px;}}
+/* 资料空间在窄屏上下排列，侧边目录占掉大半屏，整页一起滚 */
+@media(max-width:860px){
+#view#view:has(>.ms-shell){display:block;overflow:auto;}
+#view#view#view .ms-shell :is(.ms-main,.page-scroll):not(#a){height:auto;overflow:visible;}
+#view#view#view .ms-shell.is-framed{display:block;}
+}
+/* 窗口太矮时放不下固定的标题，退回整页滚动 */
+@media(max-height:480px){
+#view#view:has(.is-framed){display:block;overflow:auto;}
+#view#view#view .is-framed>.page-scroll:not(#a){flex:none;overflow:visible;}
 }

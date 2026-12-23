@@ -34,8 +34,8 @@ html body #app #view .rw-page:has(.detail-header){
 #app #view .detail-progress progress{display:block;width:100%;height:8px;margin:var(--s3) 0 var(--s2);border:none;appearance:none}
 .detail-progress progress::-webkit-progress-bar{background:var(--surface-3);border-radius:var(--r2)}
 .detail-progress progress::-webkit-progress-value{background:var(--dry);border-radius:var(--r2)}
-#app #view .td-sheet>section:not(.detail-summary){margin:var(--s5) 0}
-#app #view :is(.detail-summary,.td-sheet>section)>h2,#app #view .detail-columns>div>h2{margin:0 0 var(--s2)!important;font:var(--type-section)!important}
+#app #view :is(.td-sheet,.td-sheet>.page-scroll)>section:not(.detail-summary){margin:var(--s5) 0}
+#app #view :is(.detail-summary,.td-sheet>section,.td-sheet>.page-scroll>section)>h2,#app #view .detail-columns>div>h2{margin:0 0 var(--s2)!important;font:var(--type-section)!important}
 #app #view .td-overview{display:grid;grid-template-columns:1fr min(30%,248px);align-items:center;gap:var(--s6)}
 #app #view .td-overview p{text-wrap:pretty}
 #app #view .td-overview figure{margin:0;min-width:0}
@@ -49,7 +49,7 @@ html body #app #view .rw-page:has(.detail-header){
 #app #view .detail-progress h2{margin:0!important}
 #app #view .rw-page:has(.detail-header) .rw-section-head :is(input,select){height:36px;min-width:0;max-width:100%;flex:0 1 auto}
 #app #view .rw-page:has(.detail-header) .rw-section-head input{width:220px}
-#app #view .rw-page:has(.detail-header)>.rw-output footer{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+#app #view .rw-page:has(.detail-header) .rw-output footer{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
 #app #view .detail-samples{display:block}
 #app #view .detail-samples .rw-section-head:first-child{margin:0 0 var(--s1)}
 #app #view .detail-samples h3{margin:var(--s4) 0 var(--s1);font:var(--type-control)}
@@ -84,9 +84,9 @@ html body #app #view .rw-page:has(.detail-header){
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:var(--s1) var(--s4);
   color:var(--ink-3);font:var(--type-caption)
 }
-#app #view .rw-page:has(.detail-header)>.rw-output footer{justify-content:flex-start}
-#app #view .rw-page:has(.detail-header)>.rw-output>button{align-self:flex-start;width:fit-content}
-#app #view .rw-page:has(.detail-header)>.rw-output>h3{margin:0}
+#app #view .rw-page:has(.detail-header) .rw-output footer{justify-content:flex-start}
+#app #view .rw-page:has(.detail-header) .rw-output>button{align-self:flex-start;width:fit-content}
+#app #view .rw-page:has(.detail-header) .rw-output>h3{margin:0}
 #app #view .rw-page:has(.file-controls){container-type:inline-size}
 @container (max-width:770px){
   #app #view .file-search{width:100%}

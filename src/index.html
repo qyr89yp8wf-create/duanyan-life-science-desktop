@@ -1722,8 +1722,8 @@ select.sel-raw,.sel-raw{position:absolute!important;width:1px!important;height:1
 .sec{display:flex;align-items:center;gap:var(--s3);padding-bottom:2px}
 /* 区块标题和内容之间原先是 0——.page 的 gap 只作用在 .page 的直接子节点上，
    section 内部不受它管。 */
-.page>section{display:flex;flex-direction:column;gap:var(--s3)}
-.page>section.card{gap:0}
+:is(.page,.page>.page-scroll)>section{display:flex;flex-direction:column;gap:var(--s3)}
+:is(.page,.page>.page-scroll)>section.card{gap:0}
 .sec-h{display:flex;align-items:center;gap:var(--s3)}
 .sec h2{font-size:0.8125rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .ta-r{text-align:right}
@@ -2474,7 +2474,7 @@ body[data-route="me"] .acct-b{background:var(--surface-3)}
 #app{height:100dvh}
 #side{height:100dvh}
 #view{min-width:0}
-.page,.page>section,.cols>*{min-width:0}
+.page,.page>section,.page-scroll>*,.cols>*{min-width:0}
 .page{width:100%;margin-inline:auto}
 .tbl-wrap{max-width:100%;min-width:0}
 .dw .tbl-wrap{overflow-x:auto}
@@ -17273,7 +17273,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);
 /* 页头在内容滚上去之后才显出分隔线——没滚动时一条线是多余的 */
 function bindScroll(){
   view.addEventListener('scroll',()=>{
-    view.classList.toggle('scrolled',view.scrollTop>4)},{passive:true});
+    view.classList.toggle('scrolled',view.scrollTop>4)},{passive:true,capture:true});
 }
 /* 必须在**挂进文档之前**调用。
    以前它在 view.innerHTML= 之后跑：第一次布局没有 .pg-hd，
@@ -17396,6 +17396,7 @@ function render(){
   const _frag=document.createElement('div');
   _frag.innerHTML=(V[ROUTE_HOME(S.route)]||V.chat)();
   dressHead(_frag);
+  window.framePage?.(_frag);         // 标题和筛选固定，只有内容区滚动
   const _oldDw=view.querySelector('.dw');
   const _dwScroll=!_moved&&_oldDw?_oldDw.querySelector('.dw-b').scrollTop:0;
   view.replaceChildren.apply(view,[].slice.call(_frag.childNodes));
@@ -20499,7 +20500,7 @@ function labPersistMutation(b,previous){
 }
 function labSave(draft){
  if(!can('edit')){toast('当前身份没有编辑权限');return false;}
- const f=labForm();LABUI.errors=labValidate(f,draft);if(Object.keys(LABUI.errors).length){render();requestAnimationFrame(()=>{const target=view.querySelector('[aria-invalid="true"]')||view.querySelector('.rs-error-summary');target?.focus();});return false;}
+ const f=labForm();LABUI.errors=labValidate(f,draft);if(Object.keys(LABUI.errors).length){render();requestAnimationFrame(()=>{const target=view.querySelector('[aria-invalid="true"]')||view.querySelector('.rs-error-summary');(window.revealField||(el=>el?.focus()))(target);});return false;}
  const old=f.editing&&BATCHES.find(b=>b.id===f.editing),oldSnapshot=old?labCopy(old):null,id=old?.id||nextBatchId(),p=DB.projects.find(p=>p.id===f.pid),at=nowStamp();
  const ids=[...new Set(f.samples.split(/[\s,，;；]+/).map(x=>x.trim()).filter(Boolean))];
  const b={id,pid:f.pid,round:p?.rounds?.slice(-1)[0]?.i||1,name:f.name.trim(),desc:f.desc.trim(),n:ids.length,vendor:'本机实验方案',status:draft?'draft':'waiting_for_confirmation',results:'none',localLab:true,log:[['draft',at]],ctx:{assay:f.assays.map(a=>a==='affinity'?(labDevice(f.steps.find(s=>s.id===a)?.deviceId)?.id==='biacore'?'SPR':'BLI'):a==='stability'?'nanoDSF':'活性')},workflow:{schema:1,source:'manual',phase:draft?'draft':'ready',template:f.template,mode:f.mode,assays:f.assays.slice(),sampleIds:ids,sampleSource:f.sourceRef.trim(),aliquot:f.aliquot.trim(),steps:f.steps.map(s=>Object.assign(labCopy(s),{contract:labCopy(labStage(s.stage)),deviceSnapshot:labDevice(s.deviceId)?labCopy(labDevice(s.deviceId)):null})),conclusion:null,events:[{at,text:draft?'保存方案草稿':'创建实验方案；未下发设备',by:'我 · 人工记录'}]}};
@@ -21007,7 +21008,7 @@ function rsResourceErrors(f,draft=false){const errors={};if(!/^[A-Za-z0-9_-]{2,3
  return errors;
 }
 async function rsSaveResource(draft=false){
- if(!can('edit'))throw new Error('当前身份没有创建权限');const f=RS.form;if(!f)throw new Error('表单不存在');f.errors=rsResourceErrors(f,draft);if(Object.keys(f.errors).length){if(f.kind==='tool')f.wizardStep=Object.keys(f.errors).some(k=>['slug','name','description','github','tags'].includes(k))?1:2;render();requestAnimationFrame(()=>view.querySelector('[aria-invalid="true"]')?.focus());return null;}
+ if(!can('edit'))throw new Error('当前身份没有创建权限');const f=RS.form;if(!f)throw new Error('表单不存在');f.errors=rsResourceErrors(f,draft);if(Object.keys(f.errors).length){if(f.kind==='tool')f.wizardStep=Object.keys(f.errors).some(k=>['slug','name','description','github','tags'].includes(k))?1:2;render();requestAnimationFrame(()=>(window.revealField||(el=>el?.focus()))(view.querySelector('[aria-invalid="true"]')));return null;}
  const next=rsClone(RS.data),old=next.resources.find(r=>r.id===f.editId);if(old?.state==='pending')throw new Error('请先撤回审核，再修改资源');
  const id=old?.id||rsId('resource'),history=old?.history||[];if(old&&!['draft','rejected'].includes(old.state)){const snapshot=Object.assign({},old);delete snapshot.history;history.push(snapshot);}
  const r={id,kind:f.kind,owner:'me',isExample:!!f.isExample,slug:f.slug,name:f.name.trim(),description:f.description.trim(),github:f.github.trim(),subjects:f.kind==='tool'?['生命科学']:f.subjects.slice(),tags:f.tags.slice(),cover:f.cover,version:f.version,visibility:f.visibility,toolMode:f.kind==='tool'?(f.toolMode||'skill'):undefined,language:f.language,code:f.code,endpoint:f.endpoint,method:f.method,auth:f.auth,credentialRef:f.credentialRef,requestExample:f.requestExample,responseExample:f.responseExample,sourceKind:f.kind==='tool'?(f.toolMode||'upload'):f.sourceKind,sourceUrl:f.sourceUrl.trim(),cap:f.cap||'',format:f.format,license:f.license,licenseUrl:f.licenseUrl.trim(),manifest:rsClone(f.manifest),preview:rsClone(f.preview),state:draft?'draft':f.visibility==='public'?'pending':'private',history,at:nowStamp(),events:(old?.events||[]).concat([{at:nowStamp(),text:draft?'保存草稿':f.visibility==='public'?'提交本机审核演示':'创建私有资源'}])};

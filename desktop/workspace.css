@@ -125,13 +125,13 @@ html body #app #view .rd-stat span b{font:var(--type-section)!important;font-var
 html body #app #view .rd-heading{margin-bottom:var(--s2)!important}
 html body #app #view .rd-heading :is(h2,small){font-variant-numeric:tabular-nums}
 html body #app #view .research-desk .rd-plan{padding:var(--s4)!important;gap:var(--s3)!important;border-color:var(--line-2)!important}
-.research-desk>section{min-width:0}
+.research-desk section{min-width:0}
 #desk-exceptions{scroll-margin-top:var(--s5)}
 #desk-exception-title{width:fit-content;border-radius:var(--r1)}
 #desk-exception-title:focus-visible{outline:2px solid var(--dry);outline-offset:3px}
 #desk-exceptions:focus-within .rd-heading .rh-icon{color:var(--attention)}
 .research-desk .rw-table{max-width:100%;overflow-x:auto}
-html body #app #view .research-desk>section.rw-panel{padding:0!important;border:0!important}
+html body #app #view .research-desk section.rw-panel{padding:0!important;border:0!important}
 html body #app #view .research-desk :is(progress,.rd-card-foot,dd){font-variant-numeric:tabular-nums}
 /* Tools: category, purpose and action share one row. */
 html body #app #view .rw-tool-groups{display:block!important}

@@ -21,7 +21,7 @@ const sample=JSON.parse(read('desktop/scanpy-example.json'));
 if(sample.points.length!==sample.shape[0]||require('node:crypto').createHash('sha256').update(fs.readFileSync('assets/examples/'+sample.file)).digest('hex')!==sample.sha256)throw Error('Scanpy example data mismatch');
 const scanExample=read('desktop/scanpy-example.js').replace('/* SCANPY_DATA */null',()=>JSON.stringify(sample));
 const skills=read('desktop/skills.js').replace('/* CONNECTORS */',()=>read('desktop/connectors.js')).replace('/* SCANPY_EXAMPLE */',()=>scanExample);
-replace('/* DESKTOP_MODULES */',read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js')+'\n');
+replace('/* DESKTOP_MODULES */',read('desktop/page-frame.js')+'\n'+read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js')+'\n');
 replace('aria-label="上传文件" title="上传文件"','aria-label="添加文件或引用" title="添加文件或引用"');
 replace('上传文件</span><span class="sb">从这台电脑选','添加本地文件</span><span class="sb">从这台电脑选');
 replace('data-go="__mat"','data-go="__project"><span class="ck"></span><span><span class="nm">从本地项目引用</span><span class="sb">浏览当前项目关联的文件夹</span></span></button><button class="menu-i is-go" type="button" data-go="__mat"');
