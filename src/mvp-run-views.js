@@ -73,13 +73,15 @@ function batchState(r){
   const share=n=>(100*n/total).toFixed(1)+'%';
   return tag(r.state)+'<span class="run-bar" aria-hidden="true"><i style="width:'+share(done)+'"></i><i class="is-failed" style="width:'+share(failed)+'"></i></span>';
 }
+// 内置示例的编号是 b1、nb1733…，显示时统一成 BATCH- 开头；搜索两种写法都认。
+const batchCode=id=>/^n?b\d+$/i.test(id)?'BATCH-'+id.replace(/\D/g,'').slice(-8).padStart(4,'0'):String(id);
 function batchTaskTable(batches){
-  return table(['任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr([btn(r.name,'batch',r.batch,'link')+'<small>'+esc(r.batch)+'</small>',r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)])));
+  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',btn(r.name,'batch',r.batch,'link'),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
   if(ui.tab==='定时任务')return watchListContent();
   const q=ui.query.trim().toLowerCase();
-  const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&(r.name+r.id+r.batch+stamp(r.at)).toLowerCase().includes(q));
+  const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&[r.name,r.id,r.batch,batchCode(r.batch),stamp(r.at)].join(' ').toLowerCase().includes(q));
   return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
@@ -96,7 +98,7 @@ function taskPage(){
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
   if(!r)return page(btn('返回批量任务','list')+hint('找不到该批次。'));
-  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,'批次 '+r.batch,btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
+  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 function runBackLabel(){
   const names={tasklist:'批量任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
@@ -132,7 +134,7 @@ function batchRunDetail(r){
   const actions=(waiting&&control?btn('停止剩余工作','stop',r.id):'')+
     (control?btn(control[0],control[1],r.id,'primary'):'')+
     (failed?btn('重试失败的 '+failed+' 条','retry',r.id,'primary'):'');
-  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'批量任务 · '+stamp(r.at),actions,tag(r.state))+
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'批量任务 · ')+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary"><div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(liveThread(r.session)?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+

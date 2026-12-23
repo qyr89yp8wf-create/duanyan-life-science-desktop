@@ -120,7 +120,8 @@ function paintChatGroups(){
   const labelFold=()=>{
     if(!fold)return;
     const expand=allFolded();
-    fold.title=fold.ariaLabel=expand?'展开所有项目':'折叠所有项目';fold.textContent=expand?'↗':'↙';
+    fold.title=fold.ariaLabel=expand?'展开所有项目':'折叠所有项目';// 上下箭头相对收拢表示折叠，分开表示展开。
+    fold.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="'+(expand?'m7 15 5 5 5-5M7 9l5-5 5 5':'m7 20 5-5 5 5M7 4l5 5 5-5')+'"/></svg>';
   };
   labelFold();
   if(fold)fold.onclick=()=>{const expand=allFolded();sorted.forEach(g=>g.folded=!expand);saveChatGroups()};

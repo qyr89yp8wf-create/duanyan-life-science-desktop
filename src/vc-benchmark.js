@@ -98,7 +98,7 @@ function advanceVcBench(r){
 function vcReport(r,showHistory=false){
   const done=count(r,'完成');
   const links=btn('查看论文榜单','benchRunBoard',r.id,'link')+(r.artifact?btn('下载结果 CSV','download',r.id,'primary'):'');
-  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,r.batch+' · '+stamp(r.at),links,tag(r.state))+
+  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,batchCode(r.batch)+' · '+stamp(r.at),links,tag(r.state))+
     '<section class="detail-summary"><h2>评测配置</h2><p>外部接入模型　'+esc(r.vcBench.models?.join('、')||r.vcBench.model)+'</p><p>留出任务　'+esc(r.scope)+'　·　'+esc(r.vcBench.version)+'</p></section>'+
     '<section class="rw-panel"><h2>评测结果预览</h2><p>已完成 '+done+' / '+r.entries.length+' 项。以下数值由本地固定样例计算，不计入论文榜单。</p>'+
     table(['模型','指标','方向','状态','演示结果'],r.entries.map(e=>tr([esc(e.model||r.vcBench.model),esc(e.name),vcMetrics.find(m=>m[0]===e.name)[2],tag(e.status),e.score==null?'—':e.score.toFixed(5)])))+

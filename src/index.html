@@ -5339,7 +5339,7 @@ function atFilter(q,mode){
 function atPanel(){
   if(!AT.open||!AT.list.length)return '';
   const isDoc=AT.mode==='doc';
-  if(isDoc&&window.DY_MVP)return `<div class="atbox mention-list" role="listbox" aria-label="文件和工具">
+  if(window.DY_MVP)return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'插件和技能'}">
     ${AT.list.map((x,i)=>`${x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':''}<button class="at-i${i===AT.i?' is-on':''}" type="button" role="option" aria-selected="${i===AT.i}" data-ati="${i}">
       ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${!['文件','插件','技能'].includes(x.kind)?'<small>'+esc(x.kind)+'</small>':''}</button>`).join('')}
   </div>`;
@@ -5384,15 +5384,14 @@ function atPlace(){
   const wrap=box.parentElement;                       // .ask-b，它是定位参照
   if(!wrap)return;
   const c=caretXY(ta);
-  const taX=ta.offsetLeft, taY=ta.offsetTop;
+  const taX=ta.offsetLeft;
   const w=box.offsetWidth, maxX=wrap.clientWidth-w-8;
   box.style.left=Math.max(8,Math.min(taX+c.x-12,maxX))+'px';
-  /* 面板开在光标那一行的上方：开在下方会盖住你正在打的这一行。 */
-  box.style.top=(taY+c.y-6)+'px';
-  const above=ta.getBoundingClientRect().top+c.y-12,below=innerHeight-above-c.lh-24;
-  const down=above<box.offsetHeight&&below>above;
-  box.style.maxHeight=Math.min(312,Math.max(above,below))+'px';
-  if(down)box.style.top=(taY+c.y+c.lh+6)+'px';
+  /* 面板贴着整个输入框的外沿出，朝空间大的一侧展开，不盖住正在打的字和下面的按钮。 */
+  const card=(ta.closest('.start-compose,.ask')||wrap).getBoundingClientRect(),base=wrap.getBoundingClientRect().top;
+  const above=card.top-16,below=innerHeight-card.bottom-16,down=below>above;
+  box.style.maxHeight=Math.min(360,Math.max(above,below))+'px';
+  box.style.top=(down?card.bottom-base+8:card.top-base-8)+'px';
   box.style.transform=down?'none':'translateY(-100%)';
   const active=box.querySelector('.is-on');
   if(active&&active.offsetTop+active.offsetHeight>box.clientHeight)box.scrollTop=active.offsetTop+active.offsetHeight-box.clientHeight;

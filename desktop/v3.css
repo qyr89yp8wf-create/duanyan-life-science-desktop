@@ -30,7 +30,7 @@
  --workspace-tint:var(--v3-bg-canvas); --workspace-rule:var(--v3-border-subtle);
  --m-virome:var(--v3-text-secondary); --m-brain:var(--v3-text-secondary); --m-vcell:var(--v3-text-secondary); --m-protein:var(--v3-text-secondary); --m-gene:var(--v3-text-secondary);
  --tooltip-bg:var(--v3-ink-900); --tooltip-text:var(--v3-ink-0); --tooltip-muted:var(--v3-ink-300); --tooltip-border:transparent;
- --sh-1:none; --sh-2:var(--v3-shadow-pop); --sh-3:var(--v3-shadow-pop); --pop:var(--v3-shadow-pop); --wb-shadow:none;
+ --sh-1:none; --sh-2:var(--v3-shadow-pop); --sh-3:var(--v3-shadow-pop); --pop:var(--v3-bg-surface); --wb-shadow:none;
  --r1:6px; --r2:var(--v3-radius-control); --r3:var(--v3-radius-field); --r4:var(--v3-radius-panel); --action-radius:var(--v3-radius-control); --project-card-radius:var(--v3-radius-panel);
  --type-page:var(--v3-type-page-title); --type-section:var(--v3-type-section); --type-body:var(--v3-type-body); --type-control:500 14px/20px var(--sans); --type-caption:var(--v3-type-caption);
  --type-semibold:600; --type-medium:500; --type-regular:400; --type-body-size:14px; --type-caption-size:13px; --type-page-size:26px; --type-page-line:36px; --page-title-size:26px;
@@ -85,7 +85,7 @@ html,body,#app{background:var(--v3-bg-canvas);color:var(--v3-text-primary);font-
 :is(#view,dialog,#threadDock) :is(.btn,.rw-btn):not(.primary,.pri,.btn-pri,.link,.active,.rd-title,.danger,.icon){background:var(--v3-action-secondary);color:var(--v3-text-primary);border-color:transparent;border-radius:var(--v3-radius-control);box-shadow:none;font-weight:500;}
 :is(#view,dialog,#threadDock) :is(.btn,.rw-btn):not(.primary,.pri,.btn-pri,.link,.active,.rd-title,.danger,.icon):hover:not(:disabled){background:var(--v3-action-secondary-hover);}
 :is(#view,dialog,#threadDock) .rw-btn.link{color:var(--v3-text-secondary);background:transparent;font-weight:400;text-decoration:none;}
-:is(#view,dialog,#threadDock) .rw-btn.link:hover:not(:disabled){color:var(--v3-text-primary);text-decoration:underline;text-decoration-color:var(--v3-border-strong);text-underline-offset:4px;}
+:is(#view,dialog,#threadDock) .rw-btn.link:hover:not(:disabled){color:var(--v3-text-link);text-decoration:none;}
 :is(button,.btn,.rw-btn):disabled{color:var(--v3-text-disabled);}
 
 /* 禁用的文字按钮要看得出不能点 */
@@ -150,7 +150,7 @@ html body dialog:not(#a#a) [data-uninstall]:hover{background:var(--v3-status-dan
 #view .rd-heading .rh-icon,#view .rd-card-head .rh-icon{display:none;}
 #view .rd-stat span span{font:var(--v3-type-caption);color:var(--v3-text-tertiary);}
 #view .rd-stat b{font:var(--v3-type-metric);font-variant-numeric:tabular-nums;color:var(--v3-text-primary);}
-#view .rd-stat-link:hover span span{color:var(--v3-text-primary);text-decoration:underline;text-underline-offset:4px;}
+#view .rd-stat-link:hover span span{color:var(--v3-text-link);text-decoration:none;}
 #view .rd-stat{display:flex;align-items:center;gap:16px;}
 #view .rd-stat>.rh-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;border-radius:12px;background:var(--v3-bg-accent);color:var(--v3-action-primary);}
 #view .rd-stat>.rh-icon svg{width:20px;height:20px;}
@@ -160,7 +160,7 @@ html body dialog:not(#a#a) [data-uninstall]:hover{background:var(--v3-status-dan
 #view .research-desk section{margin:0;padding:0;border:0;}
 #view .task-card.rd-plan{background:var(--v3-bg-surface);border:0;border-radius:var(--v3-radius-panel);box-shadow:var(--v3-shadow-rest);padding:18px 20px;}
 #view .rd-plan :is(.rd-title,.rd-title:hover){background:transparent;padding:0;font:var(--v3-type-section);color:var(--v3-text-primary);border:0;}
-#view .rd-plan .rd-title:hover{text-decoration:underline;text-decoration-color:var(--v3-border-strong);text-underline-offset:4px;}
+#view .rd-plan .rd-title:hover{color:var(--v3-text-link);text-decoration:none;}
 #view .rd-plan .rd-scope{font:var(--v3-type-body);color:var(--v3-text-secondary);}
 #view .rd-plan dt,#view .rd-card-foot{font:var(--v3-type-label);color:var(--v3-text-tertiary);}
 #view .rd-plan dd{font:var(--v3-type-body);color:var(--v3-text-primary);font-variant-numeric:tabular-nums;}
@@ -360,7 +360,7 @@ html body[data-route=chat] #view#view .chat-ask::before{content:"";position:abso
 dialog:not(#desktop-login)::backdrop{background:var(--v3-scrim);backdrop-filter:blur(10px) saturate(1.1);-webkit-backdrop-filter:blur(10px) saturate(1.1);}
 /* 能点的卡片，悬停时只换底色 */
 /* 输入框里弹出的菜单叠在玻璃里面，虚化不生效，改用不透明底 */
-html body #view#view :is(.start-compose,.chat-ask) :is(.menu,.rw-picker-panel,#rw-tool-choices,[role=menu],[popover],.rw-tool-choices){background:var(--v3-glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:var(--v3-radius-inner);box-shadow:var(--v3-shadow-pop);}
+html body #view#view :is(.start-compose,.chat-ask) :is(.atbox,.menu,.rw-picker-panel,#rw-tool-choices,[role=menu],[popover],.rw-tool-choices){background:var(--v3-glass-solid);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:var(--v3-radius-inner);box-shadow:var(--v3-shadow-pop);}
 #view#view :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),textarea,select):not(#ask,:focus){background-color:var(--v3-glass-field);}
 #view#view .rs-form-card>:last-child:not(.rs-form-scroll){background:var(--v3-glass-inner);}
 /* 数字卡片：标签不换行；窗口窄时收起图标，把地方留给文字 */
@@ -1171,7 +1171,8 @@ html dialog .label{font-size:13px;}
 #view#view .rw-chat-title .v2-context{flex:0 0 auto;max-width:40%;}
 #view#view .rw-chat-title>strong{flex:0 1 auto;min-width:0;}
 #view#view .rw-chat-title .thread-controls{flex:none;margin-left:auto;}
-#view#view .rw-table td>.rw-btn.link{width:100%;margin:0;padding-inline:0;text-align:left;}
+/* 文字贴边又要裁成两行，圆角会切掉首尾的字，所以不留圆角 */
+#view#view .rw-table td>.rw-btn.link{width:100%;margin:0;padding-inline:0;text-align:left;border-radius:0;}
 #threadDock#threadDock .sb-nums .rw-table{margin-inline:0;padding-inline:0;}
 :is(#view#view,#threadDock#threadDock) .sb-b2{fill:#8595a9;stroke:none;}
 :is(#view#view,#threadDock#threadDock) .sb-k2{background:#8595a9;box-shadow:none;}
@@ -1189,3 +1190,37 @@ html dialog .label{font-size:13px;}
 #view#view .quick-swap:active{background:#dbe3eae6;}
 #view#view .quick-swap:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:2px;}
 img[data-failed]{visibility:hidden;}
+
+/* ---------- 「/」和「@」菜单：样式和其他菜单一致，盖在首页卡片上面 ---------- */
+html body #app #view#view .atbox{padding:6px;scrollbar-width:thin;}
+html body #app #view#view .atbox .at-i{height:36px;border-radius:12px;color:var(--v3-text-primary);font:var(--v3-type-body);}
+html body #app #view#view .atbox .at-i>svg{color:var(--v3-text-tertiary);}
+html body #app #view#view .atbox .at-i:hover:not(.is-on){background:var(--v3-bg-hover);}
+html body #app #view#view .atbox .at-i.is-on{background:var(--v3-bg-selected);color:var(--v3-text-selected);}
+html body #app #view#view .start-compose:has(.atbox){position:relative;z-index:6;}
+html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-content:center;}
+
+/* ---------- 表格里的文字操作：不用下划线 ----------
+   悬停是一块浅底，按下加深；指到操作时整行底色让开，一行里始终只有一层底色。 */
+#view#view#view .rw-table :is(.batch-row-actions,.row-action-strip){display:flex;align-items:center;gap:2px;margin-left:-10px;}
+#view#view#view .rw-table :is(.batch-row-actions,.row-action-strip)>:is(.rw-btn.link,a){height:32px;min-height:32px;margin:0;padding:0 10px;border-radius:10px;color:var(--v3-text-secondary);text-decoration:none;transition:background-color .14s ease-out,color .14s ease-out;}
+#view#view#view .rw-table :is(.batch-row-actions,.row-action-strip)>:is(.rw-btn.link,a):not(:disabled):hover{background:var(--v3-bg-selected);color:var(--v3-text-selected);}
+#view#view#view .rw-table :is(.batch-row-actions,.row-action-strip)>:is(.rw-btn.link,a):not(:disabled):active{background:#c5d3de;color:var(--v3-action-primary);}
+#view#view#view .rw-table :is(.batch-row-actions,.row-action-strip)>.rw-btn.link:disabled{background:transparent;color:var(--v3-text-disabled);}
+#view#view#view .rw-table tbody tr:has(:is(.batch-row-actions,.row-action-strip)>:is(button,a):not(:disabled):hover):not([aria-selected=true]):not(:has(:checked))>td{background:var(--v3-glass-inner);}
+:is(#view#view,#threadDock#threadDock,dialog) :is(.rw-table,.tbl-wrap) :is(button,a):is(.link,.lnk,.alnk,.rd-title):hover:not(:disabled),#view#view [data-dataset-body] td .ds-1l :is(a,button):hover{text-decoration:none;}
+/* 批量任务表：编号单独一列 */
+#view#view#view .batch-table table{min-width:740px;}
+#view#view#view .batch-table :is(th,td):nth-child(1){width:164px;}
+#view#view#view .batch-table :is(th,td):nth-child(2){width:auto;}
+#view#view#view .batch-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)){width:76px;}
+#view#view#view .batch-table :is(th,td):nth-child(6){width:150px;padding-left:28px;}
+#view#view#view .batch-table .batch-code{white-space:nowrap;color:var(--v3-text-tertiary);font:var(--v3-type-label);font-size:13px;font-variant-numeric:tabular-nums;}
+#view#view#view .batch-table td:nth-child(2)>.rw-btn.link{color:var(--v3-text-primary);font-weight:500;}
+#view#view#view .batch-table td:nth-child(2)>.rw-btn.link:hover{color:var(--v3-text-link);}
+#view#view#view .batch-table tbody td{height:60px;}
+@media(max-width:1240px){
+#view#view#view .batch-table :is(th,td):nth-child(1){width:138px;}
+#view#view#view .batch-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)){width:58px;}
+#view#view#view .batch-table :is(th,td):nth-child(6){width:128px;padding-left:20px;}
+}

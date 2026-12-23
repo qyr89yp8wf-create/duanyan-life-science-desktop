@@ -238,14 +238,13 @@ function skillOptions(){
  const list=all().filter(enabled);
  return list.map(s=>'<button type="button" data-sk="pick" data-key="'+quoted(s.key)+'" aria-pressed="'+(picked()===s.key)+'">'+toolIcon(s.icon)+'<span>'+esc(s.name)+'</span></button>').join('')||'<small>暂无已启用的技能</small>';
 }
-// The @ palette shares the same file references, plugins and enabled skills as the composer.
-const filterOther=atFilter,pickOther=atPick;
+// @ 列文件、插件和技能，/ 只列插件和技能；两边的名称、图标和选用结果一致。
+const pickOther=atPick;
 atFilter=function(query,mode){
- if(mode!=='doc')return filterOther(query,mode);
  const q=query.trim().toLowerCase();
  const match=x=>!q||[x.n,x.kind,x.alias].join(' ').toLowerCase().includes(q);
  const browse=[
-  {k:'file:local',n:'添加本地文件',kind:'文件',icon:ic('file'),pick:()=>perform('pick')},
+  {k:'file:local',n:'添加本地文件',kind:'文件',icon:clipIcon,pick:()=>perform('pick')},
   {k:'file:project',n:'从本地项目引用',kind:'文件',icon:ic('folder'),pick:()=>showWorkspace().catch(problem)}
  ].filter(match);
  const refs=databaseReferenceRows().map(({ref,category})=>({
@@ -264,13 +263,14 @@ atFilter=function(query,mode){
  const files=refs.concat(docs);
  // Keep each group reachable by name and keep tools above the long tail of files.
  const group=(label,rows)=>rows.map((row,i)=>({...row,section:i===0?label:''}));
+ if(mode!=='doc')return [...group('插件',plugins),...group('技能',skills)];
  const head=plugins.length||skills.length?2:files.length;
  return [...group('文件',[...browse,...files.slice(0,head)]),...group('插件',plugins),
    ...group('技能',skills),...group('更多文件',files.slice(head))];
 };
 atPick=function(index){
  const item=AT.list[index],input=document.getElementById('ask'),token=input&&atToken(input);
- if(!token||AT.mode!=='doc')return pickOther(index);
+ if(!token)return;
  const pos=token.start;
  if(item?.pick){
   input.value=input.value.slice(0,pos)+input.value.slice(input.selectionStart);

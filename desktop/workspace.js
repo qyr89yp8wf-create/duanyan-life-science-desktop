@@ -1,4 +1,6 @@
 // Desktop view helpers. Keep project membership, task records and native messages owned by V1.
+// 回形针：输入框的「添加文件」和 @ 菜单的「添加本地文件」共用。
+const clipIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="m21 11.5-8.8 8.8a5.7 5.7 0 0 1-8.1-8.1l8.6-8.6a3.8 3.8 0 0 1 5.4 5.4l-8.6 8.6a1.9 1.9 0 0 1-2.7-2.7l8-8"/></svg>';
 {
 const svg=(d,size=16)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 const arrow=svg('M5 12h14m-6-6 6 6-6 6');
@@ -65,7 +67,7 @@ composer=function(){
   location.insertAdjacentHTML('beforeend',svg('M6 9l6 6 6-6',12));
  }
  if(attach){
-  attach.innerHTML=svg('M5 12h14M12 5v14',16)+'<span>添加文件</span>';
+  attach.innerHTML=clipIcon+'<span>添加文件</span>';
   attach.title=attach.ariaLabel='添加文件';
   attach.setAttribute('aria-haspopup','menu');
   bar.insertBefore(strip,attach);
@@ -292,7 +294,7 @@ outBar=function(inline){
  return markup.replace('<strong>',()=>heading()+'<strong>');
 };
 const fileMenuIcons={
- __up:svg('M4 16v4h16v-4M12 16V4m-5 5 5-5 5 5'),
+ __up:clipIcon,
  __project:folderIcon,
  __mat:svg('M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0')
 };
