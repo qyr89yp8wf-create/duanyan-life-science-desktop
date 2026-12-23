@@ -246,7 +246,7 @@ function quickResearch(){
  }).join('');
  return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5')+'<span>换一组</span></button></div>';
 }
-// 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；换页时细胞慢慢移到新位置。
+// 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；形体只在首页出现，其他页面只留底纹。
 const backdrop=cellField('home');
 document.getElementById('app').prepend(backdrop);
 let fieldQueued=0;
@@ -254,7 +254,7 @@ function placeFields(){
  if(fieldQueued)return;
  fieldQueued=requestAnimationFrame(()=>{
   fieldQueued=0;
-  backdrop.show(document.querySelector('#view .rw-home')?'home':document.body.classList.contains('thread-split')?'split':({chat:'chat',researchdesk:'desk',workbench:'desk',shelf:'tools',tools:'tools',data:'files',files:'files'})[S.route]||'page');
+  backdrop.show(document.querySelector('#view .rw-home')?'home':'page');
   backdrop.repaint();
  });
 }

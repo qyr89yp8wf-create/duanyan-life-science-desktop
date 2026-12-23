@@ -2,18 +2,13 @@
 // 先用很低的分辨率算出一个有光影的立体形（相连的细胞、正在分裂的细胞、双螺旋），再让每个点取自己位置上的明暗。
 // 形态之间是同一个体积连续变过去的，从一端走到另一端。
 const CELL_FORMS={cell:0,divide:1,helix:2};
-// at：中心离右边、离上边多远（以窗口高度为 1）；size：大小；tilt：倾斜；ink：浓淡；reach：离中心多远就化进底纹里；cycle：依次变成哪些形态；rest：静止页面停在哪一刻；start：一打开就变到几成。
+// at：中心离右边、离上边多远（以窗口高度为 1）；size：大小；tilt：倾斜；ink：浓淡；reach：离中心多远就化进底纹里；cycle：依次变成哪些形态；start：一打开就变到几成；form：形体显多少，0 是只留底纹。
 const CELL_SCENES={
  login:{at:[.50,.50],size:.60,tilt:-.40,ink:1,reach:9,cycle:['helix','divide','cell']},
  home:{at:[.24,.17],size:.42,tilt:-.98,ink:.60,reach:.62,cycle:['helix','cell','divide']},
- desk:{at:[.15,.075],size:.30,tilt:-1.32,ink:.36,reach:.44,cycle:['helix'],rest:6},
- tools:{at:[.12,-.01],size:.29,tilt:-1.18,ink:.34,reach:.40,cycle:['divide'],rest:20},
- files:{at:[.13,.00],size:.30,tilt:-1.10,ink:.34,reach:.42,cycle:['cell'],rest:34},
- page:{at:[.13,.00],size:.30,tilt:-1.10,ink:.32,reach:.42,cycle:['cell'],rest:42},
- // 分屏时两侧都是内容，形体整个移出画面，只留底纹。
- split:{at:[-.70,.60],size:.30,tilt:-.45,ink:.30,reach:.3,cycle:['helix'],rest:8},
- chat:{at:[.02,.84],size:.32,tilt:-.45,ink:.34,reach:.33,cycle:['helix'],rest:8},
 };
+// 首页之外都是内容：形体原地淡出，不移动也不变形，只留底纹很慢地起伏。
+CELL_SCENES.page={...CELL_SCENES.home,ink:.34,form:0};
 const CELL_QUIET='.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
 function cellField(first='page'){
  const PITCH=10,HOLD=1.2,MORPH=9,QUIET=16,OVER=2;
@@ -91,7 +86,7 @@ function cellField(first='page'){
   // 颜色只有 256 级，每次至少走一级，保证能走到头。
   gl_FragColor=was+sign(d)*min(abs(d),max(abs(d)*vec4(K,K,K,G),vec4(1./255.)));}`;
  const print=`precision highp float;
- uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T;uniform vec3 M,A,B,E;
+ uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T,H;uniform vec3 M,A,B,E;
  void main(){
   vec2 s=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D),cell=floor(s/P),c=(cell+.5)*P;
   vec2 u=vec2((cell.x+.5)/N.x,1.-(cell.y+.5)/N.y),h=.25/N;
@@ -101,7 +96,7 @@ function cellField(first='page'){
   vec2 away=c-M.xy;
   // 鼠标附近只比底纹大一点、深一点；到了标题和控件旁边就让开。
   float near=M.z*calm*exp(-dot(away,away)/12000.);
-  float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I);
+  float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I)*H;
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
   float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*.45);
   float lit=smoothstep(.62,.96,light)*step(.02,f.z);
@@ -135,16 +130,16 @@ function cellField(first='page'){
  gl.disable(gl.BLEND);
  const still=matchMedia('(prefers-reduced-motion: reduce)');
  const pointer={x:0,y:0,on:0,ax:0,ay:0,a:0};
- let name=CELL_SCENES[first]?first:'page',now=null,goal=null,visible=false,frame=0,last=0,clock=20,fromTime=20,toTime=20,lost=false,cols=0,rows=0,zones=[],speed=[0,0,0,0,0,0],calm=0,born=0;
+ let name=CELL_SCENES[first]?first:'page',now=null,goal=null,visible=false,frame=0,last=0,clock=20,fromTime=20,toTime=20,lost=false,cols=0,rows=0,zones=[],speed=[0,0,0,0,0,0,0],calm=0,born=0,idle=false,drift=20;
  // step：现在在循环里的第几个形态；from/to/part：正在从哪个形态变到哪个形态，变了多少。
  let step=0,from=CELL_FORMS[CELL_SCENES[name].cycle[0]],to=from,part=1,held=0;
  if(CELL_SCENES[name].start){step=1;to=CELL_FORMS[CELL_SCENES[name].cycle[1]];part=CELL_SCENES[name].start;}
- if(CELL_SCENES[name].rest!=null)fromTime=toTime=CELL_SCENES[name].rest;
  // 登录页盖在上面时，底下这块不用动。
  const covered=()=>{const l=document.getElementById('desktop-login');return !!l?.open&&!l.contains(canvas);};
- const live=()=>CELL_SCENES[name].cycle.length>1&&!still.matches;
- const params=scene=>{const s=CELL_SCENES[scene],a=canvas.clientWidth/(canvas.clientHeight||1);return [a-s.at[0]*Math.min(1,a/1.5),s.at[1],s.size*Math.min(1,a/1.35),s.tilt,s.ink,s.reach];};
- const become=(next,rest=clock)=>{if(next===to&&Math.abs(rest-toTime)<1)return;if(part>.5){from=to;fromTime=toTime;}to=next;toTime=rest;part=still.matches?1:0;held=0;};
+ const plain=()=>CELL_SCENES[name].form===0;
+ const live=()=>!plain()&&!still.matches;
+ const params=scene=>{const s=CELL_SCENES[scene],a=canvas.clientWidth/(canvas.clientHeight||1);return [a-s.at[0]*Math.min(1,a/1.5),s.at[1],s.size*Math.min(1,a/1.35),s.tilt,s.ink,s.reach,s.form??1];};
+ const become=next=>{if(part>.5){from=to;fromTime=toTime;}to=next;toTime=clock;part=still.matches?1:0;held=0;};
  function measure(){
   const box=canvas.getBoundingClientRect(),range=document.createRange();zones=[];
   for(const el of canvas.parentElement?.querySelectorAll(CELL_QUIET)||[]){
@@ -164,7 +159,8 @@ function cellField(first='page'){
   shape.use();shape.set('N',W,H);shape.set('R',cols*PITCH,rows*PITCH);shape.set('L',now[5]*k);
   const p=part,smooth=p*p*p*(p*(p*6-15)+10);
   shape.set('O',now[0]*k,now[1]*k,now[2]*k,now[3]);shape.set('F',from,to,smooth);shape.set('W',fromTime,toTime);
-  gl.drawArrays(gl.TRIANGLES,0,3);
+  // 形体完全淡出后不用再算它。
+  if(now[6]>0)gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindFramebuffer(gl.FRAMEBUFFER,ink[1].frame);
   gl.bindTexture(gl.TEXTURE_2D,raw.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
   soften.use();soften.unit('S',0);soften.unit('Q',1);soften.set('N',W,H);soften.set('R',cols*PITCH,rows*PITCH);
@@ -172,8 +168,8 @@ function cellField(first='page'){
   gl.drawArrays(gl.TRIANGLES,0,3);ink.reverse();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
-  press.use();press.unit('S',0);press.set('N',cols,rows);press.set('R',w,h);press.set('P',PITCH);press.set('D',canvas.height/h);press.set('I',now[4]);press.set('T',clock);
-  press.set('M',pointer.ax,pointer.ay,pointer.a);
+  press.use();press.unit('S',0);press.set('N',cols,rows);press.set('R',w,h);press.set('P',PITCH);press.set('D',canvas.height/h);press.set('I',now[4]);press.set('T',drift);press.set('H',now[6]);
+  press.set('M',pointer.ax,pointer.ay,pointer.a*(.4+.6*now[6]));
   press.set('A',...rgb('--v3-dot-ink','#0E2A4A'));press.set('B',...rgb('--v3-dot-lit','#0E8C8C'));press.set('E',...rgb('--v3-dot-base','#8AA0B0'));
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
@@ -181,13 +177,14 @@ function cellField(first='page'){
  function ease(dt){
   let busy=false;
   // 位置和大小走弹簧：先慢慢加速，再慢慢停下，不回弹。
-  const pull=2.7,decay=Math.exp(-pull*dt);
+  // 淡出比淡入快，进到内容页很快就安静下来。
   now=now.map((v,i)=>{
+   const pull=i===6&&!goal[6]?7:2.7,decay=Math.exp(-pull*dt);
    if(still.matches){speed[i]=0;return goal[i];}
    const off=v-goal[i],push=(speed[i]+pull*off)*dt,next=goal[i]+(off+push)*decay;speed[i]=(speed[i]-pull*push)*decay;
    if(Math.abs(next-goal[i])<.0008&&Math.abs(speed[i])<.0008){speed[i]=0;return goal[i];}
    busy=true;return next;});
-  if(part<1){part=Math.min(1,part+dt/(live()?MORPH:2.6));busy=true;}
+  if(live()&&part<1){part=Math.min(1,part+dt/MORPH);busy=true;}
   else if(live()&&(held+=dt)>HOLD){const cycle=CELL_SCENES[name].cycle;step=(step+1)%cycle.length;become(CELL_FORMS[cycle[step]]);}
   const p=pointer,follow=(key,to,rate,near)=>{const next=Math.abs(to-p[key])<near?to:p[key]+(to-p[key])*(1-Math.exp(-dt*rate));busy||=next!==to;p[key]=next;};
   follow('ax',p.x,7,.5);follow('ay',p.y,7,.5);follow('a',p.on,p.on===1?3.5:1.4,.004);
@@ -196,17 +193,17 @@ function cellField(first='page'){
  function tick(time){
   frame=0;if(!visible||document.hidden||covered())return;
   let busy=true;
-  // 高刷新率屏幕也只画到每秒 60 次左右。
-  if(time-last>=12){
-   const dt=Math.min(.05,(time-last)/1000);last=time;born+=dt;busy=ease(still.matches?10:dt);
-   if(!still.matches&&(live()||part<1)){clock+=dt;fromTime+=dt;if(live())toTime+=dt;}
+  // 高刷新率屏幕也只画到每秒 60 次左右；内容页只有底纹在慢慢起伏，每秒 20 次就够。
+  if(time-last>=(idle?48:12)){
+   const dt=Math.min(.06,(time-last)/1000);last=time;born+=dt;busy=ease(still.matches?10:dt);
+   if(!still.matches){clock+=dt;fromTime+=dt;toTime+=dt;drift+=dt*(plain()?2.4:1);}
    // 数值到位以后再画一秒，让每个点都停稳。
-   calm=busy?0:calm+dt;busy=!still.matches&&calm<1;
+   calm=busy?0:calm+dt;busy=!still.matches&&calm<1;idle=plain()&&!busy;
    paint(still.matches?0:dt);
   }
-  if(busy||live())frame=requestAnimationFrame(tick);
+  if(busy||!still.matches)frame=requestAnimationFrame(tick);
  }
- function wake(){calm=0;if(visible&&now&&!frame&&!document.hidden){last=performance.now()-16;frame=requestAnimationFrame(tick);}}
+ function wake(){calm=0;idle=false;if(visible&&now&&!frame&&!document.hidden){last=performance.now()-16;frame=requestAnimationFrame(tick);}}
  function size(){
   const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);
   if(!w||!h||lost)return;
@@ -241,6 +238,6 @@ function cellField(first='page'){
  document.addEventListener('close',wake,true);still.addEventListener('change',wake);document.addEventListener('visibilitychange',wake);
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
  canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
- canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;step=0;if(!now)return;goal=params(next);{const s=CELL_SCENES[next];become(CELL_FORMS[s.cycle[0]],s.rest);}measure();wake();};
+ canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();wake();};
  return canvas;
 }
