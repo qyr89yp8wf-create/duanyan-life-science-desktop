@@ -24,6 +24,9 @@
    const dialog=document.createElement('dialog');
    dialog.id='desktop-login';dialog.setAttribute('aria-label','登录端砚');
    dialog.oncancel=e=>e.preventDefault();
+   // 用户还没操作过页面时，浏览器会忽略上面这句，按 Esc 就能关掉登录。没登录就重新打开。
+   dialog.onkeydown=e=>{if(e.key==='Escape')e.preventDefault()};
+   dialog.onclose=()=>{if(dialog.isConnected&&!LS.get(authKey,false))dialog.showModal()};
    const mark=document.querySelector('.brand-mark svg')?.outerHTML||'';
    const icon=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');

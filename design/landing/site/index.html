@@ -51,7 +51,7 @@ canvas.cell-field{position:absolute;inset:0;width:100%;height:100%;pointer-event
 .login .login-card{max-width:520px;margin:0 auto;padding:clamp(28px,4vw,48px);border-radius:20px;background:#fff;box-shadow:0 1px 0 rgba(16,32,56,.06),0 24px 60px -40px rgba(16,32,56,.45);text-align:left}
 .login h2{margin:0 0 12px}
 .login p{margin:0 0 14px}
-.login .fine{color:var(--mut);font-size:13px;line-height:1.7}
+.login .fine{color:var(--ink2);font-size:13px;line-height:1.7}
 .login .btn.pri{display:inline-flex}
 body[data-view=login] main>section:not(.login),body[data-view=login] .hero,body[data-view=login] footer{display:none}
 body[data-view=login] .login{display:block;padding-top:clamp(96px,16vh,200px)}
@@ -128,7 +128,7 @@ body[data-view=login] .login{display:block;padding-top:clamp(96px,16vh,200px)}
 <section class="ch how"><div class="wrap"><h2 id="how">一次分析，在一段对话里走完</h2>
  <div class="steps" role="tablist" data-cam aria-label="一次分析的步骤"><button role="tab" id="t0" aria-selected="true" aria-controls="view"><b>提问</b><span>用一句话说明要做什么</span></button><button role="tab" id="t1" aria-selected="false" tabindex="-1" aria-controls="view"><b>过程</b><span>每一步都写在对话里</span></button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="view"><b>结果</b><span>图表可以逐位查看</span></button><button role="tab" id="t3" aria-selected="false" tabindex="-1" aria-controls="view"><b>报告</b><span>翻页、缩放，或下载</span></button></div>
  <p class="note" aria-hidden="true"></p>
- <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam"><img src="assets/flow1-2400.webp?v=dec8aa6e" width="2400" height="1500" alt="在首页输入框写下问题" decoding="sync" loading="lazy"><img src="assets/flow2-2400.webp?v=52980146" width="2400" height="1500" alt="对话里依次出现执行步骤" decoding="sync" loading="lazy"><img src="assets/flow3-2400.webp?v=e6176b6f" width="2400" height="1500" alt="右侧打开逐位解读图" decoding="sync" loading="lazy"><img src="assets/flow4-2400.webp?v=bd3f90a5" width="2400" height="1500" alt="右侧打开 PDF 报告" decoding="sync" loading="lazy"></div></div></div></section>
+ <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam"><img src="assets/flow1-2400.webp?v=6a5c3fda" width="2400" height="1500" alt="在首页输入框写下问题" decoding="sync" loading="lazy"><img src="assets/flow2-2400.webp?v=7eb7615e" width="2400" height="1500" alt="对话里依次出现执行步骤" decoding="sync" loading="lazy"><img src="assets/flow3-2400.webp?v=bcb886f3" width="2400" height="1500" alt="右侧打开逐位解读图" decoding="sync" loading="lazy"><img src="assets/flow4-2400.webp?v=a848fc53" width="2400" height="1500" alt="右侧打开 PDF 报告" decoding="sync" loading="lazy"></div></div></div></section>
 
 <section class="ch"><div class="wrap">
  <div class="fields"><h2 id="fields">四个领域，<br>24 段示例对话</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
@@ -145,10 +145,10 @@ body[data-view=login] .login{display:block;padding-top:clamp(96px,16vh,200px)}
  <div><div class="crop" style="--w:1180px;--l:-232px;--t:-152px;height:300px"><img src="assets/plans-2440.webp?v=24689faa" width="2440" height="1525" alt="定时任务：执行周期和下次执行时间" decoding="async" loading="lazy"></div><h3>定时任务</h3><p>同一份检索或分析按周按天跑，每期结果单独存档。</p></div></div></div></section>
 
 <section class="ch login" id="login" hidden><div class="wrap"><div class="login-card">
-<h2>在浏览器中完成登录</h2>
-<p>这台电脑上的端砚桌面版正在等待授权。点下面的按钮回到客户端继续。</p>
-<p><a class="btn pri" href="duanyan://login">返回端砚客户端</a></p>
-<p class="fine">没有自动返回时，回到客户端点「我已完成授权」。<br>账号系统尚未开放，本次授权不会收集任何信息。</p>
+<h2>返回端砚客户端</h2>
+<p>客户端正在等待登录。点下面的按钮回到客户端继续。</p>
+<p><a class="btn pri" href="duanyan://login">打开客户端</a></p>
+<p class="fine">没有自动返回时，回到客户端点「我已完成授权」。<br>账号登录暂未开放，这一步不收集任何信息。</p>
 <p class="fine">还没有装客户端？<a href="#download">下载端砚</a></p>
 </div></div></section>
 <section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.2.1，支持 Windows 和 macOS</p></div><div class="dl-card dl-list"><div class="dl-row"><div><b>Windows</b><span>Windows 10 / 11，64 位</span></div><em>127 MB</em><a class="btn" data-pack="win" href="#" aria-label="下载 Windows 安装包">下载</a></div><div class="dl-row"><div><b>Mac · Apple 芯片</b><span>M1 及以后的机型</span></div><em>125 MB</em><a class="btn" data-pack="arm" href="#" aria-label="下载 Mac · Apple 芯片 安装包">下载</a></div><div class="dl-row"><div><b>Mac · Intel</b><span>2020 年及以前的多数机型</span></div><em>133 MB</em><a class="btn" data-pack="intel" href="#" aria-label="下载 Mac · Intel 安装包">下载</a></div></div><div class="helps"><div><h3>当前版本支持</h3><p>打开 24 段示例对话，查看完整的过程、图表和报告。<br>检查 CSV、TSV 和 TXT 文件的数据质量。<br>自由提问暂未开放。</p></div>

@@ -194,8 +194,8 @@ const exampleTraceSteps={
   'example-scanpy-pbmc':[
     {n:'打开数据文件',d:'读取细胞索引与基因索引。',k:'ctx',det:{
       args:'文件  10x_pbmc68k_reduced.h5ad\n读取方式  只读',
-      code:'import scanpy as sc\n\nadata = sc.read_h5ad("10x_pbmc68k_reduced.h5ad")\nprint(adata.shape)\nprint(adata.obs.columns.tolist())',
-      out:'(700, 765)\n[\'bulk_labels\', \'n_genes\', \'percent_mito\', \'louvain\']'}},
+      code:'import scanpy as sc\n\nadata = sc.read_h5ad("10x_pbmc68k_reduced.h5ad")\nprint(adata.shape)',
+      out:'(700, 765)'}},
     {n:'核对坐标',d:'检查已有 UMAP 坐标是否与 700 个细胞逐行对应。',k:'calc',det:{
       code:'xy = adata.obsm["X_umap"]\nprint(xy.shape, xy.shape[0] == adata.n_obs)',
       out:'(700, 2) True'}},
@@ -209,9 +209,9 @@ const exampleTraceSteps={
   'example-skill-install':[
     {n:'定位技能目录',d:'读取本地目录中的 SKILL.md。',k:'ctx',det:{
       args:'目录  D:\\Research\\Skills\\paper-notes',
-      out:'SKILL.md\nreferences/\nscripts/'}},
+      out:'找到 SKILL.md'}},
     {n:'检查技能信息',d:'核对 paper-notes 名称与技能说明。',k:'check',det:{
-      args:'名称  paper-notes\n说明  把论文读后感整理成固定格式的笔记\n入口  SKILL.md'}},
+      args:'名称  paper-notes\n入口  SKILL.md'}},
     {n:'登记技能',d:'更新本地技能列表与启用状态。',k:'out',det:{
       out:'已登记 paper-notes · 状态 已启用'}}],
   'example-hemoglobin':[
@@ -350,6 +350,11 @@ window.exampleProcess=function(message,thread){
   const first=steps.findIndex(step=>step.k!=='ctx'&&step.k!=='think');
   const at=first<0?steps.length:first;
   let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
+  const model=steps.find(s=>s.det&&!s.det.code&&['calc','exec','tool'].includes(s.k))||steps.find((s,i)=>i&&s.det);
+  if(calls.length&&model){
+    const line='插件  '+calls.map(c=>c.n).join('、');
+    records=steps.map(s=>s===model&&!s.det.args?.startsWith('插件  ')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
+  }
   if(example&&steps.length===0&&exampleTraceSteps[example.id]){
     records=[...calls,...exampleTraceSteps[example.id].map(stepOf)];
   }else if(example&&steps.length===0){

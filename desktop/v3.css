@@ -1406,15 +1406,23 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 #view#view .cot-car2{flex:none;width:14px;height:14px;margin:0 -2px 0 -18px;align-self:center;color:var(--v3-text-tertiary);}
 #view#view .is-on>.cot-rw>.cot-car2{transform:rotate(90deg);}
 #view#view .cot-k{flex:none;margin-left:auto;padding-left:10px;color:var(--v3-text-tertiary);font:400 12px/20px var(--sans);}
+#view#view .cot-rw .cot-n{flex:none;margin:0;}
 #view#view .cot-rw .cot-d{flex:0 1 auto;min-width:0;}
+#view#view .is-fold:not(.is-on) .cot-d{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#view#view .cot-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;margin:0;padding:10px 12px;border-radius:var(--v3-radius-field);background:var(--v3-bg-subtle);box-shadow:inset 0 0 0 1px var(--v3-border-subtle);font:400 13px/20px var(--sans);}
+#view#view .cot-kv>div{display:contents;}
+#view#view .cot-kv dt{margin:0;color:var(--v3-text-tertiary);}
+#view#view .cot-kv dd{margin:0;color:var(--v3-text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+#view#view .cot-note{margin:0;color:var(--v3-text-secondary);font:400 13px/21px var(--sans);}
 #view#view .cot-x{display:grid;grid-template-rows:0fr;visibility:hidden;}
 #view#view .is-on>.cot-x{grid-template-rows:1fr;visibility:visible;}
 #view#view .cot-xb{min-height:0;overflow:hidden;}
 #view#view .cot-blk{margin:8px 0 10px;}
 #view#view .cot-blk h4{margin:0 0 4px;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
 #view#view .cot-pre{position:relative;border-radius:var(--v3-radius-field);background:var(--v3-bg-subtle);box-shadow:inset 0 0 0 1px var(--v3-border-subtle);}
-#view#view .cot-pre pre{margin:0;max-height:260px;padding:10px 44px 10px 12px;overflow:auto;overscroll-behavior:contain;color:var(--v3-text-secondary);font:400 12.5px/20px var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;}
-#view#view .cot-copy{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:var(--v3-radius-small);background:transparent;box-shadow:none;color:var(--v3-text-tertiary);cursor:pointer;}
+#view#view .cot-pre pre{margin:0;max-height:260px;padding:10px 44px 10px 12px;overflow:auto;overscroll-behavior:contain;color:var(--v3-text-secondary);font:400 13px/20px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;}
+#view#view .cot-copy{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--v3-radius-small);background:transparent;box-shadow:none;color:var(--v3-text-tertiary);cursor:pointer;}
+#view#view .cot-copy:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:-2px;}
 #view#view .cot-copy:hover{background:var(--v3-glass-hover);color:var(--v3-text-primary);}
 #view#view .cot-copy svg{width:15px;height:15px;}
 @media(prefers-reduced-motion:no-preference){
@@ -1436,9 +1444,9 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 #view#view .td-readme :is(th,td){padding:9px 14px;border:0;border-bottom:1px solid var(--v3-border-subtle);text-align:left;vertical-align:top;}
 #view#view .td-readme th{background:var(--v3-bg-subtle);color:var(--v3-text-primary);font-weight:500;white-space:nowrap;}
 #view#view .td-readme tbody tr:last-child>td{border-bottom:0;}
-#view#view .td-readme code{padding:1px 5px;border-radius:4px;background:var(--v3-bg-subtle);color:var(--v3-text-primary);font:400 12.5px/20px var(--mono);}
+#view#view .td-readme code{padding:1px 5px;border-radius:4px;background:var(--v3-bg-subtle);color:var(--v3-text-primary);font:400 13px/20px var(--mono);}
 #view#view .td-readme pre.md-code{margin:0 0 16px;padding:12px 14px;border-radius:var(--v3-radius-field);background:var(--v3-bg-subtle);box-shadow:inset 0 0 0 1px var(--v3-border-subtle);overflow:auto;}
-#view#view .td-readme pre.md-code code{padding:0;border-radius:0;background:transparent;font:400 12.5px/21px var(--mono);white-space:pre;}
+#view#view .td-readme pre.md-code code{padding:0;border-radius:0;background:transparent;font:400 13px/21px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;}
 #view#view .td-credit{margin:0;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
 #view#view .td-credit a{color:inherit;}
 :is(#view#view,#threadDock#threadDock) .hi-kw{color:var(--v3-blue-700);}

@@ -184,7 +184,6 @@ function pluginReadme(t,d){
   if(scenes.length){
     lines.push('## 能做什么','','| 场景 | 适合解决的问题 | 需要你提供 | 返回 |','| --- | --- | --- | --- |',
       ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'');
-    lines.push('## 在对话里怎么问','','```text',...scenes.map((s,i)=>questions[i]||s.name),'```','');
   }
   lines.push('## 使用说明','','- 在对话输入框的「工具」里选中本插件后提问，或在这一页点「添加到对话」。',
     '- 产出的文件在对话右侧的产出文件面板里查看和下载。',

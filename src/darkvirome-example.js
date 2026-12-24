@@ -178,8 +178,8 @@ function dvMineMessages(){
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种',det:{think:'新颖度要有参照系。这里取 ICTV MSL40 的已批准种，分层口径随参照版本变，换成 MSL38 结果会不同。'}},
       {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']],det:{code:'cols = ["votu_id","representative","members","rdrp_model","ictv_nearest","aai","novelty"]\nvotu = pd.read_csv("votu_clusters.tsv", sep="\\t", usecols=cols)\nmsl  = normalize_columns(pd.read_excel("ICTV_MSL40.xlsx"))\nprint(len(votu), len(msl))',out:'63938 14690'}},
-      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']],det:{args:'HMM 库  HMM009 · 7 个模型\n序列筛阈值  E ≤ 1e-5\n结构比对阈值  TM-score ≥ 0.5',out:'序列筛命中  1,806\n结构比对补回  512\n合计        2,318'}},
-      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']],det:{args:'聚类阈值  90% aa identity（种级）\n输入      2,318 条 RdRp',out:'vOTU  63,938\n蛋白家族  639,737'}},
+      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']],det:{args:'模型  HMM009 · 7 个',out:'序列筛命中  1,806\n结构比对补回  512\n合计        2,318'}},
+      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']],det:{args:'聚类阈值  90% aa identity（种级）',out:'vOTU  63,938'}},
       {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']],det:{code:'tier = lambda aai: "目级及以上新" if aai < 0.30 else "科级新" if aai < 0.50 else "属级及以下"\nvotu["novelty"] = votu["aai"].map(tier)\nprint(votu["novelty"].value_counts().to_dict())',out:"{'属级及以下': 59499, '科级新': 4128, '目级及以上新': 311}" }},
       {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']],det:{out:'本次          71.2%\n只做序列筛    52.8%\n最强基线      59.4%\n差            +11.8 个百分点'}},
       {k:'exec',n:'自检',ms:520,d:'列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读',det:{think:'列名归一化记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读。科级及以上的 4,439 个没有自动定稿，要人工复核。'}},
@@ -216,13 +216,13 @@ function dvReconMessages(){
    {role:'me',text:'qPCR 的结果回来了，和送检清单对一下账。'},
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'ctx',n:'取送检清单与回传表',ms:300,io:[['送检','195 条'],['回传','195 行']],det:{code:'sent = pd.read_csv("submitted_votu.csv")\nback = pd.read_csv("qpcr_ct_results.csv")\nprint(len(sent), len(back), back.columns.tolist())',out:"195 195 ['votu_id', 'primer', 'ct', 'call', 'recheck', 'final']" }},
+      {k:'ctx',n:'取送检清单与回传表',ms:300,io:[['送检','195 条'],['回传','195 行']],det:{args:'送检  送检清单\n回传  qpcr_ct_results.csv',out:'送检条数  195\n回传行数  195\n回传表的列  votu_id、primer、ct、call、recheck、final'}},
       {k:'calc',n:'逐条对编号',ms:180,d:'按 votu_id 对齐，查漏和重复',io:[['对上','195'],['漏回','0'],['重复','0']],det:{code:'merged = sent.merge(back, on="votu_id", how="outer", indicator=True)\nprint(merged["_merge"].value_counts().to_dict())\nprint(back["votu_id"].duplicated().sum())',out:"{'both': 195, 'left_only': 0, 'right_only': 0}\n0" }},
       {k:'calc',n:'按判读分组',ms:140,io:[['阳性','163'],['阴性','32']],det:{code:'print(back["call"].value_counts().to_dict())',out:"{'阳性': 163, '阴性': 32}" }},
       {k:'think',n:'阴性要不要直接认',ms:220,d:'阴性有两种来源：真的不存在，或者引物没覆盖到。先看引物覆盖度再下结论'},
       {k:'tool',n:'NexoMiner · 引物覆盖度复核',ms:2740,io:[['复核','32 条'],['覆盖度 < 0.6','32 条']],det:{out:'复核条数      32\n覆盖度 < 0.6  32 条\n示例  vOTU_01902  引物错配 3 处\n      vOTU_07311  覆盖度 0.42'}},
       {k:'calc',n:'重设计引物后复测',ms:160,io:[['改判为阳性','32'],['仍阴性','0']],det:{out:'重测出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性   0 条\n改判后最终阳性  195 条'}},
-      {k:'exec',n:'自检',ms:390,d:'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开',det:{think:'改判把 32 条阴性翻成阳性，精确率从 83.6% 变成 100%。这一步最容易被当成结论直接引用，所以每条的错配位置、覆盖度和重测 Ct 都要留在表里可查。'}},
+      {k:'exec',n:'自检',ms:390,d:'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开',det:{think:'改判把 32 条阴性翻成阳性，阳性率从 83.6% 变成 100%。这一步最容易被当成结论直接引用，所以每条的错配位置、覆盖度和重测 Ct 都要留在表里可查。'}},
       {k:'out',n:'成稿',ms:60}]},
     text:'195 条全部对上，没有漏回也没有重复。首轮 163 条阳性（83.6%）、32 条阴性。\n\n'+
       '另外 32 条阴性做了复核：引物覆盖度都低于 0.6，重设计引物后复测全部出 Ct（31.4 – 33.9），所以是假阴性，改判为阳性。改判后精确率 100%。\n\n'+

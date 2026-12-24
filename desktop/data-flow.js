@@ -85,7 +85,7 @@ const stepsOf={
   {n:'核对改判依据',d:'32 条首轮阴性，引物覆盖度都低于 0.6。',k:'check',det:{out:'覆盖度 < 0.6  32 条\n重设计后出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性      0 条'}}],
  sleep:[
   {n:'读取分期记录',d:'985 个 epoch，两名评分者一致的有 912 个。',k:'ctx',det:{out:'记录    psg_night_01.edf\nepoch   985（30 s/epoch）\n两人一致  912\n两人分歧  73（单独留出）'}},
-  {n:'计算各阶段一致率',d:'REM 90.5% 最高，N1 63.0% 最低。',k:'calc',det:{out:'W    84.0%\nN1   63.0%\nN2   85.0%\nN3   67.4%\nREM  90.5%\n总体  82.6% · κ 0.76'}},
+  {n:'计算各阶段一致率',d:'REM 90.5% 最高，N1 63.0% 最低。',k:'calc',det:{out:'W    84.1%\nN1   63.0%\nN2   85.2%\nN3   67.4%\nREM  90.5%\n总体  82.6% · κ 0.76'}},
   {n:'查看误判去向',d:'N1 有 21% 判成 N2，11% 判成 W。',k:'out',det:{out:'人工判 N1 的 epoch，模型判成：\nN1 63% · N2 21% · W 11% · REM 4% · N3 1%'}}],
  lit:[
   {n:'打开保存的检索结果',d:'PubMed，2026-12-23 保存。',k:'ctx',det:{out:'来源  PubMed 摘要快照\n保存时间  2026-12-23\n条数  3'}},
@@ -97,7 +97,7 @@ const stepsOf={
  protein:[
   {n:'定位条目',d:'UniProt P69905，人血红蛋白 α 链。',k:'ctx',det:{args:'登录号  P69905\n基因  HBA1、HBA2'}},
   {n:'读取功能注释',d:'血红素结合、氧运输。',k:'search',det:{out:'蛋白名称  Hemoglobin subunit alpha\n配体  heme（每条链 1 个）\n功能  oxygen transport、oxygen binding'}},
-  {n:'核对序列特征',d:'142 个氨基酸，标出铁配位的组氨酸。',k:'calc',det:{out:'长度  142 aa（含起始甲硫氨酸）\n成熟链  141 aa\n铁配位  近端 His87、远端 His58'}}],
+  {n:'核对序列特征',d:'142 个氨基酸，标出铁配位的组氨酸。',k:'calc',det:{out:'长度  142 aa（含起始甲硫氨酸）\n成熟链  141 aa\n配位铁的组氨酸  His87（成熟链编号，对应条目 His88）'}}],
  'protein/continue':[
   {n:'读取序列文件',d:'hbb-seed-300nt.fasta，300 bp。',k:'ctx',det:{args:'文件  hbb-seed-300nt.fasta\n长度  300 bp'}},
   {n:'续写序列',d:'3 条，每条新增 180 bp。',k:'calc',det:{out:'候选 1/2/3  各新增 180 bp，拼接后各 480 bp'}},
@@ -181,6 +181,26 @@ for(const [id,tool,project,title,ask,scope,call] of [
  r.session=thread;
 }
 save();keepChatGroups();
+// 旧版本存下来的示例对话没有每一步的记录，换成新的；用户自己的对话不动。
+const freshSteps={'example-nexominer-mine':()=>dvMineMessages()[1],'example-nexominer-struct':()=>dvStructMessages()[1],'example-nexominer-recon':()=>dvReconMessages()[1],
+ 'example-seekbrain-turn':()=>sbTurnMessages()[1],'example-seekbrain-psg':()=>sbPsgMessages()[1],'example-linker':miniReply};
+for(const s of SESSIONS.filter(s=>s.example))for(const m of CONV[s.id]||[]){
+ if(m.role!=='ai'||m.cot?.steps?.some(x=>x.det)||m.steps?.some(x=>x.det))continue;
+ const fresh=freshSteps[s.id]?.();
+ // 用户在示例里继续追问得到的回答，不是示例本身，保持原样。
+ if(fresh?m.text===fresh.text:exampleTraceSteps[s.id]&&CONV[s.id].indexOf(m)<=(exampleTraceSteps[s.id+'#3']||s.id==='example-weekly-literature'?3:1)){
+  delete m.cot;delete m.steps;
+  if(fresh?.cot)m.cot={...fresh.cot,open:false,set:1};else if(fresh?.steps)m.steps=fresh.steps;
+ }
+}
+// 扰动预测跑完以后，回答要给出结论，不能停在「已提交」。
+for(const m of CONV['example-virtual-cell-drug']||[]){
+ const r=m.role==='ai'&&m.cards?.find(c=>c.t==='virtualCell')&&runs().find(r=>r.id===m.cards.find(c=>c.t==='virtualCell').run);
+ if(r?.state!=='已完成'||!m.text.startsWith('我已引用'))continue;
+ const mean=(d,group)=>cellStats(d,'IL7R',group).mean.toFixed(1),pair=group=>mean(tcellData,group)+' → '+mean(predictedTcells,group);
+ m.text='预测完成。药物 A1 处理后，变化最明显的是 CD4 记忆 T 细胞里的 IL7R：平均表达 '+pair('CD4 memory')+'。\n\n另外两个亚型里，IL7R 基本不变：CD4 初始 T 细胞 '+pair('CD4 naive')+'，CD8 效应 T 细胞 '+pair('CD8 effector')+'。\n\n预测的 H5AD 文件包含 256 份表达谱和 8 个基因，和对照用同一套归一化尺度。数值为示意，不能代替实验验证。';
+}
+save();keepNow();
 // 用户删掉的示例对话，启动时补建的这一份也去掉。
 for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forgetThread(id);
 
