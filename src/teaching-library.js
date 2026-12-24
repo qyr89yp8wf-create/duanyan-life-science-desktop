@@ -88,7 +88,7 @@ function batchProduct(r){
   const good=r.entries.filter(e=>e.status==='完成'),method=r.teachingMethod;
   const file=r.name+((method==='extend'||method==='design')?'.fasta':method==='score'?'.csv':'.md');
   const body=method==='design'?good.map(e=>'>'+e.name+'\nGGGGSGGGGSGS').join('\n'):method==='extend'?good.map(e=>'>'+e.name+'\n'+e.seq+'TACGGTAC').join('\n'):
-    method==='score'?['候选,长度(bp),参与评分(bp),平均对数似然',...good.map(e=>[e.name,e.seq.length,e.seq.length-1,e.score].join(','))].join('\n'):
+    method==='score'?['候选,长度(bp),参与评分(bp),平均对数似然',...good.map(e=>[e.name,e.seq?.length??'—',e.seq?.length?e.seq.length-1:'—',e.score??'—'].join(','))].join('\n'):
     good.map(e=>'## '+e.name+'\n'+e.seq+' · '+e.seq.length+' aa\n'+[...new Set(e.seq)].map(c=>c+' × '+(e.seq.split(c).length-1)).join('，')).join('\n\n');
   r.artifact={id:r.id,name:r.name,file,body};
 }
@@ -201,7 +201,7 @@ outputPreview=function(r,compact){
   const all=r.entries.filter(e=>e.status==='完成'),rows=r.scoreOrder?[...all].reverse():all;
   return '<section class="rw-output">'+
     table(['样本','输入快照','结果'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status)])))+
-    (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq.length,e.seq.length-1,e.score])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
+    (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq?.length??'—',e.seq?.length?e.seq.length-1:'—',e.score??'—'])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
     '<footer>'+btn('下载成功结果','download',r.id)+btn('下载问题清单','issues',r.id)+
     (r.entries.some(e=>e.status==='失败')?btn('仅重试失败项','sampleRetry',r.id):'')+'</footer></section>';
 };

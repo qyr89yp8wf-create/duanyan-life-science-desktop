@@ -2,6 +2,33 @@
 const weeklyText = '每周一上午 9 点，把上周新增的数据文件做一份质量汇总';
 const weeklyName = '每周数据质量汇总';
 const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:{}, read:[]});
+// 旧版本或没写完整的存档可能缺字段。读进来时统一补全，页面就不用各自防着，也不会把 undefined 摆给用户看。
+(function tidyStore(){
+  const text=(v,d='')=>typeof v==='string'&&v.trim()?v:typeof v==='number'?String(v):d,list=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+  const time=v=>Number.isFinite(+v)&&+v>0?+v:0;
+  for(const k of ['drafts','refs','plans'])if(!runState[k]||typeof runState[k]!=='object'||Array.isArray(runState[k]))runState[k]={};
+  runState.runs=list(runState.runs).filter(r=>text(r.id));
+  for(const r of runState.runs){
+    r.name=text(r.name,'未命名任务');r.source=text(r.source,r.plan?'定时执行':r.batch?'批量执行':'对话分析');r.scope=text(r.scope,'没有记录');
+    for(const k of ['session','plan','batch','parent'])r[k]=text(r[k]);
+    r.at=time(r.at)||time(r.started)||time(r.ended)||Date.now();
+    r.entries=list(r.entries);
+    for(const e of r.entries){e.name=text(e.name,'未命名条目');e.version=text(e.version,'v1');e.status=text(e.status,'等待');e.reason=text(e.reason,e.status==='失败'?'没有记录原因':'');for(const k of Object.keys(e))if(e[k]===null)delete e[k];}
+    for(const k of Object.keys(r))if(r[k]===null)delete r[k];
+    const failed=r.entries.filter(e=>e.status==='失败').length,done=r.entries.filter(e=>e.status==='完成').length;
+    r.state=text(r.state,failed?done?'部分成功':'失败':done?'已完成':'已停止');
+    if(r.snapshot)r.snapshot={name:text(r.snapshot.name,r.name),scope:text(r.snapshot.scope,r.scope),content:text(r.snapshot.content)};
+    if(r.watchReport)r.watchReport=(Array.isArray(r.watchReport)?r.watchReport:[]).filter(x=>Array.isArray(x)&&x[0]).map(([h,t])=>[text(h),text(t)]);
+    if(!r.watchReport?.length)delete r.watchReport;
+    if(r.artifact&&!(text(r.artifact.file)&&typeof r.artifact.body==='string'))delete r.artifact;
+    if(r.steps)r.steps=Array.isArray(r.steps)?r.steps:[];
+  }
+  for(const [id,p] of Object.entries(runState.plans)){
+    if(!p||typeof p!=='object'){delete runState.plans[id];continue;}
+    p.id=text(p.id,id);p.name=text(p.name,'未命名计划');p.content=text(p.content,text(p.scope));p.scope=text(p.scope,p.content||'没有填写');p.session=text(p.session);
+    p.period=text(p.period,'weekly');p.weekday=p.weekday??1;p.time=text(p.time,'09:00');p.zone=text(p.zone,'Asia/Shanghai');p.enabled=!!p.enabled;p.next=time(p.next)||undefined;p.until=text(p.until)||undefined;
+  }
+})();
 function savedView(){
   try{return JSON.parse(sessionStorage.getItem('dy_run_view')||'{}');}catch{return {};}
 }

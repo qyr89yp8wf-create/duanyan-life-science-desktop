@@ -1226,7 +1226,8 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view .rw-table tbody tr:has(:is(.batch-row-actions,.row-action-strip)>:is(button,a):not(:disabled):hover):not([aria-selected=true]):not(:has(:checked))>td{background:var(--v3-glass-inner);}
 :is(#view#view,#threadDock#threadDock,dialog) :is(.rw-table,.tbl-wrap) :is(button,a):is(.link,.lnk,.alnk,.rd-title):hover:not(:disabled),#view#view [data-dataset-body] td .ds-1l :is(a,button):hover{text-decoration:none;}
 /* 批量任务表：编号单独一列 */
-#view#view#view .batch-table table{min-width:740px;}
+/* 列宽固定：名称再长也只省略自己，不把状态和操作挤到一起 */
+#view#view#view .batch-table table{width:100%;min-width:740px;table-layout:fixed;}
 #view#view#view .batch-table :is(th,td):nth-child(1){width:164px;}
 #view#view#view .batch-table :is(th,td):nth-child(2){width:auto;}
 #view#view#view .batch-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)){width:76px;}
@@ -1235,7 +1236,7 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view .batch-table td:nth-child(2)>.rw-btn.link{color:var(--v3-text-primary);font-weight:500;}
 #view#view#view .batch-table td:nth-child(2)>.rw-btn.link:hover{color:var(--v3-text-link);}
 #view#view#view .batch-table tbody td{height:60px;}
-@media(max-width:1240px){
+@media(max-width:1400px){
 #view#view#view .batch-table :is(th,td):nth-child(1){width:138px;}
 #view#view#view .batch-table :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)){width:58px;}
 #view#view#view .batch-table :is(th,td):nth-child(6){width:128px;padding-left:20px;}
@@ -1448,7 +1449,7 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 #view#view .td-readme pre.md-code{margin:0 0 16px;padding:12px 14px;border-radius:var(--v3-radius-field);background:var(--v3-bg-subtle);box-shadow:inset 0 0 0 1px var(--v3-border-subtle);overflow:auto;}
 #view#view .td-readme pre.md-code code{padding:0;border-radius:0;background:transparent;font:400 13px/21px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;}
 #view#view .td-credit{margin:0;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
-#view#view .td-credit a{color:inherit;}
+#view#view .td-credit a{display:inline-block;padding:3px 0;color:inherit;}
 :is(#view#view,#threadDock#threadDock) .hi-kw{color:var(--v3-blue-700);}
 :is(#view#view,#threadDock#threadDock) .hi-st{color:var(--v3-green-700);}
 :is(#view#view,#threadDock#threadDock) .hi-nu{color:var(--v3-amber-700);}
@@ -1502,7 +1503,7 @@ html body #app #view#view .start-greeting h1 button[data-desk=project][aria-expa
 #view#view#view .watch-table :is(th,td):nth-child(1){width:auto;}
 #view#view#view .watch-table :is(th,td):nth-child(2){width:92px;}
 #view#view#view .watch-table :is(th,td):nth-child(3){width:124px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-#view#view#view .watch-table :is(th,td):nth-child(4){width:72px;white-space:nowrap;}
+#view#view#view .watch-table :is(th,td):nth-child(4){width:104px;white-space:nowrap;}
 #view#view#view .watch-table :is(th,td):nth-child(5){width:108px;}
 #view#view#view .watch-table :is(th,td):nth-child(6){width:26%;}
 #view#view#view .watch-table :is(th,td):nth-child(7){width:200px;}
@@ -1515,7 +1516,7 @@ html body #app #view#view .start-greeting h1 button[data-desk=project][aria-expa
 #view#view#view .watch-table :is(th,td):nth-child(3){width:112px;}
 #view#view#view .watch-table :is(th,td):nth-child(5){width:84px;}
 #view#view#view .watch-table :is(th,td):nth-child(6){width:22%;}
-#view#view#view .watch-table :is(th,td):nth-child(7){width:104px;}
+#view#view#view .watch-table :is(th,td):nth-child(7){width:176px;}
 #view#view#view .watch-table table{min-width:620px;}
 }
 #view#view .watch-table td small{display:block;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
@@ -1529,3 +1530,8 @@ html body #app #view#view .start-greeting h1 button[data-desk=project][aria-expa
 #view#view#view .watch-facts+:is(.watch-report,.rw-panel){margin-top:16px;}
 #view#view .watch-flip{display:flex;justify-content:space-between;gap:12px;margin-top:16px;}
 #view#view .watch-running .run-bar{max-width:320px;}
+/* 同一排的计划卡片：底部那一行对齐 */
+#view#view#view .task-card.rd-plan{display:flex;flex-direction:column;}
+#view#view#view .rd-plan .rd-card-foot{flex-wrap:nowrap;justify-content:flex-start;gap:12px;margin-top:auto;white-space:nowrap;}
+#view#view .rd-plan .rd-last{margin-bottom:14px;}
+#view#view .watch-more{padding:14px 0 18px;text-align:center;}

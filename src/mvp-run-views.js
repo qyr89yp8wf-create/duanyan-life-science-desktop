@@ -13,7 +13,7 @@ const field=(label,html)=>'<label class="rw-field"><span>'+label+'</span>'+html+
 const table=(headers,rows)=>'<div class="rw-table" tabindex="0"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
 const td=c=>'<td>'+c+'</td>';
 const tr=c=>'<tr>'+c.map(td).join('')+'</tr>';
-const short=t=>'<span class="rw-code">'+esc(t)+'</span>';
+const short=t=>'<span class="rw-code">'+esc(t??'—')+'</span>';
 function chartBody(r){
   const categories=[['完成',count(r,'完成'),'#526690'],['失败',count(r,'失败'),'#a74858'],['等待',count(r,'等待'),'#788298'],['已停止',count(r,'已停止'),'#9c9fac']];
   const bars=categories.map(([name,n,color],i)=>'<g transform="translate(0 '+(55+36*i)+')"><circle cx="12" cy="3" r="5" fill="'+color+'"/><text x="25" y="8">'+name+'</text><rect x="78" y="-7" width="'+(220*n/Math.max(1,r.entries.length))+'" height="17" fill="'+color+'"/><text x="310" y="8">'+n+' 份</text></g>').join('');
@@ -115,7 +115,7 @@ function runDetail(){
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
   const next=r.state==='待补充'?btn('补充示例文件','supply',r.id,'primary'):r.state==='排队中'?btn('运行示例','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余示例条目','finish',r.id,'primary'):'';
-  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':r.entries.find(e=>e.reason)?.reason+'。可重试失败项。'};
+  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试失败项。':'')};
   const actions=(r.parent?btn('查看原运行','run',r.parent):'')+
     (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止剩余工作','stop',r.id):'')+
     next+(failed?btn('仅重试 '+failed+' 个失败项','retry',r.id,'primary'):'');

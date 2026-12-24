@@ -19,7 +19,7 @@ function exportEntryList(id,failedOnly){
   const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
 }
-function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0,unreadOnly:false});managing=false;selected.clear();showList();}
+function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0,unreadOnly:false,recordLimit:0});managing=false;selected.clear();showList();}
 const actions={
   entryResult:key=>{
     const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];

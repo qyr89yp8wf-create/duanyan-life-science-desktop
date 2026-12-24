@@ -152,6 +152,23 @@ function watchSkip(p,times,reason){
   const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'已跳过',at:times.at(-1),scope:p.scope,entries:[]});
   Object.assign(r,{trigger:'定时触发',due:times[0],missed:times.length,reason,snapshot:{name:p.name,scope:p.scope,content:p.content},steps:[],step:0});
 }
+// 从下次执行时间算到现在，看错过了几次。刚到点的照常执行；错过更久的只补最近一次（7 天内），其余合并成一条跳过。
+function watchCatchUp(p,now=Date.now()){
+  if(!p.enabled)return false;
+  if(!p.next){p.next=stNext(p,now);if(!p.next)p.enabled=false;return false;}
+  if(p.next>now)return false;
+  const due=[];
+  for(let t=p.next;t&&t<=now&&due.length<800;t=stNext(p,t))if(!p.until||watchDate(t)<=p.until)due.push(t);
+  p.next=stNext(p,now);if(!p.next)p.enabled=false;
+  const last=due.pop();if(!last)return true;
+  if(now-last>7*86400000)watchSkip(p,[...due,last],'超过 7 天，不再补跑');
+  else if(watchActive(p))watchSkip(p,[...due,last],'上一次执行还没结束');
+  else{
+    if(due.length)watchSkip(p,due,'应用没有打开，只补跑最近一次');
+    watchStart(p,due.length||now-last>90000?'补跑':'定时触发',{due:last});
+  }
+  return true;
+}
 function watchNotify(r){
   if(!liveThread(r.session))return;
   setHistoryUpdate(r.session,!(S.route==='chat'&&S.sid===r.session&&!document.hidden));
@@ -170,8 +187,9 @@ function watchChanged(r){
   save();watchRefresh();
   if(!watching)toast('「'+r.snapshot.name+'」'+(r.state==='已完成'?'已完成，'+r.summary:r.state+'，'+r.reason));
 }
-const watchLine=r=>r.state==='运行中'?'':r.state==='已跳过'?(r.missed>1?'跳过 '+r.missed+' 次，':'')+r.reason:r.summary||r.reason||(isOldWatch(r)?runSummary(r):r.watchReport?.[0]?.[1].match(/补充发现 \d+ 条|历史已收录 \d+ 条/)?.[0]||r.watchReport?.[0]?.[1])||'';
-const watchTook=r=>r.ended&&r.state!=='已跳过'?Math.max(1,Math.round((r.ended-r.at)/1000))+' 秒':'—';
+const watchLine=r=>r.state==='运行中'?'':r.state==='已跳过'?(r.missed>1?'跳过 '+r.missed+' 次，':'')+(r.reason||'没有记录原因'):r.state!=='已完成'&&r.reason||r.summary||r.reason||(isOldWatch(r)?runSummary(r):r.watchReport?.[0]?.[1].match(/补充发现 \d+ 条|历史已收录 \d+ 条/)?.[0]||r.watchReport?.[0]?.[1])||'';
+const spanText=n=>n<60?n+' 秒':n<3600?Math.round(n/60)+' 分钟':Math.floor(n/3600)+' 小时'+(Math.round(n%3600/60)?' '+Math.round(n%3600/60)+' 分':'');
+const watchTook=r=>r.ended&&r.state!=='已跳过'?spanText(Math.max(1,Math.round((r.ended-r.at)/1000))):'—';
 function watchProgress(r){
   const n=r.steps.length,i=Math.min(r.step,n-1);
   return '<span class="watch-step">第 '+(i+1)+' / '+n+' 步 · '+esc(r.steps[i])+'</span><span class="run-bar" role="progressbar" aria-label="执行进度" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+r.step+'"><i style="width:'+(100*r.step/n).toFixed(0)+'%"></i></span>';
@@ -207,20 +225,9 @@ const watchStartup=Date.now();
 // 上次退出时没跑完的，照实记为失败，不留一条一直「运行中」的记录。
 for(const r of runs())if(isWatchRun(r)&&r.state==='运行中')watchEnd(r,'失败','应用在执行过程中关闭');
 for(const plan of watchPlans()){
-  if(plan.enabled&&(!plan.next||plan.next<=watchStartup)){
-    // 关闭期间错过的：7 天内最近一次补跑，更早的合并成一条跳过。
-    const missed=[];
-    for(let at=plan.next;at&&at<=watchStartup;at=stNext(plan,at))missed.push(at);
-    const recent=missed.filter(at=>watchStartup-at<=7*86400000);
-    const skipped=missed.filter(at=>!recent.includes(at));
-    if(skipped.length)watchSkip(plan,skipped,'超过 7 天，不再补跑');
-    if(recent.length>1)watchSkip(plan,recent.slice(0,-1),'只补跑最近一次');
-    if(recent.length&&CONV[plan.session]?.length)watchStart(plan,'补跑',{due:recent.at(-1)});
-    plan.next=stNext(plan,watchStartup);
-    if(!plan.next)plan.enabled=false;
-  }
+  if(plan.id!==watchId)ensureWatchThread(plan);
+  watchCatchUp(plan,watchStartup);
   if(plan.id===watchId)continue;
-  ensureWatchThread(plan);
   const messages=CONV[plan.session];
   for(const run of watchRuns(plan).reverse()){
     if(!run.watchReport||messages.some(m=>m.cards?.some(c=>c.run===run.id)))continue;
@@ -267,9 +274,9 @@ function planCard(p){
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div></dl>'+(p.until?hint('有效至 '+p.until):'')+
     (live?'<div class="rd-live">'+watchLive(live)+'</div>':latest?'<div class="rd-last">'+tag(latest.state)+'<span>'+esc(watchLine(latest)||'—')+'</span></div>':'')+
-    '<footer class="rd-card-foot"><span>最近执行</span>'+(latest?btn(stamp(latest.at)+(latest.state==='运行中'?' · 执行中':''),'run',latest.id,'link'):'<span>暂无记录</span>')+
+    '<footer class="rd-card-foot">'+(latest?btn('最近 '+stamp(latest.at),'run',latest.id,'link'):'<span>还没有执行过</span>')+
     (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchRecords',p.id,'link'):'')+
-    (liveThread(p.session)?btn('返回来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
+    (liveThread(p.session)?btn('来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
 }
 function planCards(items,empty='暂无定时任务。'){
   return items.length?'<div class="rd-plan-grid">'+items.map(planCard).join('')+'</div>':hint(empty);
@@ -281,7 +288,7 @@ function watchListContent(){
     (p.name+' '+p.id+' '+p.scope).toLowerCase().includes(query));
   if(!plans.length)return '<div class="is-empty-result">'+(query||ui.statuses.length?hint('没有匹配的定时任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','primary'))+'</div>';
   return planCards(plans)+
-    hint('定时任务仅在应用运行时执行。关闭期间错过的任务，重新打开后不会补跑。');
+    hint('定时任务只在应用打开时执行。关闭期间错过的，重新打开后补跑最近一次，超过 7 天的不补。');
 }
 actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
 actions.clearTaskFilter=()=>{ui.query='';ui.statuses=[];ui.status='全部';remember();render();document.querySelector('[data-rw-query]')?.focus();};
@@ -319,10 +326,13 @@ window.watchRecordTools=()=>{
 };
 function watchRecordsContent(){
   const rows=watchRecordRows();
-  if(rows.length)return watchRecordTable(rows);
+  // 记录会越积越多，先列 50 条，其余点开再看
+  const limit=ui.recordLimit||50;
+  if(rows.length)return watchRecordTable(rows.slice(0,limit))+(rows.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,rows.length-limit)+' 条，共 '+rows.length+' 条','watchMore','','link')+'</div>':'');
   return '<div class="is-empty-result">'+(ui.unreadOnly&&!ui.query&&!ui.statuses.length?hint('没有未读的执行记录。')+btn('查看全部','watchClearRecords','','link'):
     ui.query||ui.statuses.length||ui.recordPlan?hint('没有匹配的执行记录。')+btn('清除筛选','watchClearRecords','','link'):hint('还没有执行记录。定时任务执行后会出现在这里。'))+'</div>';
 }
+actions.watchMore=()=>{ui.recordLimit=(ui.recordLimit||50)+50;remember();watchRefresh();};
 actions.watchClearRecords=()=>{ui.query='';ui.statuses=[];ui.unreadOnly=false;ui.recordPlan='';remember();render();};
 actions.watchEdit=id=>{
   const p=runState.plans[id]||{name:'',scope:'',content:'',weekday:1,time:'09:00',period:'weekly'};
@@ -358,17 +368,19 @@ actions.watchEdit=id=>{
     field('执行指令','<textarea required rows="5" name="content">'+esc(p.content)+'</textarea>')+
     field('重复','<select name="period">'+[['daily','每天'],['weekly','每周']].map(([v,n])=>'<option value="'+v+'" '+(p.period===v?'selected':'')+'>'+n+'</option>').join('')+'</select>')+
     field('每周执行日','<select name="weekday">'+Array.from('日一二三四五六',(n,i)=>'<option value="'+i+'" '+(i==p.weekday?'selected':'')+'>星期'+n+'</option>').join('')+'</select>')+
-    field('北京时间','<input required type="time" name="time" value="'+esc(p.time)+'">'),'保存',v=>{
+    field('北京时间','<input required type="time" name="time" value="'+esc(p.time)+'">')+
+    field('截止日期（不填为长期有效）','<input type="date" name="until" value="'+(planExpired(p)?'':esc(p.until||''))+'" min="'+watchDate(Date.now())+'">'),'保存',v=>{
+      const expired=planExpired(p);if(!v.until)v.until=undefined;
       // 对话还叫原来的任务名时，跟着一起改；用户自己改过名的不动。
       const thread=SESSIONS.find(s=>s.id===p.session);if(thread?.title===p.name)thread.title=v.name;
       const item=Object.assign(p,{...v,id:id||uid('PLAN'),researchSchedule:true,session:p.session||'',enabled:p.enabled??true,zone:'Asia/Shanghai'});
-      item.next=stNext(item);runState.plans[item.id]=item;save();actions.watchOpen(item.id);
+      if(expired)item.enabled=true;item.next=stNext(item);runState.plans[item.id]=item;save();actions.watchOpen(item.id);
     });
   const period=dialog.querySelector('[name="period"]'),day=dialog.querySelector('[name="weekday"]').closest('label');
   const syncDay=()=>{day.hidden=period.value!=='weekly';};
   period.addEventListener('change',syncDay);syncDay();
 };
-actions.watchToggle=id=>{const p=runState.plans[id];p.enabled=!p.enabled;if(p.enabled)p.next=stNext(p);save();render();};
+actions.watchToggle=id=>{const p=runState.plans[id];if(planExpired(p)){actions.watchEdit(id);toast('计划已过有效期，先改截止日期');return;}p.enabled=!p.enabled;if(p.enabled)p.next=stNext(p);save();render();};
 // 删除计划只停掉以后的执行；已经生成的报告和对话都保留。
 actions.watchRemove=id=>{
   const p=runState.plans[id];if(!p)return;
@@ -419,7 +431,7 @@ V.runview=()=>{
   const r=getRun(ui.run);if(!isWatchRun(r)||isOldWatch(r))return regularReview();
   const plan=runState.plans[r.plan],mine=runs().filter(x=>x.plan===r.plan&&isWatchRun(x)).sort((a,b)=>b.at-a.at);
   const i=mine.indexOf(r),prev=mine[i+1],next=mine[i-1];
-  const head=btn(plan?'← 返回定时任务详情':'← 返回任务管理',plan?'watchOpen':'watchList',plan?r.plan:'','back');
+  const head=btn(runBackLabel(),'back','','back');
   const acts=(r.watchReport?btn('下载 Markdown','download',r.id):'')+
     (r.state==='运行中'?btn('停止','watchStop',r.id):'')+
     (['失败','已停止','已跳过'].includes(r.state)&&plan?btn('重新运行','watchAgain',r.id,'primary'):'');
@@ -519,13 +531,7 @@ function tickWatch(){
   let changed=false;
   for(const p of watchPlans()){
     if(p.enabled&&p.until&&watchDate(Date.now())>p.until){p.enabled=false;save();changed=true;continue;}
-    if(!p.enabled||p.next>Date.now())continue;
-    const due=p.next;
-    p.next=stNext(p);if(!p.next)p.enabled=false;
-    // 上一次还在跑：这一次跳过，不并发执行。
-    if(watchActive(p))watchSkip(p,[due],'上一次执行还没结束');
-    else watchStart(p,'定时触发',{due});
-    changed=true;
+    if(watchCatchUp(p))changed=true;
   }
   if(changed)watchRefresh();
 }
@@ -602,4 +608,11 @@ document.addEventListener('click',e=>{
 
 });
 // Keep the selection independent of the live conversation and of unrelated UI.
+// 打开来源对话也算看过这份结果。
+const renderBeforeWatchRead=render;
+render=function(){
+  const result=renderBeforeWatchRead.apply(this,arguments);
+  if(S.route==='chat'&&!document.hidden){let seen=false;for(const r of runs())if(r.session===sid()&&watchUnread(r)){markNoticeRead(r);seen=true;}if(seen)save();}
+  return result;
+};
 /* DESKTOP_MODULES */
