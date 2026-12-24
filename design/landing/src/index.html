@@ -83,20 +83,20 @@
  <div class="peek"><div id="f0" role="tabpanel" aria-labelledby="p0" class="on">{{img:protein-dock:1140|血红蛋白 α 链的三维结构}}</div><div id="f1" role="tabpanel" aria-labelledby="p1">{{img:virus-dock:1140|结构比对看板}}</div><div id="f2" role="tabpanel" aria-labelledby="p2">{{img:brain-dock:1140|处理组幼鱼的游动轨迹}}</div><div id="f3" role="tabpanel" aria-labelledby="p3">{{img:variant-dock:1140|参考序列和 G6A 替换后的评分对照}}</div></div></div></div></section>
 
 <section class="ch" id="more"><div class="wrap"><h2>样本多了，结果也找得到</h2>
- <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px">{{img:tasks:2824|批量任务列表：编号、名称、完成数和状态}}</div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，只重跑失败的几项。</p></div>
+ <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px">{{img:tasks:2824|批量任务列表：编号、名称、完成数和状态}}</div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，可以只重试失败的几条。</p></div>
  <div><div class="crop" style="--w:1180px;--l:-232px;--t:-142px">{{img:data:2440|数据库里的文件列表}}</div><h3>数据库</h3><p>按名称、编号或来源查找，再引用到下一段对话。</p></div>
- <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|专家工具列表}}</div><h3>专家工具</h3><p>六个专业插件，按需要开关。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|四位领域专家}}</div><h3>专家工具</h3><p>四位领域专家和六个专业插件，按需要启用。</p></div>
  <div><div class="crop" style="--w:1180px;--l:-232px;--t:-152px;height:300px">{{img:plans:2440|定时任务：执行周期和下次执行时间}}</div><h3>定时任务</h3><p>同一份检索或分析按周按天跑，每期结果单独存档。</p></div></div></div></section>
 
 {{py:LOGIN}}
-<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.4.0，支持 Windows 和 macOS</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
+<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.5.0，支持 Windows 和 macOS</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
 </main>{{py:foot()}}
 <dialog class="big" aria-label="放大的界面截图"><div class="in"></div><button class="zoom" type="button" aria-label="关闭" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 <script>{{cell.js}}</script><script>{{lib.js}}
 CELL_SCENES.hero={cx:.5,at:[0,.365],size:.27,tilt:-.62,ink:1,reach:.41,form:1,cycle:['helix','cell','divide']};
 const field=cellField('hero');$('.field').append(field);
 // 第一章：四张界面叠在一起，切换时淡入，同时把镜头推到对应的位置（按 1440×900 的坐标）
-const VIEW=[[424,230,850,520],[452,60,810,480],[272,0,1168,686],[272,0,1168,686]],SMALL=[[424,288,430,440],[466,123,540,560],[850,110,580,760],[850,110,580,760]];
+const VIEW=[[424,208,850,520],[452,60,810,480],[272,0,1168,686],[272,0,1168,686]],SMALL=[[424,266,430,440],[466,123,540,560],[850,110,580,760],[850,110,580,760]];
 const view=$('.view'),cam=$('.cam'),shots=$$('img',cam),steps=$('.steps'),note=$('.note');let at=0;
 const aim=()=>{const w=view.clientWidth,h=view.clientHeight,small=w<600,v=(small?SMALL:VIEW)[at],min=Math.max(w/1440,h/900),s=clamp(small?Math.min(w/v[2],h/v[3]):w/v[2],min,min*3),cy=Math.min(v[1]+v[3]/2,v[1]+h/s/2);
  cam.style.transform=`translate(${clamp(w/2-(v[0]+v[2]/2)*s,w-1440*s,0)}px,${clamp(h/2-(small?v[1]+v[3]/2:cy)*s,h-900*s,0)}px) scale(${s})`;};

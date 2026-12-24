@@ -18,7 +18,7 @@ function failureReasons(r){
 function failureText(r){
   if(stateGroup(r.state)!=='失败')return '';
   const many=r.entries.length>1,list=failureReasons(r).slice(0,3);
-  return list.length?list.map(g=>g.kind+(many?' '+g.n+' 条':'')+(g.details.size?'：'+[...g.details].slice(0,2).join('；'):'')).join('\n'):'没有记录失败原因';
+  return list.length?list.map(g=>g.kind+(many?' '+g.n+' 条':'')+'：'+([...g.details].slice(0,2).join('；')||'没有记录原因')).join('\n'):'没有记录失败原因';
 }
 // 重试过的批次按最新结果算：补齐的条目换成重试后的那份，全部补齐就是成功。
 function batchNow(r){

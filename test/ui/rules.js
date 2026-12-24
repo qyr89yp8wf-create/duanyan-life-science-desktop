@@ -18,7 +18,7 @@ window.auditLayout=()=>{
  for(const el of all){
   const cs=getComputedStyle(el),b=box(el),own=[...el.childNodes].filter(n=>n.nodeType===3&&n.data.trim()).map(n=>n.data.trim()).join('');
   // 2 文字挤成竖排
-  if(own.length>=4&&/[\u4e00-\u9fff]/.test(own)&&cs.writingMode==='horizontal-tb'&&inView(el)){const t=textRaw(el),f=parseFloat(cs.fontSize);if(t.width<f*2.2&&t.height>f*3.2)add('文字挤成竖排',el)}
+  if(own.length>=4&&/[\u4e00-\u9fff]/.test(own)&&cs.writingMode==='horizontal-tb'&&inView(el)){const t=textRaw(el),f=parseFloat(cs.fontSize);if(t.width<f*2.2&&t.height>f*3.2||t.width<f*3.4&&t.height>f*7)add('文字挤成竖排',el)}
   // 3 勾选框、单选框变形
   if(el.matches('input[type=checkbox],input[type=radio]')&&!el.matches('[role=switch]')){if(Math.abs(b.width-b.height)>1||b.width<12)add('勾选框变形',el,Math.round(b.width)+'×'+Math.round(b.height));if(el.type==='checkbox'&&parseFloat(cs.borderRadius)>=b.width/2-1)add('勾选框像单选',el)}
   // 4 程序内部的值漏到界面上
@@ -50,6 +50,8 @@ window.auditLayout=()=>{
  for(const c of all.filter(e=>/^T[DH]$/.test(e.tagName)&&getComputedStyle(e).position==='sticky'&&getComputedStyle(e).right==='0px'&&inView(e))){const hid=[...c.parentElement.cells].filter(x=>x!==c&&[...x.querySelectorAll('*'),x].some(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&shown(e)&&textBox(e).right>box(c).left+3));if(hid.length)add('固定列盖住内容',c,'盖住 '+hid.length+' 列')}
  // 单元格里的文字冲出自己的列
  for(const c of all.filter(e=>/^T[DH]$/.test(e.tagName)&&inView(e)))for(const e of [c,...c.querySelectorAll('*')])if([...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())&&shown(e)&&textBox(e).right>box(c).right+1)add('文字超出单元格',e);
+ // 卡片里的标题应当靠左，居中说明排版散开了
+ for(const c of root.querySelectorAll('.rd-plan,.expert-card')){const t=c.querySelector('.rd-title,strong');if(shown(c)&&t&&textBox(t).left-box(c).left>110)add('卡片内容没有靠左',c,Math.round(textBox(t).left-box(c).left)+'px')}
  // 同一排卡片，底部那一行高低不齐
  for(const g of root.querySelectorAll('.rd-plan-grid,.quick-cards,.start-cards')){const rows={};for(const k of g.children)if(shown(k)&&k.lastElementChild)(rows[Math.round(box(k).top)]??=[]).push(box(k).bottom-box(k.lastElementChild).bottom+'|'+box(k.lastElementChild).height);for(const r of Object.values(rows)){const v=r.map(x=>x.split('|').map(Number));for(const i of [0,1]){const n=v.map(x=>x[i]);if(Math.max(...n)-Math.min(...n)>3)add('同排卡片底部不齐',g,n.map(Math.round).join('/'))}}}
  // 9 文字互相重叠

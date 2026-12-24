@@ -1474,9 +1474,9 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 #view#view .watch-flip{display:flex;justify-content:space-between;gap:12px;margin-top:16px;}
 #view#view .watch-running .run-bar{max-width:320px;}
 /* 同一排的计划卡片：底部那一行对齐 */
-#view#view#view .task-card.rd-plan{display:flex;flex-direction:column;}
+#view#view#view .task-card.rd-plan:not(:only-child){display:flex;flex-direction:column;}
 #view#view#view .rd-plan .rd-card-foot{flex-wrap:nowrap;justify-content:flex-start;gap:12px;margin-top:auto;white-space:nowrap;}
-#view#view .rd-plan .rd-last{margin-bottom:14px;}
+#view#view .rd-plan:not(:only-child) .rd-last{margin-bottom:14px;}
 #view#view .watch-more{padding:14px 0 18px;text-align:center;}
 /* 执行记录和工作台的定时任务：同一套行样式 */
 #view#view#view :is(.watch-table,.desk-runs) table{width:100%;min-width:720px;table-layout:fixed;}
@@ -1599,3 +1599,10 @@ html body #app #threadDock#threadDock li:is(:hover,:has(:focus-visible))>.dock-r
 @media(hover:none){html body #app #threadDock#threadDock .dock-get{opacity:1;pointer-events:auto;}#threadDock#threadDock .dock-row time{visibility:hidden;}}
 #threadDock#threadDock .sheet-box+.sheet-note{margin-top:22px;}
 #threadDock#threadDock .sheet-say{margin:14px 0 0;color:var(--v3-text-tertiary);font:400 13px/21px var(--sans);}
+/* 结构比对：每条的判断放到下面一整行，不和数字挤在一起 */
+#threadDock#threadDock [data-kind=dvStruct] .rw-table :is(thead,tbody){display:block;}
+#threadDock#threadDock [data-kind=dvStruct] .rw-table table{display:block;}
+#threadDock#threadDock [data-kind=dvStruct] .rw-table tr{display:grid;grid-template-columns:72px minmax(0,1fr) 76px 76px;align-items:start;padding:10px 0;border-bottom:1px solid var(--v3-border-subtle);}
+#threadDock#threadDock [data-kind=dvStruct] .rw-table :is(td,th){height:auto;padding:0 10px 0 0;border:0;}
+#threadDock#threadDock [data-kind=dvStruct] .rw-table td:last-child{grid-column:1/-1;padding:4px 0 0;color:var(--v3-text-tertiary);}
+#threadDock#threadDock [data-kind=dvStruct] .rw-table th:last-child{display:none;}

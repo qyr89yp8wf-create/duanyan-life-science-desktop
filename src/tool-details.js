@@ -234,7 +234,7 @@ function detailCards(overview,facts,photo,alt,readme){
 }
 actions.expertDetail=key=>{currentExpert=key;sessionStorage.setItem('expert-detail-key',key);go('expertdetail');};
 // 找专家开始：新开一段对话，并带上这个领域的工具。
-actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();chooseSceneTool(key);};
+actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();window.startExpert={thread:sid(),key};chooseSceneTool(key);};
 let currentExpert=sessionStorage.getItem('expert-detail-key')||'protein';
 const expertStart=(x,style)=>pluginEnabled(x.key)?btn('开始对话','expertChat',x.key,style):btn('开始对话','expertChat',x.key,style).replace('<button ','<button disabled ');
 V.expertdetail=()=>{

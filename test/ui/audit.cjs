@@ -19,7 +19,7 @@ function edge(){
  v.plans['PLAN-long']={...p,id:'PLAN-long',name:L,session:'',enabled:false,until:'2026-01-01',scope:L+L};v.plans['PLAN-x']={...p,id:'PLAN-x',name:'每日检查',period:'daily',session:'',scope:'短'};
  for(let i=0;i<12;i++)v.runs.push({id:'RUN-b9'+i,name:i%3?'批量评分 '+i:L+i,source:'批量执行',batch:'b9'+i,plan:'',session:i%2?'gone':'',parent:'',entries:items(i%4,1+i%2),state:i%4?'部分成功':'失败',at:now-i*D/3,scope:'边界数据'});
  localStorage[k]=JSON.stringify(v);
- const g=JSON.parse(localStorage.dy_chat_groups||'[]');if(g[0]){g[0].name=L;localStorage.dy_chat_groups=JSON.stringify(g)}
+ const g=JSON.parse(localStorage.dy_chat_groups||'[]');if(g[0]){g[0].name=L;localStorage.dy_chat_groups=localStorage.dy_desk_sidebar=JSON.stringify(g)}
 }
 // 什么都没有的用户
 function empty(){
@@ -82,7 +82,7 @@ const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技�
   page.on('pageerror',e=>bad.push([d,w,now,'脚本报错｜'+e.message.slice(0,120)+(arg('stack','')?e.stack.split('\n').slice(1,4).join(' '):'')]));
   await page.goto(app);await page.waitForTimeout(1100);
   const seed={edge:'('+edge+')()',empty:'('+empty+')()',many:'('+many+')()'}[d]||(/^fuzz/.test(d)?(d==='fuzz1'?'':'('+edge+')();')+'('+fuzz+')('+d.slice(4)+')':'');
-  if(seed){await page.waitForFunction(()=>localStorage.dy_research_runs_v1);await page.evaluate(()=>localStorage.auditIds=JSON.stringify(SESSIONS.map(s=>s.id)));await page.addInitScript("if(!sessionStorage.e){sessionStorage.e=1;"+seed+"}");await page.evaluate(()=>{for(const k of ['keepNow','save'])try{eval(k)()}catch{}});await page.reload();await page.waitForTimeout(1100)}
+  if(seed){await page.waitForFunction(()=>localStorage.dy_research_runs_v1);await page.evaluate(()=>localStorage.auditIds=JSON.stringify(SESSIONS.map(s=>s.id)));await page.addInitScript("if(!sessionStorage.e&&localStorage.dy_research_runs_v1){sessionStorage.e=1;"+seed+"}");await page.evaluate(()=>{for(const k of ['keepNow','save'])try{eval(k)()}catch{}});for(let i=0;i<4;i++){await page.reload();await page.waitForTimeout(1100);if(await page.evaluate(()=>sessionStorage.e))break}}
   for(const [name,open] of Object.entries(pages)){
    if(only&&!name.includes(only)||d!=='new'&&fixed.test(name))continue;now=name;
    try{

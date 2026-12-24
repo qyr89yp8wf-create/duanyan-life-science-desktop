@@ -20,7 +20,7 @@ feedback.type='button';feedback.className='rail-action app-feedback';
 feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
 feedback.setAttribute('aria-haspopup','dialog');
 feedback.innerHTML='/* APP_FEEDBACK */';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.4.0'});
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.5.0'});
 side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
@@ -259,12 +259,12 @@ window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 // 没有模型时，回答里给三个能直接运行的示例：先看项目，再看问题里的词，都对不上就混着给。
 window.tryQuestions=text=>{
- const project=currentGroup()?.name||'',words=[[/蛋白|残基|氨基酸|肽|抗体|酶/,'蛋白质'],[/病毒|vOTU|噬菌|宏基因/i,'暗病毒'],[/脑|神经|睡眠|EEG|PSG/i,'脑机理'],[/基因|DNA|碱基|变异|测序|序列|作物/i,'基因测序']];
- const name=quickTopics.find(([,match])=>match.test(project))?.[0]||words.find(([match])=>match.test(text))?.[1];
+ const words=[[/蛋白|残基|氨基酸|肽|抗体|酶/,'蛋白质'],[/病毒|vOTU|噬菌|宏基因/i,'暗病毒'],[/脑|神经|睡眠|EEG|PSG/i,'脑机理'],[/基因|DNA|碱基|变异|测序|序列|作物/i,'基因测序']];
+ const name=startTopic()?.[0]||words.find(([match])=>match.test(text))?.[1];
  return (quickTopics.find(([label])=>label===name)?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0])).slice(0,3);
 };
 function quickResearch(){
- const project=currentGroup()?.name||'',topic=quickTopics.find(([,match])=>match.test(project));
+ const topic=startTopic();
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
  const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
  if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个项目用到的插件已停用，暂时没有示例问题。':'插件都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openPlugins">管理插件</button></div>';
@@ -294,8 +294,12 @@ new MutationObserver(placeFields).observe(document.getElementById('view'),{child
 new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
 // 标题按当前项目的领域来问；默认项目和看不出领域的项目，问「什么」。
 function homeTopic(){
- const name=currentGroup()?.name||'';
- return quickTopics.find(([,match])=>match.test(name))?.[0]||(/虚拟细胞/.test(name)?'虚拟细胞':'什么');
+ return startTopic()?.[0]||(/虚拟细胞/.test(currentGroup()?.name||'')?'虚拟细胞':'什么');
+}
+// 先看项目的领域；从某位专家开始的对话，没有选项目时用专家的领域。
+function startTopic(){
+ const name=currentGroup()?.name||'',from=window.startExpert;
+ return quickTopics.find(([,match])=>match.test(name))||(!name&&from?.thread===sid()?quickTopics.find(topic=>topic[2].some(id=>id.split('/')[0]===from.key)):undefined);
 }
 startGuide=function(){
  return '<header class="start-greeting"><h1>今天想研究'+homeTopic()+'？</h1></header>'+
