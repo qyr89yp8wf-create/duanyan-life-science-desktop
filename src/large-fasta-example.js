@@ -28,7 +28,7 @@ function fastaRubricView(entries){
   if(!scored.length)return '';
   const rows=fastaRubric.map((d,i)=>tr([esc(d.label)+'<small>'+esc(d.meaning)+'</small>',d.weight+'%',...scored.map(e=>e.rubricScores[i])]));
   rows.push(tr(['<strong>加权总分</strong>','100%',...scored.map(e=>'<b>'+e.score+'</b>')]));
-  return '<h3>基因序列分析模拟评分细则</h3>'+hint('各项满分 100。总分为各项分数乘以对应权重后相加。维度、权重和分值均为原型演示设定。')+
+  return '<h3>基因序列分析模拟评分细则</h3>'+hint('各项满分 100。总分为各项分数乘以对应权重后相加。维度、权重和分值均为示例设定。')+
     table(['评分维度','权重',...scored.map(e=>esc(e.name.replace('作物材料_','材料 ').replace('.fasta','')))],rows);
 }
 const fastaQuestion='请比较这三个 FASTA 文件中作物材料的抗病效果，按预测得分从高到低排序。';

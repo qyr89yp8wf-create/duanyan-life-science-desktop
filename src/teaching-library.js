@@ -417,7 +417,7 @@ actions.rangeStart=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
   const existing=runs().find(r=>r.confirmation===id);if(existing){showRun(existing.id);return;}
   const r=record({name:'教学片段评分',source:'对话分析',session:sid(),state:'已完成',scope:c.source+' · '+c.part,entries:[{name:c.part,seq:c.seq,version:'v1',records:1,status:'完成'}]});
-  r.confirmation=id;r.artifact={id:r.id,file:'教学评分.csv',body:'范围,长度,平均对数似然（界面演示值）\n'+c.part+','+c.seq.length+',-1.20'};push({role:'ai',text:'教学评分结果已生成。',cards:[{t:'reviewRun',run:r.id,id:uid('card')}]});save();render();
+  r.confirmation=id;r.artifact={id:r.id,file:'教学评分.csv',body:'范围,长度,平均对数似然（示例值）\n'+c.part+','+c.seq.length+',-1.20'};push({role:'ai',text:'教学评分结果已生成。',cards:[{t:'reviewRun',run:r.id,id:uid('card')}]});save();render();
 };
 actions.compareSample=id=>formDialog('WIN-A 两次评分',hint('同一输入版本 · 本地教学记录')+table(['上次','本次','差值'],[tr(['−1.18','−1.15','+0.03'])]),'关闭',()=>{});
 actions.variantSample=id=>formDialog('WIN-A 变异复核',hint('窗口 v1 · 从 1 开始计数')+field('位置','<input name="pos" type="number" min="1" max="12" required value="5">')+field('参考碱基','<input name="ref" required value="T">')+field('替换碱基','<input name="alt" required value="A">'),'核对',v=>{

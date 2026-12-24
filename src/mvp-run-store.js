@@ -38,7 +38,7 @@ const stamp = time => new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',
 function weekInputs(){
   return Array.from({length:20},(_,i)=>({name:'file_'+String(i+1).padStart(2,'0')+'.csv',version:'v1',status:i<18?'完成':'失败',reason:i===18?'文件读取超时':i===19?'索引暂不可用':'',records:120+i*13}));
 }
-function record({name,source,session='',plan='',batch='',parent='',entries=[],state,at=Date.now(),id=uid('RUN'),scope='本地演示输入'}){
+function record({name,source,session='',plan='',batch='',parent='',entries=[],state,at=Date.now(),id=uid('RUN'),scope='示例输入'}){
   const r={id,name,source,session,plan,batch,parent,entries,state,at,scope};
   runs().unshift(r);return r;
 }
@@ -108,7 +108,7 @@ function retryRun(r,items=r.entries){
   const entries=items.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
   if(!entries.length)return null;
   const retry=record({name:r.name,session:r.session,batch:r.batch,plan:r.plan,parent:r.id,source:'重试',entries,state:'已完成',scope:r.scope});
-  if(liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败项的演示重试已完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
+  if(liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败的条目已重试完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
   save();return retry;
 }
 const liveThread=id=>!!id&&SESSIONS.some(s=>s.id===id);

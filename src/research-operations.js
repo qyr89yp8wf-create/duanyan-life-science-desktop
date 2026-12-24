@@ -87,8 +87,8 @@ function watchExecute(p,trigger,at=Date.now()){
     ['其他值得关注的论文',known?'历史周报已收录该研究，本期略过。':'补充发现 · 基于摘要\nSpatially organized multicellular immune hubs in human colorectal cancer\nKarin Pelka 等 · Cell · 同行评审原创研究 · 在线发表于 2021-08-26，刊期 2021-09-02。\n研究结合单细胞转录与空间定位，报告了结直肠癌中免疫细胞与邻近细胞的空间组织。适合浏览其多模态证据组织方式。\nhttps://pubmed.ncbi.nlm.nih.gov/34450029/'],
     ['对我工作的启发',known?'本轮没有新增的证据支持新的建议。':'设计细胞互作结果页时，可将转录关联和空间共定位分列，让读者回查各自证据。此为产品建议，依据为上述 Pelka 等研究。'],
     ['检索记录与覆盖限制',window+'（北京时间）。本地 PubMed 摘要快照按 single-cell、colorectal、immune 匹配，按 PMID / DOI 核对历史。首次公开日与收录日未核实。未执行实时数据库检索，预印本与其他来源未覆盖。']
-  ]:[['执行指令',p.content],['输入范围',p.scope],['执行记录',window+' · 已记录本地演示触发。自定义指令需接入执行器后生成实际分析结果。']];
-  const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'已完成',at,scope:p.scope,entries:[{name:example?'周报预览':'执行记录',status:'完成',version:'演示 v1'}]});
+  ]:[['执行指令',p.content],['输入范围',p.scope],['执行记录',window+' · 已在本机记录触发。自定义指令暂不生成分析结果。']];
+  const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'已完成',at,scope:p.scope,entries:[{name:example?'周报预览':'执行记录',status:'完成',version:'示例 v1'}]});
   r.watchReport=report;r.trigger=trigger;if(example)r.paperId='34450029';
   r.artifact={file:p.name+'_'+watchDate(at)+'.md',body:report.map(([h,t])=>'## '+h+'\n\n'+t).join('\n\n')};
   if(p.session&&CONV[p.session]?.length){

@@ -60,10 +60,10 @@ actions.benchSubmit=()=>{
   const dialog=formDialog('新建评测任务',field('评测任务名称','<input name="name" required maxlength="80" placeholder="输入评测任务名称">')+
     field('评测场景','<select name="task">'+vcTasks.map(([name],i)=>'<option value="'+i+'" '+(i===vcTask?'selected':'')+'>'+esc(name)+'</option>').join('')+'</select>')+
     '<fieldset class="vc-model-options"><legend>评测模型（可多选）</legend>'+options+'</fieldset>'+
-    '<fieldset><legend>评测指标</legend>'+checks+'</fieldset>'+hint('本地演示使用固定样例预测计算指标。模型名称来自接入列表，原型不会调用外部服务。'),'提交',v=>{
+    '<fieldset><legend>评测指标</legend>'+checks+'</fieldset>'+hint('指标由固定样例的预测结果计算。模型名称来自接入列表，不会调用外部服务。'),'提交',v=>{
       const task=Number(v.task),selected=models.filter((_,i)=>v['model'+i]),metrics=vcMetrics.filter((_,i)=>v['metric'+i]);
       if(!v.name.trim()||!selected.length||!metrics.length)return;
-      const r=record({name:v.name.trim(),source:'批量执行',batch:uid('BATCH'),state:'排队中',scope:vcTasks[task][0],entries:selected.flatMap(m=>metrics.map(([name])=>({name,model:m.label,status:'等待',version:'演示 v1'})))});
+      const r=record({name:v.name.trim(),source:'批量执行',batch:uid('BATCH'),state:'排队中',scope:vcTasks[task][0],entries:selected.flatMap(m=>metrics.map(([name])=>({name,model:m.label,status:'等待',version:'示例 v1'})))});
       r.vcBench={models:selected.map(m=>m.label),task,version:'演示响应向量 v1'};
       save();showRun(r.id);
     });
