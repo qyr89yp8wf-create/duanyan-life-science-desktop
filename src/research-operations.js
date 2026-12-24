@@ -458,7 +458,7 @@ actions.watchThread=id=>{
   const show=()=>{const card=[...document.querySelectorAll('#view [data-run-card="'+CSS.escape(id)+'"]')].pop();card?.scrollIntoView({block:'center'});return card;};
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const card=show();if(card){card.classList.add('is-target');setTimeout(()=>card.classList.remove('is-target'),1600);}}));
 };
-// 工作台只有一份任务列表，看板和筛选器用同一个状态。
+// 工作台只有一份任务列表，用右上角的筛选器切换。
 const deskGroups=['全部','进行中','成功','失败'],deskPages={tasks:0,runs:0},deskSize=5;
 let deskGroup='全部';
 // 重画后保持原来的滚动位置；内容变短时先把差的高度补上，避免页面往回跳。
@@ -471,12 +471,7 @@ function deskKeep(change,focus){
   next.scrollTop=top;
   (typeof focus==='function'?focus():document.querySelector(focus))?.focus({preventScroll:true});
 }
-actions.deskGroup=(id,button)=>{
-  const board=!!button?.closest('.rd-summary');
-  // 再点一次看板上选中的格子，回到全部
-  const next=board&&deskGroup===id?'全部':id;
-  deskKeep(()=>{deskGroup=next;deskPages.tasks=0;},(board?'.rd-summary':'#desk-tasks .detail-switch')+' [data-id="'+(board?id:next)+'"]');
-};
+actions.deskGroup=id=>deskKeep(()=>{deskGroup=id;deskPages.tasks=0;},'#desk-tasks .detail-switch [data-id="'+id+'"]');
 actions.deskPage=id=>{
   const [key,n]=id.split('/');
   if(!Object.hasOwn(deskPages,key))return;
@@ -527,9 +522,7 @@ V.researchdesk=()=>{
   const order=r=>stateGroup(r.state)==='进行中'?1:0;
   const tasks=runs().filter(r=>r.batch&&!r.parent).map(batchNow).sort((a,b)=>order(b)-order(a)||b.at-a.at);
   const number=g=>g==='全部'?tasks.length:tasks.filter(r=>stateGroup(r.state)===g).length;
-  const board='<div class="rd-summary" role="group" aria-label="按状态查看任务">'+[['layers','全部任务','全部'],['play','进行中','进行中'],['check','已完成','成功'],['bell','异常任务','失败']].map(([icon,label,g])=>
-    '<button type="button" class="rd-stat rd-stat-link'+(g==='失败'&&number(g)?' is-alert':'')+'" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(deskGroup===g)+'">'+rhIcon(icon)+'<span><span>'+label+'</span><b>'+number(g)+'</b></span></button>').join('')+'</div>';
-  return page('<div class="research-desk">'+title('工作台','','<p class="desk-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</p>')+board+
+  return page('<div class="research-desk">'+title('工作台','','<p class="desk-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</p>')+
     deskTasks(tasks,number)+deskRuns()+chatProgressSection()+'</div>');
 };
 // 停在工作台时，时间会走，后台任务有变化也要跟上。
