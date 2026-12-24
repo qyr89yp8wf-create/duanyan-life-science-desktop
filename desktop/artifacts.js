@@ -48,6 +48,21 @@ function sheetView(rows,numbered){
   body.map((r,n)=>'<tr>'+(numbered?'<th class="sheet-no">'+(n+2)+'</th>':'')+Array.from({length:width},(_,i)=>cell('td',r[i],i)).join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 
+// 一份文件里有几张表时分开显示，各用各的表头。
+const sheetBlocks=rows=>rows.reduce((list,row)=>{row.length?list.at(-1).push(row):list.push([]);return list},[[]]).filter(t=>t.length).map(t=>sheetView(t)).join('');
+// 把说明类卡片还原成 Markdown：标题、代码块、表格、段落。
+function nodeMarkdown(node){
+ const line=el=>el.textContent.trim().replace(/\s*\n\s*/g,' '),cell=el=>line(el).replace(/\|/g,'\\|');
+ const out=['# '+(node.querySelector('.kard-h strong,h2,h3')?.textContent.trim()||'说明')];
+ for(const el of node.querySelectorAll('pre,table,p')){
+  if(el.parentElement.closest('pre,table'))continue;
+  if(el.localName==='pre')out.push('```\n'+el.textContent.trim()+'\n```');
+  else if(el.localName==='p'){if(line(el))out.push(line(el));}
+  else{const rows=[...el.rows].map(r=>'| '+[...r.cells].map(cell).join(' | ')+' |');rows.splice(1,0,'|'+' --- |'.repeat(el.rows[0].cells.length));out.push(rows.join('\n'));}
+ }
+ return out.join('\n\n')+'\n';
+}
+
 /* ---- ZIP（只存储不压缩），供 Excel 和全部下载使用 ---- */
 function zipBlob(entries,type='application/zip'){
  const text=new TextEncoder(),parts=[],central=[];let offset=0;
@@ -190,8 +205,6 @@ async function artifactBlob(card){
  if(file?.r?.virtualCell){const r=await fetch('./assets/cases/'+name);if(!r.ok)throw Error(name);return r.blob()}
  if(file?.r)return outputBlob(file.r);
  if(file){const data=await file.d.make();return data instanceof Blob?data:new Blob([data],{type:file.d.mime||artifactMime[ext]||'text/plain;charset=utf-8'})}
- if(ext==='csv')return new Blob([csvText(tableRows(card.node))],{type:artifactMime.csv});
- if(ext==='md')return new Blob([card.node.innerText||card.node.textContent],{type:artifactMime.md});
  return nodePng(card.node);
 }
 async function artifactDownload(card){

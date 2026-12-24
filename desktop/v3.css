@@ -1073,7 +1073,6 @@ html body #app #view .tabs::-webkit-scrollbar{display:none;}
 #threadDock#threadDock .dock-page>article>pre{margin:0;padding:14px 16px;border-radius:var(--v3-radius-field);background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default);color:var(--v3-text-primary);font:400 13px/22px var(--mono);white-space:pre;overflow-x:auto;tab-size:2;}
 html body #threadDock#threadDock :is(.seq-view code,.dock-code pre,.dock-page>article>pre){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;}
 /* 视图切换和下载同一行 */
-#threadDock#threadDock .dock-file-head .dock-mode{flex:none;margin:0 4px 0 auto;padding:0;}
 
 /* ---------- 下拉框：有边框、有箭头，一眼看得出能点开。旁边的「添加文件」「工具」只有图标，不加边框 ---------- */
 html body #app #view#view .ask-bar .ctl-mdl .ctl-dd{box-sizing:border-box;height:32px;min-height:32px;padding:0 10px;gap:8px;border:1px solid var(--v3-border-strong);border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);color:var(--v3-text-primary);}
@@ -1584,3 +1583,19 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 @media(max-width:1000px){#view#view#view .expert-grid{grid-template-columns:minmax(0,1fr);}}
 #view#view#view .td-readme>:last-child{margin-bottom:0;}
 #view#view#view .td-overview>.td-photo figcaption a{display:inline-block;padding:4px 0;}
+/* 产出文件列表：移到一行上时，右侧出现下载 */
+#threadDock#threadDock .dock-list li{position:relative;}
+html body #app #threadDock#threadDock .dock-get{position:absolute;top:50%;right:12px;display:grid;place-items:center;width:32px;height:32px;min-height:0;margin:-16px 0 0;padding:0;border:0;border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default);color:var(--v3-text-secondary);opacity:0;pointer-events:none;cursor:pointer;transition:opacity .12s ease-out,color .12s ease-out;}
+html body #app #threadDock#threadDock li:is(:hover,:has(:focus-visible))>.dock-get{opacity:1;pointer-events:auto;}
+html body #app #threadDock#threadDock .dock-get:hover{color:var(--v3-text-link);box-shadow:0 0 0 1px var(--v3-border-strong);}
+html body #app #threadDock#threadDock .dock-get:active{background:var(--v3-bg-subtle);}
+html body #app #threadDock#threadDock .dock-get:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:1px;}
+#threadDock#threadDock li:is(:hover,:has(:focus-visible)) .dock-row time{visibility:hidden;}
+html body #app #threadDock#threadDock li:hover>.dock-row:not([aria-current=true]){background:var(--v3-bg-hover);}
+@container dock (min-width:680px){
+#threadDock#threadDock li:is(:hover,:has(:focus-visible)) .dock-row time{visibility:visible;}
+html body #app #threadDock#threadDock li:is(:hover,:has(:focus-visible))>.dock-row{padding-right:54px;}
+}
+@media(hover:none){html body #app #threadDock#threadDock .dock-get{opacity:1;pointer-events:auto;}#threadDock#threadDock .dock-row time{visibility:hidden;}}
+#threadDock#threadDock .sheet-box+.sheet-note{margin-top:22px;}
+#threadDock#threadDock .sheet-say{margin:14px 0 0;color:var(--v3-text-tertiary);font:400 13px/21px var(--sans);}

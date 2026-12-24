@@ -1,6 +1,6 @@
 /* Shared, non-modal output workspace for research conversations. */
 const threadDock={
-  session:null, files:[], cards:[], active:'', picked:false, sourceViews:new Set(), open:false, width:Number(LS.get('thread_dock_width',0))||0
+  session:null, files:[], cards:[], active:'', picked:false, open:false, width:Number(LS.get('thread_dock_width',0))||0
 };
 function dockBounds(){
   const side=document.getElementById('side').getBoundingClientRect();
@@ -20,7 +20,7 @@ function sizeThreadDock(width){
 function createThreadDock(){
   const el=document.createElement('aside');
   el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','对话产出');
-  el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整产出面板宽度" tabindex="0"></div><header class="dock-bar"><strong>产出文件</strong><span class="dock-count"></span><button type="button" class="dock-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button><button class="dock-close" type="button" title="收起分栏" aria-label="收起分栏"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button></header><div class="dock-body"><section class="dock-list" aria-label="文件列表"><div class="dock-cols" aria-hidden="true"><span>名称</span><span>类型</span><span>产出时间</span></div><ul></ul></section><section class="dock-page" aria-label="文件预览" tabindex="0"></section></div>';
+  el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整产出面板宽度" tabindex="0"></div><header class="dock-bar"><strong>产出文件</strong><span class="dock-count"></span><button type="button" class="dock-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button><button class="dock-close" type="button" title="收起" aria-label="收起产出文件"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="dock-body"><section class="dock-list" aria-label="文件列表"><div class="dock-cols" aria-hidden="true"><span>名称</span><span>类型</span><span>产出时间</span></div><ul></ul></section><section class="dock-page" aria-label="文件预览" tabindex="0"></section></div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -81,8 +81,6 @@ function dockDownloadButton(card){
   return button;
 }
 const dockGlyphs={
-  render:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m6 16 4-5 3 2 5-6"/>',
-  source:'<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
   copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/>'
 };
 function dockIcon(action,label){
@@ -98,12 +96,6 @@ function dockCopy(label,text,shown){
   };
   return copy;
 }
-function conversationCodeBlock(label,source,copyLabel){
-  const block=document.createElement('section');block.className='dock-code';
-  const head=document.createElement('header'),title=document.createElement('strong'),pre=document.createElement('pre'),code=document.createElement('code');
-  title.textContent=label;code.textContent=source;
-  head.append(title,dockCopy(copyLabel,()=>source,()=>code));pre.append(code);block.append(head,pre);return block;
-}
 // 回复里的代码和序列不铺在对话里：每一段变成一份文件，在右侧面板查看和复制。
 const codeExts={python:'py',py:'py',javascript:'js',js:'js',typescript:'ts',ts:'ts',bash:'sh',shell:'sh',sh:'sh',zsh:'sh',json:'json',sql:'sql',html:'html',css:'css',xml:'xml',yaml:'yaml',yml:'yaml',markdown:'md',md:'md',csv:'csv',tsv:'tsv',fasta:'fasta',r:'r'};
 function replyCodeFiles(turn,ti,taken){
@@ -118,39 +110,6 @@ function replyCodeFiles(turn,ti,taken){
     block.remove();
     return {id:'code:'+ti+':'+n,name,d:{make:()=>body}};
   });
-}
-function dockView(page,key,preview,blocks){
-  const tools=document.createElement('div'),body=document.createElement('div');
-  tools.className='dock-mode';tools.setAttribute('role','group');tools.setAttribute('aria-label','预览视图');
-  const render=dockIcon('render','渲染视图'),source=dockIcon('source','源码视图');
-  tools.append(render,source);page.append(body);
-  const head=page.querySelector('.dock-file-head');
-  if(head)head.lastElementChild.before(tools);else body.before(tools);
-  function show(isSource){
-    if(isSource)threadDock.sourceViews.add(key);else threadDock.sourceViews.delete(key);
-    render.setAttribute('aria-pressed',String(!isSource));source.setAttribute('aria-pressed',String(isSource));
-    body.replaceChildren(...(isSource?blocks().map(([label,language,source])=>conversationCodeBlock(label+' · '+language,source,'复制'+label+'源码')):[preview]));
-  }
-  render.onclick=()=>show(false);source.onclick=()=>show(true);show(threadDock.sourceViews.has(key));
-}
-function dockMarkup(node){
-  return node.outerHTML.replace(/>(?=<(?:div|section|article|header|svg|path|rect|table|tr|th|td|\/table|\/tr|\/section|\/div)\b)/g,'>\n');
-}
-function dockFigureSources(items){
-  const blocks=[],components=new Set();
-  for(const item of items){
-    blocks.push([item.label,item.node.matches('svg')?'SVG':'HTML',item.source]);
-    for(const el of [item.node,...item.node.querySelectorAll('*')]){
-      const name=el.localName;
-      if(!name.includes('-')||components.has(name))continue;
-      const renderer=customElements.get(name);
-      if(renderer){
-        components.add(name);
-        blocks.push([name,'JavaScript','customElements.define('+JSON.stringify(name)+', '+renderer.toString()+');']);
-      }
-    }
-  }
-  return blocks;
 }
 const pad2=n=>String(n).padStart(2,'0');
 // 今天的只写时刻，更早的带上日期。
@@ -184,8 +143,9 @@ function paintThreadDock(){
     if(!ul.dataset.stamp?.startsWith('['+JSON.stringify(d.session)+','))list.scrollTop=0;
     ul.dataset.stamp=stamp;
     ul.innerHTML=rows.map(c=>'<li><button type="button" class="dock-row" data-row="'+esc(c.key)+'" title="'+esc(c.name)+'">'+artifactIcon(c.name)+
-      '<span class="dock-name">'+esc(c.name)+'</span><span class="dock-type">'+cardType(c)+'</span><time title="'+esc(c.at||'')+'">'+esc(dockTime(c.at))+'</time></button></li>').join('');
+      '<span class="dock-name">'+esc(c.name)+'</span><span class="dock-type">'+cardType(c)+'</span><time title="'+esc(c.at||'')+'">'+esc(dockTime(c.at))+'</time></button><button type="button" class="dock-get" data-get="'+esc(c.key)+'" aria-label="下载 '+esc(c.name)+'" data-tooltip="下载">'+artifactDown+'</button></li>').join('');
     ul.querySelectorAll('.dock-row').forEach(b=>b.onclick=()=>{if(d.active!==b.dataset.row){d.active=b.dataset.row;d.picked=true;paintThreadDock();}});
+    ul.querySelectorAll('.dock-get').forEach(b=>b.onclick=()=>{const one=d.cards.find(c=>c.key===b.dataset.get);if(one)artifactDownload(one);});
     if(focused)[...ul.querySelectorAll('.dock-row')].find(b=>b.dataset.row===focused)?.focus({preventScroll:true});
   }
   ul.querySelectorAll('.dock-row').forEach(b=>{
@@ -204,18 +164,13 @@ function paintThreadDock(){
   page.replaceChildren();
   const header=document.createElement('header');header.className='dock-file-head';header.innerHTML='<h2 title="'+esc(card.name)+'">'+esc(card.name)+'</h2>';header.append(dockDownloadButton(card));page.append(header);
   if(card.node){
-    const figure={label:card.label,node:card.node,source:card.source};
-    dockView(page,card.key,card.node,()=>dockFigureSources([figure]));
+    const body=document.createElement('div');body.append(card.node);page.append(body);
   }else{
     const f=card.file,box=document.createElement('article');page.append(box);
     // 序列在每条的标题旁复制，表格和文档用下载；代码和文本整份复制。
     if(f.d?.make&&/\.(py|js|ts|sh|json|sql|html|css|xml|yaml|r|txt)$/i.test(f.name))header.lastElementChild.before(dockCopy('复制全部内容',async()=>{const data=await f.d.make();return data instanceof Blob?data.text():String(data)},()=>box));
     (async()=>{if(window.threadWorkspaceFileBody)await window.threadWorkspaceFileBody(f,box);
-      else {const pre=document.createElement('pre');pre.textContent=await f.d.make?.()||f.d.note||'暂无内容预览';box.append(pre);}
-      if(box.isConnected&&f.r?.virtualCell){
-        box.remove();
-        dockView(page,card.key,box,()=>[[f.name,'HTML',dockMarkup(box)]]);
-      }})().catch(()=>{box.textContent='文件预览暂不可用。'});
+      else {const pre=document.createElement('pre');pre.textContent=await f.d.make?.()||f.d.note||'暂无内容预览';box.append(pre);}})().catch(()=>{box.textContent='文件预览暂不可用。'});
   }
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
 }
@@ -229,6 +184,20 @@ function figureFile(figure,files){
 }
 // 任务还没跑完时没有文件，任务卡片留在对话里显示进度。
 const stillRunning=card=>!card.querySelector('hemoglobin-views,.rw-output')&&/运行中|进行中|排队中|等待/.test(card.textContent);
+// 表格和报告只显示文件本身的内容：表格就是行列，报告就是正文。卡片里夹带的代码单独成一份文件，表格旁的说明并进分析记录。
+function fileOnly(figure,key,name,file,own,unique){
+  const ext=artifactExt(name),node=figure.node;
+  if(ext!=='csv'&&ext!=='md')return null;
+  if(file)return {key,name,file};
+  const notes=[...node.querySelectorAll('p')].filter(p=>!p.closest('table,pre')).map(p=>p.textContent.trim()).filter(Boolean);
+  if(ext==='md')return {key,name,file:{id:key,name,d:{make:()=>nodeMarkdown(node)}}};
+  node.querySelectorAll('pre').forEach((pre,i)=>own.push({id:key+':code'+i,name:unique(figure.label.replace(/结果$/,'')+'分析.py'),d:{make:()=>pre.textContent.trim()+'\n'}}));
+  const record=own.find(f=>/^分析记录/.test(f.name)),write=record?.d.make;
+  if(notes.length&&write)record.d={...record.d,make:()=>write().trimEnd()+'\n\n**'+figure.label+'**：'+notes.join('')+'\n'};
+  // 示例数据的声明始终跟着表格走，不只写在分析记录里。
+  const say=notes.filter(t=>!write||/示例|模拟/.test(t));
+  return {key,name,file:{id:key,name,d:{make:()=>csvText(tableRows(node)),view:box=>{box.innerHTML=sheetBlocks(tableRows(node))+say.map(t=>'<p class="sheet-say">'+esc(t)+'</p>').join('');}}}};
+}
 function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
@@ -262,7 +231,7 @@ function collectThreadCards(root,files){
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
       if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output')||card;
       const label=dockKindLabels[kind]||node.querySelector('.kard-h strong,h2,h3,caption,figcaption')?.textContent.trim()||node.getAttribute('aria-label')||node.getAttribute('alt')||node.querySelector('svg[aria-label]')?.getAttribute('aria-label')||(kind==='reviewRun'?'任务结果':'结果图表');
-      const add=(element,title,type=kind)=>charts.push({kind:type,node:element,label:title,source:dockMarkup(element)});
+      const add=(element,title,type=kind)=>charts.push({kind:type,node:element,label:title});
       const hemoglobin=node.matches('hemoglobin-views')?node:node.querySelector('hemoglobin-views');
       if(hemoglobin){
         const structure=document.createElement('hemoglobin-views');
@@ -298,7 +267,7 @@ function collectThreadCards(root,files){
       const name=file?file.name:unique(first.label.replace(/[\s·/、]+/g,'_')+'.'+figureExt(node));
       if(file)own.splice(own.indexOf(file),1);
       node.remove();
-      cards.push({key,name,node,file,label:first.label,source:first.source});
+      cards.push(fileOnly(first,key,name,file,own,unique)||{key,name,node,file});
     });
     turn.querySelectorAll('.turn-b>[data-kind]').forEach(box=>{if(!box.childNodes.length)box.remove();});
     if(!slot)return;
@@ -312,7 +281,7 @@ function syncThreadDock(){
   const d=threadDock;
   if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
   const session=S.sid||'new';
-  if(d.session!==session){d.session=session;d.open=false;d.active='';d.picked=false;d.sourceViews.clear();}
+  if(d.session!==session){d.session=session;d.open=false;d.active='';d.picked=false;}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}

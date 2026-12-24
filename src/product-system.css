@@ -134,14 +134,12 @@ html body table .row-action-menu :is(button,a):hover {background:var(--surface-2
   padding:5px 9px;border:1px solid var(--tooltip-border);border-radius:var(--action-radius);background:var(--tooltip-bg);color:var(--tooltip-text);
   font:var(--type-caption);line-height:1.5;overflow-wrap:anywhere;white-space:pre-line;pointer-events:none;
 }
-#threadDock .dock-mode {display:flex;justify-content:flex-end;gap:2px;margin:0 0 10px}
-:is(#threadDock,#view) :is(.dock-mode,.dock-code) button {
+:is(#threadDock,#view) .dock-code button {
   display:inline-grid;place-items:center;width:28px;height:28px;padding:0;
   border:1px solid transparent;border-radius:var(--action-radius);color:var(--ink-3);background:transparent;
 }
-:is(#threadDock,#view) :is(.dock-mode,.dock-code) button:hover {background:var(--surface-2);color:var(--ink)}
-#threadDock .dock-mode button[aria-pressed=true] {background:var(--dry-soft);color:var(--dry-ink);border-color:var(--line)}
-:is(#threadDock,#view) :is(.dock-mode,.dock-code) button svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:is(#threadDock,#view) .dock-code button:hover {background:var(--surface-2);color:var(--ink)}
+:is(#threadDock,#view) .dock-code button svg {width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dock-code {min-width:0;max-width:100%;box-sizing:border-box;background:var(--surface);text-align:left;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
 .dock-code header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 4px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
 .dock-code header strong {font:var(--type-caption);color:var(--ink-2)}

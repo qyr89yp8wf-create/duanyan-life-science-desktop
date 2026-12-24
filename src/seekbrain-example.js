@@ -162,7 +162,7 @@ const sbMatrix=[ /* 行 = 人工分期，列 = 模型分期，单位 % */
  [ 1, 1,31,67, 0],
  [ 1, 3, 5, 0,91]];
 CARD.sbConfusion=()=>{
-  const head='<tr><th></th>'+sbStages.map(s=>'<th>'+s+'</th>').join('')+'</tr>';
+  const head='<tr><th>人工 / 模型（%）</th>'+sbStages.map(s=>'<th>'+s+'</th>').join('')+'</tr>';
   const body=sbMatrix.map((row,i)=>'<tr><th>'+sbStages[i]+'</th>'+row.map((v,j)=>
     '<td class="sb-cell'+(i===j?' is-diag':'')+'" style="--w:'+(v/100).toFixed(2)+'">'+
     '<span>'+v+'</span></td>').join('')+'</tr>').join('');
