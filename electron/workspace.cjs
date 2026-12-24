@@ -33,13 +33,13 @@ async function manage(win,action,id,text){
  const root=await folder(storage,'Skills');
  const valid=s=>s&&!s.startsWith('.')&&!/[\\/:]/.test(s)&&s.trim()===s;
  if(action==='skillList'){
-  const items=[];
+  const items=[],invalid=[];
   for(const d of await fs.readdir(root,{withFileTypes:true})){
    if(!d.isDirectory()||!valid(d.name))continue;
    const dir=path.join(root,d.name);
-   try{items.push({id:d.name,head:(await read(dir)).slice(0,2048),stamp:String((await fs.stat(path.join(dir,'SKILL.md'))).mtimeMs)})}catch{}
+   try{items.push({id:d.name,head:(await read(dir)).slice(0,2048),stamp:String((await fs.stat(path.join(dir,'SKILL.md'))).mtimeMs)})}catch(e){invalid.push({id:d.name,reason:e.code==='ENOENT'?'没有 SKILL.md':e.code?'无法读取':e.message})}
   }
-  return {root,items};
+  return {root,items,invalid};
  }
  if(action==='skillInstall'){
   const src=(await dialog.showOpenDialog(win,{title:'确认要导入 SKILL.md 的文件夹',defaultPath:text,properties:['openDirectory']})).filePaths[0];

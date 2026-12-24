@@ -5,6 +5,7 @@ const fs=require('node:fs/promises');
 const {pathToFileURL}=require('node:url');
 const {openLibrary,within}=require('./library.cjs');
 const home='duanyan://local/index.html';
+const loginPage='https://okrabing.github.io/duanyan-desktop-ui/#login';
 const isMac=process.platform==='darwin';
 const testing=!app.isPackaged&&process.env.DUANYAN_TEST_DIR;
 if(testing)app.setPath('userData',testing);
@@ -17,10 +18,19 @@ function saved(file){
   lastSaved=file;
   if(win&&!win.isDestroyed())win.webContents.send('saved',path.basename(file));
 }
+// 网页授权完成后用 duanyan://login 唤起客户端。链接只把登录窗口带到确认账号这一步，不携带也不接受任何凭据。
+const isLogin=url=>/^duanyan:\/\/login\/?(?:[?#]|$)/i.test(url||'');
+function focusWindow(){if(win){if(win.isMinimized())win.restore();win.show();win.focus()}}
+function returnFromLogin(url){
+  if(!isLogin(url))return;
+  focusWindow();
+  if(win&&!win.isDestroyed())win.webContents.send('login');
+}
 function isApp(url){return url.split('#')[0]===home}
 async function handle({action,id,rel,text}){
   if([action,id,rel,text].some(x=>typeof x!=='string'))throw Error('无效的请求');
   if(action==='workspace'||action==='storage'||action.startsWith('skill'))return manage(win,action,id,text);
+  if(action==='login'){if(!testing)await shell.openExternal(loginPage);return true}
   if(action==='checkUpdate')return {status:'unconfigured'};
   if(id==='workspace'&&['uploadChunk','list','read','show','save'].includes(action))id=await db.choose((await manage(win,'workspace')).path);
   switch(action){
@@ -104,7 +114,9 @@ async function openWindow(){
 }
 if(!app.requestSingleInstanceLock())app.quit();
 else{
-  app.on('second-instance',()=>{if(win){win.restore();win.focus()}});
+  if(app.isPackaged)app.setAsDefaultProtocolClient('duanyan');
+  app.on('open-url',(event,url)=>{event.preventDefault();returnFromLogin(url)});
+  app.on('second-instance',(_event,argv)=>{focusWindow();returnFromLogin(argv.find(isLogin))});
   app.on('window-all-closed',()=>{if(!isMac)app.quit()});
   app.whenReady().then(async()=>{
     if(isMac&&!app.isPackaged)app.dock?.setIcon(path.join(__dirname,'../desktop/logo.png')); // 从源码运行时也用端砚图标

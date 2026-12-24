@@ -10,7 +10,7 @@ if(ui.tab==='运行记录')ui.tab='执行记录';
 ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.source]||(['批量任务','定时任务'].includes(ui.source)?ui.source:'全部');
 if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
 if(ui.tab==='执行记录')ui.tab='批量任务';
-if(!Array.isArray(ui.statuses))ui.statuses=ui.status==='异常待处理'?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
+if(!Array.isArray(ui.statuses))ui.statuses=['异常待处理','异常任务'].includes(ui.status)?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));

@@ -31,10 +31,10 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[['researchdesk','工作台','M3 3h8v8H3zM14 3h7v5h-7zM14 11h7v10h-7zM3 14h8v7H3z','工作台'],pick('chat','新建对话'),['tasklist','批量任务',MV_IC.batch,'批量任务']].filter(Boolean);
+  const A=[['researchdesk','工作台','M3 3h8v8H3zM14 3h7v5h-7zM14 11h7v10h-7zM3 14h8v7H3z','工作台'],pick('chat','新建对话'),['tasklist','任务管理',MV_IC.batch,'任务管理']].filter(Boolean);
   GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
-  Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
-  NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
+  Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务管理',where:'研究',alias:['任务','定时任务','批量任务','计划'],go:()=>go('tasklist')});
+  NAVNAME.tasklist='任务管理';NAV_ROUTE.tasklist=1;
   const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);

@@ -17,7 +17,9 @@
    get:id=>objectRequest('readonly',store=>store.get(id)),
    remove:id=>objectRequest('readwrite',store=>store.delete(id))
  };
- const authKey='desktop_login_v1';
+ const authKey='desktop_login_v1',loginPage='https://okrabing.github.io/duanyan-desktop-ui/#login';
+ let returned=()=>{};
+ window.desktopAPI?.onLogin?.(()=>returned());
  function signIn(){
    const dialog=document.createElement('dialog');
    dialog.id='desktop-login';dialog.setAttribute('aria-label','登录端砚');
@@ -35,14 +37,25 @@
      main.querySelector('button').onclick=authorize;
      main.focus({preventScroll:true});
    }
+   // 授权在下载页完成：客户端打开网页并等待，网页授权后用 duanyan://login 唤起客户端，再由用户确认账号。
+   const openSite=()=>window.desktopAPI?.request?window.desktopAPI.request('login','','',''):window.open(loginPage,'_blank','noopener');
    function authorize(){
-     main.innerHTML='<h1 class="login-auth">上海人工智能实验室<wbr>统一身份认证</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">确认登录'+arrow+'</button><button class="login-back">返回</button>';
+     openSite();
+     main.innerHTML=head+'<h1 class="login-auth">在浏览器中完成登录</h1><p class="login-tip">登录页已在浏览器打开。授权后会自动回到这里，没有跳转时点「我已完成授权」。</p><button class="primary">我已完成授权'+arrow+'</button><div class="login-links"><button class="login-back" data-reopen>重新打开登录页</button><button class="login-back" data-back>返回</button></div>';
+     main.querySelector('.primary').onclick=confirm;
+     main.querySelector('[data-reopen]').onclick=openSite;
+     main.querySelector('[data-back]').onclick=start;
      main.querySelector('.primary').focus();
-     dialog.querySelector('.primary').onclick=()=>{
+   }
+   function confirm(){
+     main.innerHTML=head+'<h1 class="login-auth">确认登录</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">进入端砚'+arrow+'</button><div class="login-links"><button class="login-back">换一个账号</button></div>';
+     main.querySelector('.primary').onclick=()=>{
        LS.set(authKey,true);dialog.close();dialog.remove();go('chat');
      };
-     main.querySelector('.login-back').onclick=start;
+     main.querySelector('.login-back').onclick=authorize;
+     main.querySelector('.primary').focus();
    }
+   returned=()=>{if(dialog.open)confirm()};
    start();document.body.append(dialog);dialog.showModal();dialog.scrollTop=0;
  }
  if(!LS.get(authKey,navigator.webdriver&&localStorage.getItem('dy_keepTest')==='1'))signIn();

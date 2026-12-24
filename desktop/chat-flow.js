@@ -93,7 +93,7 @@ view.addEventListener('click',event=>{
 const processOf=window.exampleProcess;
 window.exampleProcess=(m,thread)=>{
  if(m._bare&&!m.steps&&!m.usedTools?.length)return '';
- if(!m.cot&&m.steps)m.cot={t:'cot',id:uid('cot'),open:false,steps:m.steps.map((line,i)=>{const [n,d]=line.split('|');return {k:i?'exec':'ctx',n,d}})};
+ if(!m.cot&&m.steps)m.cot={t:'cot',id:uid('cot'),open:false,steps:m.steps.map((line,i)=>({k:i?'exec':'ctx',...stepOf(line)}))};
  if(!m.cot)processOf(m,thread);
  // 看完整回答时过程默认收起，每段对话都一样；用户点开过的保持点开。
  if(m.cot&&!m.cot.set){m.cot.set=1;m.cot.open=false;}
@@ -337,12 +337,12 @@ window.openPlace=()=>{
  const asks=view.querySelectorAll('.turn-me');
  if(asks.length>1)el.scrollTop=Math.max(0,asks[asks.length-1].getBoundingClientRect().top-el.getBoundingClientRect().top-24);
 };
-// Esc 收起右侧面板，焦点回到打开它的那张文件卡片。菜单、弹窗、选词面板开着时，Esc 先归它们。
+// Esc 收起右侧面板，焦点回到对话里打开它的那一行。菜单、弹窗、选词面板开着时，Esc 先归它们。
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!threadDock.open||S.route!=='chat')return;
  if(AT.open||document.querySelector('dialog[open],#menu:not([hidden]),:popover-open'))return;
- const key=threadDock.active;threadDock.open=false;paintThreadDock();
- (document.querySelector('.art-open[data-artifact="'+CSS.escape(key||'')+'"]')||document.getElementById('ask'))?.focus({preventScroll:true});
+ const turn=threadDock.cards.find(c=>c.key===threadDock.active)?.turn;threadDock.open=false;paintThreadDock();
+ (document.querySelector('.art-open[data-turn="'+turn+'"]')||document.getElementById('ask'))?.focus({preventScroll:true});
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};

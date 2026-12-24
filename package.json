@@ -27,6 +27,14 @@
       "package.json"
     ],
     "asar": true,
+    "protocols": [
+      {
+        "name": "端砚登录",
+        "schemes": [
+          "duanyan"
+        ]
+      }
+    ],
     "artifactName": "Duanyan-v1.2.1-${os}-${arch}.${ext}",
     "mac": {
       "target": [

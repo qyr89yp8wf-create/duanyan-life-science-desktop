@@ -76,8 +76,13 @@ function batchState(r){
 }
 // 内置示例的编号是 b1、nb1733…，显示时统一成 BATCH- 开头；搜索两种写法都认。
 const batchCode=id=>/^n?b\d+$/i.test(id)?'BATCH-'+id.replace(/\D/g,'').slice(-8).padStart(4,'0'):String(id);
+// 任务名称后面跟一个回到来源对话的入口，平时不显示，移到这一行或用键盘选中时出现。
+function taskName(label,action,id,session){
+  const back=!session?'':liveThread(session)?btn('返回来源对话','thread',session,'link task-source'):'<span class="task-source is-gone">来源对话已删除</span>';
+  return '<span class="task-name" title="'+esc(label)+'">'+btn(label,action,id,'link')+back+'</span>';
+}
 function batchTaskTable(batches){
-  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',btn(r.name,'batch',r.batch,'link'),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
+  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',taskName(r.name,'batch',r.batch,r.session),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
   if(ui.tab==='定时任务')return watchListContent();
@@ -90,23 +95,23 @@ function taskPage(){
   const states=ui.tab==='定时任务'?['已启用','已暂停']:['排队中','运行中','已完成','部分成功','失败','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
-  return page(title('批量任务')+
-    '<nav class="rw-tabs">'+['定时任务','批量任务'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
+  return page(title('任务管理')+
+    '<nav class="rw-tabs">'+['批量任务','定时任务'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
     '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
     (ui.tab==='定时任务'?btn('新建定时任务','watchEdit','','primary watch-create'):'')+
     '</div><div id="rw-task-body">'+taskContent()+'</div>');
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
-  if(!r)return page(btn('返回批量任务','list')+hint('找不到该批次。'));
-  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
+  if(!r)return page(btn('返回任务管理','list')+hint('找不到该批次。'));
+  return page(detailHeader(btn('← 返回任务管理','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 function runBackLabel(){
-  const names={tasklist:'批量任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
-  return '← 返回'+(names[ui.origin]||NAVNAME[ui.origin]||'批量任务');
+  const names={tasklist:'任务管理',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
+  return '← 返回'+(names[ui.origin]||NAVNAME[ui.origin]||'任务管理');
 }
 function runDetail(){
-  const r=getRun(ui.run);if(!r)return page(btn('返回批量任务','list')+hint('该运行在当前浏览器中不可用。'));
+  const r=getRun(ui.run);if(!r)return page(btn('返回任务管理','list')+hint('该运行在当前浏览器中不可用。'));
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
   const next=r.state==='待补充'?btn('补充示例文件','supply',r.id,'primary'):r.state==='排队中'?btn('运行示例','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余示例条目','finish',r.id,'primary'):'';

@@ -86,14 +86,6 @@ body[data-route="chat"] .dock-bar {
   min-height: 64px; padding-inline: 16px 12px;
   background: var(--surface); border-bottom: 1px solid var(--line-2);
 }
-body[data-route="chat"] .dock-tabs { align-self: stretch; gap: 8px; }
-body[data-route="chat"] .dock-tabs button {
-  font: var(--type-control); padding-inline: 8px;
-  border-radius: 0; border-bottom: 2px solid transparent;
-}
-body[data-route="chat"] .dock-tabs button[aria-selected="true"] {
-  background: transparent; box-shadow: none; border-bottom-color: var(--dry); color: var(--dry-ink); font-weight: 600;
-}
 body[data-route="chat"] .dock-close { border-radius: 50%; }
 body[data-route="chat"] .dock-page { padding: 32px var(--chat-gutter); }
 body[data-route="chat"] .dock-page h2 { font: var(--type-section); letter-spacing: -.025em; }

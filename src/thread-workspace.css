@@ -11,13 +11,7 @@ body.thread-split #main{container:split-chat / inline-size}
 .dock-grip:hover,.dock-grip:focus-visible,#threadDock.resizing .dock-grip{background:linear-gradient(to right,transparent 3px,var(--dry) 3px,var(--dry) 5px,transparent 5px)}
 #threadDock.resizing{user-select:none}
 .dock-bar{display:flex;align-items:center;min-height:44px;padding:0 8px 0 6px;gap:6px;background:var(--surface-2);border-bottom:1px solid var(--line)}
-.dock-tabs{display:flex;align-items:stretch;min-width:0;flex:1;gap:2px;overflow-x:auto;scrollbar-width:thin}
-.dock-tabs button,.dock-close{border:0;background:transparent;color:var(--ink-3);cursor:pointer}
-.dock-tabs button{padding:0 10px;display:flex;align-items:center;gap:7px;max-width:215px;min-height:34px;flex:none;border-radius:6px;font:inherit;font-size:12px}
-.dock-tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dock-tabs button svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
-.dock-tabs button:hover,.dock-close:hover{background:var(--surface-3)}
-.dock-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.dock-close{border:0;background:transparent;color:var(--ink-3);cursor:pointer}
 .dock-close{flex:none;width:30px;height:30px;border-radius:5px;font-size:20px;line-height:1}
 .dock-page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,2.2vw,36px);scrollbar-gutter:stable}
 .dock-page h2{margin:0 0 20px;font-size:19px;line-height:1.4;overflow-wrap:anywhere}

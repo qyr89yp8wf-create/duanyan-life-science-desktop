@@ -188,23 +188,149 @@ window.replyToolLabels=function(message){
   return '<div class="reply-tool-labels">'+tags.join('')+'</div>';
 };
 
+// 一步可以只写一行（名称|说明），也可以带上这一步留下的记录。
+window.stepOf=line=>typeof line==='string'?{n:line.split('|')[0],d:line.split('|')[1]}:{...line};
 const exampleTraceSteps={
-  'example-scanpy-pbmc':['打开数据文件|读取细胞索引与基因索引。','核对坐标|检查已有 UMAP 坐标是否与 700 个细胞逐行对应。','汇总细胞类型|按 bulk_labels 分组计数，计算各组占总数的比例。','绘制分布|按细胞类型着色并关联图例。'],
-  'example-skill-install':['定位技能目录|读取本地目录中的 SKILL.md。','检查技能信息|核对 paper-notes 名称与技能说明。','登记技能|更新本地技能列表与启用状态。'],
-  'example-hemoglobin':['解析 UniProt 链接|从链接提取 P69905，定位人血红蛋白 α 亚基条目。','读取功能注释|核对蛋白名称、血红素结合与氧运输注释。','整理功能解读|分别说明单条 α 链和完整血红蛋白的作用。'],
-  'example-pasted-protein':['读取粘贴序列|清理空白并确认氨基酸序列边界。','比对参考条目|与人血红蛋白 α 链记录核对，保留序列匹配依据。','整理注释|结合匹配结果解释氧结合功能。'],
-  'example-linker':['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],
-  'example-seq-score':['读取序列文件|gene_fragment_840bp.fasta，1 条记录，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均，−1.4002 nats/base。'],
-  'example-seq-read':['读取序列文件|gene_fragment_840bp.fasta，1 条记录，840 bp。','计算逐位预测|为第 2–840 位给出四种碱基的概率。','换算两项指标|得到负对数似然和信息量。','写出结果|生成 PDF 报告和 CSV 表格。'],
-  'example-seq-variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基为 G，与提问一致。','分别评分|参考序列和 G6A 使用相同设置。','计算分差|−1.199935 减 −1.195333，得 −0.004602。'],
-  'example-seq-continue':['读取输入序列|hbb-seed-300nt.fasta，300 bp。','生成候选|续写 3 条，每条新增 180 bp。','拼接完整序列|输入加新增，每条 480 bp。'],
-  'example-seq-continue#3':['读取 3 条完整序列|沿用上一步的续写结果。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个氨基酸。','预测三维结构|为 3 条蛋白序列给出结构和 pLDDT。'],
-  'example-continuation':['读取输入片段|校验粘贴序列的字符与长度。','读取续写结果|区分原始输入和示例返回的 100 bp。','生成 FASTA|核对输出记录和下载文件。'],
-  'example-batch-score':['核对批量输入|读取三个 FASTA 文件的名称和大小，合计 518 MB。','提交评分任务|为每个文件建立评分条目并加入同一任务。','返回执行进度|关联任务详情，显示已提交文件的处理状态。'],
-  'example-completed-fasta':['读取任务产物|核对三个文件的完成状态和评分记录。','汇总评分|按材料对齐各项评分与总分。','生成结果排名|按总分降序排列，关联原始文件和任务记录。'],
-  'example-virtual-cell-drug':['读取对照数据|从数据库引用的 H5AD 读取表达矩阵和细胞亚型。','执行扰动预测|将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。','比较组内表达|在相同尺度上统计 IL7R 平均表达和各表达区间的占比。','写出预测文件|返回 H5AD，关联矩阵预览及细胞分布图。'],
-
-  'example-weekly-literature':['确认检索范围|记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。','登记每周计划|采用北京时间每周一 09:00，首期回看七天。','整理首期周报|按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。']
+  'example-scanpy-pbmc':[
+    {n:'打开数据文件',d:'读取细胞索引与基因索引。',k:'ctx',det:{
+      args:'文件  10x_pbmc68k_reduced.h5ad\n读取方式  只读',
+      code:'import scanpy as sc\n\nadata = sc.read_h5ad("10x_pbmc68k_reduced.h5ad")\nprint(adata.shape)\nprint(adata.obs.columns.tolist())',
+      out:'(700, 765)\n[\'bulk_labels\', \'n_genes\', \'percent_mito\', \'louvain\']'}},
+    {n:'核对坐标',d:'检查已有 UMAP 坐标是否与 700 个细胞逐行对应。',k:'calc',det:{
+      code:'xy = adata.obsm["X_umap"]\nprint(xy.shape, xy.shape[0] == adata.n_obs)',
+      out:'(700, 2) True'}},
+    {n:'汇总细胞类型',d:'按 bulk_labels 分组计数，计算各组占总数的比例。',k:'calc',det:{
+      code:'counts = adata.obs["bulk_labels"].value_counts()\nprint(len(counts), counts.sum())\nprint(counts.head(3))\nprint((counts / counts.sum()).round(3).head(1))',
+      out:'10 700\nDendritic         240\nCD14+ Monocyte    129\nCD19+ B            95\nDendritic    0.343'}},
+    {n:'绘制分布',d:'按细胞类型着色并关联图例。',k:'out',det:{
+      path:'plots/umap.py',
+      diff:'--- a/plots/umap.py\n+++ b/plots/umap.py\n@@ -1,2 +1,6 @@\n import scanpy as sc\n-sc.pl.umap(data)\n+sc.pl.umap(\n+    adata,\n+    color="bulk_labels",\n+    legend_loc="right margin",\n+)',
+      out:'已更新 plots/umap.py · +5 −1'}}],
+  'example-skill-install':[
+    {n:'定位技能目录',d:'读取本地目录中的 SKILL.md。',k:'ctx',det:{
+      args:'目录  D:\\Research\\Skills\\paper-notes',
+      out:'SKILL.md\nreferences/\nscripts/'}},
+    {n:'检查技能信息',d:'核对 paper-notes 名称与技能说明。',k:'check',det:{
+      args:'名称  paper-notes\n说明  把论文读后感整理成固定格式的笔记\n入口  SKILL.md'}},
+    {n:'登记技能',d:'更新本地技能列表与启用状态。',k:'out',det:{
+      out:'已登记 paper-notes · 状态 已启用'}}],
+  'example-hemoglobin':[
+    {n:'解析 UniProt 链接',d:'从链接提取 P69905，定位人血红蛋白 α 亚基条目。',k:'ctx',det:{
+      args:'链接  https://www.uniprot.org/uniprotkb/P69905/entry\n登录号  P69905'}},
+    {n:'读取功能注释',d:'核对蛋白名称、血红素结合与氧运输注释。',k:'search',det:{
+      out:'蛋白名称  Hemoglobin subunit alpha\n基因  HBA1、HBA2\n长度  142 aa\n配体  heme（每条链 1 个）\n功能注释  oxygen transport、oxygen binding'}},
+    {n:'整理功能解读',d:'分别说明单条 α 链和完整血红蛋白的作用。',k:'out',det:{
+      think:'问的是「这条蛋白质」的功能。单条 α 链结合一个血红素，但协同结合氧、缓冲 pH 这些性质属于 α₂β₂ 四聚体。两层要分开讲，不能混成一句。'}}],
+  'example-pasted-protein':[
+    {n:'读取粘贴序列',d:'清理空白并确认氨基酸序列边界。',k:'ctx',det:{
+      code:'seq = "".join(pasted.split())\nprint(len(seq), seq[:10], seq[-5:])',
+      out:'142 MVLSPADKTN VSTVLTSKYR'}},
+    {n:'比对参考条目',d:'与人血红蛋白 α 链记录核对，保留序列匹配依据。',k:'search',det:{
+      out:'最佳匹配  P69905 · Hemoglobin subunit alpha\n一致度  142 / 142（100%）\n差异位点  无'}},
+    {n:'整理注释',d:'结合匹配结果解释氧结合功能。',k:'out',det:{
+      think:'序列完全匹配，功能可以直接引用该条目；成熟链为 141 aa，粘贴的 142 aa 含起始甲硫氨酸，这一点要写明。'}}],
+  'example-linker':[
+    {n:'整理设计要求',d:'从提问提取长度、用途和交付格式。',k:'ctx',det:{
+      args:'长度  65–85 aa\n条件  70°C · pH 6.0–8.0\n结合位点  两个类 EF-hand\n禁用残基  Met\n交付  一维序列 + 位点标注'}},
+    {n:'读取候选结果',d:'核对示例候选的序列长度与组成。',k:'calc',det:{
+      code:'print(len(seq))\nprint(sorted(set(seq)))\nprint("M" in seq)',
+      out:'72\n[\'A\', \'G\', \'L\', \'N\', \'Q\', \'S\', \'T\', \'V\']\nFalse'}},
+    {n:'整理交付文件',d:'将候选记录与对应的 FASTA 文件关联。',k:'out',det:{
+      out:'模拟蛋白质序列.fasta · 1 条 · 72 aa\nCa²⁺ 位点标注  19–24、49–54',
+      think:'这条序列是用来示范输出格式的，折叠、钙结合和 70°C 稳定性都没有验证过，回答里要说清楚。'}}],
+  'example-seq-score':[
+    {n:'读取序列文件',d:'gene_fragment_840bp.fasta，1 条记录，840 bp。',k:'ctx',det:{
+      args:'文件  gene_fragment_840bp.fasta\n记录数  1\n长度  840 bp'}},
+    {n:'校验碱基',d:'只含 A、C、G、T。',k:'check',det:{
+      code:'print(set(seq) <= set("ACGT"), len(seq))',
+      out:'True 840'}},
+    {n:'计算整体评分',d:'第 2–840 位取平均，−1.4002 nats/base。',k:'calc',det:{
+      code:'# 第 1 位没有前文，不参与评分\nnll = [-math.log(p[i][seq[i]]) for i in range(1, len(seq))]\nprint(len(nll), -sum(nll) / len(nll))',
+      out:'839 -1.4002'}}],
+  'example-seq-read':[
+    {n:'读取序列文件',d:'gene_fragment_840bp.fasta，1 条记录，840 bp。',k:'ctx',det:{
+      code:'print(len(seq))\nprint(round((seq.count("G") + seq.count("C")) / len(seq) * 100, 2))',
+      out:'840\n50.48'}},
+    {n:'计算逐位预测',d:'为第 2–840 位给出四种碱基的概率。',k:'calc',det:{
+      out:'参与位数  839\n每位输出  P(A)、P(C)、P(G)、P(T)\n最高负对数似然  第 10 位 A · 2.7905 nats'}},
+    {n:'换算两项指标',d:'得到负对数似然和信息量。',k:'calc',det:{
+      code:'nll  = -math.log(q[base])\ninfo = 2 - entropy(q)   # bits，四种碱基等概率时为 0',
+      out:'整体评分  -1.4002 nats/base\n四种碱基等概率时  -1.3863 nats/base'}},
+    {n:'写出结果',d:'生成 PDF 报告和 CSV 表格。',k:'out',det:{
+      out:'逐位解读报告.pdf · 3 页\n逐位解读_840bp.csv · 840 行 × 8 列'}}],
+  'example-seq-variant':[
+    {n:'读取参考序列',d:'reference_dna_444nt.fasta，444 bp。',k:'ctx',det:{
+      args:'文件  reference_dna_444nt.fasta\n长度  444 bp'}},
+    {n:'核对替换位置',d:'第 6 位原碱基为 G，与提问一致。',k:'check',det:{
+      code:'print(seq[5])\nalt = seq[:5] + "A" + seq[6:]\nprint(sum(a != b for a, b in zip(seq, alt)))',
+      out:'G\n1'}},
+    {n:'分别评分',d:'参考序列和 G6A 使用相同设置。',k:'calc',det:{
+      out:'参考序列  -1.195333 nats/base\nG6A       -1.199935 nats/base'}},
+    {n:'计算分差',d:'−1.199935 减 −1.195333，得 −0.004602。',k:'calc',det:{
+      code:'print(round(-1.199935 - (-1.195333), 6))',
+      out:'-0.004602'}}],
+  'example-seq-continue':[
+    {n:'读取输入序列',d:'hbb-seed-300nt.fasta，300 bp。',k:'ctx',det:{
+      args:'文件  hbb-seed-300nt.fasta\n长度  300 bp\n要求  续写 3 条，每条新增 180 bp'}},
+    {n:'生成候选',d:'续写 3 条，每条新增 180 bp。',k:'calc',det:{
+      out:'候选 1  新增 180 bp\n候选 2  新增 180 bp\n候选 3  新增 180 bp'}},
+    {n:'拼接完整序列',d:'输入加新增，每条 480 bp。',k:'out',det:{
+      code:'for k, tail in enumerate(generated, 1):\n    full = seed + tail\n    print(k, len(full), full[:300] == seed)',
+      out:'1 480 True\n2 480 True\n3 480 True'}}],
+  'example-seq-continue#3':[
+    {n:'读取 3 条完整序列',d:'沿用上一步的续写结果。',k:'ctx',det:{
+      args:'来源  上一轮的续写结果\n条数  3\n长度  各 480 bp'}},
+    {n:'翻译氨基酸',d:'从第 51 位的 ATG 起，每条 143 个氨基酸。',k:'calc',det:{
+      code:'start = full.index("ATG", 40) + 1\nprint(start)\naa = translate(full[start - 1:])\nprint(len(aa), aa[:20])',
+      out:'51\n143 MVHLTPEEKSAVTALWGKVN'}},
+    {n:'预测三维结构',d:'为 3 条蛋白序列给出结构和 pLDDT。',k:'out',det:{
+      out:'候选 1  平均 pLDDT 86.4\n候选 2  平均 pLDDT 91.0\n候选 3  平均 pLDDT 89.2\n第 84 位 D  对应核酸第 300–302 位'}}],
+  'example-continuation':[
+    {n:'读取输入片段',d:'校验粘贴序列的字符与长度。',k:'ctx',det:{
+      code:'print(len(seq), set(seq) <= set("ACGT"))',
+      out:'100 True'}},
+    {n:'读取续写结果',d:'区分原始输入和示例返回的 100 bp。',k:'calc',det:{
+      code:'motif = seq[:20]\nprint(motif, seq == motif * 5)',
+      out:'AGTCCGATCACTGATAGCCT True',
+      think:'输入是 20 bp 串联重复。按这个规律外推只是规律外推，不是测到的下游序列，回答里要说明。'}},
+    {n:'生成 FASTA',d:'核对输出记录和下载文件。',k:'out',det:{
+      out:'DNA_continuation_100bp.fasta · 1 条 · 100 bp'}}],
+  'example-batch-score':[
+    {n:'核对批量输入',d:'读取三个 FASTA 文件的名称和大小，合计 518 MB。',k:'ctx',det:{
+      args:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'}},
+    {n:'提交评分任务',d:'为每个文件建立评分条目并加入同一任务。',k:'out',det:{
+      out:'批次条目  3\n状态  运行中'}},
+    {n:'返回执行进度',d:'关联任务详情，显示已提交文件的处理状态。',k:'out',det:{
+      out:'进度可在对话里的任务卡片或「任务管理」查看。'}}],
+  'example-completed-fasta':[
+    {n:'读取任务产物',d:'核对三个文件的完成状态和评分记录。',k:'ctx',det:{
+      out:'作物材料_A.fasta  完成\n作物材料_B.fasta  完成\n作物材料_C.fasta  完成'}},
+    {n:'汇总评分',d:'按材料对齐各项评分与总分。',k:'calc',det:{
+      code:'weights = [40, 30, 20, 10]   # 四项指标的权重（%）\nfor name, s in scores.items():\n    print(name, s, round(sum(v * w for v, w in zip(s, weights)) / 100, 1))',
+      out:'作物材料_A [85, 80, 75, 90] 82.0\n作物材料_B [95, 90, 88, 84] 91.0\n作物材料_C [70, 78, 80, 86] 76.0'}},
+    {n:'生成结果排名',d:'按总分降序排列，关联原始文件和任务记录。',k:'out',det:{
+      out:'1  材料 B  91\n2  材料 A  82\n3  材料 C  76\n第一名领先第二名 9 分',
+      think:'分值来自模拟评分，实际抗病效果要靠表型数据确认，结论里要留这句。'}}],
+  'example-virtual-cell-drug':[
+    {n:'读取对照数据',d:'从数据库引用的 H5AD 读取表达矩阵和细胞亚型。',k:'ctx',det:{
+      args:'输入  T_cells_control.h5ad · 数据库 · v1',
+      code:'adata = read_h5ad("T_cells_control.h5ad")\nprint(adata.shape)\nprint(adata.obs["cell_type"].value_counts().to_dict())',
+      out:"(256, 8)\n{'CD4 memory': 100, 'CD4 naive': 88, 'CD8 effector': 68}"}},
+    {n:'执行扰动预测',d:'将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。',k:'calc',det:{
+      args:'扰动条件  drug_A1\n细胞数  256\n基因  CD3D、CD3E、IL7R、CCR7、CD8A、NKG7、GZMK、LTB'}},
+    {n:'比较组内表达',d:'在相同尺度上统计 IL7R 平均表达和各表达区间的占比。',k:'calc',det:{
+      code:'sub = lambda d: d[d.obs["cell_type"] == "CD4 memory"][:, "IL7R"].X\nprint(round(sub(control).mean(), 1), round(sub(pred).mean(), 1))',
+      out:'1.5 2.7'}},
+    {n:'写出预测文件',d:'返回 H5AD，关联矩阵预览及细胞分布图。',k:'out',det:{
+      out:'T_cells_drug_A1_predicted.h5ad · 256 × 8 · 66.8 KB'}}],
+  'example-weekly-literature':[
+    {n:'确认检索范围',d:'记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。',k:'ctx',det:{
+      args:'核心主题  单细胞多组学在肿瘤免疫微环境中的应用\n重点关注  空间定位与细胞互作\n排除内容  纯算法评测\n用途  方法跟踪'}},
+    {n:'登记每周计划',d:'采用北京时间每周一 09:00，首期回看七天。',k:'out',det:{
+      args:'执行周期  每周一 09:00\n时区  Asia/Shanghai\n首期窗口  过去 7 天\n之后窗口  上次成功截止时间往前重叠 1 天'}},
+    {n:'整理首期周报',d:'按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。',k:'out',det:{
+      out:'窗口  2026-12-14 至 2026-12-21（北京时间）\n本周新研究  0 条\n更新研究  0 条\n补充发现  1 条',
+      think:'这一期用的是本地摘要快照，没有逐库检索，也没有往期周报可比。覆盖缺口要写进周报，不能让人误以为是全网检索的结果。'}}]
 };
 window.exampleProcess=function(message,thread){
   const names=replyToolNames(message);
@@ -214,9 +340,8 @@ window.exampleProcess=function(message,thread){
     const clarification=id==='example-weekly-literature'&&thread.indexOf(message)===1;
     if(!clarification&&!names.size&&!example)return '';
     const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:(exampleTraceSteps[id+'#'+thread.indexOf(message)]||exampleTraceSteps[id]||[]);
-    message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>{
-      const [n,d]=line.split('|');return {k:i===0?'ctx':i===lines.length-1?'out':'exec',n,d};
-    })};
+    message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>
+      ({k:i===0?'ctx':i===lines.length-1?'out':'exec',...stepOf(line)}))};
   }
   // Merge recorded calls at render time. Reopening a thread must not grow its stored trace.
   const trace=message.cot,steps=trace.steps||[];
@@ -226,13 +351,12 @@ window.exampleProcess=function(message,thread){
   const at=first<0?steps.length:first;
   let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
   if(example&&steps.length===0&&exampleTraceSteps[example.id]){
-    records=[...calls,...exampleTraceSteps[example.id].map(line=>{const [n,d]=line.split('|');return {n,d}})];
+    records=[...calls,...exampleTraceSteps[example.id].map(stepOf)];
   }else if(example&&steps.length===0){
     records=[{n:'读取输入',d:example.title},...calls,{n:'整理结果',d:message.text?.slice(0,160)}];
   }
   if(!example&&!records.some(s=>s.code||s.diff||s.command))return cardHTML({...trace,steps:records,running:!!message._live});
   const operations=[];
-  const exampleAction=records.findLastIndex((s,i)=>i<records.length-1&&['calc','exec','tool','skill'].includes(s.k));
   const displaySteps=records.map((step,i)=>{
     if(Array.isArray(step))return step;
     const n=step.n||step[0]||'处理',ms=step.ms??(example?82+((i+3)*137+thread.indexOf(message)*31)%710:null);
@@ -240,29 +364,18 @@ window.exampleProcess=function(message,thread){
     const io=(step.io||[]).filter(Array.isArray).map(pair=>pair.join('：'));
     const desc=step.d||step[1]||'';
     const last=i===records.length-1;
+    const det=step.det||{};
     let op;
     if(step.command||step.code||step.diff){
       op={kind:step.diff?'文件修改':'终端执行',title:step.path||n,code:step.diff||step.code||step.command,output:step.output||io.join('\n'),diff:!!step.diff,exit:step.exitCode};
-    }else if(example&&step.st!=='skip'&&(i===exampleAction||last&&records.length>2)){
+    }else if(det.diff){
+      op={kind:'文件修改',title:det.path||n,code:det.diff,output:det.out||'',diff:true};
+    }else if(example&&step.st!=='skip'&&last&&records.length>2&&!records.some(s=>s.det&&s.det.diff)){
+      // 这一轮没有写出别的文件时，把回答本身记进分析记录。
       const file='reports/'+example.id.replace(/^example-/,'')+'.md';
-      const lines=[n,...io,...(desc?[desc]:[])];
-      if(example.id==='example-scanpy-pbmc'&&i<5){
-        const scripts=[
-          ['from pathlib import Path','source = Path("10x_pbmc68k_reduced.h5ad")','print(source.name)'],
-          ['import scanpy as sc','data = sc.read_h5ad(source)','print(data.shape)'],
-          ['xy = data.obsm["X_umap"]','assert len(xy) == data.n_obs','print(xy.shape)'],
-          ['labels = data.obs["bulk_labels"]','counts = labels.value_counts()','print(len(counts), counts.sum())'],
-          ['--- a/plots/umap.py','+++ b/plots/umap.py','@@ -1,2 +1,6 @@',' import scanpy as sc','-sc.pl.umap(data)','+sc.pl.umap(','+    data,','+    color="bulk_labels",','+    legend_loc="right margin",','+)']
-        ];
-        op={kind:last?'文件修改':'终端执行',title:last?'plots/umap.py':n,code:scripts[i].join('\n'),diff:last,exit:last?null:0,output:['10x_pbmc68k_reduced.h5ad','(700, 765)','(700, 2)','10 700','已更新 plots/umap.py · +5 −1'][i]};
-      }else if(last&&i>0){
-        const summary=String(message.text||desc||n).split('\n').filter(Boolean).flatMap(x=>['',x]);
-        const patch=['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n');
-        op={kind:'文件修改',title:file,code:patch,output:'已更新 '+file+' · +'+summary.length+' −1',diff:true};
-      }else{
-        const code=['from pathlib import Path','', 'report = Path('+JSON.stringify(file)+')','entries = '+JSON.stringify(lines,null,2),'for entry in entries:', '    print(entry)'];
-        op={kind:'终端执行',title:n,code:code.join('\n'),output:lines.join('\n'),exit:step.st==='err'?1:0};
-      }
+      const summary=String(message.text||desc||n).split('\n').filter(Boolean).flatMap(x=>['',x]);
+      op={kind:'文件修改',title:file,diff:true,output:'已更新 '+file+' · +'+summary.length+' −1',
+        code:['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n')};
     }
     if(!op)return ms==null?step:{...step,ms};
     operations.push({...op,status});

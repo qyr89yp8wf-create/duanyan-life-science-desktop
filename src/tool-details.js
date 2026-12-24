@@ -153,56 +153,68 @@ const detailScenarios={
   ],
 
 };
+// 代码着色：只认注释、字符串、数字和少量关键词，够读就行。README 和执行过程的脚本共用。
+const codeWords={py:'and as assert break class continue def del elif else except finally for from global if import in is lambda none not or pass raise return true false try while with yield print len range round sum set sorted',
+ sh:'cd echo export for do done if then fi ls cat grep awk sed python pip npm node',
+ json:'true false null'};
+window.hiCode=function(text,lang){
+  const kind=/^(py|python)$/.test(lang||'')?'py':/^(sh|bash|zsh|shell)$/.test(lang||'')?'sh':/^json$/.test(lang||'')?'json':'';
+  const words=new Set((codeWords[kind]||'').split(' '));
+  const out=[];let i=0;
+  const push=(cls,s)=>out.push(cls?'<span class="hi-'+cls+'">'+esc(s)+'</span>':esc(s));
+  while(i<text.length){
+    const rest=text.slice(i);
+    let m;
+    if(kind&&(m=/^#[^\n]*/.exec(rest))&&kind!=='json'){push('cm',m[0]);i+=m[0].length;continue;}
+    if((m=/^("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/.exec(rest))){push('st',m[0]);i+=m[0].length;continue;}
+    if((m=/^\d[\d_.]*(e-?\d+)?/i.exec(rest))){push('nu',m[0]);i+=m[0].length;continue;}
+    if((m=/^[A-Za-z_][\w]*/.exec(rest))){push(words.has(m[0].toLowerCase())?'kw':'',m[0]);i+=m[0].length;continue;}
+    push('',rest[0]);i+=1;
+  }
+  return out.join('');
+};
+// 插件详情只保留一份说明：提供方写的 README。没有单独写的，就按已登记的信息排出来。
+function pluginReadme(t,d){
+  if(d.readme)return d.readme;
+  const scenes=detailScenarios[t.key]||[],questions=pluginQuestions[t.key]||[];
+  // 标题和英文名已经在页头，README 从正文写起。
+  const lines=[d.overview,''];
+  if(d.photo)lines.push('!['+(d.alt||t.zh)+'](assets/cases/'+d.photo+')','');
+  if(d.facts)lines.push('**'+d.facts[0]+'**：'+d.facts[1],'');
+  if(scenes.length){
+    lines.push('## 能做什么','','| 场景 | 适合解决的问题 | 需要你提供 | 返回 |','| --- | --- | --- | --- |',
+      ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'');
+    lines.push('## 在对话里怎么问','','```text',...scenes.map((s,i)=>questions[i]||s.name),'```','');
+  }
+  lines.push('## 使用说明','','- 在对话输入框的「工具」里选中本插件后提问，或在这一页点「添加到对话」。',
+    '- 产出的文件在对话右侧的产出文件面板里查看和下载。',
+    '- 结果中的数值以本次运行的输入为准，示例数据会在界面上标明。');
+  return lines.join('\n');
+}
+function readmeHtml(md){
+  if(!window.markdownit)return '<pre>'+esc(md)+'</pre>';
+  const base=location.pathname.includes('/mvp/')?'../':'';
+  const html=window.markdownit({html:false,linkify:true,typographer:false}).render(md)
+    .replace(/src="assets\//g,'src="'+base+'assets/');
+  // 代码块按语言着色
+  return html.replace(/<pre><code( class="language-([\w+-]+)")?>([\s\S]*?)<\/code><\/pre>/g,(all,attr,lang,body)=>{
+    const text=body.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+    return '<pre class="md-code"><code>'+window.hiCode(text,lang||'')+'</code></pre>';
+  });
+}
 let currentDetailTool=sessionStorage.getItem('tool-detail-key')||'protein';
 if(!sceneTools.some(t=>t.key===currentDetailTool))currentDetailTool='protein';
 let detailSceneIndex=0;
 actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>go('shelf');
-function detailVisual(d){
-  if(!d.photo)return '';
-  const photo=detailImages[d.photo];
-  return '<figure class="td-photo"><img src="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+d.photo+'" alt="'+esc(d.alt)+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(photo.page)+'" title="'+esc(photo.author+' · '+photo.license)+'">'+esc(photo.author.replace('&amp;','&'))+' · '+esc(photo.license)+'</a></figcaption></figure>';
-}
-function detailTranscript(scene,pluginKey=currentDetailTool){
-  const indexInPlugin=detailScenarios[pluginKey]?.indexOf(scene);
-  const components=(pluginParts[pluginKey]||[]).filter(part=>part[5].includes(indexInPlugin));
-  const componentNames=components.map(part=>part[1]).join('、');
-  return scene.turns.map((m,index)=>{
-    if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
-      (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
-    return '<div class="turn turn-ai" aria-label="助手回复"><div class="turn-b">'+
-      '<details class="cot"><summary class="cot-t"><svg class="cot-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><svg class="cot-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/></svg><span class="cot-h">执行过程</span><span class="cot-sum">3 步</span></summary><div class="cot-b">'+
-      cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
-      cotRow({k:'exec',n:scene.name,d:componentNames||scene.turns[index-1]?.text})+
-      cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+
-      m.text.split('\n').map(line=>'<p class="turn-p">'+esc(line)+'</p>').join('')+
-      (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+'</div></div>';
-  }).join('');
-}
-actions.detailExample=(id,button)=>{
-  const panel=document.getElementById('td-transcript'),index=Number(id);
-  const scene=detailScenarios[panel?.dataset.tool]?.[index];
-  if(!scene)return;
-  detailSceneIndex=index;
-  panel.innerHTML=detailTranscript(scene);
-  panel.setAttribute('aria-label',scene.name+'示例对话');
-  for(const item of document.querySelectorAll('.td-scene-switch button'))item.setAttribute('aria-pressed',String(item.dataset.id===id));
-  if(!button.closest('.td-scene-switch')){
-    document.querySelector('.td-scene-switch button[aria-pressed="true"]').focus({preventScroll:true});
-    revealSection(document.querySelector('.td-examples'));
-  }
-};
 V.tooldetail=()=>{
-  const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0],d=toolDetailContent[t.key];
-  const scenes=detailScenarios[t.key],scene=scenes[detailSceneIndex]||scenes[0];
+  const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0];
+  const d=toolDetailContent[t.key]||{overview:t.summary||''};
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
     t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
-    '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(d.overview)+'</p>'+(d.facts?'<dl><dt>'+d.facts[0]+'</dt><dd>'+d.facts[1]+'</dd></dl>':'')+'</div>'+detailVisual(d)+'</div></section>'+
-    pluginComponents(t.key)+
-    '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','适合解决的问题','用户提供','返回结果与文件'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(pluginQuestions[t.key]?.[i]||s.name),esc(s.input),esc(s.output)])))+'</section>'+
-    '<section class="td-examples"><header><h2>场景示例对话</h2>'+
-    '<div class="td-scene-switch detail-switch" role="group" aria-label="选择场景示例">'+scenes.map((s,i)=>'<button type="button" data-rw="detailExample" data-id="'+i+'" aria-controls="td-transcript" aria-pressed="'+(s===scene)+'">'+esc(s.name)+'</button>').join('')+'</div>'+
-    '</header><div class="chat-flow td-card td-chat" id="td-transcript" role="region" aria-label="'+esc(scene.name)+'示例对话" data-tool="'+t.key+'">'+detailTranscript(scene)+'</div></section></article>');
+    '<section class="td-intro"><h2>概述</h2><div class="td-card td-readme md-view">'+readmeHtml(pluginReadme(t,d))+
+    (d.photo?'<p class="td-credit">图片：<a target="_blank" rel="noopener" href="'+esc(detailImages[d.photo].page)+'">'+esc(detailImages[d.photo].author.replace('&amp;','&'))+' · '+esc(detailImages[d.photo].license)+'</a></p>':'')+
+    '</div></section></article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;

@@ -29,8 +29,7 @@ module.exports=async(win,dir)=>{
  const restart=fs.existsSync(path.join(dir,'export.txt'));
  if(!restart){
   await wait("document.querySelector('#desktop-login[open] .primary')");
-  await click('#desktop-login .primary');
-  await click('#desktop-login .primary');
+  for(let i=0;i<3;i++)await click('#desktop-login .primary');
   await wait("!document.querySelector('#desktop-login[open]')");
   await click('[data-add-group]');
   await wait("document.querySelector('#project-editor[open]')");
@@ -44,7 +43,10 @@ module.exports=async(win,dir)=>{
   await click('[data-desk=attach]');
   await wait("document.querySelector('.rw-ref')?.textContent.includes('sample.csv')");
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
-  await wait("document.querySelector('.art-open[title=\"文件质量检查.csv\"]') && document.querySelector('#view .sent-files')?.innerText.includes('sample.csv') && /\\d+ 行，\\d+ 列/.test(document.querySelector('#view .turn-ai').innerText)");
+  await wait("document.querySelector('#view .art-open')?.innerText.includes('产出 1 个文件') && document.querySelector('#view .sent-files')?.innerText.includes('sample.csv') && /\\d+ 行，\\d+ 列/.test(document.querySelector('#view .turn-ai').innerText)");
+  await click('#view .art-open');
+  await wait("document.querySelector('#threadDock .dock-row[title=\"文件质量检查.csv\"][aria-current]')");
+  await click('#threadDock .dock-close');
   assert.equal(await js("document.querySelectorAll('[data-thread-ui=share]').length"),0);
   await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");
   await wait("!document.getElementById('desk-note').hidden");
@@ -65,26 +67,30 @@ module.exports=async(win,dir)=>{
   const steady=await js('(async()=>{const tick=()=>new Promise(r=>setTimeout(r,60)),size=async s=>{for(let i=0;i<40&&!document.querySelector(s);i++)await tick();const r=document.querySelector(s)?.getBoundingClientRect();return r?Math.round(r.width)+"x"+Math.round(r.height):"missing"},same=list=>new Set(list).size===1;newChat();go("chat");render();const model=[],n=[...document.querySelector("#askmdl").options].filter(o=>o.value!=="__manage").length;for(let i=0;i<n;i++){const s=document.querySelector("#askmdl");s.selectedIndex=i;s.dispatchEvent(new Event("change",{bubbles:true}));await tick();model.push(await size(".ctl-mdl .ctl-dd"))}gsOpen();const search=[];for(const b of document.querySelectorAll("[data-gs-category]")){b.click();await tick();search.push(await size("#gs-dlg .gs-box"))}gsClose();const group=document.querySelector(".group-name"),was=group.getAttribute("aria-expanded");group.click();const kept=group.isConnected&&group.getAttribute("aria-expanded")!==was;group.click();return {model:n>1&&same(model)&&model[0]!=="missing",search:search.length===3&&same(search),kept}})()');
   assert.deepEqual(steady,{model:true,search:true,kept:true});
   console.log('PASS dropdown, search dialog and project folding stay in place');
-  // 产物只以文件卡片出现在对话里，点一下在右侧打开，再点一下收起；PDF 能翻页和缩放。
+  // 产物不铺在对话里：一行入口打开右侧面板，列表和预览同时在；再点一次收起。PDF 能翻页和缩放。
   const files=await js(`(async()=>{
    const tick=t=>new Promise(r=>setTimeout(r,t||250)),open=id=>openSession(SESSIONS.find(s=>s.id==='example-'+id)),q=s=>document.querySelector(s),out={};
    open('seekbrain-turn');await tick();out.figures=document.querySelectorAll('#view .turn-ai :is(figure,canvas)').length;
-   open('seq-read');await tick();const card=()=>q('#view .art-open[title$=".pdf"]');out.closed=!threadDock.open;
-   card().click();await tick(600);const box=q('#threadDock .pdf-view'),pages=box.querySelector('.pdf-pages'),wide=pages.offsetWidth;
+   open('seq-read');await tick();const card=()=>q('#view .art-open');out.closed=!threadDock.open;
+   card().click();await tick(400);out.list=document.querySelectorAll('#threadDock .dock-row').length;
+   [...document.querySelectorAll('#threadDock .dock-row')].find(r=>r.title.endsWith('.pdf')).click();
+   await tick(700);const box=q('#threadDock .pdf-view'),pages=box.querySelector('.pdf-pages'),wide=pages.offsetWidth;
    box.querySelector('[data-pdf=next]').click();await tick(900);out.page=box.querySelector('input').value;
    box.querySelector('[data-pdf=in]').click();out.zoomed=pages.offsetWidth>wide*1.2;box.querySelector('[data-pdf=fit]').click();out.fit=pages.offsetWidth===wide;
    card().click();await tick();out.toggled=!threadDock.open;return out})()`);
-  assert.deepEqual(files,{figures:0,closed:true,page:'2',zoomed:true,fit:true,toggled:true});
-  console.log('PASS file cards and PDF preview');
+  assert.deepEqual(files,{figures:0,closed:true,list:4,page:'2',zoomed:true,fit:true,toggled:true});
+  console.log('PASS output list and PDF preview');
   assert.deepEqual(await js(`Promise.all(['clipboard-write','clipboard-read','geolocation','notifications'].map(async name=>(await navigator.permissions.query({name})).state))`),['granted','denied','denied','denied']);
   console.log('PASS copy is allowed and other permissions stay denied');
-  // 代码和序列也只以文件卡片出现，在右侧查看和复制。
+  // 回答正文里不铺代码和序列：它们是文件，在右侧查看和复制（执行过程里的脚本不算，那是这一步的记录）。
   const code=await js(`(async()=>{
    const tick=()=>new Promise(r=>setTimeout(r,300)),out={blocks:0};
-   for(const x of SESSIONS){openSession(x);await new Promise(r=>setTimeout(r,40));out.blocks+=document.querySelectorAll('#view .turn-ai pre').length}
+   for(const x of SESSIONS){openSession(x);await new Promise(r=>setTimeout(r,40));out.blocks+=document.querySelectorAll('#view .turn-ai .turn-p pre').length}
    openSession(SESSIONS.find(s=>s.id==='example-linker'));await tick();
    const f=threadDock.cards.find(c=>c.name==='模拟蛋白质序列.fasta').file;out.fasta=(await f.d.make()).split('\\n')[1].length;
-   document.querySelector('#view .art-open[title="模拟蛋白质序列.fasta"]').click();await tick();out.copy=document.querySelectorAll('#threadDock .seq-view .dock-copy').length;return out})()`);
+   document.querySelector('#view .art-open').click();await tick();
+   [...document.querySelectorAll('#threadDock .dock-row')].find(r=>r.title==='模拟蛋白质序列.fasta').click();await tick();
+   out.copy=document.querySelectorAll('#threadDock .seq-view .dock-copy').length;return out})()`);
   assert.deepEqual(code,{blocks:0,fasta:72,copy:1});
   console.log('PASS code and sequences open in the side panel');
   // 序列组件：都在右侧面板打开，对话里不留图。换范围、换指标、换候选时高度不变，非法位置不会移动选中。
@@ -93,8 +99,9 @@ module.exports=async(win,dir)=>{
    for(const id of ['score','read','variant','continue']){
     openSession(SESSIONS.find(s=>s.id==='example-seq-'+id));await tick();
     out.inline=(out.inline||0)+document.querySelectorAll('#view seq-view').length;
+    document.querySelector('#view .art-open').click();await tick();
     for(const key of threadDock.cards.filter(c=>c.node?.querySelector('seq-view')).map(c=>c.key)){
-     document.querySelector('#view .art-open[data-artifact="'+key+'"]').click();await tick();const v=document.querySelector('#threadDock .dock-page seq-view');
+     document.querySelector('#threadDock .dock-row[data-row="'+key+'"]').click();await tick();const v=document.querySelector('#threadDock .dock-page seq-view');
      const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]),log=[v.offsetWidth,v.offsetHeight];
      for(const b of v.shadowRoot.querySelectorAll('[data-span],[data-tab],[data-cand]')){b.click();heights.add(v.offsetHeight);log.push(b.innerText.trim().slice(0,6)+' '+v.offsetHeight)}
      const go=n=>{q('form input').value=n;q('form').requestSubmit()};go(v.total);const last=v.st.sel;heights.add(v.offsetHeight);go(v.total+1);

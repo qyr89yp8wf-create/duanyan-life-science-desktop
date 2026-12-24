@@ -64,7 +64,7 @@
 {{py:nav([('#how','产品'),('#fields','示例')])}}
 <section class="hero"><div class="stage">
  <div class="name quiet"><h1>端砚生命科学</h1><p>生命科学研究的桌面工作台</p></div>
- <div class="line"><h2>从问题，到可复核的结果</h2><p>过程、图表和文件，都留在同一个项目里。</p><div class="acts">{{py:MAIN}}{{py:TRY}}</div><p class="fine" data-for><span></span><a href="#download">全部版本</a></p></div>
+ <div class="line"><h2>从问题，到可复核的结果</h2><p>过程、图表和文件，都留在同一个项目里。</p><div class="acts">{{py:MAIN}}</div><p class="fine" data-for><span></span><a href="#download">全部版本</a></p></div>
  <div class="rise shot">{{img:home:2240|端砚首页：输入框和三个示例问题}}</div>
  <a class="cue" href="#how" aria-label="向下浏览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13m-5-5 5 5 5-5"/></svg></a>
 </div></section>
@@ -75,19 +75,21 @@
  <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam">{{img:flow1:2400|在首页输入框写下问题}}{{img:flow2:2400|对话里依次出现执行步骤}}{{img:flow3:2400|右侧打开逐位解读图}}{{img:flow4:2400|右侧打开 PDF 报告}}</div></div></div></section>
 
 <section class="ch"><div class="wrap">
- <div class="fields"><h2 id="fields">四个领域，<br>12 个示例</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
- <button role="tab" id="p0" aria-selected="true" aria-controls="f0"><b>蛋白质</b><span class="more"><span><i>续写三条序列后，翻译出的蛋白长什么样？</i><i>核酸、氨基酸和预测结构对照显示，点一位就能定位到对应残基。</i></span></span></button>
+ <div class="fields"><h2 id="fields">四个领域，<br>24 段示例对话</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
+ <button role="tab" id="p0" aria-selected="true" aria-controls="f0"><b>蛋白质</b><span class="more"><span><i>这条血红蛋白 α 链在体内做什么？</i><i>功能注释配上序列特征和三维结构，血红素结合位点标在图里。</i></span></span></button>
  <button role="tab" id="p1" aria-selected="false" tabindex="-1" aria-controls="f1"><b>暗病毒</b><span class="more"><span><i>序列找不到同源，结构比对能不能给出线索？</i><i>四条命中里，三条 TM-score 超过 0.5，最高 0.71。</i></span></span></button>
  <button role="tab" id="p2" aria-selected="false" tabindex="-1" aria-controls="f2"><b>脑机理</b><span class="more"><span><i>处理后，幼鱼转向会不会偏向一侧？</i><i>左转比例从对照组的 0.49 升到 0.62，P = 0.004。</i></span></span></button>
  <button role="tab" id="p3" aria-selected="false" tabindex="-1" aria-controls="f3"><b>基因测序</b><span class="more"><span><i>第 6 位 G 改成 A，整条序列的评分怎么变？</i><i>两条序列上下对齐，分差 −0.0046。</i></span></span></button></div>
- <div class="peek"><div id="f0" role="tabpanel" aria-labelledby="p0" class="on">{{img:protein-dock:1140|核酸、氨基酸和预测结构对照}}</div><div id="f1" role="tabpanel" aria-labelledby="p1">{{img:virus-dock:1140|结构比对看板}}</div><div id="f2" role="tabpanel" aria-labelledby="p2">{{img:brain-dock:1140|处理组幼鱼的游动轨迹}}</div><div id="f3" role="tabpanel" aria-labelledby="p3">{{img:variant-dock:1140|参考序列和 G6A 替换后的评分对照}}</div></div></div></div></section>
+ <div class="peek"><div id="f0" role="tabpanel" aria-labelledby="p0" class="on">{{img:protein-dock:1140|血红蛋白 α 链的三维结构}}</div><div id="f1" role="tabpanel" aria-labelledby="p1">{{img:virus-dock:1140|结构比对看板}}</div><div id="f2" role="tabpanel" aria-labelledby="p2">{{img:brain-dock:1140|处理组幼鱼的游动轨迹}}</div><div id="f3" role="tabpanel" aria-labelledby="p3">{{img:variant-dock:1140|参考序列和 G6A 替换后的评分对照}}</div></div></div></div></section>
 
 <section class="ch" id="more"><div class="wrap"><h2>样本多了，结果也找得到</h2>
  <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px">{{img:tasks:2824|批量任务列表：编号、名称、完成数和状态}}</div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，只重跑失败的几项。</p></div>
  <div><div class="crop" style="--w:1180px;--l:-232px;--t:-142px">{{img:data:2440|数据库里的文件列表}}</div><h3>数据库</h3><p>按名称、编号或来源查找，再引用到下一段对话。</p></div>
- <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|专家工具列表}}</div><h3>专家工具</h3><p>六个专业插件，按需要开关。</p></div></div></div></section>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|专家工具列表}}</div><h3>专家工具</h3><p>六个专业插件，按需要开关。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-152px;height:300px">{{img:plans:2440|定时任务：执行周期和下次执行时间}}</div><h3>定时任务</h3><p>同一份检索或分析按周按天跑，每期结果单独存档。</p></div></div></div></section>
 
-<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.2.1，支持 macOS 和 Windows</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
+{{py:LOGIN}}
+<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.2.1，支持 Windows 和 macOS</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
 </main>{{py:foot()}}
 <dialog class="big" aria-label="放大的界面截图"><div class="in"></div><button class="zoom" type="button" aria-label="关闭" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 <script>{{cell.js}}</script><script>{{lib.js}}

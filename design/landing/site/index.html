@@ -48,6 +48,13 @@ canvas.cell-field{position:absolute;inset:0;width:100%;height:100%;pointer-event
 @media (max-width:820px){:root{--pad:20px}body{font-size:16px}.nav ul{display:none}.nav .in{gap:12px}.nav .btn{margin-left:auto}.helps{grid-template-columns:1fr;gap:28px}
  .dl-row{grid-template-columns:1fr auto;gap:6px 12px;padding:16px}.dl-row em{grid-row:2;grid-column:1}.dl-row .btn{grid-row:1/3;grid-column:2;min-width:88px}.shot{border-radius:10px}.tabs{gap:22px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.login .login-card{max-width:520px;margin:0 auto;padding:clamp(28px,4vw,48px);border-radius:20px;background:#fff;box-shadow:0 1px 0 rgba(16,32,56,.06),0 24px 60px -40px rgba(16,32,56,.45);text-align:left}
+.login h2{margin:0 0 12px}
+.login p{margin:0 0 14px}
+.login .fine{color:var(--mut);font-size:13px;line-height:1.7}
+.login .btn.pri{display:inline-flex}
+body[data-view=login] main>section:not(.login),body[data-view=login] .hero,body[data-view=login] footer{display:none}
+body[data-view=login] .login{display:block;padding-top:clamp(96px,16vh,200px)}
 
 /* 点阵铺在整页底下：开场是螺旋，往下只留底纹，到下载处再长出来 */
 .field{position:fixed;inset:0;z-index:-1}
@@ -110,33 +117,41 @@ canvas.cell-field{position:absolute;inset:0;width:100%;height:100%;pointer-event
 <header class="nav"><div class="in"><a class="brand" href="#top" aria-label="端砚生命科学，回到顶部"><svg viewBox="270 290 490 450" aria-hidden="true"><g transform="translate(512 512) scale(0.22047) translate(-2048 -2048)"><g fill="#0B1A2E">
     <path d="M3018.92 2595.61 A290.05 290.05 0 0 1 2649.61 3009.48 A487.17 487.17 0 0 0 2050.65 3167.17 A362.59 362.59 0 0 1 1418.41 2824.15 A203.83 203.83 0 0 0 1222.93 2546.73 A371.98 371.98 0 0 1 1121.27 1814.39 A223.30 223.30 0 0 0 1243.95 1462.86 A315.24 315.24 0 0 1 1716.27 1047.63 A162.83 162.83 0 0 0 1986.59 978.42 A280.74 280.74 0 0 1 2535.99 1046.36 A198.62 198.62 0 0 0 2804.79 1223.16 A233.46 233.46 0 0 1 3072.06 1584.44 A199.07 199.07 0 0 0 3050.99 1794.59 A19.82 19.82 0 0 1 3036.93 1822.84 A230.46 230.46 0 0 0 2997.99 1833.86 A19.82 19.82 0 0 1 2971.30 1817.97 A176.89 176.89 0 0 0 2835.43 1669.05 A233.46 233.46 0 0 1 2654.32 1430.15 A156.36 156.36 0 0 0 2411.36 1292.51 A280.74 280.74 0 0 1 2035.19 1232.95 A127.07 127.07 0 0 0 1808.89 1300.32 A315.24 315.24 0 0 1 1514.28 1586.74 A158.58 158.58 0 0 0 1431.07 1873.50 A371.98 371.98 0 0 1 1487.86 2425.56 A120.48 120.48 0 0 0 1621.67 2618.59 A362.59 362.59 0 0 1 2069.59 2772.31 A224.67 224.67 0 0 0 2485.03 2696.97 A290.05 290.05 0 0 1 2742.25 2457.37 A228.21 228.21 0 0 0 2944.79 2267.94 A19.82 19.82 0 0 1 2973.49 2253.63 A230.46 230.46 0 0 0 3019.52 2271.64 A19.82 19.82 0 0 1 3030.41 2302.33 A266.04 266.04 0 0 0 3018.92 2595.61 Z"/>
     <circle cx="3079.97" cy="2049.25" r="174.98"/>
-  </g></g></svg>端砚<i>生命科学</i></a><ul><li><a href="#how">产品</a></li><li><a href="#fields">示例</a></li><li><a href="https://okrabing.github.io/duanyan-preview/" target="_blank" rel="noopener">在线体验</a></li></ul><a class="btn pri" href="#download">下载</a></div></header>
+  </g></g></svg>端砚<i>生命科学</i></a><ul><li><a href="#how">产品</a></li><li><a href="#fields">示例</a></li></ul><a class="btn pri" href="#download">下载</a></div></header>
 <section class="hero"><div class="stage">
  <div class="name quiet"><h1>端砚生命科学</h1><p>生命科学研究的桌面工作台</p></div>
- <div class="line"><h2>从问题，到可复核的结果</h2><p>过程、图表和文件，都留在同一个项目里。</p><div class="acts"><a class="btn pri" data-main href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg><b style="font-weight:500">下载桌面版</b></a><a class="btn sec" href="https://okrabing.github.io/duanyan-preview/" target="_blank" rel="noopener">在线体验</a></div><p class="fine" data-for><span></span><a href="#download">全部版本</a></p></div>
- <div class="rise shot"><img src="assets/home-2240.webp?v=4a269464" width="2240" height="1400" alt="端砚首页：输入框和三个示例问题" decoding="async"></div>
+ <div class="line"><h2>从问题，到可复核的结果</h2><p>过程、图表和文件，都留在同一个项目里。</p><div class="acts"><a class="btn pri" data-main href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg><b style="font-weight:500">下载桌面版</b></a></div><p class="fine" data-for><span></span><a href="#download">全部版本</a></p></div>
+ <div class="rise shot"><img src="assets/home-2240.webp?v=fb6c959c" width="2240" height="1400" alt="端砚首页：输入框和三个示例问题" decoding="async"></div>
  <a class="cue" href="#how" aria-label="向下浏览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v13m-5-5 5 5 5-5"/></svg></a>
 </div></section>
 <main>
 <section class="ch how"><div class="wrap"><h2 id="how">一次分析，在一段对话里走完</h2>
  <div class="steps" role="tablist" data-cam aria-label="一次分析的步骤"><button role="tab" id="t0" aria-selected="true" aria-controls="view"><b>提问</b><span>用一句话说明要做什么</span></button><button role="tab" id="t1" aria-selected="false" tabindex="-1" aria-controls="view"><b>过程</b><span>每一步都写在对话里</span></button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="view"><b>结果</b><span>图表可以逐位查看</span></button><button role="tab" id="t3" aria-selected="false" tabindex="-1" aria-controls="view"><b>报告</b><span>翻页、缩放，或下载</span></button></div>
  <p class="note" aria-hidden="true"></p>
- <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam"><img src="assets/flow1-2400.webp?v=b1d97b4f" width="2400" height="1500" alt="在首页输入框写下问题" decoding="sync" loading="lazy"><img src="assets/flow2-2400.webp?v=f8c951dc" width="2400" height="1500" alt="对话里依次出现执行步骤" decoding="sync" loading="lazy"><img src="assets/flow3-2400.webp?v=afb7675f" width="2400" height="1500" alt="右侧打开逐位解读图" decoding="sync" loading="lazy"><img src="assets/flow4-2400.webp?v=df22c69c" width="2400" height="1500" alt="右侧打开 PDF 报告" decoding="sync" loading="lazy"></div></div></div></section>
+ <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam"><img src="assets/flow1-2400.webp?v=dec8aa6e" width="2400" height="1500" alt="在首页输入框写下问题" decoding="sync" loading="lazy"><img src="assets/flow2-2400.webp?v=52980146" width="2400" height="1500" alt="对话里依次出现执行步骤" decoding="sync" loading="lazy"><img src="assets/flow3-2400.webp?v=e6176b6f" width="2400" height="1500" alt="右侧打开逐位解读图" decoding="sync" loading="lazy"><img src="assets/flow4-2400.webp?v=bd3f90a5" width="2400" height="1500" alt="右侧打开 PDF 报告" decoding="sync" loading="lazy"></div></div></div></section>
 
 <section class="ch"><div class="wrap">
- <div class="fields"><h2 id="fields">四个领域，<br>12 个示例</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
- <button role="tab" id="p0" aria-selected="true" aria-controls="f0"><b>蛋白质</b><span class="more"><span><i>续写三条序列后，翻译出的蛋白长什么样？</i><i>核酸、氨基酸和预测结构对照显示，点一位就能定位到对应残基。</i></span></span></button>
+ <div class="fields"><h2 id="fields">四个领域，<br>24 段示例对话</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
+ <button role="tab" id="p0" aria-selected="true" aria-controls="f0"><b>蛋白质</b><span class="more"><span><i>这条血红蛋白 α 链在体内做什么？</i><i>功能注释配上序列特征和三维结构，血红素结合位点标在图里。</i></span></span></button>
  <button role="tab" id="p1" aria-selected="false" tabindex="-1" aria-controls="f1"><b>暗病毒</b><span class="more"><span><i>序列找不到同源，结构比对能不能给出线索？</i><i>四条命中里，三条 TM-score 超过 0.5，最高 0.71。</i></span></span></button>
  <button role="tab" id="p2" aria-selected="false" tabindex="-1" aria-controls="f2"><b>脑机理</b><span class="more"><span><i>处理后，幼鱼转向会不会偏向一侧？</i><i>左转比例从对照组的 0.49 升到 0.62，P = 0.004。</i></span></span></button>
  <button role="tab" id="p3" aria-selected="false" tabindex="-1" aria-controls="f3"><b>基因测序</b><span class="more"><span><i>第 6 位 G 改成 A，整条序列的评分怎么变？</i><i>两条序列上下对齐，分差 −0.0046。</i></span></span></button></div>
- <div class="peek"><div id="f0" role="tabpanel" aria-labelledby="p0" class="on"><img src="assets/protein-dock-1140.webp?v=577020dd" width="1140" height="1752" alt="核酸、氨基酸和预测结构对照" decoding="sync" loading="lazy"></div><div id="f1" role="tabpanel" aria-labelledby="p1"><img src="assets/virus-dock-1140.webp?v=e8e1c7ec" width="1140" height="1752" alt="结构比对看板" decoding="sync" loading="lazy"></div><div id="f2" role="tabpanel" aria-labelledby="p2"><img src="assets/brain-dock-1140.webp?v=2efccd82" width="1140" height="1752" alt="处理组幼鱼的游动轨迹" decoding="sync" loading="lazy"></div><div id="f3" role="tabpanel" aria-labelledby="p3"><img src="assets/variant-dock-1140.webp?v=00b8c983" width="1140" height="1752" alt="参考序列和 G6A 替换后的评分对照" decoding="sync" loading="lazy"></div></div></div></div></section>
+ <div class="peek"><div id="f0" role="tabpanel" aria-labelledby="p0" class="on"><img src="assets/protein-dock-1140.webp?v=12e5d720" width="1140" height="1449" alt="血红蛋白 α 链的三维结构" decoding="sync" loading="lazy"></div><div id="f1" role="tabpanel" aria-labelledby="p1"><img src="assets/virus-dock-1140.webp?v=f3b19ed7" width="1140" height="1449" alt="结构比对看板" decoding="sync" loading="lazy"></div><div id="f2" role="tabpanel" aria-labelledby="p2"><img src="assets/brain-dock-1140.webp?v=0a10dc0c" width="1140" height="1449" alt="处理组幼鱼的游动轨迹" decoding="sync" loading="lazy"></div><div id="f3" role="tabpanel" aria-labelledby="p3"><img src="assets/variant-dock-1140.webp?v=251a4c15" width="1140" height="1449" alt="参考序列和 G6A 替换后的评分对照" decoding="sync" loading="lazy"></div></div></div></div></section>
 
 <section class="ch" id="more"><div class="wrap"><h2>样本多了，结果也找得到</h2>
- <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px"><img src="assets/tasks-2824.webp?v=55ccd7ca" width="2824" height="1765" alt="批量任务列表：编号、名称、完成数和状态" decoding="async" loading="lazy"></div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，只重跑失败的几项。</p></div>
- <div><div class="crop" style="--w:1180px;--l:-232px;--t:-142px"><img src="assets/data-2440.webp?v=4969bba5" width="2440" height="1525" alt="数据库里的文件列表" decoding="async" loading="lazy"></div><h3>数据库</h3><p>按名称、编号或来源查找，再引用到下一段对话。</p></div>
- <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px"><img src="assets/tools-2440.webp?v=1df47ed4" width="2440" height="1525" alt="专家工具列表" decoding="async" loading="lazy"></div><h3>专家工具</h3><p>六个专业插件，按需要开关。</p></div></div></div></section>
+ <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px"><img src="assets/tasks-2824.webp?v=db8a1e6d" width="2824" height="1765" alt="批量任务列表：编号、名称、完成数和状态" decoding="async" loading="lazy"></div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，只重跑失败的几项。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-142px"><img src="assets/data-2440.webp?v=b47bf979" width="2440" height="1525" alt="数据库里的文件列表" decoding="async" loading="lazy"></div><h3>数据库</h3><p>按名称、编号或来源查找，再引用到下一段对话。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px"><img src="assets/tools-2440.webp?v=6ffdcbbb" width="2440" height="1525" alt="专家工具列表" decoding="async" loading="lazy"></div><h3>专家工具</h3><p>六个专业插件，按需要开关。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-152px;height:300px"><img src="assets/plans-2440.webp?v=24689faa" width="2440" height="1525" alt="定时任务：执行周期和下次执行时间" decoding="async" loading="lazy"></div><h3>定时任务</h3><p>同一份检索或分析按周按天跑，每期结果单独存档。</p></div></div></div></section>
 
-<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.2.1，支持 macOS 和 Windows</p></div><div class="dl-card dl-list"><div class="dl-row"><div><b>Mac · Apple 芯片</b><span>M1 及以后的机型</span></div><em>125 MB</em><a class="btn" data-pack="arm" href="#" aria-label="下载 Mac · Apple 芯片 安装包">下载</a></div><div class="dl-row"><div><b>Mac · Intel</b><span>2020 年及以前的多数机型</span></div><em>133 MB</em><a class="btn" data-pack="intel" href="#" aria-label="下载 Mac · Intel 安装包">下载</a></div><div class="dl-row"><div><b>Windows</b><span>Windows 10 / 11，64 位</span></div><em>127 MB</em><a class="btn" data-pack="win" href="#" aria-label="下载 Windows 安装包">下载</a></div></div><div class="helps"><div><h3>当前版本支持</h3><p>运行 12 个研究示例，查看完整的过程、图表和报告。<br>检查 CSV、TSV 和 TXT 文件的数据质量。<br>自由提问暂未开放。</p></div>
+<section class="ch login" id="login" hidden><div class="wrap"><div class="login-card">
+<h2>在浏览器中完成登录</h2>
+<p>这台电脑上的端砚桌面版正在等待授权。点下面的按钮回到客户端继续。</p>
+<p><a class="btn pri" href="duanyan://login">返回端砚客户端</a></p>
+<p class="fine">没有自动返回时，回到客户端点「我已完成授权」。<br>账号系统尚未开放，本次授权不会收集任何信息。</p>
+<p class="fine">还没有装客户端？<a href="#download">下载端砚</a></p>
+</div></div></section>
+<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.2.1，支持 Windows 和 macOS</p></div><div class="dl-card dl-list"><div class="dl-row"><div><b>Windows</b><span>Windows 10 / 11，64 位</span></div><em>127 MB</em><a class="btn" data-pack="win" href="#" aria-label="下载 Windows 安装包">下载</a></div><div class="dl-row"><div><b>Mac · Apple 芯片</b><span>M1 及以后的机型</span></div><em>125 MB</em><a class="btn" data-pack="arm" href="#" aria-label="下载 Mac · Apple 芯片 安装包">下载</a></div><div class="dl-row"><div><b>Mac · Intel</b><span>2020 年及以前的多数机型</span></div><em>133 MB</em><a class="btn" data-pack="intel" href="#" aria-label="下载 Mac · Intel 安装包">下载</a></div></div><div class="helps"><div><h3>当前版本支持</h3><p>打开 24 段示例对话，查看完整的过程、图表和报告。<br>检查 CSV、TSV 和 TXT 文件的数据质量。<br>自由提问暂未开放。</p></div>
 <div><h3>首次打开被系统拦截</h3><p>Mac：在「系统设置 → 隐私与安全性」点「仍要打开」。<br>Windows：点「更多信息 → 仍要运行」。</p></div></div></div></section>
 </main><footer><div class="wrap"><span>端砚生命科学 v1.2.1</span><div><a href="https://github.com/OkraBing/duanyan-desktop-ui/releases/tag/v1.2.1" target="_blank" rel="noopener">版本说明</a><a href="https://github.com/OkraBing/duanyan-desktop-ui" target="_blank" rel="noopener">GitHub</a></div></div></footer>
 <dialog class="big" aria-label="放大的界面截图"><div class="in"></div><button class="zoom" type="button" aria-label="关闭" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
@@ -419,6 +434,15 @@ $$('[role=tablist]').forEach(list=>{
  list.pick=pick;
  tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick((i+d+tabs.length)%tabs.length,true);}};});
 });
+
+// 客户端把登录页开在浏览器里：只显示这一屏，点按钮用 duanyan:// 回到客户端。
+function showLogin(){
+ const on=location.hash==='#login',box=$('#login');
+ if(!box)return;
+ box.hidden=!on;document.body.dataset.view=on?'login':'';
+ if(on)scrollTo(0,0);
+}
+addEventListener('hashchange',showLogin);showLogin();
 
 CELL_SCENES.hero={cx:.5,at:[0,.365],size:.27,tilt:-.62,ink:1,reach:.41,form:1,cycle:['helix','cell','divide']};
 const field=cellField('hero');$('.field').append(field);

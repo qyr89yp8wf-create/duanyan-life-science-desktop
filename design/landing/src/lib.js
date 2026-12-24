@@ -33,3 +33,12 @@ $$('[role=tablist]').forEach(list=>{
  list.pick=pick;
  tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();pick((i+d+tabs.length)%tabs.length,true);}};});
 });
+
+// 客户端把登录页开在浏览器里：只显示这一屏，点按钮用 duanyan:// 回到客户端。
+function showLogin(){
+ const on=location.hash==='#login',box=$('#login');
+ if(!box)return;
+ box.hidden=!on;document.body.dataset.view=on?'login':'';
+ if(on)scrollTo(0,0);
+}
+addEventListener('hashchange',showLogin);showLogin();

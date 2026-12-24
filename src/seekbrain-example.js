@@ -201,12 +201,12 @@ function sbTurnMessages(){
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
-      {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
-      {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次设定的判定线，不是通用标准；换一个值，结论可能不同',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
-      {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
-      {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
-      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过'},
+      {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']],det:{code:'nwb = NWBHDF5IO("zebrafish_larvae_behavior.nwb").read()\nevents = pd.read_csv("trial_events.csv")\nprint(events["group"].value_counts().to_dict(), len(events))',out:"{'treated': 30, 'control': 30} 60" }},
+      {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']],det:{out:'个体      60（处理组 30 / 对照组 30）\n总试次    1,800\n有效试次  1,729\n无反应    71'}},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次设定的判定线，不是通用标准；换一个值，结论可能不同',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']],det:{code:'d = heading(onset + 2.0) - heading(onset)        # 刺激后 2 s 的净变化\nturn = np.where(d > 15, "left", np.where(d < -15, "right", None))\nprint((turn != None).sum(), (turn == None).sum())',out:'1729 71',think:'±15° 是这次定的判定线，不是通用标准。换一个值左转比例会变，所以阈值要写在结论旁边。'}},
+      {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']],det:{out:'处理组  0.62\n对照组  0.49\n差      +0.13'}},
+      {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']],det:{code:'# n 按个体数算，不按试次数：同一尾鱼的多次转向不是独立样本\nu, p = mannwhitneyu(left_ratio[treated], left_ratio[control])\nprint(u, round(p, 3), round(cliffs_delta(treated, control), 2))',out:'231 0.004 0.41'}},
+      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过',det:{out:'数据完整性  通过 · 60 尾各 30 试次，缺口已记为无反应\n统计前提    通过 · 非参数检验，不假设正态\n多重比较    通过 · 只有一个主比较，无需校正\n可复现      通过 · 阈值、分组和检验都写进了方法说明'}},
       {k:'out',n:'成稿',ms:90,d:'结论、图、统计量、代码一起给出'}]},
     text:'处理组的左转比例是 0.62，对照组 0.49，高出 0.13（Mann-Whitney U = 231，P = 0.004，Cliff\'s δ = 0.41）。\n\n'+
       '差异来自转向角分布整体右移，不是少数几尾鱼造成的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
@@ -222,12 +222,12 @@ function sbPsgMessages(){
    {role:'me',text:'这一夜的 PSG 自动分期，N1 的一致率为什么这么低？把混淆矩阵拉出来。'},
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%'},
-      {k:'ctx',n:'读取记录与人工分期',ms:410,d:'AASM 标准 30 s 一个 epoch，两名评分者各自独立分期',io:[['记录','psg_night_01.edf'],['epoch','985（30 s/epoch）'],['评分者','2 名 · AASM'],['两人一致的 epoch','912']]},
-      {k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,d:'参照取两名评分者一致的那 912 个 epoch；两人本就分歧的 73 个单独留出，不算进一致率',io:[['比对 epoch','912'],['总体一致率','82.6%'],['Cohen κ','0.76']]},
-      {k:'calc',n:'按分期拆开算',ms:260,d:'五期各自算一致率，再做行归一化的混淆矩阵',io:[['最低','N1 63.0%'],['最高','REM 90.5%']]},
-      {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']]},
-      {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限'},
+      {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%',det:{think:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%，所以先把两人一致的那批 epoch 取出来当基准。'}},
+      {k:'ctx',n:'读取记录与人工分期',ms:410,d:'AASM 标准 30 s 一个 epoch，两名评分者各自独立分期',io:[['记录','psg_night_01.edf'],['epoch','985（30 s/epoch）'],['评分者','2 名 · AASM'],['两人一致的 epoch','912']],det:{code:'raw = mne.io.read_raw_edf("psg_night_01.edf")\nprint(len(raw.ch_names), round(raw.times[-1] / 30))\nagree = scorer_a == scorer_b\nprint(agree.sum(), (~agree).sum())',out:'8 985\n912 73'}},
+      {k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,d:'参照取两名评分者一致的那 912 个 epoch；两人本就分歧的 73 个单独留出，不算进一致率',io:[['比对 epoch','912'],['总体一致率','82.6%'],['Cohen κ','0.76']],det:{code:'mask = scorer_a == scorer_b\nprint(round((model[mask] == scorer_a[mask]).mean() * 100, 1))\nprint(round(cohen_kappa_score(model[mask], scorer_a[mask]), 2))',out:'82.6\n0.76'}},
+      {k:'calc',n:'按分期拆开算',ms:260,d:'五期各自算一致率，再做行归一化的混淆矩阵',io:[['最低','N1 63.0%'],['最高','REM 90.5%']],det:{out:'W    84.0%\nN1   63.0%\nN2   85.0%\nN3   67.4%\nREM  90.5%'}},
+      {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']],det:{out:'人工判 N1 的 epoch，模型判成：\nN1   63%\nN2   21%\nW    11%\nREM   4%\nN3    1%'}},
+      {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限',det:{out:'数据完整性  通过 · 985 个 epoch 无缺失\n统计前提    通过 · 一致率与 κ 基于同一批 912 个 epoch\n多重比较    通过 · 只报描述量，未做显著性检验\n可复现      记一条 · 只有一夜、一个中心，外推范围要写进局限'}},
       {k:'out',n:'成稿',ms:70}]},
     text:'N1 的一致率是 63.0%，在五期里最低。人工评分时，N1 也是分歧最大的一期。\n\n'+
       'N1 的误判很集中：21% 被判成 N2，11% 被判成 W，合起来接近九成。N1 是清醒到浅睡的过渡阶段，和前后两期都相近。\n\n'+

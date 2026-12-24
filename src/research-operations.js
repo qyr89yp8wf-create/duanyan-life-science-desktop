@@ -147,7 +147,7 @@ function planCard(p){
     btn(p.name,'watchOpen',p.id,'rd-title')+toggle+'</header><p class="rd-scope">'+esc(p.scope)+'</p>'+
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div></dl>'+(p.until?hint('有效至 '+p.until):'')+
-    '<footer class="rd-card-foot"><span>最近执行</span>'+(latest?btn(stamp(latest.at),'run',latest.id,'link'):'<span>暂无记录</span>')+'</footer></article>';
+    '<footer class="rd-card-foot"><span>最近执行</span>'+(latest?btn(stamp(latest.at),'run',latest.id,'link'):'<span>暂无记录</span>')+(liveThread(p.session)?btn('返回来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
 }
 function planCards(items,empty='暂无定时任务。'){
   return items.length?'<div class="rd-plan-grid">'+items.map(planCard).join('')+'</div>':hint(empty);
@@ -219,10 +219,10 @@ actions.watchRemove=id=>{
 actions.watchNow=id=>showRun(watchExecute(runState.plans[id],'手动运行').id);
 V.watchdetail=()=>{
   const p=runState.plans[ui.watchId];
-  if(!p)return page(detailHeader(btn('← 返回定时任务','watchList','','back'),'定时任务已删除',''));
+  if(!p)return page(detailHeader(btn('← 返回任务管理','watchList','','back'),'定时任务已删除',''));
   const records=watchRuns(p);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id)+btn('立即运行','watchNow',p.id,'primary');
-  return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(p.enabled?'已启用':'已暂停'))+
+  return page(detailHeader(btn('← 返回任务管理','watchList','','back'),p.name,'定时任务',actions,tag(p.enabled?'已启用':'已暂停'))+
     '<section class="detail-summary detail-columns"><div><h2>研究任务</h2><p>'+esc(p.scope)+'</p>'+
     '<details class="watch-instructions"><summary>完整执行指令</summary><p>'+esc(p.content)+'</p></details>'+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
@@ -234,10 +234,10 @@ V.watchdetail=()=>{
 const regularReview=V.runview;
 V.runview=()=>{
   const r=getRun(ui.run);if(!r?.watchReport)return regularReview();
-  return page(detailHeader((runState.plans[r.plan]?btn('← 返回定时任务详情','watchOpen',r.plan,'back'):btn('← 返回定时任务','watchList','','back')),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
+  return page(detailHeader((runState.plans[r.plan]?btn('← 返回定时任务详情','watchOpen',r.plan,'back'):btn('← 返回任务管理','watchList','','back')),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
     '<article class="rw-panel watch-report">'+r.watchReport.map(([h,t])=>'<section><h2>'+esc(h)+'</h2><p>'+esc(t).replace('https://pubmed.ncbi.nlm.nih.gov/34450029/','<a href="https://pubmed.ncbi.nlm.nih.gov/34450029/" target="_blank" rel="noopener">PubMed 原文条目 ↗</a>')+'</p></section>').join('')+'</article>');
 };
-const deskPages={plans:0,active:0,exceptions:0};
+const deskPages={plans:0,active:0};
 actions.deskPage=id=>{
   const [key,n]=id.split('/');
   if(!Object.hasOwn(deskPages,key))return;
@@ -257,12 +257,30 @@ actions.deskAttention=()=>{
   section.querySelector('h2').focus({preventScroll:true});
   revealSection(section);
 };
+// 异常任务：按状态筛选，最多露出 5 行，更多的在框里滚动。
+let deskIssue='';
+actions.deskIssue=id=>{
+  const view=document.getElementById('view'),top=view.scrollTop;
+  deskIssue=id;render();view.scrollTop=top;
+  document.querySelector('#desk-exceptions [data-rw=deskIssue][aria-pressed=true]')?.focus({preventScroll:true});
+};
+function issueSection(items){
+  if(deskIssue&&!items.some(r=>r.state===deskIssue))deskIssue='';
+  const filters=[['','全部'],...attentionStates.map(s=>[s,s])].map(([id,label])=>{
+    const n=id?items.filter(r=>r.state===id).length:items.length;
+    return '<button type="button" data-rw="deskIssue" data-id="'+id+'" aria-pressed="'+(deskIssue===id)+'"'+(n?'':' disabled')+'>'+label+' <span class="num">'+n+'</span></button>';
+  }).join('');
+  const rows=items.filter(r=>!deskIssue||r.state===deskIssue).sort((a,b)=>b.at-a.at);
+  return '<section id="desk-exceptions" aria-labelledby="desk-exception-title"><header class="rd-heading"><h2 id="desk-exception-title" tabindex="-1">'+
+    rhIcon('bell')+'异常任务 <small>'+items.length+'</small></h2>'+(items.length?'<div class="detail-switch" role="group" aria-label="按状态筛选异常任务">'+filters+'</div>':'')+'</header>'+
+    (rows.length?'<div class="desk-issues'+(rows.length>5?' is-long':'')+'">'+batchTaskTable(rows)+'</div>':hint('暂无异常任务。'))+'</section>';
+}
 function deskSection(key,icon,label,items,extra=''){
   const size=key==='plans'?4:5;
   const pages=Math.ceil(items.length/size);
   const index=deskPages[key]=Math.max(0,Math.min(deskPages[key],pages-1));
   const rows=items.slice(index*size,(index+1)*size);
-  const heading=key==='exceptions'?'desk-exception-title':'desk-'+key+'-title';
+  const heading='desk-'+key+'-title';
   function turn(name,delta,glyph){
     const target=index+delta;
     return '<button type="button" data-rw="deskPage" data-id="'+key+'/'+target+'" aria-label="'+label+name+'"'+
@@ -271,7 +289,7 @@ function deskSection(key,icon,label,items,extra=''){
   const pager=pages>1?'<nav class="rd-pager" aria-label="'+label+'翻页">'+turn('上一页',-1,'‹')+
     '<span aria-live="polite">'+(index+1)+' / '+pages+'</span>'+turn('下一页',1,'›')+'</nav>':'';
   const body=key==='plans'?planCards(rows):rows.length?batchTaskTable(rows):
-    hint(key==='active'?'暂无进行中的任务。':'暂无待处理的异常任务。');
+    hint('暂无进行中的任务。');
   return '<section id="desk-'+key+'" aria-labelledby="'+heading+'"><header class="rd-heading"><h2 id="'+heading+'" tabindex="-1">'+
     rhIcon(icon)+label+' <small>'+items.length+'</small></h2>'+pager+extra+'</header>'+body+'</section>';
 }
@@ -281,13 +299,13 @@ V.researchdesk=()=>{
   const attention=batches.filter(r=>needsAttention(r.state));
   const plans=watchPlans().sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.next-b.next);
   const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['play','进行中任务',active.length],
-    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
+    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常任务',attention.length]];
   const summary='<div class="rd-summary">'+metrics.map(([icon,label,value])=>{
     const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
-    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
+    return label==='异常任务'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
   }).join('')+'</div>';
   // 需要处理的排最前；没有异常时让位给进行中的任务。
-  const issues=deskSection('exceptions','bell','异常待处理',attention);
+  const issues=issueSection(attention);
   return page('<div class="research-desk">'+title('工作台')+summary+
     (attention.length?issues:'')+
     deskSection('active','layers','进行中的任务',active,btn('全部任务','tab','批量任务','link'))+

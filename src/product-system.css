@@ -68,13 +68,6 @@ html dialog[open] {border:1px solid var(--line);border-radius:14px;color:var(--i
 html .menu {border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px}
 html .menu .menu-i {border-radius:6px;font:var(--type-control)}
 html .menu .menu-i:is(:focus-visible,:hover) {background:var(--surface-2);color:var(--ink)}
-.dock-tab-group {display:flex;align-items:center;flex:none;min-width:0}
-body[data-route="chat"] .dock-tab-group > [role=tab] {align-self:stretch}
-body[data-route="chat"] .dock-tabs .dock-tab-close {
-  display:grid;place-items:center;padding:0;margin:0 4px 0 2px;min-height:24px;width:24px;height:24px;
-  font-size:16px;border:0;border-radius:50%;color:var(--ink-3)
-}
-body[data-route="chat"] .dock-tabs .dock-tab-close:hover {background:var(--surface-3);color:var(--ink)}
 html [hidden] {display:none!important}
 html .ui-temporal-trigger {display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:5px 10px;cursor:pointer;font:var(--type-control);font-variant-numeric:tabular-nums}
 .ui-temporal-trigger::after {content:"";border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;width:5px;height:5px;transform:rotate(45deg)}
@@ -118,7 +111,7 @@ html #view .rd-stat-link b {color:var(--alert-ink)}
 html #side .history-open .history-update-dot {background:var(--alert-ink)}
 html body :is(#app,dialog,.menu) :is(.is-danger,.danger,.delete-action,.rw-btn.is-danger) {color:var(--attention)!important}
 html body :is(#app,dialog,.menu) button.btn.btn-danger {background:var(--attention)!important;border-color:var(--attention)!important;color:light-dark(white,#231513)!important}
-html body :is(#app,dialog,.menu) :is(button,[role=tab],.menu-i):not([role=switch],.ctl-go,.rd-switch,.dock-close,.dock-tab-close,.rd-stat,.rw-tool-card):hover {border-radius:var(--action-radius)}
+html body :is(#app,dialog,.menu) :is(button,[role=tab],.menu-i):not([role=switch],.ctl-go,.rd-switch,.dock-close,.rd-stat,.rw-tool-card):hover {border-radius:var(--action-radius)}
 html #view .rw-tool-foot {align-items:center;gap:8px;flex-wrap:wrap}
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn {display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:28px;box-sizing:border-box;line-height:1;padding:0 10px!important}
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot .rw-btn.tool-detail-button {background:var(--surface)!important;border-color:var(--dry)!important;color:var(--dry-ink)!important}
@@ -177,7 +170,6 @@ html body #conversation-preview footer {border-color:var(--tooltip-border)}
     border:1px solid var(--action-edge)!important;height:36px!important;min-width:64px!important;
     padding:0 var(--s3)!important;font:var(--type-control)!important;cursor:pointer;
   }
-  #threadDock .dock-tabs [role=tab],#threadDock .dock-file-row {border-radius:0!important}
   :where(button,[role=button],a[data-button],input[type=button],input[type=submit]):not([role=switch],.rd-switch,.task-switch,.st-switch,[class*="toggle-switch"]) {
     border-radius:var(--action-radius)!important;
   }

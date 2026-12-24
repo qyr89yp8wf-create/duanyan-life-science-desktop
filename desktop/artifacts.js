@@ -1,4 +1,4 @@
-// 产出文件：文件类型、导出内容、对话里的文件卡片、右侧预览。
+// 产出文件：文件类型、导出内容、对话里的入口、右侧预览。
 // 图片、PDF、CSV、Excel 都是真实可打开的文件，内容取自对话里已有的数据。
 const artifactTypes={
  png:['图片','image'],svg:['图片','image'],jpg:['图片','image'],
@@ -14,12 +14,11 @@ function artifactIcon(name){
  return '<span class="art-icon" data-kind="'+kind+'" aria-hidden="true"><svg viewBox="0 0 36 44"><path class="art-page" d="M5 1h18l12 12v26a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z"/><path class="art-fold" d="M23 1v8a4 4 0 0 0 4 4h8"/></svg><b>'+esc(ext.slice(0,5).toUpperCase()||'FILE')+'</b></span>';
 }
 const artifactDown='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>';
-function artifactCards(cards){
- return '<header><strong>产出文件</strong><span>'+cards.length+'</span>'+
-  (cards.length>1?'<button type="button" class="art-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button>':'')+'</header><ul>'+
-  cards.map(card=>'<li class="art-card" data-card-key="'+esc(card.key)+'"><button type="button" class="art-open" data-artifact="'+esc(card.key)+'" aria-expanded="false" aria-controls="threadDock" title="'+esc(card.name)+'">'+
-   artifactIcon(card.name)+'<span class="art-text"><span class="art-name"><span>'+esc(card.name.replace(/\.[a-z0-9]+$/i,''))+'</span></span><small>'+(card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件')+'</small></span></button>'+
-   '<button type="button" class="art-down" data-artifact-down="'+esc(card.key)+'" aria-label="下载 '+esc(card.name)+'">'+artifactDown+'</button></li>').join('')+'</ul>';
+// 对话里只留一行入口，文件清单和预览都在右侧面板。
+function artifactEntry(cards){
+ return '<button type="button" class="art-open" data-artifact="'+esc(cards[0].key)+'" data-turn="'+cards[0].turn+'" aria-expanded="false" aria-controls="threadDock">'+
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5"/></svg>'+
+  '<span>产出 '+cards.length+' 个文件</span><svg class="art-go" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
 }
 
 /* ---- 表格 ---- */
@@ -263,9 +262,7 @@ window.artifactPreview=async(f,box)=>{
  box.innerHTML=sheetView(parseSeparated(text,ext==='csv'?',':'\t'));return true;
 };
 document.addEventListener('click',event=>{
- const open=event.target.closest('[data-artifact]'),down=event.target.closest('[data-artifact-down]'),all=event.target.closest('[data-artifact-all]');
- const find=key=>threadDock.cards.find(c=>c.key===key);
+ const open=event.target.closest('[data-artifact]'),all=event.target.closest('[data-artifact-all]');
  if(open)toggleArtifact(open.dataset.artifact);
- else if(down){const card=find(down.dataset.artifactDown);if(card)artifactDownload(card)}
- else if(all)artifactDownloadAll([...all.closest('.reply-files').querySelectorAll('[data-artifact]')].map(b=>find(b.dataset.artifact)).filter(Boolean),all);
+ else if(all)artifactDownloadAll(threadDock.cards,all);
 });

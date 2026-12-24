@@ -59,7 +59,10 @@ CARD.miniDesign=()=>{
     '<small>色带表示示例标注位置。实际钙结合能力尚未验证。</small></section>';
   return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section>'+features+'<section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
 };
-function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],steps:['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],cards:[{t:'miniDesign',id:uid('card')}]};}
+function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],steps:[
+  {n:'整理设计要求',d:'从提问提取长度、用途和交付格式。',k:'ctx',det:{args:'长度  65–85 aa\n条件  70°C · pH 6.0–8.0\n结合位点  两个类 EF-hand\n禁用残基  Met\n交付  一维序列 + 位点标注'}},
+  {n:'读取候选结果',d:'核对示例候选的序列长度与组成。',k:'calc',det:{code:'print(len(seq))\nprint(sorted(set(seq)))\nprint("M" in seq)',out:"72\n['A', 'G', 'L', 'N', 'Q', 'S', 'T', 'V']\nFalse"}},
+  {n:'整理交付文件',d:'将候选记录与对应的 FASTA 文件关联。',k:'out',det:{out:'模拟蛋白质序列.fasta · 1 条 · 72 aa\nCa²⁺ 位点标注  19–24、49–54',think:'这条序列用来示范输出格式，折叠、钙结合和 70°C 稳定性都没有验证过，回答里要说清楚。'}}],cards:[{t:'miniDesign',id:uid('card')}]};}
 const sendProteinExample=agentSend;
 agentSend=function(){
   const input=(document.querySelector('#ask')?.value||S.ask||'').trim();

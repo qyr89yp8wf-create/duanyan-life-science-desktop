@@ -66,18 +66,55 @@ const doi=p=>'https://doi.org/'+p.doi;
 const seqTurn=(id,n)=>seqExamples.find(e=>e.id===id).turns[n];
 // 每一步写的都是回答里能对上的内容。
 const stepsOf={
- resist:['读取评分记录|三份作物材料，每份四项指标。','计算加权总分|权重 40%、30%、20%、10%。','按总分排序|材料 B 91，材料 A 82，材料 C 76。'],
- 'resist/more':['读取评分细则|四项指标，每项满分 100。','核对算例|材料 A 按权重相加得 82。'],
- darkvirome:['读取样本报告|三张表：新颖度分层、结构比对、qPCR 回传。','逐项核对来源|每项注释对应一张来源表。','整理结论|只写能查到出处的内容。'],
- 'darkvirome/more':['读取两份记录|送检清单 195 条，qPCR 回传 195 条。','按 votu_id 对照|全部对得上，没有遗漏或重复。','核对改判依据|32 条首轮阴性，引物覆盖度都低于 0.6。'],
- sleep:['读取分期记录|985 个 epoch，两名评分者一致的有 912 个。','计算各阶段一致率|REM 90.5% 最高，N1 63.0% 最低。','查看误判去向|N1 有 21% 判成 N2，11% 判成 W。'],
- lit:['打开保存的检索结果|PubMed，2026-12-23 保存。','筛选相关论文|3 篇，都研究虚拟细胞扰动预测。','提取信息|研究问题、数据和出处。'],
- 'lit/more':['打开保存的检索结果|PubMed，2026-12-23 保存。','按研究方法分组|隐空间模型 2 篇，知识图谱模型 1 篇。'],
- protein:['定位条目|UniProt P69905，人血红蛋白 α 链。','读取功能注释|血红素结合、氧运输。','核对序列特征|142 个氨基酸，标出铁配位的组氨酸。'],
- 'protein/continue':['读取序列文件|hbb-seed-300nt.fasta，300 bp。','续写序列|3 条，每条新增 180 bp。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个。','给出三维结构|每条附 pLDDT。'],
- 'resist/read':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','计算逐位预测|第 2–840 位，四种碱基的概率。','换算指标|负对数似然和信息量。'],
- 'resist/variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基是 G。','分别评分并相减|−1.199935 减 −1.195333，得 −0.004602。'],
- 'resist/score':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均。']
+ resist:[
+  {n:'读取评分记录',d:'三份作物材料，每份四项指标。',k:'ctx',det:{out:'作物材料_A.fasta  [85, 80, 75, 90]\n作物材料_B.fasta  [95, 90, 88, 84]\n作物材料_C.fasta  [70, 78, 80, 86]'}},
+  {n:'计算加权总分',d:'权重 40%、30%、20%、10%。',k:'calc',det:{
+   code:'weights = [40, 30, 20, 10]\nfor name, s in scores.items():\n    print(name, round(sum(v * w for v, w in zip(s, weights)) / 100, 1))',
+   out:'作物材料_A 82.0\n作物材料_B 91.0\n作物材料_C 76.0'}},
+  {n:'按总分排序',d:'材料 B 91，材料 A 82，材料 C 76。',k:'out',det:{think:'分值来自模拟评分，实际抗病效果要靠表型试验确认，这句要留在结论里。'}}],
+ 'resist/more':[
+  {n:'读取评分细则',d:'四项指标，每项满分 100。',k:'ctx',det:{out:'抗病表型匹配度  40%\n参考证据支持度  30%\n预测一致性      20%\n输入数据质量    10%'}},
+  {n:'核对算例',d:'材料 A 按权重相加得 82。',k:'calc',det:{code:'print(85*0.40 + 80*0.30 + 75*0.20 + 90*0.10)',out:'82.0'}}],
+ darkvirome:[
+  {n:'读取样本报告',d:'三张表：新颖度分层、结构比对、qPCR 回传。',k:'ctx',det:{out:'votu_clusters.tsv        63,938 行\nvOTU_00417_rdrp_model.pdb  604 残基\nqpcr_ct_results.csv      195 行'}},
+  {n:'逐项核对来源',d:'每项注释对应一张来源表。',k:'check',det:{out:'新颖度分层  来源 votu_clusters.tsv + ICTV MSL40\n功能注释    来源 结构比对命中表\n检出结果    来源 qPCR 回传表 + 引物覆盖度复核'}},
+  {n:'整理结论',d:'只写能查到出处的内容。',k:'out',det:{think:'三项注释来自三份不同的表。没有出处的推断不写进回答，读的人要能顺着每一句找到那张表。'}}],
+ 'darkvirome/more':[
+  {n:'读取两份记录',d:'送检清单 195 条，qPCR 回传 195 条。',k:'ctx',det:{code:'print(len(sent), len(back))',out:'195 195'}},
+  {n:'按 votu_id 对照',d:'全部对得上，没有遗漏或重复。',k:'calc',det:{out:"{'both': 195, 'left_only': 0, 'right_only': 0}\n重复 0 条"}},
+  {n:'核对改判依据',d:'32 条首轮阴性，引物覆盖度都低于 0.6。',k:'check',det:{out:'覆盖度 < 0.6  32 条\n重设计后出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性      0 条'}}],
+ sleep:[
+  {n:'读取分期记录',d:'985 个 epoch，两名评分者一致的有 912 个。',k:'ctx',det:{out:'记录    psg_night_01.edf\nepoch   985（30 s/epoch）\n两人一致  912\n两人分歧  73（单独留出）'}},
+  {n:'计算各阶段一致率',d:'REM 90.5% 最高，N1 63.0% 最低。',k:'calc',det:{out:'W    84.0%\nN1   63.0%\nN2   85.0%\nN3   67.4%\nREM  90.5%\n总体  82.6% · κ 0.76'}},
+  {n:'查看误判去向',d:'N1 有 21% 判成 N2，11% 判成 W。',k:'out',det:{out:'人工判 N1 的 epoch，模型判成：\nN1 63% · N2 21% · W 11% · REM 4% · N3 1%'}}],
+ lit:[
+  {n:'打开保存的检索结果',d:'PubMed，2026-12-23 保存。',k:'ctx',det:{out:'来源  PubMed 摘要快照\n保存时间  2026-12-23\n条数  3'}},
+  {n:'筛选相关论文',d:'3 篇，都研究虚拟细胞扰动预测。',k:'search',det:{think:'这是本地快照，不是这次去各库检索的结果。回答里要说明覆盖范围，不能让人当成全网检索。'}},
+  {n:'提取信息',d:'研究问题、数据和出处。',k:'out',det:{out:'每篇提取：研究问题、使用数据、作者与出处、DOI'}}],
+ 'lit/more':[
+  {n:'打开保存的检索结果',d:'PubMed，2026-12-23 保存。',k:'ctx',det:{out:'来源  PubMed 摘要快照 · 3 条'}},
+  {n:'按研究方法分组',d:'隐空间模型 2 篇，知识图谱模型 1 篇。',k:'calc',det:{out:'隐空间模型    2 篇\n知识图谱模型  1 篇'}}],
+ protein:[
+  {n:'定位条目',d:'UniProt P69905，人血红蛋白 α 链。',k:'ctx',det:{args:'登录号  P69905\n基因  HBA1、HBA2'}},
+  {n:'读取功能注释',d:'血红素结合、氧运输。',k:'search',det:{out:'蛋白名称  Hemoglobin subunit alpha\n配体  heme（每条链 1 个）\n功能  oxygen transport、oxygen binding'}},
+  {n:'核对序列特征',d:'142 个氨基酸，标出铁配位的组氨酸。',k:'calc',det:{out:'长度  142 aa（含起始甲硫氨酸）\n成熟链  141 aa\n铁配位  近端 His87、远端 His58'}}],
+ 'protein/continue':[
+  {n:'读取序列文件',d:'hbb-seed-300nt.fasta，300 bp。',k:'ctx',det:{args:'文件  hbb-seed-300nt.fasta\n长度  300 bp'}},
+  {n:'续写序列',d:'3 条，每条新增 180 bp。',k:'calc',det:{out:'候选 1/2/3  各新增 180 bp，拼接后各 480 bp'}},
+  {n:'翻译氨基酸',d:'从第 51 位的 ATG 起，每条 143 个。',k:'calc',det:{code:'start = full.index("ATG", 40) + 1\naa = translate(full[start - 1:])\nprint(start, len(aa))',out:'51 143'}},
+  {n:'给出三维结构',d:'每条附 pLDDT。',k:'out',det:{out:'候选 1  平均 pLDDT 86.4\n候选 2  平均 pLDDT 91.0\n候选 3  平均 pLDDT 89.2'}}],
+ 'resist/read':[
+  {n:'读取序列文件',d:'gene_fragment_840bp.fasta，840 bp。',k:'ctx',det:{code:'print(len(seq), round((seq.count("G") + seq.count("C")) / len(seq) * 100, 2))',out:'840 50.48'}},
+  {n:'计算逐位预测',d:'第 2–840 位，四种碱基的概率。',k:'calc',det:{out:'参与位数  839\n最高负对数似然  第 10 位 A · 2.7905 nats'}},
+  {n:'换算指标',d:'负对数似然和信息量。',k:'out',det:{code:'nll  = -math.log(q[base])\ninfo = 2 - entropy(q)   # bits',out:'整体评分  -1.4002 nats/base'}}],
+ 'resist/variant':[
+  {n:'读取参考序列',d:'reference_dna_444nt.fasta，444 bp。',k:'ctx',det:{args:'文件  reference_dna_444nt.fasta\n长度  444 bp'}},
+  {n:'核对替换位置',d:'第 6 位原碱基是 G。',k:'check',det:{code:'print(seq[5])',out:'G'}},
+  {n:'分别评分并相减',d:'−1.199935 减 −1.195333，得 −0.004602。',k:'calc',det:{out:'参考序列  -1.195333\nG6A       -1.199935\n分差      -0.004602'}}],
+ 'resist/score':[
+  {n:'读取序列文件',d:'gene_fragment_840bp.fasta，840 bp。',k:'ctx',det:{args:'文件  gene_fragment_840bp.fasta\n长度  840 bp'}},
+  {n:'校验碱基',d:'只含 A、C、G、T。',k:'check',det:{code:'print(set(seq) <= set("ACGT"))',out:'True'}},
+  {n:'计算整体评分',d:'第 2–840 位取平均。',k:'calc',det:{out:'参与位数  839\n整体评分  -1.4002 nats/base'}}]
 };
 const exampleReplies=[
  ['protein',startPrompts.protein[1],()=>proteinReply('hemoglobin')],
@@ -121,6 +158,29 @@ modelErr=function(error){
  return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂时不能回答这个问题。':describeModelError(error);
 };
 
+// 示例批量任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
+for(const [id,tool,project,title,ask,scope,call] of [
+ ['b1','protein','蛋白质序列研究','R5 候选 ΔTm 打分','请给 R5 的 240 条候选逐条做 ΔTm 打分，结果写回候选库。','R5 候选库，240 条。','ΔTm 打分'],
+ ['b2','protein','蛋白质序列研究','Barnase 界面残基扫描','请对 Barnase 界面上的 96 个位点各做一次结构预测。','界面位点清单，96 个。','结构预测'],
+ ['b3','protein','蛋白质序列研究','同源序列批量检索','请给这 48 条序列各查一次同源。','序列清单，48 条。','同源检索'],
+ ['b5','vcell','虚拟细胞','K562 扰动预测对基线','请预测这 320 条 K562 扰动，并和基线比较。','K562 扰动清单，320 条。','扰动预测'],
+ ['score','resist','基因序列分析','候选评分','请给这 3 条候选评分。','候选清单，3 条。','候选评分']
+]){
+ const r=runs().find(r=>r.batch&&!r.parent&&(id==='score'?r.teachingMethod==='score'&&(!r.session||r.session==='example-task-score'):r.batch===id));
+ const thread='example-task-'+id;
+ if(!r||runState.removedThreads?.includes(thread)||r.session&&r.session!==thread)continue;
+ if(!SESSIONS.some(s=>s.id===thread)){
+  const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
+  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「任务管理」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
+   steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
+    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+r.batch+'\n条数  '+r.entries.length+'\n状态  '+r.state+'\n进度和结果在「任务管理」里查看。'}}]}];
+  const group=chatGroups.find(g=>g.name===project);
+  if(group)group.members.push(thread);
+ }
+ r.session=thread;
+}
+save();keepChatGroups();
 // 用户删掉的示例对话，启动时补建的这一份也去掉。
 for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forgetThread(id);
 

@@ -65,8 +65,6 @@ html body #app #view .v2-context{display:inline-flex;align-items:center;gap:var(
 html body #app #view .thread-controls{margin-left:auto;flex:none;gap:0}
 html body #app #view .thread-controls button,html body #app #threadDock :is(.dock-close,[data-v2-balance]){display:grid;place-items:center;width:40px!important;height:40px!important;background:none;border:none;border-radius:var(--r1);color:var(--ink-2);cursor:pointer}
 html body #app #threadDock .dock-bar{padding-inline:var(--s3)!important;gap:0}
-html body #app #threadDock .dock-tabs button{min-height:40px;color:var(--ink-3)}
-html body #app #threadDock .dock-tabs button[aria-selected=true]{color:var(--dry-ink)}
 html body #app #threadDock .dock-page{padding:var(--s4) var(--s5)!important;background:var(--paper)}
 html body #app #threadDock .dock-page :is(.rw-panel,.kard,.dock-section){border-color:var(--line-2)!important;box-shadow:none!important}
 html body #app #view .page.chat :is(.chat-flow,.chat-ask){padding-inline:clamp(16px,2vw,32px)!important;max-width:836px!important}

@@ -17,14 +17,14 @@ function addSkillExample(){
   const at=nowStamp();
   SESSIONS.unshift({id:exampleId,title:'安装本地技能 · 示例',at,example:true});
   CONV[exampleId]=[{role:'me',at,text:'请帮我安装 D:\\Research\\Skills\\paper-notes 这个 skill。'},
-   {role:'ai',at,text:'已成功安装并启用「paper-notes」。你可以在「专家工具 → 技能 → 我的技能」管理它，或在输入框的「工具 → 技能」里选择它。'}];
+   {role:'ai',at,text:'已成功安装并启用「paper-notes」。你可以在「专家工具 → 技能」管理它，或在输入框的「工具 → 技能」里选择它。'}];
   keepSoon();
  }
 }
 if(!LS.get('skill_example_added',false)){addSkillExample();LS.set('skill_example_added',true)}
 /* SCANPY_EXAMPLE */
 const disabled=new Set(LS.get('disabled_skills',[]));
-let local=[],root='',error='',snapshot='',tab='plugins',query='',inFlight=null;
+let local=[],invalid=[],root='',error='',snapshot='',tab='plugins',query='',inFlight=null;
 const all=()=>[...local,...systemSkills];
 const get=key=>all().find(s=>s.key===key);
 const enabled=s=>!!s&&!disabled.has(s.key);
@@ -60,14 +60,15 @@ function skillRow(s){
  '<div class="skill-actions">'+action('detail','详情',s)+(s.id?action('open','打开',s)+action('remove','卸载',s,'link danger'):'')+
  availabilitySwitch(s.key,s.name,enabled(s))+'</div></li>';
 }
-function section(mine){
- const list=(mine?local:systemSkills).filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
- const tools=mine?'<div class="skill-actions"><button type="button" data-sk="refresh" class="skill-refresh" data-button="icon" aria-label="刷新本地技能" data-tooltip="重新扫描技能目录">'+ic('refresh')+'</button>'+action('directory',ic('folder')+'技能目录',null,'skill-folder')+'</div>':'';
- const note=mine?'<p class="skill-note">将含有 SKILL.md 的文件夹放入技能目录后，技能会自动安装到「我的技能」中。</p>':'';
- return '<section class="skill-section"><header><h2>'+(mine?'我的技能':'系统技能')+'</h2><span>'+list.length+'</span>'+tools+'</header>'+
- (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(mine&&error?error:query?'暂无匹配的技能':'暂无技能')+'</div>')+note+'</section>';
+// 技能不分来源，放在一个列表里。自己放进目录的排前面，可以打开和卸载。
+function skillBody(){
+ const list=all().filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
+ return '<section class="skill-section"><header><h2>全部技能</h2><span>'+list.length+'</span><div class="skill-actions">'+
+  action('directory',ic('folder')+'技能目录',null,'skill-folder')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
+ (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(query?'暂无匹配的技能':'暂无技能')+'</div>')+
+ (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
+ '<p class="skill-note">把含有 SKILL.md 的文件夹放进技能目录，点「更新」后自动检查并安装。</p></section>';
 }
-const skillBody=()=>section(true)+section(false);
 let pluginQuery='';
 function clearDisabledPlugin(){
  S.useTools=(S.useTools||[]).filter(name=>pluginEnabled(resolveSceneTool(name)?.key));
@@ -126,7 +127,7 @@ function refreshSkills(){
   data.items.sort((a,b)=>a.id.localeCompare(b.id,'zh'));
   const next=JSON.stringify(data);
   if(snapshot===next)return;
-  snapshot=next;root=data.root;error='';
+  snapshot=next;root=data.root;error='';invalid=data.invalid||[];
   local=data.items.map(e=>localInfo(e,root));paint();
  }).catch(e=>{
   if(error===e.message)return;
@@ -184,7 +185,7 @@ function showDialog(title,body,confirm=false,setup=null){
 }
 async function removeSkill(s){
  const before=root;
- if(!s?.id)throw Error('只能卸载「我的技能」中的技能。');
+ if(!s?.id)throw Error('这个技能随端砚提供，不能卸载，可以停用。');
  const ok=await showDialog('卸载「'+s.name+'」？','<p>将技能移至 Skills 目录下的 .removed 文件夹，已有对话不受影响。</p><code>'+esc(shortPath(s))+'</code>',true);
  if(!ok)return '已取消卸载。';
  if(!get(s.key)||before!==root)throw Error('技能目录已变更，请重试。');
@@ -196,15 +197,16 @@ async function operate(button){
  const {sk:cmd,key}=button.dataset,s=get(key);
  if(cmd==='tab'){tab=key;render();refreshSkills();return}
  if(cmd==='refresh'){
-  if(!native)return toast('请在桌面客户端中刷新本地技能。');
+  if(!native)return toast('请在桌面客户端中更新技能。');
   if(button.disabled)return;
   button.disabled=true;button.setAttribute('aria-busy','true');
   const previous=new Map(local.map(s=>[s.key,s.stamp]));
   try{
    await syncAfterWrite();
    const counts=[local.filter(s=>!previous.has(s.key)).length,local.filter(s=>previous.has(s.key)&&previous.get(s.key)!==s.stamp).length,[...previous.keys()].filter(k=>!get(k)).length];
-   const changes=counts.map((n,i)=>n?['新增','更新','移除'][i]+' '+n+' 个':'').filter(Boolean);
-   toast(error||(changes.length?changes.join('，'):'已刷新，共 '+local.length+' 个本地技能'));
+   const changes=counts.map((n,i)=>n?['安装','更新','移除'][i]+' '+n+' 个':'').filter(Boolean);
+   const failed=invalid.map(x=>'「'+x.id+'」'+x.reason).join('；');
+   toast(error||[changes.length?'已'+changes.join('，'):failed?'':'技能都是最新的',failed?'没有安装：'+failed:''].filter(Boolean).join('。'));
   }finally{button.disabled=false;button.removeAttribute('aria-busy')}
   return;
  }
@@ -219,7 +221,7 @@ async function operate(button){
  }
  if(cmd==='detail'){
   const body=s.id?await call('skillRead',s.id):s.body;
-  return showDialog(s.name,'<div class="skill-meta">'+(s.id?'我的技能':'系统技能')+' · '+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code class="skill-path">'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><article class="skill-markdown">'+renderSkillInstructions(body)+'</article>');
+  return showDialog(s.name,'<div class="skill-meta">'+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code class="skill-path">'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><article class="skill-markdown">'+renderSkillInstructions(body)+'</article>');
  }
  if(cmd==='open')return call('skillOpen',s.id);
  if(cmd==='remove')return toast(await removeSkill(s));

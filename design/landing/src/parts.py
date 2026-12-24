@@ -5,9 +5,15 @@ DOWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1
 PRE='https://okrabing.github.io/duanyan-preview/'
 REL='https://github.com/OkraBing/duanyan-desktop-ui/releases/tag/v1.2.1'
 MAIN=f'<a class="btn pri" data-main href="#download">{DOWN}<b style="font-weight:500">下载桌面版</b></a>'
-TRY=f'<a class="btn sec" href="{PRE}" target="_blank" rel="noopener">在线体验</a>'
-def nav(links): return f'<header class="nav"><div class="in"><a class="brand" href="#top" aria-label="端砚生命科学，回到顶部">{MARK}端砚<i>生命科学</i></a><ul>'+''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in links)+f'<li><a href="{PRE}" target="_blank" rel="noopener">在线体验</a></li></ul><a class="btn pri" href="#download">下载</a></div></header>'
-ROWS='<div class="dl-card dl-list">'+''.join(f'<div class="dl-row"><div><b>{n}</b><span>{d}</span></div><em>{s}</em><a class="btn" data-pack="{k}" href="#" aria-label="下载 {n} 安装包">下载</a></div>' for k,n,d,s in [('arm','Mac · Apple 芯片','M1 及以后的机型','125 MB'),('intel','Mac · Intel','2020 年及以前的多数机型','133 MB'),('win','Windows','Windows 10 / 11，64 位','127 MB')])+'</div>'
-HELPS=f'''<div class="helps"><div><h3>当前版本支持</h3><p>运行 12 个研究示例，查看完整的过程、图表和报告。<br>检查 CSV、TSV 和 TXT 文件的数据质量。<br>自由提问暂未开放。</p></div>
+LOGIN='''<section class="ch login" id="login" hidden><div class="wrap"><div class="login-card">
+<h2>在浏览器中完成登录</h2>
+<p>这台电脑上的端砚桌面版正在等待授权。点下面的按钮回到客户端继续。</p>
+<p><a class="btn pri" href="duanyan://login">返回端砚客户端</a></p>
+<p class="fine">没有自动返回时，回到客户端点「我已完成授权」。<br>账号系统尚未开放，本次授权不会收集任何信息。</p>
+<p class="fine">还没有装客户端？<a href="#download">下载端砚</a></p>
+</div></div></section>'''
+def nav(links): return f'<header class="nav"><div class="in"><a class="brand" href="#top" aria-label="端砚生命科学，回到顶部">{MARK}端砚<i>生命科学</i></a><ul>'+''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in links)+'</ul><a class="btn pri" href="#download">下载</a></div></header>'
+ROWS='<div class="dl-card dl-list">'+''.join(f'<div class="dl-row"><div><b>{n}</b><span>{d}</span></div><em>{s}</em><a class="btn" data-pack="{k}" href="#" aria-label="下载 {n} 安装包">下载</a></div>' for k,n,d,s in [('win','Windows','Windows 10 / 11，64 位','127 MB'),('arm','Mac · Apple 芯片','M1 及以后的机型','125 MB'),('intel','Mac · Intel','2020 年及以前的多数机型','133 MB')])+'</div>'
+HELPS=f'''<div class="helps"><div><h3>当前版本支持</h3><p>打开 24 段示例对话，查看完整的过程、图表和报告。<br>检查 CSV、TSV 和 TXT 文件的数据质量。<br>自由提问暂未开放。</p></div>
 <div><h3>首次打开被系统拦截</h3><p>Mac：在「系统设置 → 隐私与安全性」点「仍要打开」。<br>Windows：点「更多信息 → 仍要运行」。</p></div></div>'''
 def foot(extra=''): return f'<footer><div class="wrap"><span>端砚生命科学 v1.2.1{extra}</span><div><a href="{REL}" target="_blank" rel="noopener">版本说明</a><a href="https://github.com/OkraBing/duanyan-desktop-ui" target="_blank" rel="noopener">GitHub</a></div></div></footer>'
