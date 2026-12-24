@@ -20,7 +20,7 @@ feedback.type='button';feedback.className='rail-action app-feedback';
 feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
 feedback.setAttribute('aria-haspopup','dialog');
 feedback.innerHTML='/* APP_FEEDBACK */';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.2.1'});
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.3.0'});
 side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
