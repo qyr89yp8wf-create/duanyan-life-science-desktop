@@ -57,7 +57,7 @@
       if(svgTitle?.textContent){graphicLabel||=svgTitle.textContent;svgTitles.set(svgTitle,svgTitle.textContent);svgTitle.textContent=''}
       if(n===el)break;
     }
-    if(same||el.matches(controls)&&hasLabel(el)&&!el.matches('.acct-b[data-tooltip]'))return;
+    if(same||el.matches(controls)&&hasLabel(el)&&!el.matches('.acct-b[data-tooltip],.is-off'))return;
     // History rows already expose a structured tooltip with the conversation metadata.
     if(el.matches('#mvSidebarHistory [data-history-open]'))return;
     const message=el.matches(controls)?label||graphicLabel:el.dataset.tooltip||titles.get(el)||graphicLabel||label;

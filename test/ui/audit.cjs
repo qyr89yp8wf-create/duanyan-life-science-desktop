@@ -53,22 +53,24 @@ const pages={
  '执行结果':()=>{const r=auditRuns(r=>r.watchReport)[0];if(!r)return false;auditGo('run',r.id)},
  '执行-失败':()=>{const r=auditRuns(r=>r.snapshot&&r.state==='失败')[0];if(!r)return false;auditGo('run',r.id)},'执行-跳过':()=>{const r=auditRuns(r=>r.state==='已跳过')[0];if(!r)return false;auditGo('run',r.id)},
  '旧定时记录':()=>{const r=auditRuns(r=>r.source==='定时执行'&&!r.watchReport&&!r.snapshot)[0];if(!r)return false;auditGo('run',r.id)},
- '批次详情':()=>{const r=auditRuns(r=>r.batch&&r.entries.length>5)[0];if(!r)return false;auditGo('batch',r.batch)},'批量条目':()=>{const r=auditRuns(r=>r.batch&&r.state==='部分成功')[0];if(!r)return false;auditGo('run',r.id)},
- '数据库':()=>go('data'),'插件':()=>go('tools'),'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
+ '批次详情':()=>{const r=auditRuns(r=>r.batch&&r.entries.length>5)[0];if(!r)return false;auditGo('batch',r.batch)},'批量条目':()=>{const r=auditRuns(r=>r.batch&&!r.parent&&r.state==='部分成功')[0];if(!r)return false;auditGo('run',r.id)},
+ '数据库':()=>go('data'),'专家':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='专家').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
+ ...Object.fromEntries(['protein','darkvirome','sleep','resist'].map(k=>['专家详情-'+k,new Function("go('shelf');auditGo('expertDetail','"+k+"')")])),
+ ...Object.fromEntries(['进行中','成功','失败'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
  ...Object.fromEntries(['protein','darkvirome','vcell','resist','sleep','lit'].map(k=>['插件详情-'+k,new Function("go('tools');auditGo('toolDetail','"+k+"')")])),
  '系统设置':()=>go('settings'),'搜索':()=>{go('chat');gsOpen()},'新建定时任务':()=>{go('tasklist');auditGo('watchEdit','')},
  // 弹窗和菜单
- '项目菜单':()=>{newChat();go('chat');document.querySelector('h1 [data-desk=project]').click()},'模型菜单':()=>{newChat();go('chat');document.querySelector('.ctl-mdl .ctl-dd').click()},'添加文件菜单':()=>{newChat();go('chat');document.querySelector('[data-act=askfile]').click()},'工具菜单':()=>{newChat();go('chat');document.querySelector('.rw-picker-toggle').click()},
+ '项目菜单':()=>{newChat();go('chat');document.querySelector('.desk-strip [data-desk=project]').click()},'模型菜单':()=>{newChat();go('chat');document.querySelector('.ctl-mdl .ctl-dd').click()},'添加文件菜单':()=>{newChat();go('chat');document.querySelector('[data-act=askfile]').click()},'工具菜单':()=>{newChat();go('chat');document.querySelector('.rw-picker-toggle').click()},
  '状态筛选':()=>{go('tasklist');auditGo('tab','执行记录');document.querySelector('.task-state-filter summary').click()},'编辑计划':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id);auditGo('watchEdit',p.id)},'删除计划':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id);auditGo('watchRemove',p.id)},
  '账户页':()=>{go('chat');document.querySelector('#side .acct-b')?.click()},'项目操作菜单':()=>{const b=document.querySelector('#chatGroups [data-group-more],#chatGroups .group-more,#chatGroups [aria-label*=更多]');if(!b)return false;b.click()},
  ...Object.fromEntries(['scanpy-pbmc','weekly-literature','nexominer-mine','nexominer-recon','seekbrain-psg','seekbrain-turn','virtual-cell-drug','hemoglobin','linker','continuation','batch-score','completed-fasta','seq-continue','seq-read','skill-install'].map(k=>['对话-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s)")])),
  ...Object.fromEntries(['nexominer-mine','seekbrain-turn','virtual-cell-drug','hemoglobin','completed-fasta','seq-continue','seq-read','weekly-literature'].map(k=>['步骤和文件-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s);document.querySelector('.cot-t')?.click();[...document.querySelectorAll('.cot-r')].slice(0,3).forEach(b=>b.click());[...document.querySelectorAll('#view .art-open')].at(-1)?.click()")]))
 };
 // 先确认真的到了这一页再检查，否则查的是别的页面，等于没查
-const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'逐条执行明细','数据库':'我的文件','插件':'专家工具','技能':'技能目录','连接器':'连接器','插件详情':'概述','系统设置':'关于','搜索':'@弹层','新建定时任务':'确定','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','步骤和文件':'产出文件'};
+const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'逐条执行明细','数据库':'我的文件','专家':'搜索专家或领域','专家详情':'可以交给它的工作','工作台-':'任务列表','插件':'搜索插件名称或用途','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'确定','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','步骤和文件':'产出文件'};
 const mark=name=>arrived[Object.keys(arrived).filter(k=>name.startsWith(k)).sort((a,b)=>b.length-a.length)[0]]??'';
 // 数据驱动的页面全查；内容固定的只在新数据上查
-const fixed=/^(模型菜单|工具菜单|添加文件|账户|插件|技能|连接器|系统设置|对话-|步骤和文件|新建)/;
+const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技能|连接器|系统设置|对话-|步骤和文件|新建)/;
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'}),bad=[];let count=0;
  const jobs=[];for(const d of datas)for(const w of widths)jobs.push([d,w]);
@@ -80,7 +82,7 @@ const fixed=/^(模型菜单|工具菜单|添加文件|账户|插件|技能|连�
   page.on('pageerror',e=>bad.push([d,w,now,'脚本报错｜'+e.message.slice(0,120)+(arg('stack','')?e.stack.split('\n').slice(1,4).join(' '):'')]));
   await page.goto(app);await page.waitForTimeout(1100);
   const seed={edge:'('+edge+')()',empty:'('+empty+')()',many:'('+many+')()'}[d]||(/^fuzz/.test(d)?(d==='fuzz1'?'':'('+edge+')();')+'('+fuzz+')('+d.slice(4)+')':'');
-  if(seed){await page.evaluate(()=>localStorage.auditIds=JSON.stringify(SESSIONS.map(s=>s.id)));await page.addInitScript("if(!sessionStorage.e){sessionStorage.e=1;"+seed+"}");await page.evaluate(()=>{for(const k of ['keepNow','save'])try{eval(k)()}catch{}});await page.reload();await page.waitForTimeout(1100)}
+  if(seed){await page.waitForFunction(()=>localStorage.dy_research_runs_v1);await page.evaluate(()=>localStorage.auditIds=JSON.stringify(SESSIONS.map(s=>s.id)));await page.addInitScript("if(!sessionStorage.e){sessionStorage.e=1;"+seed+"}");await page.evaluate(()=>{for(const k of ['keepNow','save'])try{eval(k)()}catch{}});await page.reload();await page.waitForTimeout(1100)}
   for(const [name,open] of Object.entries(pages)){
    if(only&&!name.includes(only)||d!=='new'&&fixed.test(name))continue;now=name;
    try{

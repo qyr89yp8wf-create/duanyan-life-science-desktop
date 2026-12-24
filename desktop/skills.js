@@ -24,7 +24,7 @@ function addSkillExample(){
 if(!LS.get('skill_example_added',false)){addSkillExample();LS.set('skill_example_added',true)}
 /* SCANPY_EXAMPLE */
 const disabled=new Set(LS.get('disabled_skills',[]));
-let local=[],invalid=[],root='',error='',snapshot='',tab='plugins',query='',inFlight=null;
+let local=[],invalid=[],root='',error='',snapshot='',tab='experts',query='',inFlight=null;
 const all=()=>[...local,...systemSkills];
 const get=key=>all().find(s=>s.key===key);
 const enabled=s=>!!s&&!disabled.has(s.key);
@@ -48,7 +48,7 @@ function localInfo(entry,dir){
   summary:field('description')||body.split('\n').find(l=>l.trim()&&!l.startsWith('#'))||entry.id,icon:'lit'};
 }
 const tabs=()=>'<nav class="db-tabs is-flat skill-tabs" aria-label="专家工具">'+
- [['plugins','插件'],['skills','技能'],['connectors','连接器']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
+ [['experts','专家'],['plugins','插件'],['skills','技能'],['connectors','连接器']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
 const action=(cmd,label,s,cls='link')=>'<button type="button" class="rw-btn '+cls+'" data-sk="'+cmd+'" data-key="'+quoted(s?.key||'')+'">'+label+'</button>';
 function availabilitySwitch(key,name,on,plugin=false){
  const label=on?'停用':'启用';
@@ -69,6 +69,20 @@ function skillBody(){
  (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
  '<p class="skill-note">把含有 SKILL.md 的文件夹放进技能目录，点「更新」后自动检查并安装。</p></section>';
 }
+// 专家：按领域分的子 Agent，点开看能交给它什么，或直接开始对话。
+let expertQuery='';
+function expertBody(){
+ const q=expertQuery.trim().toLowerCase();
+ const list=domainExperts.filter(x=>[x.zh,x.domain,x.summary,expertTool(x).zh,...(detailScenarios[x.key]||[]).map(s=>s.name)].join(' ').toLowerCase().includes(q));
+ return list.length?'<ul class="expert-grid">'+list.map(x=>{
+  const on=pluginEnabled(x.key),skills=(detailScenarios[x.key]||[]).slice(0,3).map(s=>'<li>'+esc(s.name)+'</li>').join('');
+  return '<li class="expert-card" data-rw="expertDetail" data-id="'+x.key+'"><header><span class="skill-icon">'+toolIcon(x.key)+'</span><div><strong>'+esc(x.zh)+'</strong><small>'+esc(toolTaxonomy[x.key].group)+'</small></div></header>'+
+   '<p>'+esc(x.summary)+'</p><ul class="expert-skills" aria-label="擅长">'+skills+'</ul>'+
+   '<footer><span class="expert-tool'+(on?'':' is-off')+'">'+(on?'调用 '+esc(expertTool(x).zh):'「'+esc(expertTool(x).zh)+'」已停用')+'</span>'+
+   btn('查看详情','expertDetail',x.key,'link')+(on?expertStart(x,'primary'):btn('去启用','openPlugins','','link'))+'</footer></li>';
+ }).join('')+'</ul>':'<div class="skill-empty">暂无匹配的专家</div>';
+}
+actions.openPlugins=()=>{tab='plugins';go('shelf');};
 let pluginQuery='';
 function clearDisabledPlugin(){
  S.useTools=(S.useTools||[]).filter(name=>pluginEnabled(resolveSceneTool(name)?.key));
@@ -105,6 +119,7 @@ function pluginBody(){
 /* CONNECTORS */
 V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
+ if(tab==='experts')return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索专家或领域" aria-label="搜索专家"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
  return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="搜索'+name+'名称或用途" aria-label="搜索'+name+'"></div></div></div><div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
@@ -147,6 +162,7 @@ if(native){
 }
 document.addEventListener('input',e=>{
  if(e.target.matches('[data-tool-query]')&&document.getElementById('plugin-list')){pluginQuery=e.target.value;document.getElementById('plugin-list').innerHTML=pluginBody()}
+ if(e.target.matches('[data-expert-query]')){expertQuery=e.target.value;document.getElementById('expert-list').innerHTML=expertBody()}
  if(e.target.matches('[data-skill-query]')){query=e.target.value;paint()}
 });
 // SKILL.md comes from a user-controlled folder. Do not embed HTML or fetch media.

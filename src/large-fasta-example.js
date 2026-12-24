@@ -113,6 +113,6 @@ CARD.reviewRun=c=>{const r=getRun(c.run);return r?.largeFasta?fastaTask(r):previ
 setInterval(()=>{
   for(const r of runs().filter(r=>r.largeFasta&&r.started&&r.state==='运行中')){
     const before=count(r,'完成');fastaProgress(r);
-    if(before!==count(r,'完成')&&['chat','tasklist','batchdetail','runview','runnotices'].includes(S.route)&&!document.querySelector('dialog[open]'))render();
+    if(before!==count(r,'完成')&&['chat','tasklist','batchdetail','runview','runnotices','researchdesk'].includes(S.route)&&!document.querySelector('dialog[open]'))render();
   }
 },1500);

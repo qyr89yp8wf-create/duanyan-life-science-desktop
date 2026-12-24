@@ -1,5 +1,41 @@
 const btn=(label,action,id='',style='')=>'<button type="button" class="rw-btn '+style+'" data-rw="'+action+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
-const tag=s=>'<span class="rw-status" data-tone="'+(['已完成','完成','已启用'].includes(s)?'ok':s==='失败'?'error':['部分成功','待补充'].includes(s)?'warn':s==='运行中'?'run':'neutral')+'">'+esc(s)+'</span>';
+// 存档里的状态不改，显示时换成用户看的词；「部分成功」也算失败，具体原因悬停看。
+const stateName=s=>({'运行中':'进行中','已完成':'成功','部分成功':'失败'})[s]||s;
+const stateGroup=s=>s==='排队中'?'进行中':s==='待补充'?'失败':stateName(s);
+const tone=s=>['已完成','完成','已启用'].includes(s)?'ok':['失败','部分成功'].includes(s)?'error':s==='待补充'?'warn':s==='运行中'?'run':'neutral';
+const tag=(s,why='')=>'<span class="rw-status" data-tone="'+tone(s)+'"'+(why?' tabindex="0" data-tooltip="'+esc(why).replace(/"/g,'&quot;')+'"':'')+'>'+esc(stateName(s))+(why?'<svg class="why" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.4v3.4M8 5.1v.1"/></svg>':'')+'</span>';
+// 失败原因归成几类，后面跟条数和原始说明。先认数据问题：「文件读取超时」属于读数据没成功。
+const failureKinds=[['数据读取失败',/读取|文件|格式|数据|缺|序列|编号|输入|字段|MB|未接入/],['工具调用失败',/超时|索引|服务|接口|工具|响应|不可用|网络|模型/],['执行中断',/关闭|中断|没有运行|没有打开|退出/]];
+const failureKind=reason=>failureKinds.find(([,match])=>match.test(reason||''))?.[0]||'执行失败';
+function failureReasons(r){
+  const bad=r.entries.filter(e=>['失败','输入有误'].includes(e.status)),groups=new Map();
+  for(const e of bad.length?bad:r.reason?[r]:[]){
+    const kind=failureKind(e.reason),g=groups.get(kind)||{kind,n:0,details:new Set()};
+    g.n++;if(e.reason&&e.reason!=='没有记录原因')g.details.add(e.reason.replace(/^\d+ 条/,'').replace(/[。.]$/,''));groups.set(kind,g);
+  }
+  return [...groups.values()].sort((a,b)=>b.n-a.n);
+}
+function failureText(r){
+  if(stateGroup(r.state)!=='失败')return '';
+  const many=r.entries.length>1,list=failureReasons(r).slice(0,3);
+  return list.length?list.map(g=>g.kind+(many?' '+g.n+' 条':'')+(g.details.size?'：'+[...g.details].slice(0,2).join('；'):'')).join('\n'):'没有记录失败原因';
+}
+// 重试过的批次按最新结果算：补齐的条目换成重试后的那份，全部补齐就是成功。
+function batchNow(r){
+  if(!r?.batch||r.parent)return r;
+  const redone=new Map();
+  for(const x of runs())if(x.batch===r.batch&&x.parent)for(const e of x.entries)if(e.status==='完成')redone.set(e.name,e);
+  if(!redone.size)return r;
+  const entries=r.entries.map(e=>e.status==='失败'&&redone.has(e.name)?redone.get(e.name):e);
+  return {...r,entries,state:['部分成功','失败'].includes(r.state)&&!entries.some(e=>['失败','输入有误'].includes(e.status))?'已完成':r.state};
+}
+// 列表里的操作只有这两个。不能下载时说明原因。
+const hasOutput=r=>!!(r.artifact||r.virtualCell||count(r,'完成'));
+function rowActions(r,detail){
+  const running=stateGroup(r.state)==='进行中',ok=!running&&hasOutput(r);
+  return '<div class="batch-row-actions">'+(ok?btn('下载结果','download',r.id,'link'):
+    '<span class="is-off" tabindex="0" role="button" aria-disabled="true" data-tooltip="'+(running?'执行完成后可以下载':'这次没有产出结果')+'">下载结果</span>')+btn('查看详情',...detail,'link')+'</div>';
+}
 const hint=t=>'<p class="rw-hint">'+esc(t)+'</p>';
 const title=(t,sub='',action='')=>'<header class="rw-head"><div><h1>'+esc(t)+'</h1>'+ (sub?hint(sub):'')+'</div>'+action+'</header>';
 const page=html=>'<div class="page rw-page">'+html+'</div>';
@@ -59,18 +95,11 @@ function runTable(records){
       count(r,'完成')+' / '+r.entries.length,tag(r.state)
     ].map(td).join('')+'</tr>'));
 }
-const attentionStates=['部分成功','失败'];
-const needsAttention=state=>attentionStates.includes(state);
-function statusMatches(state){return !ui.statuses.length||ui.statuses.includes(state);}
-function batchActions(r){
-  const download=count(r,'完成')?btn('结果下载','download',r.id,'link'):'<button class="rw-btn link" disabled>结果下载</button>';
-  const retry=attentionStates.includes(r.state)?'重跑':'';
-  return '<div class="batch-row-actions">'+download+btn('详情','batch',r.batch,'link')+(retry?btn(retry,'retry',r.id,'link'):'')+'</div>';
-}
+function statusMatches(state){return !ui.statuses.length||ui.statuses.includes(stateGroup(state));}
 // 进度条只在没跑完时出现；总数、完成、失败的数字已经在前面三列。
 function batchState(r){
   const total=r.entries.length,done=count(r,'完成'),failed=count(r,'失败');
-  if(!['运行中','部分成功'].includes(r.state)||!total)return tag(r.state);
+  if(r.state!=='运行中'||!total)return tag(r.state,failureText(r));
   const share=n=>(100*n/total).toFixed(1)+'%';
   return tag(r.state)+'<span class="run-bar" aria-hidden="true"><i style="width:'+share(done)+'"></i><i class="is-failed" style="width:'+share(failed)+'"></i></span>';
 }
@@ -82,17 +111,17 @@ function taskName(label,action,id,session){
   return '<span class="task-name" title="'+esc(label)+'">'+btn(label,action,id,'link')+back+'</span>';
 }
 function batchTaskTable(batches){
-  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',taskName(r.name,'batch',r.batch,r.session),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
+  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',taskName(r.name,'batch',r.batch,r.session),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),rowActions(r,['batch',r.batch])]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
   if(ui.tab==='定时任务'||ui.tab==='执行记录')return watchListContent();
   const q=ui.query.trim().toLowerCase();
-  const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&[r.name,r.id,r.batch,batchCode(r.batch),stamp(r.at)].join(' ').toLowerCase().includes(q));
+  const batches=runs().filter(r=>r.batch&&!r.parent).map(batchNow).filter(r=>statusMatches(r.state)&&[r.name,r.id,r.batch,batchCode(r.batch),stamp(r.at)].join(' ').toLowerCase().includes(q));
   return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
-  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['运行中','已完成','失败','已停止','已跳过']:['排队中','运行中','已完成','部分成功','失败','已停止'];
+  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','成功','失败','已停止','已跳过']:['进行中','成功','失败','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
   return page(title('任务管理')+
@@ -128,6 +157,7 @@ function runDetail(){
     '<div data-sample-rows>'+itemRows(r)+'</div>');
 }
 function batchRunDetail(r){
+  r=batchNow(r);
   if(r.largeFasta)fastaProgress(r);
   const failed=count(r,'失败'),done=count(r,'完成'),waiting=count(r,'等待');
   const terminal=r.entries.length-waiting-count(r,'运行中');
@@ -141,7 +171,7 @@ function batchRunDetail(r){
     (control?btn(control[0],control[1],r.id,'primary'):'')+
     (failed?btn('重试失败的 '+failed+' 条','retry',r.id,'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'批量任务 · ')+stamp(r.at),actions,tag(r.state))+
-    '<section class="detail-summary"><div class="detail-columns"><div><h2>任务概览</h2>'+
+    '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(liveThread(r.session)?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
     '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%"></progress>'+

@@ -33,7 +33,8 @@ function paintReply(m){
   const open=m._open??!writing;
   cot.classList.toggle('is-open',open);cot.querySelector('.cot-t').setAttribute('aria-expanded',open);
   cot.classList.toggle('is-run',!writing);
-  cot.querySelector('.cot-sum').textContent=writing?total+' 步':'第 '+Math.min(m._at+1,total)+' / '+total+' 步';
+  for(const part of cot.querySelectorAll('.cot-part'))part.hidden=!part.querySelector('.cot-s:not([hidden])');
+  const sum=cot.querySelector('.cot-sum');sum.textContent=writing?sum.dataset.sum:'第 '+Math.min(m._at+1,total)+' / '+total+' 步';
  }
  const box=turn.querySelector('.turn-p');
  if(box){box.hidden=!writing;m._size=clipText(box,m._shown||0);}
@@ -70,7 +71,12 @@ window.haltReply=m=>{
  if(!inFlight.has(m))return false;
  const box=document.querySelector('#view .turn-ai[data-i="'+convOf().indexOf(m)+'"] .turn-p');
  m.text=m._at>=stepCount(m)&&box?box.innerText.trim():'';
- if(m.cot&&!m._bare)m.cot.steps=m.cot.steps.slice(0,m._at);
+ // 播放顺序是先文字后工具：停在哪里就留到哪里，还没轮到的工具调用不留。
+ if(m.cot&&!m._bare){
+  const rows=[...document.querySelectorAll('#view .turn-ai[data-i="'+convOf().indexOf(m)+'"] .cot-s')],kept=new Set(rows.slice(0,m._at).map(r=>r.querySelector('.cot-r')?.dataset.step));
+  const says=rows.filter(r=>r.matches('.cot-say')).length;
+  if(rows.length&&m._at<rows.length)m.cot.steps=m.cot.steps.slice(0,Math.min(says,m._at)).map((x,i)=>Array.isArray(x)||kept.has(String(i))?x:{...x,det:x.det?.think?{think:x.det.think}:undefined});
+ }
  if(!m.cot?.steps?.length)delete m.cot;
  dropRuns(m);m.cards=[];m.usedTools=[];m.stopped=true;
  for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows'])delete m[key];

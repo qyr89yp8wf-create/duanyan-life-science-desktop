@@ -22,7 +22,7 @@ function exportEntryList(id,failedOnly){
 function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0,unreadOnly:false,recordLimit:0});managing=false;selected.clear();showList();}
 const actions={
   entryResult:key=>{
-    const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
+    const [id,index]=key.split('/'),r=batchNow(getRun(id)),e=r.entries[index];
     const body=e.name+' · '+e.version+' · '+e.status+(e.records!=null?' · '+e.records+' 条记录':'')+(e.score!=null?' · 得分 '+e.score:'');
     const single={...r,entries:[e]};
     if(r.teachingMethod)batchProduct(single);
@@ -52,11 +52,11 @@ const actions={
   tab:t=>changeTab(t),list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';if(route&&route!=='tasklist'&&V[route])go(route);else showList();},
   createBatch:()=>batchWizard(),
-  retry:id=>{const child=retryRun(getRun(id));if(child){showRun(child.id);toast('已重跑 '+child.entries.length+' 项，全部完成');}else toast('没有需要重跑的失败项');},
+  retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){showRun(child.id);toast('已重跑 '+child.entries.length+' 项，全部完成');}else toast('没有需要重跑的失败项');},
   stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已经完成的结果与失败记录会保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
   start:id=>{getRun(id).state='运行中';save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';save();render();},
-  moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(getRun(id)),output:id=>openOutput(getRun(id)),thread:selectThread,
+  moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(batchNow(getRun(id))),output:id=>openOutput(getRun(id)),thread:selectThread,
   refDataset:id=>{const d=dsFind(id)?.d;if(d)addRef({id,name:d.name||d.n||id,version:d.fp||d.at||'v1',catalog:d.st!=='pub'});},
   removeRef:id=>{runState.refs[sid()]=(runState.refs[sid()]||[]).filter(x=>x.id!==id);save();render();},
   example:text=>{setDraft(text);const a=document.getElementById('ask');a.value=text;a.focus();},

@@ -49,8 +49,6 @@ function heading(){
  const group=currentGroup();
  return '<span class="v2-context" title="'+esc(group?.root?.path||modeInfo())+'">'+(group?folderIcon:square)+'<span>'+esc(modeInfo())+'</span>'+handoff+'</span>';
 }
-// 首页的项目选择放进标题里，对话页放在输入区上方。
-let homeProject='';
 const aiNote='<p class="ai-note">内容由 AI 生成，可能存在偏差，请注意核实</p>';
 const priorComposer=composer;
 composer=function(){
@@ -60,7 +58,7 @@ composer=function(){
  if(!bar||!strip)return markup;
  // 项目决定这次对话归在哪里，放在输入区上方；底部只留附件、工具、模型和发送。
  const home=!convOf().length;
- if(!home)q('.ask-b').prepend(strip);
+ q('.ask-b').prepend(strip);
  const tools=q('.rw-picker-toggle');
  if(tools&&!convOf().length){
   tools.title='选择工具';
@@ -92,7 +90,6 @@ composer=function(){
    send.disabled=!S.ask?.trim();
   }
  }
- if(home){homeProject=location?.outerHTML||'';strip.remove();}
  return t.innerHTML+(home?'':aiNote);
 };
 // Only interrupt the current response. Computed task cards retain their existing skip action.
@@ -270,7 +267,7 @@ function quickResearch(){
  const project=currentGroup()?.name||'',topic=quickTopics.find(([,match])=>match.test(project));
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
  const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
- if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个项目用到的插件已停用，暂时没有示例问题。':'插件都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-go="shelf">管理插件</button></div>';
+ if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个项目用到的插件已停用，暂时没有示例问题。':'插件都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openPlugins">管理插件</button></div>';
  const start=quickPage%Math.ceil(ids.length/3)*3,batch=ids.slice(start,start+3);
  // 最后一批不满 3 个时，用前面照片不重复的问题补齐。
  for(const id of ids)if(batch.length<3&&!batch.some(k=>cardPhoto[k]===cardPhoto[id]))batch.push(id);
@@ -295,10 +292,14 @@ function placeFields(){
 }
 new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
 new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
+// 标题按当前项目的领域来问；默认项目和看不出领域的项目，问「什么」。
+function homeTopic(){
+ const name=currentGroup()?.name||'';
+ return quickTopics.find(([,match])=>match.test(name))?.[0]||(/虚拟细胞/.test(name)?'虚拟细胞':'什么');
+}
 startGuide=function(){
- const box=composer();
- return '<header class="start-greeting"><h1><span>今天想研究</span>'+(homeProject||'什么')+'<span>？</span></h1></header>'+
-  '<div class="start-compose">'+box+'</div>'+
+ return '<header class="start-greeting"><h1>今天想研究'+homeTopic()+'？</h1></header>'+
+  '<div class="start-compose">'+composer()+'</div>'+
   quickResearch()+aiNote;
 };
 const previousOut=outBar;
@@ -382,52 +383,63 @@ matchMedia('(min-width:861px)').addEventListener('change',()=>requestAnimationFr
 document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
-// 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件从回答下方的「产出文件」打开。
+// 执行过程只展示，不带文件入口；文件从回答下方的「产出文件」打开。
 const cotIcon=(cls,path)=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
  steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
  cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
-// 执行过程的七类步骤。类别只做标注，不配图标。
-const stepKinds={think:'思考',ctx:'读取',search:'检索',tool:'工具',skill:'工具',calc:'脚本',exec:'脚本',out:'写入',check:'确认'};
-// 没有脚本的计算是插件算的，不标成「脚本」。
-const stepKind=x=>x.t||(/^自检/.test(x.n||'')?'确认':/^(calc|exec)$/.test(x.k)?(x.det&&!x.det.code&&!x.code?'工具':'脚本'):stepKinds[x.k]||'');
 // 每行都是「名称  值」的记录排成两列；其余内容（代码、表格、整段文字）按原样等宽显示。
 const recordRows=text=>{const rows=text.split('\n').map(l=>l.match(/^(\S(?:.*?\S)?) {2,}(.+)$/));return rows.every(m=>m&&!/ {2,}/.test(m[2]))?rows.map(m=>[m[1],m[2]]):null;};
 const copyGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>';
-// 一步一行：名称、说明，右边一个小字写它属于哪一类。有记录可看的步骤才能展开。
-cotRow=function(x){
- if(Array.isArray(x))x={n:x[0],d:x[1]};
- const io=(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>p[0]+' '+p[1]).join(' · ');
- const state=x.st==='err'?'失败':x.st==='skip'?'跳过':'';
+// 执行过程分两段：「研究过程」写每一步做了什么、为什么；「调用工具」每次调用占一行，展开看参数、脚本和输出。
+const asStep=x=>Array.isArray(x)?{n:x[0],d:x[1]}:x;
+const stepIo=x=>(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>p[0]+' '+p[1]).join(' · ');
+const isShell=code=>/^\s*(pip|npm|cd|ls|cat|grep|python3?|bash)\s/.test(code);
+function stepCall(x){
  const d=x.det||{};
- // 收起时只写一句话，数值和条件在展开后看，不写两遍。
- const detail=(x.det?x.d||io:[x.d,io].filter(Boolean).join(' ')).replace(/。$/,'');
- const blocks=[['思考',d.think],['参数',d.args],['脚本',d.code],['输出',d.out],['报错',d.err],['改动',d.diff]].filter(p=>p[1]);
- const label=stepKind(x);
- const cls=x.st==='err'?' is-err':x.st==='skip'?' is-skip':'';
- const head='<span class="cot-n">'+esc(x.n)+'</span>'+(state?'<span class="cot-st">'+state+'</span>':'')+
-  (detail?'<span class="cot-d">'+esc(detail)+'</span>':'')+(label?'<span class="cot-k">'+label+'</span>':'');
- if(!blocks.length)return '<div class="cot-s'+cls+'"><span class="cot-rw">'+head+'</span></div>';
- return '<div class="cot-s is-fold'+cls+(x.open?' is-on':'')+'"><button class="cot-rw cot-r" type="button" data-step-open aria-expanded="'+!!x.open+'">'+
-  cotIcon('cot-car2','<path d="m9 6 6 6-6 6"/>')+head+'</button><div class="cot-x"><div class="cot-xb">'+
-  blocks.map(([name,text])=>{
-   const body=String(text).replace(/\n+$/,'');
-   const rows=/^(参数|输出)$/.test(name)&&recordRows(body);
-   if(rows)return '<section class="cot-blk"><h4>'+name+'</h4><dl class="cot-kv">'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></section>';
-   if(name==='思考')return '<section class="cot-blk"><h4>思考</h4><p class="cot-note">'+esc(body)+'</p></section>';
-   const shown=name==='脚本'&&window.hiCode?window.hiCode(body,/^\s*(pip|npm|cd|ls|cat|grep|python)\s/.test(body)?'sh':'py'):esc(body);
-   return '<section class="cot-blk"><h4>'+name+'</h4><div class="cot-pre"><pre>'+shown+'</pre>'+
-   '<button type="button" class="cot-copy" data-step-copy aria-label="复制'+name+'">'+copyGlyph+'</button></div></section>';}).join('')+
-  '</div></div></div>';
-};
+ if(![d.args,d.code,d.out,d.err,d.diff].some(Boolean)&&x.st!=='err')return null;
+ const parts=String(x.n).split(' · '),named=x.k==='tool'&&parts.length>1;
+ const tool=named?parts.shift():d.code?isShell(d.code)?'bash':'python':({ctx:'read',search:'search',out:'write',check:'check'})[x.k]||'run';
+ // 收起时露出脚本里真正干活的第一行；没有脚本就写参数。
+ const lines=String(d.code||'').split('\n').map(l=>l.trim()).filter(Boolean);
+ const brief=lines.find(l=>!/^(import|from|#)/.test(l))||lines[0]||(d.args?(recordRows(String(d.args).trim())||[]).map(r=>r[1]).join(' · ')||String(d.args).split('\n')[0]:'');
+ return {tool,name:parts.join(' · '),brief};
+}
+const spanOf=ms=>ms>=1?ms<950?Math.max(.1,ms/1000).toFixed(1)+' 秒':ms<60000?(ms/1000).toFixed(1)+' 秒':Math.round(ms/60000)+' 分钟':'';
+function stepText(x){
+ // 说明和思考开头相同时，是同一件事的短句和长句，只留长的。
+ const d=x.d||'',think=x.det?.think||'',same=d&&think&&d.slice(0,3)===String(think).slice(0,3);
+ const say=(same?[think.length>d.length?think:d]:[d,think]).filter(Boolean).map(t=>String(t).trim().replace(/([^。！？.!?：:])$/,'$1。')).join('');
+ return say||stepIo(x);
+}
+function cotBlocks(d,failed){
+ const blocks=[['参数',d.args],['脚本',d.code],['输出',d.out],['报错',d.err||(failed?'工具执行失败，没有返回更多信息。':'')],['改动',d.diff]].filter(p=>p[1]);
+ return blocks.map(([name,text])=>{
+  const body=String(text).replace(/\n+$/,'');
+  const rows=/^(参数|输出)$/.test(name)&&recordRows(body);
+  if(rows)return '<section class="cot-blk"><h4>'+name+'</h4><dl class="cot-kv">'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></section>';
+  const shown=name==='脚本'&&window.hiCode?window.hiCode(body,isShell(body)?'sh':'py'):esc(body);
+  return '<section class="cot-blk"><h4>'+name+'</h4><div class="cot-pre"><pre>'+shown+'</pre>'+
+   '<button type="button" class="cot-copy" data-step-copy aria-label="复制'+name+'">'+copyGlyph+'</button></div></section>';
+ }).join('');
+}
 CARD.cot=c=>{
  // 只有「成稿」两个字、没有内容的收尾步骤不列出来。
- const shown=c.steps.filter(x=>Array.isArray(x)||x.d||x.det||x.io||x.n!=='成稿');
+ const steps=c.steps.map((x,i)=>({...asStep(x),i})).filter(x=>x.d||x.det||x.io||x.n!=='成稿');
+ const calls=steps.map(x=>({x,call:stepCall(x)})).filter(p=>p.call),took=spanOf(steps.reduce((n,x)=>n+(+x.ms||+x.dur||0),0));
+ const failed=calls.filter(p=>p.x.st==='err').length;
+ const sum=[calls.length?calls.length+' 次工具调用':steps.length+' 步',failed?failed+' 次失败':'',took].filter(Boolean).join(' · ');
+ const says=steps.map(x=>'<p class="cot-s cot-say'+(x.st==='err'?' is-err':'')+'"><strong>'+esc(String(x.n).split(' · ').pop())+'</strong>'+(stepText(x)?'<span>'+esc(stepText(x))+'</span>':'')+'</p>').join('');
+ const rows=calls.map(({x,call})=>'<div class="cot-s cot-call'+(x.st==='err'?' is-err':x.st==='skip'?' is-skip':'')+(x.open?' is-on':'')+'"><button class="cot-r" type="button" data-step="'+x.i+'" aria-expanded="'+!!x.open+'">'+
+  '<i class="cot-dot" aria-hidden="true"></i><code class="cot-tool">'+esc(call.tool)+'</code><span class="cot-n">'+esc(call.name)+'</span>'+
+  (call.brief?'<code class="cot-brief">'+esc(call.brief)+'</code>':'<span class="cot-brief"></span>')+
+  '<span class="cot-end">'+(x.st==='err'?'失败':x.st==='skip'?'已跳过':spanOf(+x.ms||+x.dur||0))+'</span>'+cotIcon('cot-car2','<path d="m6 9 6 6 6-6"/>')+
+  '</button><div class="cot-x"><div class="cot-xb">'+cotBlocks(x.det||{},x.st==='err')+'</div></div></div>').join('');
  return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
   cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
-  '<span class="cot-h">执行过程</span><span class="cot-sum">'+shown.length+' 步</span>'+
-  '</button>'+
-  '<div class="cot-fold"><div class="cot-b">'+shown.map(cotRow).join('')+'</div></div></div>';
+  '<span class="cot-h">执行过程</span><span class="cot-sum" data-sum="'+esc(sum)+'">'+sum+'</span></button>'+
+  '<div class="cot-fold"><div class="cot-b"><section class="cot-part"><h3>研究过程</h3>'+says+'</section>'+
+  (rows?'<section class="cot-part cot-calls"><h3>调用工具</h3>'+rows+'</section>':'')+'</div></div></div>';
 };
 const view=document.getElementById('view');
 // 按钮自己绑了点击事件，所以在捕获阶段先接管。
@@ -449,8 +461,8 @@ view.addEventListener('click',event=>{
   const box=row.closest('.cot-s'),open=row.getAttribute('aria-expanded')!=='true';
   row.setAttribute('aria-expanded',String(open));box.classList.toggle('is-on',open);
   const card=cardById(row.closest('.cot')?.querySelector('.cot-t')?.dataset.id);
-  const step=card?.steps?.find(x=>x.n===box.querySelector('.cot-n').textContent);
-  if(step)step.open=open;
+  const step=card?.steps?.[row.dataset.step];
+  if(step&&!Array.isArray(step))step.open=open;
   return;
  }
  const copy=event.target.closest('[data-step-copy]');

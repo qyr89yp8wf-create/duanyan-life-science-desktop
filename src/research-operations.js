@@ -198,9 +198,9 @@ const watchLive=r=>'<div class="watch-live" data-watch-live="'+esc(r.id)+'">'+wa
 CARD.watchResult=c=>{
   const r=getRun(c.run);if(!r)return hint('这次执行的记录已删除。');
   const running=r.state==='运行中',again=['失败','已停止'].includes(r.state)&&runState.plans[r.plan];
-  return '<section class="rw-panel rw-run-card watch-chat-card"><header><strong>'+esc(r.artifact?.file||r.snapshot?.name||r.name)+'</strong>'+tag(r.state)+'</header>'+
+  return '<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(r.id)+'"><header><strong>'+esc(r.artifact?.file||r.snapshot?.name||r.name)+'</strong>'+tag(r.state)+'</header>'+
     hint(r.trigger+' · '+stamp(r.at))+(running?watchLive(r):r.watchReport?'':hint(watchLine(r)))+
-    '<footer class="rw-actions">'+(r.watchReport?btn('阅读报告','run',r.id,'link')+btn('下载','download',r.id,'link'):btn('查看记录','run',r.id,'link'))+
+    '<footer class="rw-actions">'+(r.watchReport?btn('查看详情','run',r.id,'link')+btn('下载结果','download',r.id,'link'):btn('查看详情','run',r.id,'link'))+
     (running?btn('停止','watchStop',r.id,'link'):again?btn('重新运行','watchAgain',r.id,'link'):'')+'</footer></section>';
 };
 function seedWatch(){
@@ -219,7 +219,7 @@ function seedWatch(){
   seeded.push(...previous.filter(m=>(m.text?.trim()||m.cards?.length)&&!seeded.some(item=>item.role===m.role&&item.text===m.text)));
   runState.watchSeeded=true;keepNow();save();
 }
-CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':hint('这项定时任务已删除。');};
+CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(c.run||'')+'"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':hint('这项定时任务已删除。');};
 seedWatch();
 const watchStartup=Date.now();
 // 上次退出时没跑完的，照实记为失败，不留一条一直「运行中」的记录。
@@ -250,15 +250,13 @@ const chatStage=x=>'<span class="watch-step">'+(x.total?'第 '+x.step+' / '+x.to
   '<span class="run-bar" role="progressbar" aria-label="执行进度" aria-valuemin="0" aria-valuemax="'+(x.total||1)+'" aria-valuenow="'+(x.total?x.step:1)+'"><i style="width:'+(x.total?Math.round(100*x.step/x.total):100)+'%"></i></span>';
 function chatProgressSection(){
   const live=(window.liveReplies?.()||[]).filter(x=>liveThread(x.id));
-  const unread=SESSIONS.filter(s=>historyUpdates[s.id]&&!live.some(x=>x.id===s.id))
-    .map(s=>({s,r:runs().find(r=>r.session===s.id&&isWatchRun(r)&&watchUnread(r))}));
+  // 定时任务的新结果在上面的「定时任务」里，这里不重复。
+  const unread=SESSIONS.filter(s=>historyUpdates[s.id]&&!live.some(x=>x.id===s.id)&&!runs().some(r=>r.session===s.id&&watchUnread(r)));
   if(!live.length&&!unread.length)return '';
   const name=(id,label)=>btn(label,'thread',id,'rd-title');
   const rows=[
     ...live.map(x=>chatRow(name(x.id,x.title),chatStage(x),btn('停止','chatStop',x.id,'link')+btn('打开对话','thread',x.id,'link'),x.id)),
-    ...unread.map(({s,r})=>chatRow(name(s.id,s.title)+'<span class="desk-chat-dot" aria-label="有新回复"></span>',
-      r?esc(r.state==='失败'?'定时任务执行失败':'定时任务有新结果'):'有新回复',
-      (r?btn('查看结果','run',r.id,'link'):'')+btn('打开对话','thread',s.id,'link'),''))
+    ...unread.map(s=>chatRow(name(s.id,s.title)+'<span class="desk-chat-dot" aria-label="有新回复"></span>','有新回复',btn('打开对话','thread',s.id,'link'),''))
   ];
   return '<section id="desk-chats" aria-labelledby="desk-chats-title"><header class="rd-heading"><h2 id="desk-chats-title" tabindex="-1">'+
     rhIcon('message')+'对话 <small>'+rows.length+'</small></h2>'+(unread.length?btn('全部标为已读','chatReadAll','','link'):'')+'</header>'+
@@ -273,7 +271,7 @@ function planCard(p){
     btn(p.name,'watchOpen',p.id,'rd-title')+(unread?'<span class="rd-unread" aria-label="'+unread+' 条未读">'+unread+'</span>':'')+toggle+'</header><p class="rd-scope">'+esc(p.scope)+'</p>'+
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div></dl>'+(p.until?hint('有效至 '+p.until):'')+
-    (live?'<div class="rd-live">'+watchLive(live)+'</div>':latest?'<div class="rd-last">'+tag(latest.state)+'<span>'+esc(watchLine(latest)||'—')+'</span></div>':'')+
+    (live?'<div class="rd-live">'+watchLive(live)+'</div>':latest?'<div class="rd-last">'+tag(latest.state,watchWhy(latest))+'<span>'+esc(watchLine(latest)||'—')+'</span></div>':'')+
     '<footer class="rd-card-foot">'+(latest?btn('最近 '+stamp(latest.at),'run',latest.id,'link'):'<span>还没有执行过</span>')+
     (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchRecords',p.id,'link'):'')+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
@@ -284,7 +282,7 @@ function planCards(items,empty='暂无定时任务。'){
 function watchListContent(){
   if(ui.tab==='执行记录')return watchRecordsContent();
   const query=ui.query.trim().toLowerCase();
-  const plans=watchPlans().filter(p=>statusMatches(p.enabled?'已启用':'已暂停')&&
+  const plans=watchPlans().filter(p=>statusMatches(planState(p))&&
     (p.name+' '+p.id+' '+p.scope).toLowerCase().includes(query));
   if(!plans.length)return '<div class="is-empty-result">'+(query||ui.statuses.length?hint('没有匹配的定时任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','primary'))+'</div>';
   return planCards(plans)+
@@ -294,7 +292,7 @@ actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
 actions.clearTaskFilter=()=>{ui.query='';ui.statuses=[];ui.status='全部';remember();render();document.querySelector('[data-rw-query]')?.focus();};
 actions.watchList=()=>changeTab('定时任务');
 actions.chatStop=id=>{if(window.stopReply?.(id))watchRefresh();};
-actions.chatReadAll=()=>{for(const s of SESSIONS)if(historyUpdates[s.id])setHistoryUpdate(s.id,false);for(const r of runs())if(watchUnread(r))markNoticeRead(r);save();researchHistoryList?.();render();};
+actions.chatReadAll=()=>{for(const s of SESSIONS)if(historyUpdates[s.id]&&!runs().some(r=>r.session===s.id&&watchUnread(r)))setHistoryUpdate(s.id,false);save();researchHistoryList?.();render();};
 // 所有计划的执行记录汇在一页：可以按计划筛、只看未读。
 function watchRecordRows(){
   const all=runs().filter(isWatchRun).sort((a,b)=>b.at-a.at);
@@ -303,20 +301,22 @@ function watchRecordRows(){
   return mine.filter(r=>statusMatches(r.state)&&(!ui.unreadOnly||watchUnread(r))&&
     [r.snapshot?.name||r.name,r.id,r.trigger,stamp(r.at)].join(' ').toLowerCase().includes(q));
 }
+const fileMark='<svg class="file-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5l3.2 3.2v9.2H4zM9 1.8V5h3.2M6 8.2h4M6 10.8h4"/></svg>';
+// 这次执行产出了什么：有文件写文件名，没有就说明为什么没有。
+function watchOutput(r){
+  if(r.state==='运行中')return watchLive(r);
+  const file=r.artifact?.file||(count(r,'完成')?outputName(r):'');
+  return file?'<span class="watch-file" title="'+esc(file)+'">'+fileMark+'<span>'+esc(file)+'</span></span>':'<span class="watch-none">'+(r.state==='已跳过'?'未执行':'没有产出')+'</span>';
+}
+const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='失败'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
+const watchName=r=>r.snapshot?.name||r.name;
+const unreadDot=r=>watchUnread(r)?'<span class="desk-chat-dot" aria-label="未读"></span>':'';
+const watchWhen=r=>{const late=r.due&&Math.abs(r.due-r.at)>60000&&r.state!=='已跳过';return '<span class="watch-when"'+(late?' data-tooltip="原定 '+stamp(r.due)+'"':'')+'>'+stamp(r.at)+'</span><small>'+esc(r.trigger||'定时触发')+'</small>';};
 function watchRecordTable(rows){
-  return table(['计划名称','触发方式','执行时间','用时','状态','结果','操作'],rows.map(r=>{
-    const plan=runState.plans[r.plan];
-    const due=stamp(r.at)+(r.due&&Math.abs(r.due-r.at)>60000&&r.state!=='已跳过'?'<small>应跑 '+stamp(r.due)+'</small>':'');
-    const open=r.watchReport?btn('阅读报告','run',r.id,'link'):btn('查看记录','run',r.id,'link');
-    const more=r.state==='运行中'?btn('停止','watchStop',r.id,'link'):['失败','已停止','已跳过'].includes(r.state)&&plan?btn('重新运行','watchAgain',r.id,'link'):'';
-    return '<tr'+(watchUnread(r)?' class="is-unread"':'')+'>'+[
-      '<span class="task-name">'+(watchUnread(r)?'<span class="desk-chat-dot" aria-label="未读"></span>':'')+btn(r.snapshot?.name||r.name,'run',r.id,'link')+
-        (plan?btn('查看计划','watchOpen',r.plan,'link task-source'):'<span class="task-source is-gone">计划已删除</span>')+'</span>',
-      esc(r.trigger||'定时触发'),due,esc(watchTook(r)),
-      r.state==='运行中'?tag(r.state)+watchLive(r):tag(r.state),
-      '<span class="watch-line" title="'+esc(watchLine(r))+'">'+esc(watchLine(r)||'—')+'</span>','<div class="batch-row-actions">'+open+more+'</div>'
-    ].map(td).join('')+'</tr>';
-  })).replace('class="rw-table"','class="rw-table watch-table"');
+  return table(['任务名称','执行时间','用时','状态','产出物','操作'],rows.map(r=>'<tr'+(watchUnread(r)?' class="is-unread"':'')+'>'+[
+    '<div class="watch-name">'+unreadDot(r)+btn(watchName(r),'run',r.id,'link')+'<small title="'+esc(watchLine(r))+'">'+esc(r.state==='运行中'?'正在执行':watchLine(r)||'—')+'</small></div>',
+    watchWhen(r),esc(watchTook(r)),tag(r.state,watchWhy(r)),watchOutput(r),rowActions(r,['run',r.id])
+  ].map(td).join('')+'</tr>')).replace('class="rw-table"','class="rw-table watch-table"');
 }
 window.watchRecordTools=()=>{
   const unread=runs().filter(watchUnread).length,plan=runState.plans[ui.recordPlan];
@@ -424,7 +424,7 @@ V.watchdetail=()=>{
     (records.length?'<div class="rd-records">'+records.map(r=>'<article'+(watchUnread(r)?' class="is-unread"':'')+'><div><strong>'+
       (watchUnread(r)?'<span class="desk-chat-dot" aria-label="未读"></span>':'')+btn(r.artifact?.file||(r.state==='已跳过'?'未执行':'执行记录')+' · '+stamp(r.at),'run',r.id,'rd-title')+'</strong>'+
       '<small>'+esc(r.trigger||'定时触发')+' · '+stamp(r.at)+(r.state==='运行中'?'':' · 用时 '+watchTook(r))+'</small>'+
-      '<small class="watch-line">'+esc(watchLine(r)||'')+'</small></div>'+(r.state==='运行中'?tag(r.state)+watchLive(r):tag(r.state))+'</article>').join('')+'</div>':hint('暂无执行记录。'))+'</section>');
+      '<small class="watch-line">'+esc(watchLine(r)||'')+'</small></div>'+(r.state==='运行中'?tag(r.state)+watchLive(r):tag(r.state,watchWhy(r)))+'</article>').join('')+'</div>':hint('暂无执行记录。'))+'</section>');
 };
 const regularReview=V.runview;
 V.runview=()=>{
@@ -432,7 +432,7 @@ V.runview=()=>{
   const plan=runState.plans[r.plan],mine=runs().filter(x=>x.plan===r.plan&&isWatchRun(x)).sort((a,b)=>b.at-a.at);
   const i=mine.indexOf(r),prev=mine[i+1],next=mine[i-1];
   const head=btn(runBackLabel(),'back','','back');
-  const acts=(r.watchReport?btn('下载 Markdown','download',r.id):'')+
+  const acts=(r.watchReport?btn('下载结果','download',r.id):'')+
     (r.state==='运行中'?btn('停止','watchStop',r.id):'')+
     (['失败','已停止','已跳过'].includes(r.state)&&plan?btn('重新运行','watchAgain',r.id,'primary'):'');
   const when=r.due&&Math.abs(r.due-r.at)>60000?'应跑 '+stamp(r.due)+' · 实际 '+stamp(r.at):stamp(r.at);
@@ -447,85 +447,101 @@ V.runview=()=>{
     :'<section class="rw-panel"><h2>这次没有产出报告</h2>'+hint(watchLine(r)||'这次执行没有写出结果。')+(plan?'':hint('计划已删除，不能重新运行。'))+'</section>';
   return page(detailHeader(head,r.snapshot?.name||r.name,'定时任务 · 第 '+(mine.length-i)+' / '+mine.length+' 次',acts,tag(r.state))+
     '<section class="detail-summary watch-facts">'+facts+'</section>'+body+flip+
-    (liveThread(r.session)?'<div class="rw-actions">'+btn('来源对话','thread',r.session,'link')+'</div>':''));
+    (liveThread(r.session)||plan?'<div class="rw-actions">'+(liveThread(r.session)?btn('来源对话','watchThread',r.id,'link'):'')+(plan?btn('查看计划','watchOpen',r.plan,'link'):'')+'</div>':''));
 };
-const deskPages={plans:0,active:0};
+// 跳到来源对话，并停在这次执行的结果卡片上；对话删掉了就看执行结果。
+actions.watchThread=id=>{
+  const r=getRun(id);if(!r)return;
+  markNoticeRead(r);save();
+  if(!liveThread(r.session))return showRun(id);
+  selectThread(r.session);
+  const show=()=>{const card=[...document.querySelectorAll('#view [data-run-card="'+CSS.escape(id)+'"]')].pop();card?.scrollIntoView({block:'center'});return card;};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const card=show();if(card){card.classList.add('is-target');setTimeout(()=>card.classList.remove('is-target'),1600);}}));
+};
+// 工作台只有一份任务列表，看板和筛选器用同一个状态。
+const deskGroups=['全部','进行中','成功','失败'],deskPages={tasks:0,runs:0},deskSize=5;
+let deskGroup='全部';
+// 重画后保持原来的滚动位置；内容变短时先把差的高度补上，避免页面往回跳。
+function deskKeep(change,focus){
+  const view=document.getElementById('view'),box=view.querySelector('.page-scroll')||view,top=box.scrollTop;
+  change();render();
+  const next=document.getElementById('view').querySelector('.page-scroll')||view,desk=next.querySelector('.research-desk');
+  const lack=top-(next.scrollHeight-next.clientHeight);
+  if(lack>0&&desk)desk.style.paddingBottom=lack+'px';
+  next.scrollTop=top;
+  (typeof focus==='function'?focus():document.querySelector(focus))?.focus({preventScroll:true});
+}
+actions.deskGroup=(id,button)=>{
+  const board=!!button?.closest('.rd-summary');
+  // 再点一次看板上选中的格子，回到全部
+  const next=board&&deskGroup===id?'全部':id;
+  deskKeep(()=>{deskGroup=next;deskPages.tasks=0;},(board?'.rd-summary':'#desk-tasks .detail-switch')+' [data-id="'+(board?id:next)+'"]');
+};
 actions.deskPage=id=>{
   const [key,n]=id.split('/');
   if(!Object.hasOwn(deskPages,key))return;
-  const view=document.getElementById('view'),top=view.scrollTop;
-  deskPages[key]=Number(n);render();
-  view.scrollTop=top;
-  const section=document.getElementById('desk-'+key);
-  if(section){
-    const next=section.querySelector('[data-id="'+key+'/'+(+n+1)+'"]:enabled');
-    (next||section.querySelector('.rd-pager button:enabled')||section.querySelector('h2')).focus({preventScroll:true});
-    section.querySelector('header').scrollIntoView({block:'nearest'});
-  }
+  const back=+n<deskPages[key];
+  deskKeep(()=>{deskPages[key]=+n;},()=>{const all=[...document.querySelectorAll('#desk-'+key+' .rd-pager button')];return (back?all:all.reverse()).find(b=>!b.disabled);});
 };
-actions.deskAttention=()=>{
-  const section=document.getElementById('desk-exceptions');
-  if(!section)return;
-  section.querySelector('h2').focus({preventScroll:true});
-  revealSection(section);
-};
-// 异常任务：按状态筛选，最多露出 5 行，更多的在框里滚动。
-let deskIssue='';
-actions.deskIssue=id=>{
-  const view=document.getElementById('view'),top=view.scrollTop;
-  deskIssue=id;render();view.scrollTop=top;
-  document.querySelector('#desk-exceptions [data-rw=deskIssue][aria-pressed=true]')?.focus({preventScroll:true});
-};
-function issueSection(items){
-  if(deskIssue&&!items.some(r=>r.state===deskIssue))deskIssue='';
-  const filters=[['','全部'],...attentionStates.map(s=>[s,s])].map(([id,label])=>{
-    const n=id?items.filter(r=>r.state===id).length:items.length;
-    return '<button type="button" data-rw="deskIssue" data-id="'+id+'" aria-pressed="'+(deskIssue===id)+'"'+(n?'':' disabled')+'>'+label+' <span class="num">'+n+'</span></button>';
-  }).join('');
-  const rows=items.filter(r=>!deskIssue||r.state===deskIssue).sort((a,b)=>b.at-a.at);
-  return '<section id="desk-exceptions" aria-labelledby="desk-exception-title"><header class="rd-heading"><h2 id="desk-exception-title" tabindex="-1">'+
-    rhIcon('bell')+'异常任务 <small>'+items.length+'</small></h2>'+(items.length?'<div class="detail-switch" role="group" aria-label="按状态筛选异常任务">'+filters+'</div>':'')+'</header>'+
-    (rows.length?'<div class="desk-issues'+(rows.length>5?' is-long':'')+'">'+batchTaskTable(rows)+'</div>':hint('暂无异常任务。'))+'</section>';
+function deskPager(key,label,total){
+  const pages=Math.ceil(total/deskSize),index=deskPages[key]=Math.max(0,Math.min(deskPages[key],pages-1));
+  const turn=(name,target,glyph)=>'<button type="button" data-rw="deskPage" data-id="'+key+'/'+target+'" aria-label="'+label+name+'"'+(target<0||target>=pages?' disabled':'')+'>'+glyph+'</button>';
+  return pages>1?'<nav class="rd-pager" aria-label="'+label+'翻页">'+turn('上一页',index-1,'‹')+'<span aria-live="polite">'+(index+1)+' / '+pages+'</span>'+turn('下一页',index+1,'›')+'</nav>':'';
 }
-function deskSection(key,icon,label,items,extra=''){
-  const size=key==='plans'?4:5;
-  const pages=Math.ceil(items.length/size);
-  const index=deskPages[key]=Math.max(0,Math.min(deskPages[key],pages-1));
-  const rows=items.slice(index*size,(index+1)*size);
-  const heading='desk-'+key+'-title';
-  function turn(name,delta,glyph){
-    const target=index+delta;
-    return '<button type="button" data-rw="deskPage" data-id="'+key+'/'+target+'" aria-label="'+label+name+'"'+
-      (target<0||target>=pages?' disabled':'')+'>'+glyph+'</button>';
-  }
-  const pager=pages>1?'<nav class="rd-pager" aria-label="'+label+'翻页">'+turn('上一页',-1,'‹')+
-    '<span aria-live="polite">'+(index+1)+' / '+pages+'</span>'+turn('下一页',1,'›')+'</nav>':'';
-  const body=key==='plans'?planCards(rows):rows.length?batchTaskTable(rows):
-    hint('暂无进行中的任务。');
-  return '<section id="desk-'+key+'" aria-labelledby="'+heading+'"><header class="rd-heading"><h2 id="'+heading+'" tabindex="-1">'+
-    rhIcon(icon)+label+' <small>'+items.length+'</small></h2>'+pager+extra+'</header>'+body+'</section>';
+const deskRows=(key,list)=>list.slice(deskPages[key]*deskSize,(deskPages[key]+1)*deskSize);
+function deskTasks(tasks,number){
+  const list=tasks.filter(r=>deskGroup==='全部'||stateGroup(r.state)===deskGroup);
+  const pager=deskPager('tasks','任务列表',list.length);
+  const filters=deskGroups.map(g=>'<button type="button" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(deskGroup===g)+'">'+g+' <span class="num">'+number(g)+'</span></button>').join('');
+  const empty={全部:'还没有任务。在对话里提交多个文件，任务会出现在这里。',进行中:'没有进行中的任务。',成功:'还没有成功的任务。',失败:'没有失败的任务。'}[deskGroup];
+  return '<section id="desk-tasks" aria-labelledby="desk-tasks-title"><header class="rd-heading"><h2 id="desk-tasks-title">任务列表</h2>'+
+    '<div class="detail-switch" role="group" aria-label="按状态筛选任务">'+filters+'</div>'+pager+'</header>'+
+    (list.length?batchTaskTable(deskRows('tasks',list)):'<div class="desk-empty">'+hint(empty)+'</div>')+'</section>';
 }
+function deskRuns(){
+  const list=runs().filter(r=>isWatchRun(r)&&r.state!=='已跳过').sort((a,b)=>b.at-a.at),plans=watchPlans();
+  const pager=deskPager('runs','定时任务',list.length);
+  const next=plans.filter(p=>p.enabled&&p.next).sort((a,b)=>a.next-b.next)[0];
+  const body=list.length?table(['任务名称','执行时间','状态','产出物'],deskRows('runs',list).map(r=>
+      '<tr data-rw="watchThread" data-id="'+esc(r.id)+'"'+(watchUnread(r)?' class="is-unread"':'')+'>'+[
+        '<div class="watch-name">'+unreadDot(r)+btn(watchName(r),'watchThread',r.id,'link')+'</div>',watchWhen(r),tag(r.state,watchWhy(r)),watchOutput(r)].map(td).join('')+'</tr>'))
+      .replace('class="rw-table"','class="rw-table desk-runs"')
+    :'<div class="desk-empty">'+(next?hint('还没有执行结果。「'+next.name+'」将在 '+stamp(next.next)+' 执行。'):hint(plans.length?'计划都已暂停，还没有执行结果。':'还没有定时任务。')+(plans.length?'':btn('新建定时任务','watchEdit','','link')))+'</div>';
+  return '<section id="desk-runs" aria-labelledby="desk-runs-title"><header class="rd-heading"><h2 id="desk-runs-title">定时任务 <small>'+list.length+'</small></h2>'+pager+
+    btn('全部记录','tab','执行记录','link')+btn('管理计划','watchList','','link')+'</header>'+body+'</section>';
+}
+// 最后更新：任务的状态或进度最后一次变化的时间。
+function deskStamp(){
+  let sign=0;
+  for(const r of runs())if(r.batch||isWatchRun(r))for(const c of r.id+r.state+(r.step||0)+'/'+count(r,'完成')+'/'+count(r,'失败'))sign=(sign*31+c.charCodeAt(0))|0;
+  const known=runState.deskSign;
+  if(known!==sign||!runState.deskAt){
+    const last=Math.max(0,...runs().filter(r=>r.batch||isWatchRun(r)).map(r=>Math.max(r.ended||0,r.at||0)));
+    runState.deskAt=known===undefined&&last?Math.min(last,Date.now()):Date.now();runState.deskSign=sign;save();
+  }
+  return runState.deskAt;
+}
+const sinceText=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/60000));return n<1?'刚刚':n<60?n+' 分钟前':n<1440?Math.floor(n/60)+' 小时前':Math.floor(n/1440)+' 天前';};
+const deskClock=()=>'最后更新：'+sinceText(deskStamp());
 V.researchdesk=()=>{
-  const batches=runs().filter(r=>r.batch&&!r.parent);
-  const active=batches.filter(r=>['排队中','运行中'].includes(r.state));
-  const attention=batches.filter(r=>needsAttention(r.state));
-  const plans=watchPlans().sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.next-b.next);
-  const liveChats=(window.liveReplies?.()||[]).length;
-  const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['play','进行中任务',active.length+liveChats],
-    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常任务',attention.length]];
-  const summary='<div class="rd-summary">'+metrics.map(([icon,label,value])=>{
-    const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
-    return label==='异常任务'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
-  }).join('')+'</div>';
-  // 需要处理的排最前；没有异常时让位给进行中的任务。
-  const issues=issueSection(attention);
-  return page('<div class="research-desk">'+title('工作台')+summary+
-    chatProgressSection()+
-    (attention.length?issues:'')+
-    deskSection('active','layers','进行中的任务',active,btn('全部任务','tab','批量任务','link'))+
-    deskSection('plans','calendar','定时任务',plans,btn('管理计划','watchList','','link'))+
-    (attention.length?'':issues)+'</div>');
+  const order=r=>stateGroup(r.state)==='进行中'?1:0;
+  const tasks=runs().filter(r=>r.batch&&!r.parent).map(batchNow).sort((a,b)=>order(b)-order(a)||b.at-a.at);
+  const number=g=>g==='全部'?tasks.length:tasks.filter(r=>stateGroup(r.state)===g).length;
+  const board='<div class="rd-summary" role="group" aria-label="按状态查看任务">'+[['layers','全部任务','全部'],['play','进行中','进行中'],['check','已完成','成功'],['bell','异常任务','失败']].map(([icon,label,g])=>
+    '<button type="button" class="rd-stat rd-stat-link'+(g==='失败'&&number(g)?' is-alert':'')+'" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(deskGroup===g)+'">'+rhIcon(icon)+'<span><span>'+label+'</span><b>'+number(g)+'</b></span></button>').join('')+'</div>';
+  return page('<div class="research-desk">'+title('工作台','','<p class="desk-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</p>')+board+
+    deskTasks(tasks,number)+deskRuns()+chatProgressSection()+'</div>');
 };
+// 停在工作台时，时间会走，后台任务有变化也要跟上。
+let deskSeen=0;
+setInterval(()=>{
+  const clock=document.querySelector('[data-desk-clock]');if(!clock)return;
+  const at=deskStamp(),text=deskClock();
+  if(deskSeen&&at!==deskSeen)watchRefresh();
+  deskSeen=at;
+  const now=document.querySelector('[data-desk-clock]');
+  if(now&&now.textContent!==text)now.textContent=text;
+},3000);
 NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';NAVNAME.watchdetail='定时任务详情';
 function tickWatch(){
   let changed=false;
@@ -551,7 +567,7 @@ window.threadScheduleMenu=(id,row)=>watchPlans().filter(p=>p.session===id).map(p
 window.threadScheduleAction=(id,action)=>{
   const [op,key]=action.split(':'),plan=getPlan(key);
   if(plan?.session!==id)return;
-  if(op==='schedule-now'){watchExecute(plan,'手动执行');render();toast('执行结果已更新至对话');}
+  if(op==='schedule-now'){if(watchStart(plan,'手动运行')){render();toast('已开始执行，结果会写进这个对话');}else toast('这个计划正在执行');}
   else actions.watchToggle(key);
 };
 function threadFiles(){

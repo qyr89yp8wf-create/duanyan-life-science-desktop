@@ -228,7 +228,7 @@ function figureFile(figure,files){
   return files.find(f=>id?f.id===id:f.r&&figureOwners[figure.kind]?.test(f.name));
 }
 // 任务还没跑完时没有文件，任务卡片留在对话里显示进度。
-const stillRunning=card=>!card.querySelector('hemoglobin-views,.rw-output')&&/运行中|等待/.test(card.textContent);
+const stillRunning=card=>!card.querySelector('hemoglobin-views,.rw-output')&&/运行中|进行中|排队中|等待/.test(card.textContent);
 function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';

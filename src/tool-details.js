@@ -1,4 +1,4 @@
-const detailImages={"p1.jpg": {"author": "Rohit Sharma", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg", "title": "Lysozyme Protein Crystal in Hanging-Drop Crystallization.jpg"}, "d1.jpg": {"author": "National Institute of Allergy and Infectious Diseases (NIAID", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Colorized_transmission_electron_micrograph_of_monkeypox_virus_particles_(green).jpg", "title": "Colorized transmission electron micrograph of monkeypox virus particles (green).jpg"}, "v2.jpg": {"author": "DrBib", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg", "title": "DAPI-stained nuclei of HeLa cells.jpg"}, "s3.jpg": {"author": "Laurens R. Krol", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg", "title": "Brain-computer interface experiment.jpg"}, "r1.jpg": {"author": "Dietmar Rabich", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Dernekamp,_Getreide_bei_Sonnenaufgang_--_2021_--_8812.jpg", "title": "Dülmen, Kirchspiel, Dernekamp, Getreide bei Sonnenaufgang -- 2021 -- 8812.jpg"}};
+const detailImages={"p1.jpg": {"author": "Rohit Sharma", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg", "title": "Lysozyme Protein Crystal in Hanging-Drop Crystallization.jpg"}, "d1.jpg": {"author": "National Institute of Allergy and Infectious Diseases (NIAID)", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Colorized_transmission_electron_micrograph_of_monkeypox_virus_particles_(green).jpg", "title": "Colorized transmission electron micrograph of monkeypox virus particles (green).jpg"}, "v2.jpg": {"author": "DrBib", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg", "title": "DAPI-stained nuclei of HeLa cells.jpg"}, "s3.jpg": {"author": "Laurens R. Krol", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg", "title": "Brain-computer interface experiment.jpg"}, "r1.jpg": {"author": "Dietmar Rabich", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Dernekamp,_Getreide_bei_Sonnenaufgang_--_2021_--_8812.jpg", "title": "Dülmen, Kirchspiel, Dernekamp, Getreide bei Sonnenaufgang -- 2021 -- 8812.jpg"}};
 const toolDetailContent={
   protein:{
     photo:'p1.jpg',alt:'悬滴结晶中的溶菌酶晶体',
@@ -173,14 +173,10 @@ window.hiCode=function(text,lang){
   }
   return out.join('');
 };
-// 插件详情只保留一份说明：提供方写的 README。没有单独写的，就按已登记的信息排出来。
+// 介绍：提供方写的 README；没有单独写的，按已登记的信息排出来。概述单独放在上面那张卡片里，这里不重复。
 function pluginReadme(t,d){
   if(d.readme)return d.readme;
-  const scenes=detailScenarios[t.key]||[],questions=pluginQuestions[t.key]||[];
-  // 标题和英文名已经在页头，README 从正文写起。
-  const lines=[d.overview,''];
-  if(d.photo)lines.push('!['+(d.alt||t.zh)+'](assets/cases/'+d.photo+')','');
-  if(d.facts)lines.push('**'+d.facts[0]+'**：'+d.facts[1],'');
+  const scenes=detailScenarios[t.key]||[],questions=pluginQuestions[t.key]||[],lines=[];
   if(scenes.length){
     lines.push('## 能做什么','','| 场景 | 适合解决的问题 | 需要你提供 | 返回 |','| --- | --- | --- | --- |',
       ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'');
@@ -189,6 +185,28 @@ function pluginReadme(t,d){
     '- 产出的文件在对话右侧的产出文件面板里查看和下载。',
     '- 结果中的数值以本次运行的输入为准，示例数据会在界面上标明。');
   return lines.join('\n');
+}
+// 领域专家：每位对应一个研究领域，对话时调用该领域的工具。
+const domainExperts=[
+  {key:'protein',zh:'蛋白质专家',domain:'蛋白质',summary:'解读蛋白质功能，按用途和长度设计候选序列，比较改造方案。',
+   overview:'面向蛋白质功能与工程问题。先确认你手上的编号、序列和约束条件，再决定是解读功能、设计候选，还是在已有蛋白上改造。',
+   duties:['说明结论对应的条目、位点和编号依据','设计候选时逐条核对长度与组成','区分「序列符合要求」和「功能已验证」'],needs:'蛋白质编号、氨基酸序列或 FASTA 文件，以及用途、长度等约束'},
+  {key:'darkvirome',zh:'暗病毒专家',domain:'暗病毒',summary:'核对样本报告，追溯候选病毒的注释来源，标出证据缺口。',
+   overview:'面向宏病毒组里尚未归类的序列。按样本阅读报告，查清每个分类标签来自参考注释还是模型预测，再给出需要复核的条目。',
+   duties:['登记报告时列出重复项和缺失字段','对照不同版本，保留原报告位置','把模型预测和参考注释分开写'],needs:'样本清单、研究报告或候选序列记录'},
+  {key:'sleep',zh:'脑机理专家',domain:'脑机理',summary:'对齐神经活动和行为记录，按个体汇总统计，附上原始片段。',
+   overview:'面向神经活动与行为的关系。先确认实验对象、时间基准和对照条件，再做分组比较，结果关联到原始记录。',
+   duties:['按个体汇总，不把试次数当成样本量','统一时间轴，列出被排除的事件','写明结论适用的条件和局限'],needs:'试次表、神经活动记录或脑电记录，以及分组条件'},
+  {key:'resist',zh:'基因测序专家',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量给材料排序。',
+   overview:'面向 DNA 序列分析。可以续写片段、逐位评分、比较变异前后的分数，也可以批量处理多份 FASTA 并按分项得分排序。',
+   duties:['核对位点编号与参考碱基','说明分数的计算范围和单位','区分模型分数和表型结论'],needs:'DNA 片段或 FASTA 文件，以及要比较的位点或评分细则'}
+];
+const expertTool=x=>sceneTools.find(t=>t.key===x.key);
+function expertReadme(x){
+  const scenes=detailScenarios[x.key]||[],questions=pluginQuestions[x.key]||[];
+  return ['## 可以交给它的工作','','| 工作 | 可以这样问 | 你会得到 |','| --- | --- | --- |',
+    ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.output].join(' | ')+' |'),'',
+    '## 分析时会做到','',...x.duties.map(d=>'- '+d)].join('\n');
 }
 function readmeHtml(md){
   if(!window.markdownit)return '<pre>'+esc(md)+'</pre>';
@@ -206,14 +224,32 @@ if(!sceneTools.some(t=>t.key===currentDetailTool))currentDetailTool='protein';
 let detailSceneIndex=0;
 actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>go('shelf');
+// 详情分两张卡片：概述（是什么、需要什么）和介绍（能做什么、怎么用）。
+function detailCards(overview,facts,photo,alt,readme){
+  const base=location.pathname.includes('/mvp/')?'../':'',shot=photo&&detailImages[photo];
+  return '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(overview)+'</p>'+
+    (facts.length?'<dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+'</div>'+
+    (shot?'<figure class="td-photo"><img src="'+base+'assets/cases/'+photo+'" alt="'+esc(alt||'')+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(shot.page)+'">图片：'+esc(shot.author.replace('&amp;','&'))+' · '+esc(shot.license)+'</a></figcaption></figure>':'')+
+    '</div></section><section class="td-intro"><h2>介绍</h2><div class="td-card td-readme md-view">'+readmeHtml(readme)+'</div></section>';
+}
+actions.expertDetail=key=>{currentExpert=key;sessionStorage.setItem('expert-detail-key',key);go('expertdetail');};
+// 找专家开始：新开一段对话，并带上这个领域的工具。
+actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();chooseSceneTool(key);};
+let currentExpert=sessionStorage.getItem('expert-detail-key')||'protein';
+const expertStart=(x,style)=>pluginEnabled(x.key)?btn('开始对话','expertChat',x.key,style):btn('开始对话','expertChat',x.key,style).replace('<button ','<button disabled ');
+V.expertdetail=()=>{
+  const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x),d=toolDetailContent[x.key]||{};
+  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),x.zh,'领域专家 · '+toolTaxonomy[x.key].group,expertStart(x,'primary'),'',
+    '<span class="td-icon">'+toolIcon(x.key)+'</span>')+
+    detailCards(x.overview,[['需要你提供',x.needs],['调用的工具',t.zh+(pluginEnabled(x.key)?'':'（已停用，启用后才能开始对话）')]],d.photo,d.alt,expertReadme(x))+'</article>');
+};
+NAV_PARENT.expertdetail='shelf';NAVNAME.expertdetail='专家详情';NAV_ROUTE.expertdetail=1;
 V.tooldetail=()=>{
   const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0];
-  const d=toolDetailContent[t.key]||{overview:t.summary||''};
+  const d=toolDetailContent[t.key]||{overview:t.summary||''},scenes=detailScenarios[t.key]||[];
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
     t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
-    '<section class="td-intro"><h2>概述</h2><div class="td-card td-readme md-view">'+readmeHtml(pluginReadme(t,d))+
-    (d.photo?'<p class="td-credit">图片：<a target="_blank" rel="noopener" href="'+esc(detailImages[d.photo].page)+'">'+esc(detailImages[d.photo].author.replace('&amp;','&'))+' · '+esc(detailImages[d.photo].license)+'</a></p>':'')+
-    '</div></section></article>');
+    detailCards(d.overview,[...(scenes.length?[['主要能力',scenes.map(s=>s.name).join('、')]]:[]),...(d.facts?[d.facts]:[])],d.photo,d.alt,pluginReadme(t,d))+'</article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;
