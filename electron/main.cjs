@@ -8,6 +8,8 @@ const home='duanyan://local/index.html';
 const isMac=process.platform==='darwin';
 const testing=!app.isPackaged&&process.env.DUANYAN_TEST_DIR;
 if(testing)app.setPath('userData',testing);
+// 应用改名后沿用原来的数据目录，升级不丢记录；命令行另外指定目录时以命令行为准。
+else if(!app.commandLine.hasSwitch('user-data-dir'))app.setPath('userData',path.join(app.getPath('appData'),'Duanyan MVP'));
 protocol.registerSchemesAsPrivileged([{scheme:'duanyan',privileges:{secure:true,standard:true,supportFetchAPI:true}}]);
 const {manage}=require('./workspace.cjs');
 let win,db,lastSaved='',busy=false;

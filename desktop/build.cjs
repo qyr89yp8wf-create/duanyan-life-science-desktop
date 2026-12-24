@@ -69,7 +69,7 @@ replace('/* APP_FEEDBACK */',glyphs.svg('chat',18).replace('</svg>','<path d="M1
 replace('/* CONNECTOR_TRASH */',glyphs.svg('trash',16));
 replace('/* CONNECTOR_PLUS */',glyphs.svg('plus',16));
 
-if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','MVP 1.2</span>　Desktop');
+if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.2.1</span>　Desktop');
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
 for(const f of ['desktop.css','workspace.css','home.css','3Dmol-min.js'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));

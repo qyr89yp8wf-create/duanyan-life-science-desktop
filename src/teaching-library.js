@@ -447,7 +447,7 @@ agentSend=function(){
     if(snapshot?.startsWith('>')){planBatch(text,/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
   }
   if(/^https?:\/\//i.test(text)&&!text.includes('P69905')&&!text.includes('J00153')){
-    acceptMessage(text);push({role:'ai',text:'体验版还读不了这个链接。可以直接粘贴 FASTA 序列，或输入编号 P69905。'});save();render();return;
+    acceptMessage(text);push({role:'ai',text:'暂不支持读取这个链接。可以直接粘贴 FASTA 序列，或输入编号 P69905。'});save();render();return;
   }
   if(/J00153/i.test(text)){
     acceptMessage(text);push({role:'ai',text:'已识别 NCBI 核酸条目 J00153。可保存来源链接；分析输入请使用具体窗口文件。',cards:[{t:'ncbiSource'}]});save();render();return;

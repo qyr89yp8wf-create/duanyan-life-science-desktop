@@ -122,7 +122,7 @@ const nameThread=ensureThread;
 ensureThread=function(title){return nameThread(naming?threadTitle(naming):title);};
 
 // 没有模型时的回答：说清楚不能做什么，给出马上能运行的示例。
-const plainText='体验版没有接入大模型，还不能回答自由提问。下面这些示例带有完整数据，点一下就会运行。';
+const plainText='自由提问暂未开放。下面这些研究示例带有完整数据，点一下就会运行。';
 window.plainReply=text=>{
  const own=mActive();
  if(own.sid!=='proxy'&&window.DUANYAN_CONFIG?.directModel)return false;
@@ -170,7 +170,7 @@ async function checkUploads(text,refs){
   try{
    const blob=await window.desktopUploads.get(ref.id);
    if(!blob)throw 0;
-   if(blob.size>mostBytes){e.reason='超过 5 MB，体验版不检查';continue;}
+   if(blob.size>mostBytes){e.reason='超过 5 MB，无法检查';continue;}
    const body=await blob.text(),line=body.slice(0,body.indexOf('\n')+1||undefined);
    const rows=parseSeparated(body,line.includes('\t')?'\t':line.includes(';')&&!line.includes(',')?';':',');
    if(!rows.length){e.reason='文件是空的';continue;}
@@ -181,7 +181,7 @@ async function checkUploads(text,refs){
  const good=entries.filter(e=>e.facts),bad=entries.filter(e=>!e.facts);
  const describe=e=>{const f=e.facts,issues=[f.missing&&'缺失值 '+f.missing+' 处',f.repeat&&'重复 '+f.repeat+' 行',f.uneven&&'列数不一致 '+f.uneven+' 行'].filter(Boolean);
   return e.name+'\n'+f.rows+' 行，'+f.cols+' 列。'+(summary?(f.columns.length?f.columns.slice(0,6).map(c=>c.name+'：平均 '+c.mean+'，范围 '+c.min+' 到 '+c.max).join('；')+'。':'没有数值列。'):issues.length?issues.join('，')+'。':'没有发现缺失、重复或列数不一致。');};
- const parts=[...(more?['体验版暂时不能生成报告和图表，先做了质量检查。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n没有检查：'+e.reason+'。')];
+ const parts=[...(more?['暂不支持用上传的文件生成报告和图表，已先完成质量检查。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n没有检查：'+e.reason+'。')];
  const reply={role:'ai',text:parts.join('\n\n'),cards:[],steps:[
   '读取文件|'+entries.length+' 个，读到 '+good.length+' 个。',
   ...(good.length?[summary?'统计数值列|有效值个数、最小值、最大值、平均值。':'逐行检查|缺失值、重复行、列数是否一致。']:[])]};

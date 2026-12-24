@@ -90,7 +90,7 @@ function deploymentForm(m){
   const locked=DEPLOY_UI.working||!DEPLOY_API||!supported?' disabled':'';
   return drawer({title:'部署为在线服务',close:'deployformclose',
     body:`<form id="deployment-form" class="col" style="gap:var(--s5)">
-      ${DEPLOY_API?'':'<p class="hint" style="margin:0">当前为静态预览。请通过本机 Demo 后端打开页面以发布服务。</p>'}
+      ${DEPLOY_API?'':'<p class="hint" style="margin:0">在线服务暂未开放，不能发布。</p>'}
       ${supported?'':'<p class="hint" style="margin:0">本机在线运行时支持已完成且有完整权重的表格打分模型。此版本暂不可在线部署。</p>'}
       <div class="col" style="gap:var(--s2)">
         <strong>模型版本</strong>
@@ -161,7 +161,7 @@ async function deploySubmit(){
 function deployServices(){
   if(DEPLOY_API&&!DEPLOY_UI.services&&!DEPLOY_UI.loading&&!DEPLOY_UI.error)queueMicrotask(deployLoad);
   const rows=DEPLOY_UI.services||[];
-  const empty=!DEPLOY_API?'请通过本机 Demo 后端打开页面以管理在线服务。'
+  const empty=!DEPLOY_API?'在线服务暂未开放。'
     :DEPLOY_UI.error?DEPLOY_UI.error:DEPLOY_UI.loading||!DEPLOY_UI.services?'正在加载在线服务…'
     :'暂无在线服务。可从模型库的版本详情部署。';
   return `<div class="col" style="gap:var(--s4)">

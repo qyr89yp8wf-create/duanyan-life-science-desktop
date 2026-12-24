@@ -7,7 +7,7 @@
    · 目标召回率要高于最强基线 59.4%
    · qPCR：195 条送检、163 条阳性（83.6%）、32 条复核后改判为假阴性 → 精确率 100%
    · No-hit 蛋白家族靠结构比对找功能线索 —— 研究员原话
-   分层数、TM-score、树的拓扑是演示数据，卡片上标了。
+   分层数、TM-score、树的拓扑是示例数据，卡片上标了。
 
    这条线和蛋白质那条最大的不同：规模差四个数量级，而且候选不是分子。
    所以列表不是主界面，漏斗和对账才是。 */
@@ -56,7 +56,7 @@ CARD.dvTiers=()=>{
 
 /* ── 系统发育树 ───────────────────────────────────────────────
    只画 RdRp 这一支的拓扑，让人看出新的那几个 vOTU 挂在哪里。
-   拓扑是演示数据，分支长度不代表进化距离，所以不画标尺。 */
+   拓扑是示例数据，分支长度不代表进化距离，所以不画标尺。 */
 const dvTree=[
  {d:0,y:0,n:'Riboviria',k:'ref'},
  {d:1,y:1,n:'Picornavirales',k:'ref'},
@@ -80,7 +80,7 @@ CARD.dvTree=()=>{
   const spines=[[24,22,22+7*rowH],[24+colW,22+rowH,22+3*rowH],[24+colW,22+4*rowH,22+6*rowH],[24+colW,22+7*rowH,22+9*rowH]]
     .map(([x,y1,y2])=>'<line class="dv-spine" x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/>').join('');
   return '<div class="kard-h"><strong class="t-md">RdRp 支系位置</strong>'+
-    '<span class="grow"></span><span class="t-xs mut2">拓扑为演示数据</span></div>'+
+    '<span class="grow"></span><span class="t-xs mut2">拓扑为示例数据</span></div>'+
     '<div class="kard-b"><div class="dv-tree"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="新 vOTU 在 RdRp 系统发育树上的位置">'+
     '<title>新 vOTU 挂在树上的位置</title>'+spines+nodes+'</svg></div>'+
     hint('分支长度不代表进化距离，这里只表示拓扑归属。vOTU_07311 挂在一个没有 ICTV 参考的支系下，所以它的层级定到目级及以上。')+
@@ -99,7 +99,7 @@ CARD.dvRecall=()=>{
      '<span class="t"><i style="width:'+v+'%"></i><em class="sb-ref" style="left:59.4%"></em></span>'+
      '<span class="v num">'+v.toFixed(1)+'%</span>'+
      '<span class="p num">'+(k==='ref'?'基线':(v-59.4>0?'+':'')+(v-59.4).toFixed(1))+'</span></div>').join('')+'</div>'+
-    hint('基线 59.4% 来自病毒暗物质挖掘（NexoMiner）材料。本次 71.2% 和第三行 52.8% 是演示数据——差值说明结构比对补发散序列这一步值多少。')+
+    hint('基线 59.4% 来自病毒暗物质挖掘（NexoMiner）材料。本次 71.2% 和第三行 52.8% 是示例数据——差值说明结构比对补发散序列这一步值多少。')+
     '</div>';
 };
 

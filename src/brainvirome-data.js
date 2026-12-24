@@ -8,7 +8,7 @@
        不是把所有文件都渲染成一张通用表
 
    数值来源写在每份数据的 from 字段上，界面底部会露出来。
-   编造的部分一律标「演示数据」——这是原型，但不假装数是测出来的。
+   编造的部分一律标「示例数据」——这是原型，但不假装数是测出来的。
 
    不改已有文件本体，只在它们之后覆盖 databaseReferenceRows / datasetRows。 */
 
@@ -20,9 +20,9 @@ const BV_DATASETS=[
  {id:'bv-nwb-zebrafish',name:'zebrafish_larvae_behavior.nwb',fmt:'NWB',scene:'sleep',
   kind:'signal',scale:'12 尾 × 30 min · 行为轨迹 + 全脑钙成像',
   sum:'幼斑马鱼自由游动记录，同步采集行为轨迹与全脑钙成像。',
-  from:'SeekBrain 论文用的两类数据之一（幼鱼行为）。本文件为演示数据。',
+  from:'SeekBrain 论文用的两类数据之一（幼鱼行为）。本文件为示例数据。',
   meta:[['NWB 版本','2.6.0'],['受试个体','12 尾 · 5 dpf'],['采样率','行为 100 Hz · 钙成像 2 Hz'],
-        ['时长','每尾 30 min'],['刺激','光梯度（5 min 周期）'],['文件大小','1.4 GB（演示占位 3 KB）']],
+        ['时长','每尾 30 min'],['刺激','光梯度（5 min 周期）'],['文件大小','1.4 GB（示例文件 3 KB）']],
   tree:[['/acquisition',''],['  BehavioralTimeSeries','位置 x/y、朝向角、瞬时速度'],
         ['  CalciumImagingSeries','80 000 体素 × 3 600 帧'],
         ['/processing',''],['  behavior/turn_events','转向事件 1 842 次'],
@@ -32,7 +32,7 @@ const BV_DATASETS=[
   chans:[['行为 · x 位置','mm',3],['行为 · y 位置','mm',7],['行为 · 朝向角','deg',11],
          ['钙 · ROI_0142','ΔF/F',17],['钙 · ROI_0877','ΔF/F',23]],
   marks:[[18,'光梯度开'],[46,'转向'],[62,'转向'],[80,'光梯度关']],
-  body:'# NWB 2.6.0 （演示占位，真实文件为二进制 HDF5）\n'+
+  body:'# NWB 2.6.0 （示例文件，真实文件为二进制 HDF5）\n'+
     '# /acquisition/BehavioralTimeSeries  rate=100Hz  unit=mm\n'+
     '# /acquisition/CalciumImagingSeries  rate=2Hz    unit=dF/F\n'+
     '# /intervals/trials  n=60  groups=[treated,control]\n'},
@@ -40,7 +40,7 @@ const BV_DATASETS=[
  {id:'bv-nwb-mouse',name:'mouse_decision_ephys.nwb',fmt:'NWB',scene:'sleep',
   kind:'signal',scale:'6 只 × 384 通道 · 决策任务电生理',
   sum:'小鼠二选一决策任务，Neuropixels 记录前额叶与纹状体放电。',
-  from:'SeekBrain 论文用的两类数据之一（小鼠决策）。本文件为演示数据。',
+  from:'SeekBrain 论文用的两类数据之一（小鼠决策）。本文件为示例数据。',
   meta:[['NWB 版本','2.6.0'],['受试个体','6 只 · C57BL/6J'],['探针','Neuropixels 1.0 · 384 通道'],
         ['采样率','30 kHz（原始）/ 1 kHz（LFP）'],['单元','已分选 412 个单元'],
         ['试次','每只 480 次 · 正确率 0.78']],
@@ -52,7 +52,7 @@ const BV_DATASETS=[
   chans:[['LFP · ch012','µV',31],['LFP · ch128','µV',37],['单元 · u0042 发放率','Hz',41],
          ['单元 · u0211 发放率','Hz',43],['行为 · 舔舐','0/1',47]],
   marks:[[12,'刺激开'],[30,'选择'],[34,'奖励'],[72,'刺激开'],[88,'选择']],
-  body:'# NWB 2.6.0 （演示占位，真实文件为二进制 HDF5）\n'+
+  body:'# NWB 2.6.0 （示例文件，真实文件为二进制 HDF5）\n'+
     '# /acquisition/ElectricalSeries  384ch  30000Hz\n'+
     '# /processing/ecephys/units  n=412\n'+
     '# /intervals/trials  n=480  accuracy=0.78\n'},
@@ -60,20 +60,20 @@ const BV_DATASETS=[
  {id:'bv-edf-psg',name:'psg_night_01.edf',fmt:'EDF+',scene:'sleep',
   kind:'psg',scale:'8 导联 × 8.2 h · 含人工分期',
   sum:'整夜多导睡眠记录，附两名评分者的逐 epoch 分期。',
-  from:'分期一致率对照用 AASM 评分者间信度（一致率 82.6%、κ 0.76）。记录本身为演示数据。',
+  from:'分期一致率对照用 AASM 评分者间信度（一致率 82.6%、κ 0.76）。记录本身为示例数据。',
   meta:[['格式','EDF+ (European Data Format)'],['导联','EEG×4、EOG×2、EMG×1、ECG×1'],
         ['采样率','EEG 256 Hz · EMG 512 Hz'],['时长','8 h 12 min · 985 个 epoch'],
         ['分期','两名评分者独立评分 · AASM 标准'],['总体一致率','82.6% · κ 0.76']],
   stages:['W','W','N1','N2','N2','N3','N3','N2','REM','N2','N2','N3','N1','N2','REM','REM','N2','N1','W','W'],
   chans:[['EEG C3-M2','µV',53],['EEG O1-M2','µV',59],['EOG 左','µV',61],['EMG 颏肌','µV',67]],
   marks:[[25,'觉醒'],[58,'周期性肢动'],[77,'REM 起始']],
-  body:'EDF+ header（演示占位）\nversion 0\npatient DEMO-01\nrecording 2026-11-18 22:41\n'+
+  body:'EDF+ header（示例文件）\nversion 0\npatient DEMO-01\nrecording 2026-11-18 22:41\n'+
     'signals 8  duration 29520 s  epochs 985\n'},
 
  {id:'bv-dlc-pose',name:'pose_tracking_dlc.csv',fmt:'CSV（DeepLabCut）',scene:'sleep',
   kind:'pose',scale:'9 个关键点 × 18 000 帧',
   sum:'行为视频的姿态估计结果，每帧给出关键点坐标与置信度。',
-  from:'DeepLabCut 默认导出列式。坐标为演示数据。',
+  from:'DeepLabCut 默认导出列式。坐标为示例数据。',
   meta:[['来源模型','DeepLabCut 2.3 · ResNet-50'],['关键点','吻端、左眼、右眼、鳔、尾基、尾中、尾尖、左鳍、右鳍'],
         ['帧率','100 fps · 180 s'],['置信度阈值','0.60'],['低置信帧','1,204 帧（6.7%）已标记'],
         ['坐标系','像素 · 原点在视场左上']],
@@ -85,7 +85,7 @@ const BV_DATASETS=[
  {id:'bv-trials',name:'trial_events.csv',fmt:'CSV',scene:'sleep',
   kind:'events',scale:'60 试次 × 9 列',
   sum:'试次事件表：分组、刺激、反应、时刻，是统计分析直接吃的那张表。',
-  from:'演示数据。列名按 BIDS events.tsv 的习惯命名。',
+  from:'示例数据。列名按 BIDS events.tsv 的习惯命名。',
   meta:[['行数','60'],['分组','处理组 30 / 对照组 30'],['时间基准','与 NWB 文件同一时钟'],
         ['缺失','无'],['单位','onset / duration 为秒']],
   cols:['trial','group','onset','duration','stim','response','rt','turn_dir','correct'],
@@ -103,9 +103,9 @@ const BV_DATASETS=[
  {id:'bv-fastq',name:'metatranscriptome_SRR_demo.fastq.gz',fmt:'FASTQ（gzip）',scene:'darkvirome',
   kind:'fastq',scale:'2 × 150 bp 双端 · 4 820 万条 reads',
   sum:'宏转录组测序原始数据，挖掘流水线的入口。',
-  from:'NexoMiner 材料：91,870 个宿主文库、5,653 个宿主物种。本文件为其中一个文库的演示切片。',
+  from:'NexoMiner 材料：91,870 个宿主文库、5,653 个宿主物种。本文件为其中一个文库的示例切片。',
   meta:[['测序平台','Illumina NovaSeq 6000'],['读长','2 × 150 bp'],['reads 数','48,200,000'],
-        ['Q30','93.4%'],['文件大小','11.8 GB（演示占位 2 KB）'],['所属批次','91,870 个宿主文库之一']],
+        ['Q30','93.4%'],['文件大小','11.8 GB（示例文件 2 KB）'],['所属批次','91,870 个宿主文库之一']],
   reads:[['@SRR_demo.1 1/1','GCTAGCTTAGCGGATCCAAGGTCAGTTACGCGATCGATCGTAGCTAGCATCGATCG','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFF:::::::::,,,,,,,'],
          ['@SRR_demo.2 1/1','ATCGGATCCTTAACGCGCTAGGCTTAACCGGTTAACGGCCTTAAGGCCTTAAGGC','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFFFFF::::::::,,'],
          ['@SRR_demo.3 1/1','TTGACCGGTTAACCGGTTAAGGCCAATTGGCCAATTGGCCAATTGGCCAATTGGC','IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIFFFFFFFF::::::,,,']],
@@ -115,7 +115,7 @@ const BV_DATASETS=[
  {id:'bv-contigs',name:'assembly_contigs.fasta',fmt:'FASTA',scene:'darkvirome',
   kind:'contigs',scale:'18,442 条 contig · N50 3,128 bp',
   sum:'宏转录组组装结果，vOTU 聚类和 RdRp 识别都从这里开始。',
-  from:'NexoMiner 材料：381,715 条病毒基因组由同类流程产出。本文件为演示切片。',
+  from:'NexoMiner 材料：381,715 条病毒基因组由同类流程产出。本文件为示例切片。',
   meta:[['contig 数','18,442'],['N50','3,128 bp'],['最长','41,207 bp'],
         ['组装器','MEGAHIT v1.2.9'],['长度筛','≥ 500 bp'],['下游','RdRp HMM 筛 + 结构比对补发散序列']],
   body:'>contig_00001 len=4182 cov=38.4\n'+
@@ -127,7 +127,7 @@ const BV_DATASETS=[
  {id:'bv-domtbl',name:'rdrp_hits.domtblout',fmt:'HMMER domtblout（定宽文本）',scene:'darkvirome',
   kind:'domtbl',scale:'2,318 行 · 7 个 RdRp 模型',
   sum:'RdRp 结构域搜索结果。注意它是空格对齐的定宽文本，不是 TSV。',
-  from:'hmmsearch --domtblout 的标准输出格式。命中内容为演示数据。',
+  from:'hmmsearch --domtblout 的标准输出格式。命中内容为示例数据。',
   meta:[['产生命令','hmmsearch --domtblout rdrp_hits.domtblout HMM009.hmm proteins.faa'],
         ['参考库','HMM009 · 7 个 RdRp 隐马模型'],['行数','2,318（含 3 行注释头）'],
         ['分隔','空格对齐定宽，列内允许空格 → 不能按 \\t 切'],
@@ -172,12 +172,12 @@ const BV_DATASETS=[
         ['Riboviria','Orthornavirae','Lenarviricota','Amabiliviricetes','Wolframvirales','Narnaviridae','Narnavirus','Narnavirus SV'],
         ['Riboviria','Orthornavirae','Duplornaviricota','Chrymotiviricetes','Ghabrivirales','Totiviridae','Totivirus','Totivirus SCV1'],
         ['—','—','—','—','—','Mitoviridae','Mitovirus','Mitovirus CMV']],
-  body:'（.xlsx 二进制，演示占位）\nRealm\tKingdom\tPhylum\tClass\tOrder\tFamily\tGenus\tSpecies\n'},
+  body:'（.xlsx 二进制，示例文件）\nRealm\tKingdom\tPhylum\tClass\tOrder\tFamily\tGenus\tSpecies\n'},
 
  {id:'bv-pdb',name:'vOTU_00417_rdrp_model.pdb',fmt:'PDB',scene:'darkvirome',
   kind:'struct',scale:'1 条链 · 604 残基 · pLDDT 81.4',
   sum:'No-hit 蛋白家族的结构预测模型，用来给序列找不到同源的那一批补功能线索。',
-  from:'研究员原话：No-hit 家族要靠结构比对找功能线索。结构与打分为演示数据。',
+  from:'研究员原话：No-hit 家族要靠结构比对找功能线索。结构与打分为示例数据。',
   meta:[['来源','结构预测 · 单序列模式'],['链','A · 604 残基'],['平均 pLDDT','81.4'],
         ['核心区 pLDDT','89.2（残基 201–468）'],['低置信区','N 端 1–46、C 端 571–604'],
         ['检索库','PDB + AFDB 代表集']],
@@ -229,7 +229,7 @@ actions.bvRef=id=>{
 actions.bvDownload=id=>{
   const d=bvById(id);if(!d)return;
   downloadDatasetBlob(new Blob([d.body],{type:'text/plain'}),d.name.replace(/\.gz$|\.xlsx$/,'')+'.txt');
-  toast('演示文件以文本形式下载');
+  toast('示例文件以文本形式下载');
 };
 
 function bvMeta(d){
@@ -271,7 +271,7 @@ function bvSignal(d){
     '<line class="bv-ax" x1="'+pad+'" y1="'+(H-26)+'" x2="'+(W-16)+'" y2="'+(H-26)+'"/>'+
     '<text x="'+pad+'" y="'+(H-10)+'" class="bv-unit">'+t0+' s</text>'+
     '<text x="'+(W-60)+'" y="'+(H-10)+'" class="bv-unit">'+(t0+30)+' s</text></svg>'+
-    hint('波形为演示数据，纵轴不标绝对刻度。事件标记来自 /intervals。')+'</section>';
+    hint('波形为示例数据，纵轴不标绝对刻度。事件标记来自 /intervals。')+'</section>';
 }
 function bvTree(d){
   return '<section class="rw-panel"><h2>文件结构</h2><div class="bv-tree">'+
@@ -289,7 +289,7 @@ function bvHypnogram(d){
   const labels=order.map((s,i)=>'<text x="8" y="'+(18+i*22+12)+'" class="bv-ch">'+s+'</text>').join('');
   return '<section class="rw-panel"><h2>整夜分期</h2>'+
     '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="整夜睡眠分期带">'+
-    '<title>整夜分期（演示抽样 20 段）</title>'+labels+bars+'</svg>'+
+    '<title>整夜分期（示例抽样 20 段）</title>'+labels+bars+'</svg>'+
     hint('为了看得清，整夜 985 个 epoch 在这里抽样成 20 段。悬停看每段分期。')+'</section>';
 }
 function bvPose(d){
@@ -313,7 +313,7 @@ function bvPose(d){
       tr(['<code>snout_p</code>','吻端置信度','0 – 1']),
       tr(['<code>tailbase_x / _y</code>','尾基坐标','0 – 300 px']),
       tr(['<code>likelihood</code>','该点可信度','阈值 0.60'])])+
-    hint('轨迹为演示数据。置信度低于 0.60 的 1,204 帧在分析前要先剔除。')+
+    hint('轨迹为示例数据。置信度低于 0.60 的 1,204 帧在分析前要先剔除。')+
     '</div></div></section>';
 }
 function bvEvents(d){

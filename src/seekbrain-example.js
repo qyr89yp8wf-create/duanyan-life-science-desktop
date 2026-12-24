@@ -7,7 +7,7 @@
      Wilcoxon P<0.0001）、75.8 / 64.1 / 58.1 三方成绩 —— SeekBrain 论文与框架拆解
    · AASM 评分者间信度：总体一致率 82.6%、κ 0.76；
      分阶段 REM 90.5% / N2 85.2% / W 84.1% / N3 67.4% / N1 63.0% —— AASM 信度项目
-   · 幼鱼转向那一段的具体数字是演示数据，卡片上标了「演示数据」。
+   · 幼鱼转向那一段的具体数字是示例数据，卡片上标了「示例数据」。
 
    菜谱结构照搬用户给的那份拆解，一个字段都没改。 */
 
@@ -36,7 +36,7 @@ CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'<
 
 /* ── 行为轨迹对照 ─────────────────────────────────────────────
    两组各画一条代表轨迹，右边是转向角分布。
-   轨迹是演示数据，所以不标绝对坐标，只标视场框。 */
+   轨迹是示例数据，所以不标绝对坐标，只标视场框。 */
 function sbTrackSvg(seed,bias){
   const rnd=bvRand(seed),W=300,H=228,pts=[];
   let x=150,y=106,a=0;
@@ -84,7 +84,7 @@ function sbHistSvg(){
     '<text class="bv-unit" x="'+((pad+W-12)/2)+'" y="'+(H-4)+'" text-anchor="middle">转向角（度）</text></svg>';
 }
 CARD.sbTrack=()=>'<div class="kard-h"><strong class="t-md">行为轨迹与转向角分布</strong>'+
-  '<span class="grow"></span><span class="t-xs mut2">演示数据</span></div>'+
+  '<span class="grow"></span><span class="t-xs mut2">示例数据</span></div>'+
   '<div class="kard-b sb-track">'+
   '<div><span class="sb-cap">处理组 · 代表个体</span>'+sbTrackSvg(21,0.07)+'</div>'+
   '<div><span class="sb-cap">对照组 · 代表个体</span>'+sbTrackSvg(42,-0.005)+'</div>'+
@@ -170,7 +170,7 @@ CARD.sbConfusion=()=>{
     '<span class="grow"></span><span class="t-xs mut2">行＝人工　列＝模型　单位 %</span></div>'+
     '<div class="kard-b"><div class="sb-mx"><table>'+head+body+'</table></div>'+
     hint('对角线是判对的比例。N1 有 63% 判对，21% 判成 N2，11% 判成 W。')+
-    hint('矩阵里的格子是按上面那组分阶段一致率构造的演示数据；有来源的是边缘的分期一致率，不是逐格的混淆去向。')+
+    hint('矩阵里的格子是按上面那组分阶段一致率构造的示例数据；有来源的是边缘的分期一致率，不是逐格的混淆去向。')+
     '</div>';
 };
 CARD.sbStage=()=>{

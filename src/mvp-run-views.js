@@ -25,7 +25,7 @@ function outputPreview(r,compact=false){
   if(r.artifact){
     const a=r.artifact;
     const preview=a.id==='CEN-201'?'<p><code>ACGTTCAGGTCA<mark>TACGGTAC</mark></code></p>'+hint('1–12 输入 · 第 13 位为续写起点 · 20 bp'):a.file.endsWith('.csv')?csvTable(a.body):('<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(a.body)+'</pre>');
-    return '<section class="rw-output"><small>'+(r.tool==='文件质量检查'?'结果表格':'本地演示 · v1')+'</small><h3>'+esc(a.file)+'</h3>'+preview+'<footer>'+btn('下载','download',r.id)+(a.id==='CEN-201'?btn('仅下载新增段','teachingTail',r.id):'')+(a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id):'')+'</footer></section>';
+    return '<section class="rw-output"><small>'+(r.tool==='文件质量检查'?'结果表格':'示例结果 · v1')+'</small><h3>'+esc(a.file)+'</h3>'+preview+'<footer>'+btn('下载','download',r.id)+(a.id==='CEN-201'?btn('仅下载新增段','teachingTail',r.id):'')+(a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id):'')+'</footer></section>';
   }
   const good=r.entries.filter(e=>e.status==='完成');
   if(!good.length)return hint('本次运行尚无可预览的产出。');
@@ -46,7 +46,7 @@ function runCard(r){
   if(!r)return hint('这次运行的本地记录暂不可用。');
   if(r.artifact)return outputPreview(r)+btn('查看运行','run',r.id);
   return '<section class="rw-run-card"><small>运行记录</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
-    hint(r.state==='待补充'?(r.need||'还需要一份输入文件或演示文件清单。'):runSummary(r))+
+    hint(r.state==='待补充'?(r.need||'还需要一份输入文件或示例文件清单。'):runSummary(r))+
     btn('查看运行','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
 }
 CARD.reviewRun=c=>runCard(getRun(c.run));
@@ -109,7 +109,7 @@ function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn('返回批量任务','list')+hint('该运行在当前浏览器中不可用。'));
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
-  const next=r.state==='待补充'?btn('补充演示文件','supply',r.id,'primary'):r.state==='排队中'?btn('开始演示运行','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余演示条目','finish',r.id,'primary'):'';
+  const next=r.state==='待补充'?btn('补充示例文件','supply',r.id,'primary'):r.state==='排队中'?btn('运行示例','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余示例条目','finish',r.id,'primary'):'';
   const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':r.entries.find(e=>e.reason)?.reason+'。可重试失败项。'};
   const actions=(r.parent?btn('查看原运行','run',r.parent):'')+
     (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止剩余工作','stop',r.id):'')+
@@ -129,7 +129,7 @@ function batchRunDetail(r){
   const history=related('batch',r.batch);
   const plan=getPlan(r.plan);
   const child=history.find(x=>x.parent===r.id);
-  const controls={'排队中':['开始演示运行','start'],'运行中':['完成剩余演示条目','finish'],'待补充':['补充演示文件','supply']};
+  const controls={'排队中':['运行示例','start'],'运行中':['完成剩余示例条目','finish'],'待补充':['补充示例文件','supply']};
   const control=r.largeFasta?null:controls[r.state];
   const states=[...new Set(r.entries.map(e=>e.status))];
   const actions=(waiting&&control?btn('停止剩余工作','stop',r.id):'')+

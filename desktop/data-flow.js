@@ -118,7 +118,7 @@ agentSend=function(){
 // 安装版没有连接模型服务，照实说明，不让人反复检查网络。
 const describeModelError=modelErr;
 modelErr=function(error){
- return String(error?.message||error).startsWith('NET:')?'体验版没有接入大模型，暂时不能回答这个问题。':describeModelError(error);
+ return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂时不能回答这个问题。':describeModelError(error);
 };
 
 // 用户删掉的示例对话，启动时补建的这一份也去掉。

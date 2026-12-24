@@ -13,7 +13,7 @@ const conversationSources={
 
   seed('fav-votu00417-rdrp',{
     name:'vOTU_00417 RdRp 核心区',kind:'蛋白质',
-    summary:'残基 201–468 · pLDDT 89.2 · 演示数据',tags:'暗病毒,RdRp',
+    summary:'残基 201–468 · pLDDT 89.2 · 示例数据',tags:'暗病毒,RdRp',
     source:'对话产物',
     versions:[{file:'vOTU_00417_rdrp_core.fasta',
       body:'>vOTU_00417|RdRp core 201-468 (demo)\n'+
@@ -26,7 +26,7 @@ const conversationSources={
 
   seed('fav-crop-score',{
     name:'三份作物材料抗病评分',kind:'评分表',
-    summary:'3 份材料 · 4 项指标 · 演示数据',tags:'抗病,评分',
+    summary:'3 份材料 · 4 项指标 · 示例数据',tags:'抗病,评分',
     source:'对话产物',
     versions:[{file:'crop_resistance_score.csv',
       body:'材料,发病率(%),病情指数,产量损失(%),加权总分\n'+
