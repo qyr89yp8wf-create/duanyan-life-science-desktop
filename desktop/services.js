@@ -34,7 +34,7 @@
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.3.0</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.4.0</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
