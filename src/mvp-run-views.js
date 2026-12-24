@@ -85,19 +85,19 @@ function batchTaskTable(batches){
   return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',taskName(r.name,'batch',r.batch,r.session),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
-  if(ui.tab==='定时任务')return watchListContent();
+  if(ui.tab==='定时任务'||ui.tab==='执行记录')return watchListContent();
   const q=ui.query.trim().toLowerCase();
   const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&[r.name,r.id,r.batch,batchCode(r.batch),stamp(r.at)].join(' ').toLowerCase().includes(q));
   return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
-  const states=ui.tab==='定时任务'?['已启用','已暂停']:['排队中','运行中','已完成','部分成功','失败','已停止'];
+  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['运行中','已完成','失败','已停止','已跳过']:['排队中','运行中','已完成','部分成功','失败','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
   return page(title('任务管理')+
-    '<nav class="rw-tabs">'+['批量任务','定时任务'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
-    '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
+    '<nav class="rw-tabs">'+['批量任务','定时任务','执行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
+    '<div class="rw-filters"><input type="search" data-rw-query placeholder="'+(ui.tab==='执行记录'?'搜索计划名称或时间':'搜索名称或编号')+'" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
     (ui.tab==='定时任务'?btn('新建定时任务','watchEdit','','primary watch-create'):'')+
     '</div><div id="rw-task-body">'+taskContent()+'</div>');
 }

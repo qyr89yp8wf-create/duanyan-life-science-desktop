@@ -76,6 +76,13 @@ window.haltReply=m=>{
  for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows'])delete m[key];
  inFlight.delete(m);return true;
 };
+// 工作台要显示对话的执行进度，这里把正在回答的几条报出去。
+window.liveReplies=()=>[...inFlight].filter(m=>threadOf(m)).map(m=>{
+ const id=threadOf(m),total=stepCount(m);
+ return {id,title:SESSIONS.find(s=>s.id===id)?.title||'新对话',step:Math.min(m._at+1,total),total,
+  stage:m._at>=total?'正在写回答':(m.cot?.steps?.[m._at]?.n||'执行中')};
+});
+window.stopReply=id=>{const m=[...inFlight].find(x=>threadOf(x)===id);if(!m)return false;const ok=haltReply(m);if(ok){save();keepNow();}return ok;};
 const finishNow=()=>{for(const m of inFlight)if(onScreen(m))endReply(m);};
 function dropRuns(m){
  const ids=(m.cards||[]).map(c=>c.run).filter(Boolean),list=runs();

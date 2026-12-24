@@ -2,7 +2,16 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const textTypes=new Set('md txt tsv csv fa fasta faa fna json log pdb xml bed gtf vcf fastq'.split(' '));
+// 这些扩展名一定按文本读；其余的先读一段，内容像文本就照样预览（html、py、yaml 这类都能看）。
+const textTypes=new Set('md txt tsv csv fa fasta faa fna json log pdb xml bed gtf vcf fastq html htm js mjs cjs ts css py r sh yml yaml toml ini cfg conf sql svg srt gff gff3 sam nwk tree abi'.split(' '));
+const binaryTypes=new Set('png jpg jpeg gif webp avif bmp tif tiff ico pdf zip gz tgz bz2 xz 7z rar dmg exe dll so dylib woff woff2 ttf otf mp3 mp4 mov avi mkv wav flac h5 h5ad hdf5 npy npz parquet pkl xlsx xls docx pptx class jar bin wasm'.split(' '));
+// 控制字符太多就当成二进制，不把乱码摆给用户看。
+function looksText(part){
+  if(part.includes(0))return false;
+  let odd=0;
+  for(const b of part)if(b<9||b===11||b===12||(b>13&&b<32))odd++;
+  return odd/Math.max(1,part.length)<0.02;
+}
 function within(root,file){
   const rel=path.relative(root,file);
   return !path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep);
@@ -75,13 +84,14 @@ async function openLibrary(filename){
       const file=await resolve(id,rel),st=await fs.lstat(file);
       if(!st.isFile())throw Error('请选择普通文件');
       let body=null;
-      if(textTypes.has(path.extname(file).slice(1).toLowerCase())){
+      const ext=path.extname(file).slice(1).toLowerCase();
+      if(st.size&&!binaryTypes.has(ext)){
         const fd=await fs.open(file,'r');
         try{
           const b=Buffer.alloc(32768);
           const {bytesRead}=await fd.read(b,0,b.length,0);
           const part=b.subarray(0,bytesRead);
-          if(!part.includes(0))body=new TextDecoder().decode(part,{stream:st.size>bytesRead});
+          if(textTypes.has(ext)?!part.includes(0):looksText(part))body=new TextDecoder().decode(part,{stream:st.size>bytesRead});
         }finally{await fd.close()}
       }
       return {name:path.basename(file),size:st.size,body,limited:st.size>32768};

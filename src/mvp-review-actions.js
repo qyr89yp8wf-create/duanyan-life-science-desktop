@@ -19,7 +19,7 @@ function exportEntryList(id,failedOnly){
   const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
 }
-function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0});managing=false;selected.clear();showList();}
+function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0,unreadOnly:false});managing=false;selected.clear();showList();}
 const actions={
   entryResult:key=>{
     const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
@@ -170,6 +170,7 @@ installSidebarResize();
 seedReview();
 
 document.addEventListener('change',e=>{
+  if(e.target.matches('[data-watch-unread]')){ui.unreadOnly=e.target.checked;remember();render();return;}
   const box=e.target.closest('[data-task-state]');if(!box)return;
   const filter=box.closest('details'),checks=[...filter.querySelectorAll('input')];
   ui.statuses=box.dataset.taskState?checks.filter(c=>c.checked&&c.dataset.taskState).map(c=>c.dataset.taskState):[];

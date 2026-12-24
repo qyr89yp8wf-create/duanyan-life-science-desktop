@@ -49,6 +49,9 @@ function heading(){
  const group=currentGroup();
  return '<span class="v2-context" title="'+esc(group?.root?.path||modeInfo())+'">'+(group?folderIcon:square)+'<span>'+esc(modeInfo())+'</span>'+handoff+'</span>';
 }
+// 首页的项目选择放进标题里，对话页放在输入区上方。
+let homeProject='';
+const aiNote='<p class="ai-note">内容由 AI 生成，可能存在偏差，请注意核实</p>';
 const priorComposer=composer;
 composer=function(){
  const markup=priorComposer(...arguments);if(S.route!=='chat')return markup;
@@ -56,7 +59,8 @@ composer=function(){
  const q=s=>t.content.querySelector(s),bar=q('.ask-bar'),strip=q('.desk-strip');
  if(!bar||!strip)return markup;
  // 项目决定这次对话归在哪里，放在输入区上方；底部只留附件、工具、模型和发送。
- q('.ask-b').prepend(strip);
+ const home=!convOf().length;
+ if(!home)q('.ask-b').prepend(strip);
  const tools=q('.rw-picker-toggle');
  if(tools&&!convOf().length){
   tools.title='选择工具';
@@ -88,7 +92,8 @@ composer=function(){
    send.disabled=!S.ask?.trim();
   }
  }
- return t.innerHTML;
+ if(home){homeProject=location?.outerHTML||'';strip.remove();}
+ return t.innerHTML+(home?'':aiNote);
 };
 // Only interrupt the current response. Computed task cards retain their existing skip action.
 document.addEventListener('input',e=>{
@@ -291,9 +296,10 @@ function placeFields(){
 new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
 new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
 startGuide=function(){
- return '<header class="start-greeting"><h1>今天想研究什么？</h1></header>'+
-  '<div class="start-compose">'+composer()+'</div>'+
-  quickResearch();
+ const box=composer();
+ return '<header class="start-greeting"><h1><span>今天想研究</span>'+(homeProject||'什么')+'<span>？</span></h1></header>'+
+  '<div class="start-compose">'+box+'</div>'+
+  quickResearch()+aiNote;
 };
 const previousOut=outBar;
 outBar=function(inline){

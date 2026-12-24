@@ -244,11 +244,11 @@ function pathKey(row){return row.key??join(row.name)}
 function paint(){
  const standalone=files.length>0;
  const title=standalone?'本地文件':project?.name||'项目文件';
- const path=standalone?'仅读取所选文件，原件保持不变':listing?.path||project?.root?.path||'打开一个文件夹作为研究项目';
+ const path=standalone?'这些文件只读取内容，原件不会被改动或移动':listing?.path||project?.root?.path||'打开一个文件夹作为研究项目';
  dialog.innerHTML='<header><div>'+ic('folder')+'<strong>'+esc(title)+'</strong></div>'+button('close','关闭','close','icon')+'</header>'+
  '<div class="desk-error" role="alert"></div><div class="desk-path" title="'+esc(path)+'">'+(!standalone&&dir?button('up','上一级','back','icon'):'')+'<span>'+esc(path)+'</span>'+(!standalone&&project?button('refresh','刷新','refresh','icon')+button('show',native?.mac?'在 Finder 中显示':'在资源管理器中打开','open','icon'):'')+'</div>'+
  '<div class="desk-layout">'+
- '<section><input type="search" aria-label="搜索当前目录" placeholder="搜索当前目录" /><div class="desk-list"></div></section><section class="desk-preview"></section></div>'+
+ '<section><input type="search" aria-label="'+(standalone?'搜索已添加的文件':'搜索当前目录')+'" placeholder="'+(standalone?'搜索已添加的文件':'搜索当前目录')+'" /><div class="desk-list"></div></section><section class="desk-preview"></section></div>'+
  '<footer><span class="desk-count"></span>'+(standalone?'':button('skip','跳过','','desk-skip'))+button('pick','添加本地文件','file')+button('attach','引用到对话','','primary')+'</footer>';
  dialog.querySelector('input').oninput=rows;
  rows();showPreview();
@@ -266,15 +266,15 @@ function rows(){
  countSelection();
 }
 function countSelection(){
- dialog.querySelector('.desk-count').textContent=selected.size?'已选 '+selected.size+' 个文件 · 引用后自动上传':'勾选文件以引用到对话';
+ dialog.querySelector('.desk-count').textContent=selected.size?'已选 '+selected.size+' 个文件 · 引用后在本机保存一份副本':'勾选文件，或点文件名查看内容';
  const submit=dialog.querySelector('[data-desk=attach]');submit.disabled=!selected.size;
  submit.textContent=project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask)?'引用到新项目对话':'引用到对话';
 }
 function showPreview(){
  const el=dialog.querySelector('.desk-preview'),p=preview;
  el.innerHTML='<h3>文件预览</h3>'+(p?'<strong>'+esc(p.name)+'</strong><p>'+size(p.size)+' '+esc(p.date||'')+'</p>'+
- (p.body==null?'<p>此格式暂不支持预览。</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
- button('toggle',selected.has(p.key)?'取消选择':'选择此文件'):'<p>点击文件名查看内容。文本最多预览 32 KB。</p>');
+ (p.body==null?'<p>'+(p.size?'这个格式看不了内容，引用后仍可使用。':'空文件。')+'</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
+ button('toggle',selected.has(p.key)?'取消选择':'选择此文件','',selected.has(p.key)?'desk-choice':'desk-choice primary'):'<p>点击文件名查看内容。文本最多预览 32 KB。</p>');
 }
 async function openDir(next,rel=''){
  if(!next?.root)return chooseFolder(next);
@@ -323,8 +323,12 @@ async function inspect(i){
  const n=++seq;
  let body=null,limited=r.size>32768;
  if(r.file){
-  if(/\.(txt|md|csv|tsv|log|json|fa|fasta|fna|faa|pdb|xml|bed|gtf|vcf|fastq)$/i.test(r.name))body=await r.file.slice(0,32768).text();
-  if(body?.includes('\0'))body=null;
+  // 和读项目文件一样：先排除常见的二进制格式，再按内容判断，html、py、yaml 都能预览。
+  if(r.size&&!/\.(png|jpe?g|gif|webp|avif|bmp|tiff?|ico|pdf|zip|gz|tgz|bz2|xz|7z|rar|dmg|exe|dll|so|dylib|woff2?|ttf|otf|mp3|mp4|mov|avi|mkv|wav|flac|h5|h5ad|hdf5|npy|npz|parquet|pkl|xlsx?|docx?|pptx?|class|jar|bin|wasm)$/i.test(r.name)){
+   const part=await r.file.slice(0,32768).text();
+   const odd=[...part].filter(c=>c<' '&&!'\t\n\r\f\v'.includes(c)).length;
+   if(!part.includes('\0')&&odd/Math.max(1,part.length)<0.02)body=part;
+  }
  }else ({body,limited}=await call('read',project.root.id,key));
  if(n!==seq||!r.name.toLowerCase().includes(dialog.querySelector('input').value.toLowerCase()))return;
  preview={...r,key,index:i,body,limited};

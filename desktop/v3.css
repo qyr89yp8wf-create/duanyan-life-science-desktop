@@ -1453,3 +1453,53 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 :is(#view#view,#threadDock#threadDock) .hi-st{color:var(--v3-green-700);}
 :is(#view#view,#threadDock#threadDock) .hi-nu{color:var(--v3-amber-700);}
 :is(#view#view,#threadDock#threadDock) .hi-cm{color:var(--v3-text-tertiary);}
+
+/* 首页标题里的项目选择：和标题同字号，有底色和箭头，看得出能点 */
+#view#view .start-greeting h1{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .12em;}
+html body #app #view#view .start-greeting h1 button[data-desk=project]{display:inline-flex;align-items:center;gap:.16em;max-width:min(9em,100%);height:1.34em;min-height:0;margin:0 .06em;padding:0 .26em 0 .3em;border:0;border-radius:.28em;background:var(--v3-bg-selected);box-shadow:none;color:var(--v3-text-primary);font:inherit;letter-spacing:inherit;cursor:pointer;}
+html body #app #view#view .start-greeting h1 button[data-desk=project]>span{display:block;flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;color:inherit;font:inherit;text-overflow:ellipsis;white-space:nowrap;}
+html body #app #view#view .start-greeting h1 button[data-desk=project]>svg:first-child{display:none;}
+html body #app #view#view .start-greeting h1 button[data-desk=project]>svg:last-child{flex:none;width:.52em;height:.52em;stroke-width:2.4;color:var(--v3-text-secondary);}
+html body #app #view#view .start-greeting h1 button[data-desk=project]:is(:hover,[aria-expanded=true]){background:var(--v3-glass-track);}
+html body #app #view#view .start-greeting h1 button[data-desk=project]:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:2px;}
+html body #app #view#view .start-greeting h1 button[data-desk=project][aria-expanded=true]>svg:last-child{transform:rotate(180deg);}
+#view#view .ai-note{margin:10px 0 0;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);text-align:center;}
+#view#view .rw-home .ai-note{margin-top:28px;}
+#desktop-login .login-legal{max-width:360px;margin:16px 0 0;color:var(--v3-text-tertiary);font:400 13px/22px var(--sans);}
+#desktop-login .login-legal a{color:var(--v3-text-secondary);text-decoration:underline;text-underline-offset:3px;}
+#view#view .about-legal{display:flex;gap:16px;margin-top:6px;}
+#view#view .about-legal a{color:var(--v3-text-secondary);text-decoration:underline;text-underline-offset:3px;}
+/* 文件预览里的选择按钮：和底部主按钮同一套样式 */
+#desk .desk-preview .desk-choice{margin-top:14px;}
+#desk .desk-preview .desk-choice:not(.primary){box-shadow:inset 0 0 0 1px var(--v3-border-strong);}
+
+/* 工作台的对话进度 */
+#view#view .desk-chats{display:grid;gap:10px;}
+#view#view .desk-chat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:14px 18px;border-radius:var(--v3-radius-panel);background:var(--v3-bg-surface);box-shadow:var(--v3-shadow-rest);}
+#view#view .desk-chat-main{display:flex;align-items:center;gap:8px;min-width:0;}
+#view#view#view .desk-chat-main .rd-title{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;padding:0;background:transparent;font:500 15px/24px var(--sans);text-overflow:ellipsis;white-space:nowrap;}
+#view#view .desk-chat-meta{flex:none;color:var(--v3-text-tertiary);font:400 13px/20px var(--sans);}
+#view#view .desk-chat-live{grid-column:1/2;display:flex;align-items:center;gap:10px;min-width:0;}
+#view#view .desk-chat-act{grid-row:1/-1;grid-column:2;display:flex;align-items:center;gap:4px;}
+#view#view .desk-chat-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--v3-status-running);}
+#view#view .watch-step{flex:none;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);font-variant-numeric:tabular-nums;}
+#view#view .desk-chat-live .run-bar,#view#view .rd-live .run-bar{flex:1 1 auto;min-width:80px;max-width:280px;height:4px;}
+/* 定时任务卡片上的最近一次 */
+#view#view .rd-last,#view#view .rd-live{display:flex;align-items:center;gap:8px;min-width:0;margin-top:2px;}
+#view#view .rd-last>span:last-child{overflow:hidden;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);text-overflow:ellipsis;white-space:nowrap;}
+#view#view .rd-unread{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--v3-status-running);color:var(--v3-text-inverse);font:600 11px/18px var(--sans);}
+/* 执行记录 */
+#view#view .watch-record-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+#view#view .watch-unread-toggle{display:inline-flex;align-items:center;gap:6px;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);cursor:pointer;}
+#view#view .watch-unread-toggle .num{color:var(--v3-text-tertiary);font-variant-numeric:tabular-nums;}
+#view#view .watch-filter-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:var(--v3-radius-full);background:var(--v3-bg-selected);color:var(--v3-text-primary);font:400 13px/22px var(--sans);}
+#view#view .watch-table td{vertical-align:top;}
+#view#view .watch-table td small{display:block;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
+#view#view .watch-line{display:block;max-width:34ch;overflow:hidden;color:var(--v3-text-secondary);text-overflow:ellipsis;white-space:nowrap;}
+#view#view .rd-records article.is-unread,#view#view .watch-table tr.is-unread td:first-child{background:var(--v3-bg-selected);}
+#view#view .rd-records article>div{display:grid;gap:2px;min-width:0;}
+#view#view .watch-facts dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;margin:0;}
+#view#view .watch-facts dt{color:var(--v3-text-tertiary);font:400 13px/22px var(--sans);}
+#view#view .watch-facts dd{margin:0;color:var(--v3-text-primary);font:400 13px/22px var(--sans);font-variant-numeric:tabular-nums;}
+#view#view .watch-flip{display:flex;justify-content:space-between;gap:12px;margin-top:4px;}
+#view#view .watch-running .run-bar{max-width:320px;}
