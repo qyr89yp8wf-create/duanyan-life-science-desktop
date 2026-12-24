@@ -98,7 +98,7 @@ function taskPage(){
   return page(title('任务管理')+
     '<nav class="rw-tabs">'+['批量任务','定时任务','执行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
     '<div class="rw-filters"><input type="search" data-rw-query placeholder="'+(ui.tab==='执行记录'?'搜索计划名称或时间':'搜索名称或编号')+'" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
-    (ui.tab==='定时任务'?btn('新建定时任务','watchEdit','','primary watch-create'):'')+
+    (ui.tab==='定时任务'?btn('新建定时任务','watchEdit','','primary watch-create'):ui.tab==='执行记录'?watchRecordTools():'')+
     '</div><div id="rw-task-body">'+taskContent()+'</div>');
 }
 function batchPage(){

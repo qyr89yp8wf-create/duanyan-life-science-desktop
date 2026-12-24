@@ -65,11 +65,13 @@ const literatureBrief=`你是我的科研文献助理。请每周执行一次文
 const watchSession='example-weekly-literature',watchId='PLAN-LIT-WEEKLY';
 const watchScope='单细胞多组学在肿瘤免疫微环境中的应用；关注空间定位与细胞互作，排除纯算法评测。面向熟悉单细胞分析的产品研发人员，用于方法跟踪。';
 const watchPlans=()=>Object.values(runState.plans).filter(p=>p.researchSchedule);
-const isWatchRun=r=>!!r&&!!r.plan&&r.source==='定时执行'&&!r.batch;
+// 旧版本留下的记录没有存指令和报告：有逐条结果的照原来的详情页看，什么内容都没有的不列出来。
+const isOldWatch=r=>!r.snapshot&&!r.watchReport;
+const isWatchRun=r=>!!r&&!!r.plan&&r.source==='定时执行'&&!r.batch&&(!isOldWatch(r)||!!r.artifact||count(r,'完成')+count(r,'失败')>0);
 const watchRuns=p=>runs().filter(r=>r.plan===p.id&&isWatchRun(r)).sort((a,b)=>b.at-a.at);
 const watchActive=p=>watchRuns(p).find(r=>r.state==='运行中');
 // 有新内容的结果和失败的执行要提醒；没有新内容、跳过和停止的只留记录。
-const watchUnread=r=>isWatchRun(r)&&(r.state==='已完成'&&r.fresh||r.state==='失败')&&!noticeIsRead(r);
+const watchUnread=r=>isWatchRun(r)&&!!r.snapshot&&(r.state==='已完成'&&r.fresh||r.state==='失败')&&!noticeIsRead(r);
 const planExpired=p=>!p.enabled&&!!p.until&&watchDate(Date.now())>p.until;
 const planState=p=>p.enabled?'已启用':planExpired(p)?'已到期':'已暂停';
 const watchClock=p=>p.enabled?stamp(p.next):planState(p);
@@ -168,7 +170,7 @@ function watchChanged(r){
   save();watchRefresh();
   if(!watching)toast('「'+r.snapshot.name+'」'+(r.state==='已完成'?'已完成，'+r.summary:r.state+'，'+r.reason));
 }
-const watchLine=r=>r.state==='运行中'?'':r.state==='已跳过'?(r.missed>1?'跳过 '+r.missed+' 次，':'')+r.reason:r.summary||r.reason||r.watchReport?.[0]?.[1]||'';
+const watchLine=r=>r.state==='运行中'?'':r.state==='已跳过'?(r.missed>1?'跳过 '+r.missed+' 次，':'')+r.reason:r.summary||r.reason||(isOldWatch(r)?runSummary(r):r.watchReport?.[0]?.[1].match(/补充发现 \d+ 条|历史已收录 \d+ 条/)?.[0]||r.watchReport?.[0]?.[1])||'';
 const watchTook=r=>r.ended&&r.state!=='已跳过'?Math.max(1,Math.round((r.ended-r.at)/1000))+' 秒':'—';
 function watchProgress(r){
   const n=r.steps.length,i=Math.min(r.step,n-1);
@@ -295,9 +297,9 @@ function watchRecordRows(){
     [r.snapshot?.name||r.name,r.id,r.trigger,stamp(r.at)].join(' ').toLowerCase().includes(q));
 }
 function watchRecordTable(rows){
-  return table(['计划名称','触发方式','应跑时间 / 实际','用时','状态','结果','操作'],rows.map(r=>{
+  return table(['计划名称','触发方式','执行时间','用时','状态','结果','操作'],rows.map(r=>{
     const plan=runState.plans[r.plan];
-    const due=r.due&&Math.abs(r.due-r.at)>60000?stamp(r.due)+'<small>实际 '+stamp(r.at)+'</small>':stamp(r.at);
+    const due=stamp(r.at)+(r.due&&Math.abs(r.due-r.at)>60000&&r.state!=='已跳过'?'<small>应跑 '+stamp(r.due)+'</small>':'');
     const open=r.watchReport?btn('阅读报告','run',r.id,'link'):btn('查看记录','run',r.id,'link');
     const more=r.state==='运行中'?btn('停止','watchStop',r.id,'link'):['失败','已停止','已跳过'].includes(r.state)&&plan?btn('重新运行','watchAgain',r.id,'link'):'';
     return '<tr'+(watchUnread(r)?' class="is-unread"':'')+'>'+[
@@ -305,20 +307,21 @@ function watchRecordTable(rows){
         (plan?btn('查看计划','watchOpen',r.plan,'link task-source'):'<span class="task-source is-gone">计划已删除</span>')+'</span>',
       esc(r.trigger||'定时触发'),due,esc(watchTook(r)),
       r.state==='运行中'?tag(r.state)+watchLive(r):tag(r.state),
-      '<span class="watch-line">'+esc(watchLine(r)||'—')+'</span>',open+more
+      '<span class="watch-line" title="'+esc(watchLine(r))+'">'+esc(watchLine(r)||'—')+'</span>','<div class="batch-row-actions">'+open+more+'</div>'
     ].map(td).join('')+'</tr>';
   })).replace('class="rw-table"','class="rw-table watch-table"');
 }
+window.watchRecordTools=()=>{
+  const unread=runs().filter(watchUnread).length,plan=runState.plans[ui.recordPlan];
+  return (plan?'<span class="watch-filter-chip"><span>'+esc(plan.name)+'</span><button type="button" data-rw="watchRecords" data-id="" aria-label="不再只看这个计划">×</button></span>':'')+
+    '<label class="watch-unread-toggle"><input type="checkbox" data-watch-unread '+(ui.unreadOnly?'checked':'')+(unread||ui.unreadOnly?'':' disabled')+'>只看未读 <span class="num">'+unread+'</span></label>'+
+    '<button type="button" class="rw-btn link watch-read-all" data-rw="watchReadAll"'+(unread?'':' disabled')+'>全部标为已读</button>';
+};
 function watchRecordsContent(){
-  const rows=watchRecordRows(),unread=runs().filter(watchUnread).length;
-  const plan=runState.plans[ui.recordPlan];
-  const head='<div class="watch-record-head">'+
-    (plan?'<span class="watch-filter-chip">只看「'+esc(plan.name)+'」'+btn('清除','watchRecords','','link')+'</span>':'')+
-    '<label class="watch-unread-toggle"><input type="checkbox" data-watch-unread '+(ui.unreadOnly?'checked':'')+'>只看未读 <span class="num">'+unread+'</span></label>'+
-    (unread?btn('全部标为已读','watchReadAll','','link'):'')+'</div>';
-  if(!rows.length)return head+'<div class="is-empty-result">'+(ui.query||ui.statuses.length||ui.unreadOnly||plan?
-    hint('没有匹配的执行记录。')+btn('清除筛选','watchClearRecords','','link'):hint('还没有执行记录。定时任务执行后会出现在这里。'))+'</div>';
-  return head+watchRecordTable(rows);
+  const rows=watchRecordRows();
+  if(rows.length)return watchRecordTable(rows);
+  return '<div class="is-empty-result">'+(ui.unreadOnly&&!ui.query&&!ui.statuses.length?hint('没有未读的执行记录。')+btn('查看全部','watchClearRecords','','link'):
+    ui.query||ui.statuses.length||ui.recordPlan?hint('没有匹配的执行记录。')+btn('清除筛选','watchClearRecords','','link'):hint('还没有执行记录。定时任务执行后会出现在这里。'))+'</div>';
 }
 actions.watchClearRecords=()=>{ui.query='';ui.statuses=[];ui.unreadOnly=false;ui.recordPlan='';remember();render();};
 actions.watchEdit=id=>{
@@ -413,7 +416,7 @@ V.watchdetail=()=>{
 };
 const regularReview=V.runview;
 V.runview=()=>{
-  const r=getRun(ui.run);if(!isWatchRun(r))return regularReview();
+  const r=getRun(ui.run);if(!isWatchRun(r)||isOldWatch(r))return regularReview();
   const plan=runState.plans[r.plan],mine=runs().filter(x=>x.plan===r.plan&&isWatchRun(x)).sort((a,b)=>b.at-a.at);
   const i=mine.indexOf(r),prev=mine[i+1],next=mine[i-1];
   const head=btn(plan?'← 返回定时任务详情':'← 返回任务管理',plan?'watchOpen':'watchList',plan?r.plan:'','back');
