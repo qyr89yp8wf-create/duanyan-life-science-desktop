@@ -8,6 +8,6 @@ MAIN=f'<a class="btn pri" data-main href="#download">{DOWN}<b style="font-weight
 TRY=f'<a class="btn sec" href="{PRE}" target="_blank" rel="noopener">在线体验</a>'
 def nav(links): return f'<header class="nav"><div class="in"><a class="brand" href="#top" aria-label="端砚生命科学，回到顶部">{MARK}端砚<i>生命科学</i></a><ul>'+''.join(f'<li><a href="{h}">{t}</a></li>' for h,t in links)+f'<li><a href="{PRE}" target="_blank" rel="noopener">在线体验</a></li></ul><a class="btn pri" href="#download">下载</a></div></header>'
 ROWS='<div class="dl-card dl-list">'+''.join(f'<div class="dl-row"><div><b>{n}</b><span>{d}</span></div><em>{s}</em><a class="btn" data-pack="{k}" href="#" aria-label="下载 {n} 安装包">下载</a></div>' for k,n,d,s in [('arm','Mac · Apple 芯片','M1 及以后的机型','125 MB'),('intel','Mac · Intel','2020 年及以前的多数机型','135 MB'),('win','Windows','Windows 10 / 11，64 位','127 MB')])+'</div>'
-HELPS=f'''<div class="helps"><div><h3>体验版能做什么</h3><p>运行 12 个内置示例，查看完整的过程和结果；检查自己的 CSV、TSV 和 TXT 文件。还没有接入大模型，暂时不能回答自由提问。</p></div>
+HELPS=f'''<div class="helps"><div><h3>当前版本支持</h3><p>运行 12 个研究示例，查看完整的过程、图表和报告。<br>检查 CSV、TSV 和 TXT 文件的数据质量。<br>自由提问暂未开放。</p></div>
 <div><h3>首次打开被系统拦截</h3><p>Mac：在「系统设置 → 隐私与安全性」点「仍要打开」。<br>Windows：点「更多信息 → 仍要运行」。</p></div></div>'''
-def foot(extra=''): return f'<footer><div class="wrap"><span>端砚生命科学 v1.2 体验版。界面为实际截图，数据为示例。{extra}</span><div><a href="{REL}" target="_blank" rel="noopener">版本说明</a><a href="https://github.com/OkraBing/duanyan-desktop-ui" target="_blank" rel="noopener">GitHub</a></div></div></footer>'
+def foot(extra=''): return f'<footer><div class="wrap"><span>端砚生命科学 v1.2{extra}</span><div><a href="{REL}" target="_blank" rel="noopener">版本说明</a><a href="https://github.com/OkraBing/duanyan-desktop-ui" target="_blank" rel="noopener">GitHub</a></div></div></footer>'
