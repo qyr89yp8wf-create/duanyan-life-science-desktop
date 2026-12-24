@@ -388,57 +388,57 @@ const cotIcon=(cls,path)=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" 
 const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
  steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
  cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
-// 每行都是「名称  值」的记录排成两列；其余内容（代码、表格、整段文字）按原样等宽显示。
-const recordRows=text=>{const rows=text.split('\n').map(l=>l.match(/^(\S(?:.*?\S)?) {2,}(.+)$/));return rows.every(m=>m&&!/ {2,}/.test(m[2]))?rows.map(m=>[m[1],m[2]]):null;};
 const copyGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>';
-// 执行过程分两段：「研究过程」写每一步做了什么、为什么；「调用工具」每次调用占一行，展开看参数、脚本和输出。
+// 执行过程分两段：「研究过程」一行一个动作，纯文字；「调用工具」每次调用一行，展开就是当时的脚本和输出原文。
 const asStep=x=>Array.isArray(x)?{n:x[0],d:x[1]}:x;
-const stepIo=x=>(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>p[0]+' '+p[1]).join(' · ');
 const isShell=code=>/^\s*(pip|npm|cd|ls|cat|grep|python3?|bash)\s/.test(code);
+// 「NexoMiner · 聚类定种」里前半是工具名，只取动作；前半是中文的两段都是动作。
+const stepParts=x=>{const [head,...rest]=String(x.n).split(' · ');return rest.length&&/^[\x20-\x7e]+$/.test(head)?[head,rest.join(' ')]:['',[head,...rest].join('，')]};
+const stepName=x=>stepParts(x)[1];
+// 动作后面带上它处理的文件，最多两个；动作里已经写了就不重复。
+function stepLine(x){
+ const d=x.det||{},text=[...(x.io||[]).map(p=>p?.[1]),x.d,d.args,d.code].filter(Boolean).join('\n'),name=stepName(x);
+ const files=[...new Set(text.match(/[\w\u4e00-\u9fff-]+(?:\.[\w-]+)*\.(?:csv|tsv|xlsx|fasta|fa|nwb|edf|h5ad|pdb|md|py|json|pdf|npz)\b/gi)||[])].filter(f=>!name.includes(f));
+ return [name,files.slice(0,2).join('、')+(files.length>2?' 等 '+files.length+' 个文件':'')].filter(Boolean).join(' ');
+}
+// 没有脚本的调用，把传进去的参数按 JSON 原样列出来。
+function stepInput(d,flat){
+ if(d.code)return String(d.code).replace(/\n+$/,'');
+ if(d.diff)return String(d.diff).replace(/\n+$/,'');
+ if(!d.args)return '';
+ const rows=String(d.args).trim().split('\n').map(l=>l.match(/^(\S(?:.*?\S)?) {2,}(.+)$/));
+ return rows.every(Boolean)?JSON.stringify(Object.fromEntries(rows.map(m=>[m[1],m[2]])),null,flat?0:2):String(d.args).trim();
+}
 function stepCall(x){
  const d=x.det||{};
  if(![d.args,d.code,d.out,d.err,d.diff].some(Boolean)&&x.st!=='err')return null;
- const parts=String(x.n).split(' · '),named=x.k==='tool'&&parts.length>1;
- const tool=named?parts.shift():d.code?isShell(d.code)?'bash':'python':({ctx:'read',search:'search',out:'write',check:'check'})[x.k]||'run';
- // 收起时露出脚本里真正干活的第一行；没有脚本就写参数。
- const lines=String(d.code||'').split('\n').map(l=>l.trim()).filter(Boolean);
- const brief=lines.find(l=>!/^(import|from|#)/.test(l))||lines[0]||(d.args?(recordRows(String(d.args).trim())||[]).map(r=>r[1]).join(' · ')||String(d.args).split('\n')[0]:'');
- return {tool,name:parts.join(' · '),brief};
+ const tool=x.k==='tool'&&stepParts(x)[0]||(d.code?isShell(d.code)?'bash':'python':({ctx:'read',search:'search',out:'write',check:'check'})[x.k]||'run');
+ // 收起时露出脚本里真正干活的第一行。
+ const lines=stepInput(d,true).split('\n').map(l=>l.trim()).filter(Boolean);
+ return {tool,brief:!d.code&&d.path||lines.find(l=>!/^(import|from|#)/.test(l))||lines[0]||stepName(x)};
 }
 const spanOf=ms=>ms>=1?ms<950?Math.max(.1,ms/1000).toFixed(1)+' 秒':ms<60000?(ms/1000).toFixed(1)+' 秒':Math.round(ms/60000)+' 分钟':'';
-function stepText(x){
- // 说明和思考开头相同时，是同一件事的短句和长句，只留长的。
- const d=x.d||'',think=x.det?.think||'',same=d&&think&&d.slice(0,3)===String(think).slice(0,3);
- const say=(same?[think.length>d.length?think:d]:[d,think]).filter(Boolean).map(t=>String(t).trim().replace(/([^。！？.!?：:])$/,'$1。')).join('');
- return say||stepIo(x);
-}
-function cotBlocks(d,failed){
- const blocks=[['参数',d.args],['脚本',d.code],['输出',d.out],['报错',d.err||(failed?'工具执行失败，没有返回更多信息。':'')],['改动',d.diff]].filter(p=>p[1]);
- return blocks.map(([name,text])=>{
-  const body=String(text).replace(/\n+$/,'');
-  const rows=/^(参数|输出)$/.test(name)&&recordRows(body);
-  if(rows)return '<section class="cot-blk"><h4>'+name+'</h4><dl class="cot-kv">'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></section>';
-  const shown=name==='脚本'&&window.hiCode?window.hiCode(body,isShell(body)?'sh':'py'):esc(body);
-  return '<section class="cot-blk"><h4>'+name+'</h4><div class="cot-pre"><pre>'+shown+'</pre>'+
-   '<button type="button" class="cot-copy" data-step-copy aria-label="复制'+name+'">'+copyGlyph+'</button></div></section>';
- }).join('');
+function cotScript(d,failed){
+ const input=stepInput(d),lang=d.code?isShell(d.code)?'sh':'py':d.args&&input[0]==='{'?'json':'';
+ const out=String(d.err||(failed?'工具执行失败':'')||d.out||'').replace(/\n+$/,'');
+ return '<div class="cot-pre"><pre>'+(input?'<code>'+(lang&&window.hiCode?window.hiCode(input,lang):esc(input))+'</code>':'')+(out?'<samp'+(failed?' class="is-err"':'')+'>'+esc(out)+'</samp>':'')+'</pre>'+
+  '<button type="button" class="cot-copy" data-step-copy aria-label="复制">'+copyGlyph+'</button></div>';
 }
 CARD.cot=c=>{
- // 只有「成稿」两个字、没有内容的收尾步骤不列出来。
- const steps=c.steps.map((x,i)=>({...asStep(x),i})).filter(x=>x.d||x.det||x.io||x.n!=='成稿');
+ // 「成稿」只是收尾，不是一个动作，不列出来。
+ const steps=c.steps.map((x,i)=>({...asStep(x),i})).filter(x=>x.n!=='成稿');
  const calls=steps.map(x=>({x,call:stepCall(x)})).filter(p=>p.call),took=spanOf(steps.reduce((n,x)=>n+(+x.ms||+x.dur||0),0));
  const failed=calls.filter(p=>p.x.st==='err').length;
  const sum=[calls.length?calls.length+' 次工具调用':steps.length+' 步',failed?failed+' 次失败':'',took].filter(Boolean).join(' · ');
- const says=steps.map(x=>'<p class="cot-s cot-say'+(x.st==='err'?' is-err':'')+'"><strong>'+esc(String(x.n).split(' · ').pop())+'</strong>'+(stepText(x)?'<span>'+esc(stepText(x))+'</span>':'')+'</p>').join('');
+ const says=steps.map(x=>'<p class="cot-s cot-say'+(x.st==='err'?' is-err':'')+'">'+esc(stepLine(x))+'</p>').join('');
  const rows=calls.map(({x,call})=>'<div class="cot-s cot-call'+(x.st==='err'?' is-err':x.st==='skip'?' is-skip':'')+(x.open?' is-on':'')+'"><button class="cot-r" type="button" data-step="'+x.i+'" aria-expanded="'+!!x.open+'">'+
-  '<i class="cot-dot" aria-hidden="true"></i><code class="cot-tool">'+esc(call.tool)+'</code><span class="cot-n">'+esc(call.name)+'</span>'+
-  (call.brief?'<code class="cot-brief">'+esc(call.brief)+'</code>':'<span class="cot-brief"></span>')+
+  '<i class="cot-dot" aria-hidden="true"></i><code class="cot-tool">'+esc(call.tool)+'</code><code class="cot-brief">'+esc(call.brief)+'</code>'+
   '<span class="cot-end">'+(x.st==='err'?'失败':x.st==='skip'?'已跳过':spanOf(+x.ms||+x.dur||0))+'</span>'+cotIcon('cot-car2','<path d="m6 9 6 6 6-6"/>')+
-  '</button><div class="cot-x"><div class="cot-xb">'+cotBlocks(x.det||{},x.st==='err')+'</div></div></div>').join('');
+  '</button><div class="cot-x"><div class="cot-xb">'+cotScript(x.det||{},x.st==='err')+'</div></div></div>').join('');
  return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
   cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
   '<span class="cot-h">执行过程</span><span class="cot-sum" data-sum="'+esc(sum)+'">'+sum+'</span></button>'+
-  '<div class="cot-fold"><div class="cot-b"><section class="cot-part"><h3>研究过程</h3>'+says+'</section>'+
+  '<div class="cot-fold"><div class="cot-b"><section class="cot-part"><h3>研究过程</h3><div class="cot-lines">'+says+'</div></section>'+
   (rows?'<section class="cot-part cot-calls"><h3>调用工具</h3>'+rows+'</section>':'')+'</div></div></div>';
 };
 const view=document.getElementById('view');
@@ -468,7 +468,7 @@ view.addEventListener('click',event=>{
  const copy=event.target.closest('[data-step-copy]');
  if(!copy)return;
  event.stopPropagation();
- const text=copy.previousElementSibling.textContent;
+ const block=copy.previousElementSibling,text=(block.querySelector('code')||block).textContent;
  navigator.clipboard?.writeText(text).then(()=>toast('已复制'),()=>toast('没有复制成功'));
 },true);
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。

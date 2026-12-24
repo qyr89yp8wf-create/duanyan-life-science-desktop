@@ -1352,15 +1352,9 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 /* ---------- 异常任务：最多 5 行，更多的在表格里滚动，表头固定 ---------- */
 
 /* 执行过程：一步一行，可以展开看这一步的记录 */
-#view#view .cot-kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;margin:0;padding:10px 12px;border-radius:var(--v3-radius-field);background:var(--v3-bg-subtle);box-shadow:inset 0 0 0 1px var(--v3-border-subtle);font:400 13px/20px var(--sans);}
-#view#view .cot-kv>div{display:contents;}
-#view#view .cot-kv dt{margin:0;color:var(--v3-text-tertiary);}
-#view#view .cot-kv dd{margin:0;color:var(--v3-text-primary);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 #view#view .cot-x{display:grid;grid-template-rows:0fr;visibility:hidden;}
 #view#view .is-on>.cot-x{grid-template-rows:1fr;visibility:visible;}
 #view#view .cot-xb{min-height:0;overflow:hidden;}
-#view#view .cot-blk{margin:8px 0 10px;}
-#view#view .cot-blk h4{margin:0 0 4px;color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
 #view#view .cot-pre{position:relative;border-radius:var(--v3-radius-field);background:var(--v3-bg-subtle);box-shadow:inset 0 0 0 1px var(--v3-border-subtle);}
 #view#view .cot-pre pre{margin:0;max-height:260px;padding:10px 44px 10px 12px;overflow:auto;overscroll-behavior:contain;color:var(--v3-text-secondary);font:400 13px/20px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;}
 #view#view .cot-copy{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--v3-radius-small);background:transparent;box-shadow:none;color:var(--v3-text-tertiary);cursor:pointer;}
@@ -1500,10 +1494,7 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .watch-chat-card{transition:box-shadow .3s ease-out;}
 /* 执行过程：研究过程（文字）＋ 调用工具（可展开的行） */
 #view#view .cot-part{margin:0;padding:8px 0 6px 24px;}
-#view#view#view .cot-part>h3{margin:0 0 6px;color:var(--v3-text-tertiary);font:500 13px/20px var(--sans);letter-spacing:0;}
-#view#view .cot-say{display:block;margin:0 0 6px;padding:0;color:var(--v3-text-secondary);font:400 14px/23px var(--sans);overflow-wrap:anywhere;}
-#view#view .cot-say strong{margin-right:8px;color:var(--v3-text-primary);font-weight:500;}
-#view#view .cot-say.is-err strong{color:var(--v3-status-danger);}
+#view#view#view .cot-part>h3{margin:0 0 6px;color:var(--v3-text-tertiary);font:400 13px/20px var(--sans);letter-spacing:0;}
 #view#view .cot-call{display:block;margin:0 1px 8px;padding:0;border-radius:var(--v3-radius-field);background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-subtle);overflow:hidden;}
 #view#view#view .cot-r{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;width:100%;height:40px;min-height:40px;margin:0;padding:0 12px 0 14px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);text-align:left;cursor:pointer;}
 #view#view#view .cot-r:hover{background:var(--v3-glass-hover);}
@@ -1512,8 +1503,7 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .is-err>.cot-r .cot-dot{background:var(--v3-status-danger-dot);}
 #view#view .is-skip>.cot-r .cot-dot{background:var(--v3-ink-400);}
 #view#view#view .cot-r code{padding:0;border:0;background:transparent;font:400 13px/20px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;}
-#view#view#view .cot-r .cot-tool{flex:none;color:var(--v3-text-primary);font-weight:600;}
-#view#view .cot-r .cot-n{flex:0 0 auto;max-width:42%;overflow:hidden;color:var(--v3-text-primary);text-overflow:ellipsis;white-space:nowrap;}
+#view#view#view .cot-r .cot-tool{flex:none;color:var(--v3-text-primary);font-weight:500;}
 #view#view#view .cot-r .cot-brief{flex:1 1 0;min-width:0;overflow:hidden;color:var(--v3-text-tertiary);text-overflow:ellipsis;white-space:nowrap;}
 #view#view .cot-end{flex:none;color:var(--v3-text-tertiary);font:400 13px/20px var(--sans);font-variant-numeric:tabular-nums;}
 #view#view .is-err>.cot-r .cot-end,#view#view#view .is-err>.cot-r .cot-tool{color:var(--v3-status-danger);}
@@ -1522,12 +1512,8 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .is-on>.cot-r>.cot-car2{transform:rotate(180deg);}
 #view#view .is-on>.cot-r{box-shadow:inset 0 -1px 0 var(--v3-border-subtle);}
 #view#view .cot-call .cot-xb{padding:0 14px;}
-#view#view .cot-call .cot-blk:first-child{margin-top:12px;}
-#view#view .cot-call .cot-blk:last-child{margin-bottom:14px;}
 @media(max-width:860px){
 #view#view .cot-part{padding-left:0;}
-#view#view#view .cot-r .cot-brief{display:none;}
-#view#view .cot-r .cot-n{flex:1 1 0;max-width:none;}
 }
 /* 专家页签和详情的两张卡片 */
 #view#view#view .td-lead dl{display:flex;flex-direction:column;gap:6px;}
@@ -1592,3 +1578,15 @@ html[data-ask=fold] body #app #view#view .chat-ask .desk-strip{opacity:0;visibil
 html[data-ask=fold] body #app #view#view .chat-ask .ask{border-top-left-radius:20px;}
 html[data-ask=fold] body #app #view#view#view .page.chat.is-framed>.chat-ask{padding-top:8px;}
 @media(prefers-reduced-motion:reduce){html body #app #view#view .ask-b>.desk-strip,#view#view#view .page.chat.is-framed>.chat-ask{transition:none;}}
+/* 研究过程：纯文字，左侧一条细线 */
+#view#view .cot-lines{margin:0 0 4px 1px;padding:2px 0 2px 16px;border-left:1px solid var(--v3-border-default);}
+#view#view .cot-say{display:block;margin:0;padding:0;color:var(--v3-text-secondary);font:400 14px/26px var(--sans);overflow-wrap:anywhere;}
+#view#view .cot-say.is-err{color:var(--v3-status-danger);}
+/* 展开的脚本：一整块原文，下面接着输出 */
+#view#view .cot-call .cot-xb{padding:0;}
+#view#view .cot-call .cot-pre{border-radius:0;background:var(--v3-bg-subtle);box-shadow:none;}
+#view#view .cot-call .cot-pre pre{max-height:320px;padding:12px 48px 14px 14px;}
+#view#view#view .cot-pre code{display:block;padding:0;border:0;background:transparent;color:var(--v3-text-primary);font:inherit;white-space:inherit;}
+#view#view .cot-pre samp{display:block;color:var(--v3-text-tertiary);font:inherit;}
+#view#view .cot-pre code+samp{margin-top:10px;}
+#view#view .cot-pre samp.is-err{color:var(--v3-status-danger);}
