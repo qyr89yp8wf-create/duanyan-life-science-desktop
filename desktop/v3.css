@@ -1073,7 +1073,6 @@ html body #app #view#view .chat-ask .ask-bar{transition:margin .22s cubic-bezier
 html body #app #view#view .chat-ask .rw-refs{transition:max-height .22s cubic-bezier(.3,.7,.2,1),margin .22s cubic-bezier(.3,.7,.2,1),opacity .16s;}
 html body #app #view#view .chat-ask .ask-bar>:not(.research-send-controls),html body #app #view#view .chat-ask .ask-bar .skin-pick{transition:opacity .16s,visibility .16s;}
 html[data-ask=fold] body #app #view#view .chat-ask .ask{cursor:text;}
-html[data-ask=fold] body #app #view#view .chat-ask .desk-strip{height:0;margin:0;opacity:0;visibility:hidden;}
 html[data-ask=fold] body #app #view#view .chat-ask .ask .ask-b{padding-bottom:6px;}
 html[data-ask=fold] body #app #view#view .chat-ask textarea#ask{max-height:24px;padding-right:44px;overflow:hidden;white-space:nowrap;}
 html[data-ask=fold] body #app #view#view .chat-ask .ask-bar{margin-top:-44px;pointer-events:none;}
@@ -1326,15 +1325,6 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view#view :is(.kard-b>.rw-hint,.sb-limit li){max-width:none;}
 
 /* ---------- 项目选择：在输入区上方单独一行，宽度跟名字走，最长不超过一半 ---------- */
-html body #app #view#view .ask-b>.desk-strip{display:flex;height:28px;margin:0 0 10px -8px;padding:0;border:0;overflow:hidden;transition:height .22s cubic-bezier(.3,.7,.2,1),margin .22s cubic-bezier(.3,.7,.2,1),opacity .16s,visibility .16s;}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project]{display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;width:auto;min-width:0;max-width:min(320px,100%);height:28px;min-height:28px;padding:0 8px;border:0;border-radius:var(--v3-radius-small);background:transparent;box-shadow:none;color:var(--v3-ink-700);font:400 13px/20px var(--sans);}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>span{display:block;flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font:inherit;}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>svg{flex:none;width:16px;height:16px;}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>svg:last-child{width:14px;height:14px;stroke-width:2;color:var(--v3-ink-500);}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project]:not(:disabled):is(:hover,[aria-expanded=true]){background:var(--v3-bg-hover);color:var(--v3-ink-900);}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project]:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:-2px;}
-html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expanded=true]>svg:last-child{transform:rotate(180deg);}
-@media(prefers-reduced-motion:reduce){html body #app #view#view .ask-b>.desk-strip{transition:none;}}
 
 /* ---------- 登录：等网页授权 ---------- */
 #desktop-login .login-logo+.login-auth{margin-top:clamp(40px,9vh,88px);}
@@ -1581,3 +1571,24 @@ html body #app #threadDock#threadDock li:is(:hover,:has(:focus-visible))>.dock-r
 #threadDock#threadDock [data-kind=dvStruct] .rw-table :is(td,th){height:auto;padding:0 10px 0 0;border:0;}
 #threadDock#threadDock [data-kind=dvStruct] .rw-table td:last-child{grid-column:1/-1;padding:4px 0 0;color:var(--v3-text-tertiary);}
 #threadDock#threadDock [data-kind=dvStruct] .rw-table th:last-child{display:none;}
+/* 项目标签：像文件夹的索引一样立在输入框左上沿，和输入框连成一个轮廓 */
+#view#view :is(.start-compose,.chat-ask .ask){--tab-h:34px;--tab-fill:#FBFCFD;--tab-line:#14294a1a;--tab-w:1px;border-top-left-radius:0;}
+#view#view :is(.start-compose,.chat-ask .ask):focus-within{--tab-line:var(--v3-border-focus);--tab-w:1.5px;}
+#view#view .start-compose{margin-top:34px;}
+#view#view#view .page.chat.is-framed>.chat-ask{padding-top:42px;transition:padding .22s cubic-bezier(.3,.7,.2,1);}
+html body[data-route=chat] #view#view .chat-ask::before{inset:-14px 0 0;}
+html body #app #view#view .ask-b>.desk-strip{position:absolute;z-index:1;left:0;bottom:100%;display:block;width:max-content;max-width:min(320px,calc(100% - 48px));height:var(--tab-h);margin:0;padding:4px 6px 0 8px;box-sizing:border-box;border:0;border-radius:14px 14px 0 0;background:var(--tab-fill);box-shadow:0 0 0 var(--tab-w) var(--tab-line);clip-path:inset(-2px -16px -3px -2px);overflow:visible;transition:opacity .16s,visibility .16s,box-shadow .2s ease-out;}
+html body #app #view#view .ask-b>.desk-strip::before{content:"";position:absolute;left:0;right:-2px;bottom:-3px;height:5px;background:var(--tab-fill);}
+html body #app #view#view .ask-b>.desk-strip::after{content:"";position:absolute;left:100%;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent calc(14px - var(--tab-w) - .4px),var(--tab-line) calc(14px - var(--tab-w)),var(--tab-line) 14px,var(--tab-fill) calc(14px + .4px));}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project]{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:auto;min-width:0;max-width:100%;height:28px;min-height:28px;margin:0;padding:0 8px;border:0;border-radius:var(--v3-radius-small);background:transparent;box-shadow:none;color:var(--v3-ink-700);font:500 13px/20px var(--sans);}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>span{display:block;flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;color:inherit;font:inherit;text-overflow:ellipsis;white-space:nowrap;}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>svg{flex:none;width:16px;height:16px;}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>svg:last-child{width:14px;height:14px;stroke-width:2;color:var(--v3-ink-500);}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project]:not(:disabled):is(:hover,[aria-expanded=true]){background:var(--v3-bg-hover);color:var(--v3-ink-900);}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project]:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:-2px;}
+html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expanded=true]>svg:last-child{transform:rotate(180deg);}
+/* 滚动时输入框收起，标签跟着收，轮廓恢复成圆角 */
+html[data-ask=fold] body #app #view#view .chat-ask .desk-strip{opacity:0;visibility:hidden;}
+html[data-ask=fold] body #app #view#view .chat-ask .ask{border-top-left-radius:20px;}
+html[data-ask=fold] body #app #view#view#view .page.chat.is-framed>.chat-ask{padding-top:8px;}
+@media(prefers-reduced-motion:reduce){html body #app #view#view .ask-b>.desk-strip,#view#view#view .page.chat.is-framed>.chat-ask{transition:none;}}

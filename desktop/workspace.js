@@ -56,7 +56,7 @@ composer=function(){
  const t=document.createElement('template');t.innerHTML=markup;
  const q=s=>t.content.querySelector(s),bar=q('.ask-bar'),strip=q('.desk-strip');
  if(!bar||!strip)return markup;
- // 项目决定这次对话归在哪里，放在输入区上方；底部只留附件、工具、模型和发送。
+ // 项目做成输入框上沿的文件夹标签，不占输入框里面的高度；底部只留附件、工具、模型和发送。
  const home=!convOf().length;
  q('.ask-b').prepend(strip);
  const tools=q('.rw-picker-toggle');
@@ -292,17 +292,13 @@ function placeFields(){
 }
 new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
 new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
-// 标题按当前项目的领域来问；默认项目和看不出领域的项目，问「什么」。
-function homeTopic(){
- return startTopic()?.[0]||(/虚拟细胞/.test(currentGroup()?.name||'')?'虚拟细胞':'什么');
-}
-// 先看项目的领域；从某位专家开始的对话，没有选项目时用专家的领域。
+// 示例问题和推荐跟着领域走：先看项目，没有选项目时用所选专家的领域。
 function startTopic(){
  const name=currentGroup()?.name||'',from=window.startExpert;
  return quickTopics.find(([,match])=>match.test(name))||(!name&&from?.thread===sid()?quickTopics.find(topic=>topic[2].some(id=>id.split('/')[0]===from.key)):undefined);
 }
 startGuide=function(){
- return '<header class="start-greeting"><h1>今天想研究'+homeTopic()+'？</h1></header>'+
+ return '<header class="start-greeting"><h1>今天想研究什么？</h1></header>'+
   '<div class="start-compose">'+composer()+'</div>'+
   quickResearch()+aiNote;
 };
