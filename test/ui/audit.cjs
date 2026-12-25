@@ -6,7 +6,7 @@ const arg=(k,d)=>(process.argv.find(a=>a.startsWith('--'+k+'='))||'').split('=')
 const root=path.join(__dirname,'../..'),app=pathToFileURL(path.join(arg('app',path.join(root,'dist/www')),'index.html')).href;
 const archive=n=>JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'archives',n+'.json.gz'))));
 const olds=fs.readdirSync(path.join(__dirname,'archives')).map(f=>f.replace('.json.gz',''));
-const datas=arg('data','new,edge,empty,many,fuzz1,fuzz2,fuzz3,'+olds.join()).split(','),widths=arg('width','840,1000,1280,1440,1920').split(',').map(Number),only=arg('page',''),shots=arg('shots','');
+const datas=arg('data','new,edge,empty,many,fuzz1,fuzz2,fuzz3,'+olds.join()).split(','),widths=arg('width','420,840,1000,1280,1440,1920').split(',').map(Number),only=arg('page',''),shots=arg('shots','');
 // 边界数据：缺字段的旧记录、各种执行状态、很长的名称、很多条、空条目
 function edge(){
  const k='dy_research_runs_v1',v=JSON.parse(localStorage[k]),p=Object.values(v.plans)[0],now=Date.now(),D=864e5,L='单细胞多组学与肿瘤免疫微环境长期跟踪课题第二阶段补充实验批次汇总';
@@ -85,7 +85,9 @@ const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技�
   const seed={edge:'('+edge+')()',empty:'('+empty+')()',many:'('+many+')()'}[d]||(/^fuzz/.test(d)?(d==='fuzz1'?'':'('+edge+')();')+'('+fuzz+')('+d.slice(4)+')':'');
   if(seed){await page.waitForFunction(()=>localStorage.dy_research_runs_v1);await page.evaluate(()=>localStorage.auditIds=JSON.stringify(SESSIONS.map(s=>s.id)));await page.addInitScript("if(!sessionStorage.e&&localStorage.dy_research_runs_v1){sessionStorage.e=1;"+seed+"}");await page.evaluate(()=>{for(const k of ['keepNow','save'])try{eval(k)()}catch{}});for(let i=0;i<4;i++){await page.reload();await page.waitForTimeout(1100);if(await page.evaluate(()=>sessionStorage.e))break}}
   for(const [name,open] of Object.entries(pages)){
-   if(only&&!name.includes(only)||d!=='new'&&fixed.test(name))continue;now=name;
+   if(only&&!name.includes(only)||d!=='new'&&fixed.test(name))continue;
+   // 手机宽度只有在线预览会用到，先查工作台和任务列表
+   if(w<600&&!/^(工作台|批量任务)/.test(name))continue;now=name;
    try{
     if(await page.evaluate('(('+open+')())')===false)continue;
     await page.waitForTimeout(name.startsWith('步骤和文件')?420:140);count++;

@@ -132,7 +132,7 @@ function taskState(r){
 }
 // 每行一个主操作，其余收进「…」。
 function taskActs(r){
-  const group=stateGroup(r.state),[label,action]=group==='需处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'?['查看结果','taskResult']:['查看详情','batch'];
+  const group=stateGroup(r.state),[label,action]=group==='需处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
   const running=group==='进行中',ok=!running&&hasOutput(r),id='task-menu-'+r.id.replace(/[^\w-]/g,'_');
   return '<div class="task-acts">'+btn(label,action,r.batch,'link task-main')+'<span class="task-more"><button type="button" class="task-more-btn" data-rw="taskMore" aria-haspopup="true" aria-controls="'+id+'" aria-expanded="false" aria-label="'+esc(r.name)+'的更多操作">'+
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>'+
@@ -150,7 +150,10 @@ function taskContent(){
   if(ui.tab==='定时任务'||ui.tab==='执行记录')return watchListContent();
   const q=ui.query.trim().toLowerCase();
   const batches=sortTasks(batchTasks().filter(r=>statusMatches(r.state)&&taskText(r).includes(q)),'time');
-  return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
+  // 任务很多时先列 50 条，其余点开再看
+  const limit=ui.recordLimit||50;
+  if(batches.length)return batchTaskTable(batches.slice(0,limit))+(batches.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,batches.length-limit)+' 条，共 '+batches.length+' 条','watchMore','','link')+'</div>':'');
+  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){

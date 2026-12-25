@@ -36,6 +36,7 @@ window.auditLayout=()=>{
   if(!shown(t)||t.closest('.md-view,.sheet-box,.watch-report'))continue;
   const rows=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>shown(r)&&inView(r)).slice(0,30);
   for(const r of rows){
+   if(getComputedStyle(r).display!=='table-row')continue; // 窄屏改成上下两层的行，不按单行量
    const mids=[...r.cells].filter(c=>shown(c)&&c.innerText.trim()).map(c=>{
     const parts=[...c.querySelectorAll('*')].filter(e=>shown(e)&&!e.closest('[popover]')&&getComputedStyle(e).position!=='absolute'&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(textBox);
     if([...c.childNodes].some(n=>n.nodeType===3&&n.data.trim()))parts.push(textBox(c));
