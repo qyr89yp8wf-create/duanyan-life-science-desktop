@@ -52,7 +52,7 @@ actions.startPrompt=id=>{
   const prior=refs.findIndex(r=>r.examplePrompt);
   if(prior!==-1)refs.splice(prior,1);
   if(key==='vcell'&&!refs.some(r=>r.id===virtualRef.id)){
-    refs.push({...tcellReference(),examplePrompt:true});
+    putRefs([{...tcellReference(),examplePrompt:true}]);
   }
   save();
   chooseSceneTool(key);

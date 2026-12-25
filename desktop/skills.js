@@ -267,9 +267,7 @@ atFilter=function(query,mode){
  ].filter(match);
  const refs=databaseReferenceRows().map(({ref,category})=>({
    k:'ref:'+ref.id,n:ref.name,kind:category,alias:'文件',icon:ic('file'),pick(){
-    const list=runState.refs[sid()]||=[];
-    if(!list.some(r=>r.id===ref.id)){list.push(ref);save()}
-    render();
+    putRefs([ref]);save();render();
    }
  })).filter(match);
  const plugins=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),alias:'工具 '+t.en,kind:'插件',icon:toolIcon(t.key)})).filter(match);

@@ -255,7 +255,6 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .tool-detail-title{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .td-sheet{max-width:980px;margin:0 auto;color:#26303c}
 .td-sheet>nav{display:flex;align-items:center;gap:16px}.td-sheet>nav{justify-content:space-between}
-.td-icon{display:grid;place-items:center;background:#eaf0f7;border-radius:8px;width:60px;height:60px}.td-icon svg{width:32px;height:32px}.td-photo img{display:block;width:100%;height:114px;object-fit:cover;border-radius:4px}
-.td-photo figcaption{font-size:10px;text-align:right;margin-top:3px}.td-photo figcaption a{color:#58677a}
+.td-icon{display:grid;place-items:center;background:#eaf0f7;border-radius:8px;width:60px;height:60px}.td-icon svg{width:32px;height:32px}
 :is(.td-sheet,.td-sheet>.page-scroll)>section{margin:26px 0}.td-sheet h2{font-size:17px;margin:0 0 12px}.td-sheet section p{line-height:1.8}
-@media(max-width:600px){.td-photo img{height:108px}.td-sheet .rw-table{overflow:auto}}
+@media(max-width:600px){.td-sheet .rw-table{overflow:auto}}

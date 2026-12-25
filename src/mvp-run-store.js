@@ -156,10 +156,25 @@ function ensureThread(title){
   if(x.groupDraft){x.title=title;delete x.groupDraft;}
   x.at=nowStamp();runState.active=sid();return x;
 }
+// 一条消息最多引用多少个文件。所有入口共用这个数，要改只改这里。
+const REF_LIMIT=10;
+const refRoom=()=>Math.max(0,REF_LIMIT-(runState.refs[sid()]?.length||0));
+const refsLeft=n=>'最多引用 '+REF_LIMIT+' 个文件，有 '+n+' 个没有添加';
+function putRefs(list){
+  const refs=runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
+  const taken=fresh.slice(0,refRoom());
+  refs.push(...taken);
+  if(taken.length<fresh.length)toast(refsLeft(fresh.length-taken.length));
+}
+// 选择文件时的计数：已选数 / 这次还能选的数。
+function refPickText(n,room){
+  const held=REF_LIMIT-room;
+  if(!room)return (n?'已选 '+n+' 个，':'')+'对话里已有 '+held+' 个文件，不能再引用';
+  return '已选 '+n+'/'+room+(held>0?'，对话里另有 '+held+' 个':n>room?'，最多引用 '+room+' 个':'');
+}
 function addRef(ref,thread){
   if(thread)selectThread(thread);
-  const key=sid(),refs=runState.refs[key]||(runState.refs[key]=[]);
-  if(!refs.some(x=>x.id===ref.id))refs.push(ref);
+  putRefs([ref]);
   save();go('chat');document.getElementById('ask')?.focus();
 }
 function referenceOutput(r){

@@ -265,16 +265,26 @@ function rows(){
  if(listing?.limited)el.insertAdjacentHTML('beforeend','<p>仅显示前 2,000 项，可单独添加文件。</p>');
  countSelection();
 }
+// 选的是另一个项目的文件、当前对话又已经有内容时，会新开一段对话来放。
+const toNewChat=()=>project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask);
+const sourceOf=(key,r)=>r.file?key:project?.root?.id+'/'+key;
+function pickRoom(){
+ if(toNewChat())return REF_LIMIT;
+ const held=new Set((runState.refs[sid()]||[]).map(x=>x.source));
+ return refRoom()+[...selected].filter(([key,r])=>held.has(sourceOf(key,r))).length;
+}
 function countSelection(){
- dialog.querySelector('.desk-count').textContent=selected.size?'已选 '+selected.size+' 个文件 · 引用后在本机保存一份副本':'勾选文件，或点文件名查看内容';
- const submit=dialog.querySelector('[data-desk=attach]');submit.disabled=!selected.size;
- submit.textContent=project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask)?'引用到新项目对话':'引用到对话';
+ const room=pickRoom(),full=selected.size>=room;
+ dialog.querySelector('.desk-count').textContent=selected.size||!room?refPickText(selected.size,room)+(room?' · 引用后在本机保存一份副本':''):'勾选文件，或点文件名查看内容';
+ const submit=dialog.querySelector('[data-desk=attach]');submit.disabled=!selected.size||selected.size>room;
+ submit.textContent=toNewChat()?'引用到新项目对话':'引用到对话';
+ for(const box of dialog.querySelectorAll('[data-select]'))box.disabled=full&&!box.checked;
 }
 function showPreview(){
  const el=dialog.querySelector('.desk-preview'),p=preview;
  el.innerHTML='<h3>文件预览</h3>'+(p?'<strong>'+esc(p.name)+'</strong><p>'+size(p.size)+' '+esc(p.date||'')+'</p>'+
  (p.body==null?'<p>'+(p.size?'这个格式看不了内容，引用后仍可使用。':'空文件。')+'</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
- button('toggle',selected.has(p.key)?'取消选择':'选择此文件','',selected.has(p.key)?'desk-choice':'desk-choice primary'):'<p>点击文件名查看内容。文本最多预览 32 KB。</p>');
+ button('toggle',selected.has(p.key)?'取消选择':'选择此文件','',selected.has(p.key)?'desk-choice':'desk-choice primary').replace('<button',!selected.has(p.key)&&selected.size>=pickRoom()?'<button disabled':'<button'):'<p>点击文件名查看内容。文本最多预览 32 KB。</p>');
 }
 async function openDir(next,rel=''){
  if(!next?.root)return chooseFolder(next);
@@ -304,18 +314,22 @@ function importFiles(input){
  const offset=prior.length;
  files=prior.concat(Array.from(input,(file,i)=>({name:file.name,size:file.size,file,key:'direct:'+crypto.randomUUID()})));
  preview=null;dir='';listing={rows:files};
- files.slice(offset).forEach(r=>selected.set(r.key,r));paint();inspect(offset).catch(problem);
+ const added=files.slice(offset),room=Math.max(0,pickRoom()-selected.size);
+ added.slice(0,room).forEach(r=>selected.set(r.key,r));paint();
+ if(added.length>room)problem(Error('最多引用 '+REF_LIMIT+' 个文件，有 '+(added.length-room)+' 个没有勾选。'));
+ inspect(offset).catch(problem);
 }
 // 在对话页选好、粘贴或拖进来的文件直接挂到输入框，不再弹窗确认一遍。
 async function attachNow(input){
- const thread=sid(),staged=[];
- for(const file of input){
+ const thread=sid(),staged=[],held=new Set((runState.refs[thread]||[]).map(x=>x.source));
+ const fresh=input.map(file=>({file,source:'direct:'+file.name+'|'+file.size+'|'+file.lastModified})).filter(x=>!held.has(x.source));
+ const room=refRoom(); // 超出上限的不保存
+ for(const {file,source} of fresh.slice(0,room)){
   const id=uid('upload');await window.desktopUploads.put(id,file);
-  staged.push({id,source:'direct:'+file.name+'|'+file.size+'|'+file.lastModified,name:file.name,size:file.size});
+  staged.push({id,source,name:file.name,size:file.size});
  }
- const held=new Set((runState.refs[thread]||[]).map(x=>x.source)),fresh=staged.filter(x=>!held.has(x.source));
- for(const x of staged)if(!fresh.includes(x)||sid()!==thread)window.desktopUploads.remove(x.id);
- if(sid()===thread){project=null;commitUploads(fresh);}
+ if(sid()===thread){project=null;commitUploads(staged,Math.max(0,fresh.length-room));}
+ else for(const x of staged)window.desktopUploads.remove(x.id);
 }
 async function inspect(i){
  const r=listing.rows[i],key=pathKey(r);
@@ -367,13 +381,15 @@ async function attach(){
    for(const f of staged)if(!runState.uploads?.some(x=>x.id===f.id))window.desktopUploads.remove(f.id);
  }
 }
-function commitUploads(staged){
- if(project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask)){
+function commitUploads(staged,left=0){
+ if(toNewChat()){
   keepNow();newChat();
  }
  const ask=document.querySelector('#ask');if(ask&&ask.value!==S.ask)setDraft(ask.value);
  const refs=runState.refs[sid()]||=[];
  let added=0;
+ // 连续粘贴两次时，前一次可能刚把名额用完。
+ for(const x of staged.splice(refRoom())){left++;window.desktopUploads.remove(x.id);}
  for(const {id,name:original,size:bytes,source} of staged){
   let name=original,index=1;
   while(refs.some(x=>x.name===name))name=original.replace(/(\.[^.]+)?$/,ext=>' ('+(++index)+')'+ext);
@@ -381,13 +397,15 @@ function commitUploads(staged){
   (runState.uploads||=[]).unshift(ref);refs.push(ref);added++;
  }
  if(project&&!project.defaultSpace){assignChatGroup(sid(),project);saveChatGroups()}save();keepNow();dialog.close();go('chat');document.querySelector('#ask')?.focus();
- if(!added)toast('文件已在当前对话中');
+ if(left)toast(refsLeft(left));
+ else if(!added)toast('文件已在当前对话中');
 }
 dialog.onclose=()=>{delete dialog.dataset.busy;project=null;++seq;files=[];preview=null;listing=null;selected.clear();dialog.replaceChildren()};
 dialog.onchange=e=>{
  if(!e.target.matches('[data-select]'))return;
  const i=+e.target.dataset.select,r=listing.rows[i],key=pathKey(r);
  if(e.target.checked)selected.set(key,r);else selected.delete(key);
+ dialog.querySelector('.desk-error').textContent='';
  countSelection();showPreview();
 };
 async function perform(action,anchor){

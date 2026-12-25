@@ -406,7 +406,6 @@ html body #app #threadDock#threadDock .dock-page{background:transparent;}
 /* 空状态、表单、筛选和图片跟着新的圆角 */
 #view#view .skill-section .skill-empty,#view#view [data-dataset-body] .skill-empty{border-radius:var(--v3-radius-panel);}
 #view#view .task-state-filter summary{height:36px;border:0;border-radius:var(--v3-radius-full);padding-inline:16px 12px;background:var(--v3-glass-field);box-shadow:var(--v3-shadow-chip);}
-#view#view .td-photo img{border-radius:var(--v3-radius-inner);}
 #view#view .detail-back .rw-btn,#view#view .detail-back .rw-btn:hover{background:transparent;box-shadow:none;border-radius:var(--v3-radius-small);}
 #view#view .rw-table+.rw-hint,#view#view .task-card+.rw-hint,#view#view .rd-plan~.rw-hint{margin-top:12px;}
 #gs-dlg#gs-dlg .gs-row:is(.is-on,:hover){background:var(--v3-glass-track);border-radius:var(--v3-radius-control);}
@@ -808,7 +807,9 @@ body[data-route=chat] #view#view .cell-run strong{font:500 15px/22px var(--sans)
 #view#view .tool-bar :is(.skill-tabs,.db-tabs){justify-self:start;max-width:100%;}
 #view#view .tool-bar .ds-bar,#view#view .tool-bar .rw-filters,#view#view .tool-bar input{width:100%;max-width:none;}
 #view#view [data-dataset-body] table :is(th,td):nth-child(2){width:190px;min-width:190px;max-width:190px;}
-#view#view .rw-bulk{bottom:16px;padding-left:16px;}
+#view#view .rw-bulk{bottom:16px;padding-left:16px;flex-wrap:nowrap;}
+#view#view .rw-bulk>span:first-child{flex:0 1 auto;min-width:0;margin-right:6px;white-space:normal;}
+#view#view .rw-bulk .rw-btn{flex:none;}
 #view#view .rw-bulk .rw-btn{padding:0 12px;}
 }
 
@@ -1203,19 +1204,12 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 /* ---------- 专家工具详情：标题在外，概述和示例对话都放在卡片里 ---------- */
 #view#view#view .td-intro{margin-top:0;}
 #view#view#view .td-card{margin:0;border-radius:var(--v3-radius-panel);background:linear-gradient(var(--v3-glass-inner),var(--v3-glass-inner)),var(--v3-glass);backdrop-filter:var(--v3-glass-blur);-webkit-backdrop-filter:var(--v3-glass-blur);box-shadow:var(--v3-shadow-glass);}
-#view#view#view .td-card.td-overview{display:flex;align-items:stretch;gap:0;overflow:hidden;}
-#view#view#view .td-lead{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px 24px;}
-#view#view#view .td-lead p{margin:0;max-width:680px;font:400 15px/26px var(--sans);color:var(--v3-text-primary);}
+#view#view#view .td-lead{display:flex;flex-direction:column;gap:14px;padding:22px 24px;}
+#view#view#view .td-lead p{margin:0;max-width:none;font:400 15px/26px var(--sans);color:var(--v3-text-primary);}
 #view#view#view .td-lead dl{display:grid;gap:8px;margin:0;font:400 14px/22px var(--sans);}
 #view#view#view .td-lead dt{flex:none;color:var(--v3-text-secondary);}
 #view#view#view .td-lead dd{margin:0;color:var(--v3-text-primary);}
-#view#view#view .td-overview>.td-photo{position:relative;flex:0 0 280px;width:auto;min-height:136px;margin:0;}
-#view#view#view .td-overview>.td-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;}
-#view#view#view .td-overview>.td-photo figcaption{position:absolute;inset:auto 0 0;margin:0;padding:22px 12px 8px;background:linear-gradient(transparent,#0b1a2ecc);text-align:right;}
-#view#view#view .td-overview>.td-photo figcaption a{color:var(--v3-ink-0);font:400 12px/16px var(--sans);}
 @media(max-width:700px){
-#view#view#view .td-card.td-overview{flex-direction:column;}
-#view#view#view .td-overview>.td-photo{flex:none;}
 #view#view#view .td-lead{padding:18px 16px;}
 }
 /* 输入框里的添加文件和工具只留图标，名称在悬停提示里 */
@@ -1425,6 +1419,9 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 @media(max-width:860px){
 #view#view .cot-part{padding-left:0;}
 }
+/* 从数据库引用：左下角的已选计数，选满后其余行变淡 */
+html dialog .ref-count{margin-right:auto;color:var(--v3-text-secondary);font:400 14px/20px var(--sans);font-variant-numeric:tabular-nums;}
+html dialog .ref-result:has(input:disabled:not(:checked)){opacity:.5;cursor:default;}
 /* 专家页签和详情的两张卡片 */
 #view#view#view .td-lead dl{display:flex;flex-direction:column;gap:6px;}
 #view#view#view .td-lead dl>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;}
@@ -1443,7 +1440,6 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .expert-tool{flex:1 1 0;min-width:0;overflow:hidden;color:var(--v3-text-tertiary);font:400 13px/20px var(--sans);text-overflow:ellipsis;white-space:nowrap;}
 @media(max-width:1000px){#view#view#view .expert-grid{grid-template-columns:minmax(0,1fr);}}
 #view#view#view .td-readme>:last-child{margin-bottom:0;}
-#view#view#view .td-overview>.td-photo figcaption a{display:inline-block;padding:4px 0;}
 /* 产出文件列表：移到一行上时，右侧出现下载 */
 #threadDock#threadDock .dock-list li{position:relative;}
 html body #app #threadDock#threadDock .dock-get{position:absolute;top:50%;right:12px;display:grid;place-items:center;width:32px;height:32px;min-height:0;margin:-16px 0 0;padding:0;border:0;border-radius:var(--v3-radius-small);background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default);color:var(--v3-text-secondary);opacity:0;pointer-events:none;cursor:pointer;transition:opacity .12s ease-out,color .12s ease-out;}

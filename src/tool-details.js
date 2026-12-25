@@ -1,23 +1,17 @@
-const detailImages={"p1.jpg": {"author": "Rohit Sharma", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg", "title": "Lysozyme Protein Crystal in Hanging-Drop Crystallization.jpg"}, "d1.jpg": {"author": "National Institute of Allergy and Infectious Diseases (NIAID)", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Colorized_transmission_electron_micrograph_of_monkeypox_virus_particles_(green).jpg", "title": "Colorized transmission electron micrograph of monkeypox virus particles (green).jpg"}, "v2.jpg": {"author": "DrBib", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg", "title": "DAPI-stained nuclei of HeLa cells.jpg"}, "s3.jpg": {"author": "Laurens R. Krol", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg", "title": "Brain-computer interface experiment.jpg"}, "r1.jpg": {"author": "Dietmar Rabich", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Dernekamp,_Getreide_bei_Sonnenaufgang_--_2021_--_8812.jpg", "title": "Dülmen, Kirchspiel, Dernekamp, Getreide bei Sonnenaufgang -- 2021 -- 8812.jpg"}};
 const toolDetailContent={
   protein:{
-    photo:'p1.jpg',alt:'悬滴结晶中的溶菌酶晶体',
     overview:'从编号或序列解读蛋白质功能，按需求设计候选，或以已有蛋白为起点比较定向改造方案。',
   },
   resist:{
-    photo:'r1.jpg',alt:'田间作物材料',
     overview:'基因序列分析支持续写、特征提取、序列评分和变异评分。批量处理材料时，可按文件查看分项得分及汇总排名。',
   },
   darkvirome:{
-    photo:'d1.jpg',alt:'病毒颗粒的着色透射电镜图',
     overview:'用于阅读和复核已有样本报告。围绕一条候选记录，可以查看报告列出的注释、证据来源和不确定项，也可以比较不同批次的记录。',
   },
   vcell:{
-    photo:'v2.jpg',alt:'荧光染色的细胞核',
     overview:'查看细胞扰动预测结果，比较处理前后的表达分布。',
   },
   sleep:{
-    photo:'s3.jpg',alt:'脑机接口实验场景',
     overview:'围绕脑区、神经活动和行为之间的关系，整理实验记录，按时间或分组比较信号，并将统计结果关联到原始片段。',
   },
   lit:{
@@ -225,11 +219,9 @@ let detailSceneIndex=0;
 actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>go('shelf');
 // 详情分两张卡片：概述（是什么、需要什么）和介绍（能做什么、怎么用）。
-function detailCards(overview,facts,photo,alt,readme){
-  const base=location.pathname.includes('/mvp/')?'../':'',shot=photo&&detailImages[photo];
+function detailCards(overview,facts,readme){
   return '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(overview)+'</p>'+
     (facts.length?'<dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+'</div>'+
-    (shot?'<figure class="td-photo"><img src="'+base+'assets/cases/'+photo+'" alt="'+esc(alt||'')+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(shot.page)+'">图片：'+esc(shot.author.replace('&amp;','&'))+' · '+esc(shot.license)+'</a></figcaption></figure>':'')+
     '</div></section><section class="td-intro"><h2>介绍</h2><div class="td-card td-readme md-view">'+readmeHtml(readme)+'</div></section>';
 }
 actions.expertDetail=key=>{currentExpert=key;sessionStorage.setItem('expert-detail-key',key);go('expertdetail');};
@@ -238,10 +230,10 @@ actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();window.startExp
 let currentExpert=sessionStorage.getItem('expert-detail-key')||'protein';
 const expertStart=(x,style)=>pluginEnabled(x.key)?btn('开始对话','expertChat',x.key,style):btn('开始对话','expertChat',x.key,style).replace('<button ','<button disabled ');
 V.expertdetail=()=>{
-  const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x),d=toolDetailContent[x.key]||{};
+  const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x);
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),x.zh,'领域专家 · '+toolTaxonomy[x.key].group,expertStart(x,'primary'),'',
     '<span class="td-icon">'+toolIcon(x.key)+'</span>')+
-    detailCards(x.overview,[['需要你提供',x.needs],['调用的工具',t.zh+(pluginEnabled(x.key)?'':'（已停用，启用后才能开始对话）')]],d.photo,d.alt,expertReadme(x))+'</article>');
+    detailCards(x.overview,[['需要你提供',x.needs],['调用的工具',t.zh+(pluginEnabled(x.key)?'':'（已停用，启用后才能开始对话）')]],expertReadme(x))+'</article>');
 };
 NAV_PARENT.expertdetail='shelf';NAVNAME.expertdetail='专家详情';NAV_ROUTE.expertdetail=1;
 V.tooldetail=()=>{
@@ -250,6 +242,6 @@ V.tooldetail=()=>{
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
     t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
-    detailCards(d.overview,[...(scenes.length?[['主要能力',scenes.map(s=>s.name).join('、')]]:[]),...(d.facts?[d.facts]:[])],d.photo,d.alt,pluginReadme(t,d))+'</article>');
+    detailCards(d.overview,[...(scenes.length?[['主要能力',scenes.map(s=>s.name).join('、')]]:[]),...(d.facts?[d.facts]:[])],pluginReadme(t,d))+'</article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;

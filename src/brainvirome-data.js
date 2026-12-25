@@ -222,9 +222,7 @@ actions.bvWinNext=()=>{bvWin+=1;render()};
    从预览页点过去时页签未必是文件导入，会取不到这一行。 */
 actions.bvRef=id=>{
   const d=bvById(id);if(!d)return;
-  const refs=runState.refs[sid()]||=[];
-  if(!refs.some(r=>r.id===d.id))refs.push({id:d.id,name:d.name,version:'v1',body:d.body});
-  save();go('chat');document.querySelector('#ask')?.focus();
+  addRef({id:d.id,name:d.name,version:'v1',body:d.body});
 };
 actions.bvDownload=id=>{
   const d=bvById(id);if(!d)return;

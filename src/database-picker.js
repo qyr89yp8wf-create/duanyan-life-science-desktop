@@ -54,19 +54,25 @@ function ceMaterialsMenu(){
   let category='全部';
   const dialog=formDialog('从数据库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>','引用到对话',()=>{
     if(!selected.size)return;
-    const refs=runState.refs[sid()]||=[];
-    for(const ref of selected.values())if(!refs.some(r=>r.id===ref.id))refs.push(ref);
+    putRefs([...selected.values()]);
     save();go('chat');document.querySelector('#ask')?.focus();
   });
   dialog.classList.add('database-picker');
   const search=dialog.querySelector('[data-ref-search]'),nav=dialog.querySelector('.ref-categories'),list=dialog.querySelector('.ref-results'),submit=dialog.querySelector('.primary');
-  function updateCount(){submit.disabled=!selected.size;submit.textContent=selected.size?'引用到对话（'+selected.size+'）':'引用到对话';}
+  const tally=document.createElement('span');tally.className='ref-count';tally.setAttribute('aria-live','polite');submit.parentElement.prepend(tally);
+  // 已引用的文件在列表里也是勾选状态，所以一起算进来；选满后其余的不能再勾。
+  function updateCount(){
+    const total=existing.size+selected.size,full=total>=REF_LIMIT;
+    submit.disabled=!selected.size;
+    tally.textContent='已选 '+total+'/'+REF_LIMIT+(full?'，已达上限':'');
+    for(const box of list.querySelectorAll('input'))if(!box.hasAttribute('data-fixed'))box.disabled=full&&!box.checked;
+  }
   function paint(){
     const query=search.value.trim().toLowerCase(),matches=rows.filter(row=>row.ref.name.toLowerCase().includes(query));
     nav.innerHTML=categories.map((c,i)=>'<button type="button" data-category="'+i+'" aria-pressed="'+(c===category)+'">'+c+' <small>'+matches.filter(r=>c==='全部'||r.category===c).length+'</small></button>').join('');
     list.innerHTML=matches.filter(r=>category==='全部'||category===r.category).map(r=>{
       const added=existing.has(r.ref.id),disabled=added||r.unavailable;
-      return '<label class="ref-result"><input type="checkbox" data-index="'+rows.indexOf(r)+'" '+(added||selected.has(r.ref.id)?'checked ':'')+(disabled?'disabled':'')+'><span><b>'+esc(r.ref.name)+'</b><small>'+esc(r.detail)+'</small></span><em>'+esc(added?'已引用':r.unavailable?'待获取':r.category)+'</em></label>';
+      return '<label class="ref-result"><input type="checkbox" data-index="'+rows.indexOf(r)+'" '+(added||selected.has(r.ref.id)?'checked ':'')+(disabled?'disabled data-fixed':'')+'><span><b>'+esc(r.ref.name)+'</b><small>'+esc(r.detail)+'</small></span><em>'+esc(added?'已引用':r.unavailable?'待获取':r.category)+'</em></label>';
     }).join('')||'<p class="ref-empty">'+(query?'没有匹配的名称，试试其他关键词。':'该分类暂无记录。')+'</p>';
     list.scrollTop=0;updateCount();
   }

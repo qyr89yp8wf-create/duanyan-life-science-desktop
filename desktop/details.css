@@ -36,12 +36,7 @@ html body #app #view .rw-page:has(.detail-header){
 .detail-progress progress::-webkit-progress-value{background:var(--dry);border-radius:var(--r2)}
 #app #view :is(.td-sheet,.td-sheet>.page-scroll)>section:not(.detail-summary){margin:var(--s5) 0}
 #app #view :is(.detail-summary,.td-sheet>section,.td-sheet>.page-scroll>section)>h2,#app #view .detail-columns>div>h2{margin:0 0 var(--s2)!important;font:var(--type-section)!important}
-#app #view .td-overview{display:grid;grid-template-columns:1fr min(30%,248px);align-items:center;gap:var(--s6)}
 #app #view .td-overview p{text-wrap:pretty}
-#app #view .td-overview figure{margin:0;min-width:0}
-#app #view .td-overview img{height:96px;border-radius:var(--r1)}
-#app #view .td-overview figcaption{font:var(--type-caption)}
-#app #view .td-overview figcaption a{color:var(--ink-3)}
 #app #view .rw-page:has(.detail-header) .rw-section-head{
   display:flex;gap:var(--s2);align-items:center;justify-content:flex-end;flex-wrap:wrap;margin:var(--s5) 0 var(--s3)
 }
@@ -71,9 +66,8 @@ html body #app #view .rw-page:has(.detail-header){
   #app #view .detail-actions button{min-height:36px!important;white-space:nowrap}
 }
 @container (max-width:640px){
-  #app #view .detail-columns,#app #view .td-overview{grid-template-columns:1fr;gap:var(--s3)}
+  #app #view .detail-columns{grid-template-columns:1fr;gap:var(--s3)}
   #app #view .detail-columns>div+div{border:none;padding-left:0}
-  #app #view .td-overview figure{width:min(100%,300px)}
 }
 #app #view .rw-page:has(.detail-header) .rw-output footer{justify-content:flex-start}
 #app #view .rw-page:has(.detail-header) .rw-output>button{align-self:flex-start;width:fit-content}

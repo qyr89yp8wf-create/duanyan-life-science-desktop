@@ -52,7 +52,7 @@ function datasetTable(){
     // 操作条放在表格后面、浮在窗口底部：出现和消失都不会把列表往下推。
     const bulk='<div class="rw-bulk'+(view.ids.size?'':' is-idle')+'" role="toolbar" aria-label="批量操作"><span aria-live="polite">'+pickedText(view.ids.size,hidden)+'</span>'+
       [['引用到对话','datasetRefs'],['下载','datasetZip']]
-      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+
+      .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(pickedOff(a,view.ids.size)?'disabled':'')+'>'+l+'</button>').join('')+
       '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'还没有上传文件。上传后会引用到对话，并保存在这里。':'暂无文件。对话和任务生成的文件会出现在这里。')+(fileKind==='upload'?btn('上传文件','pickUpload','','primary'):'')+'</div>';
     return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
@@ -96,7 +96,10 @@ document.addEventListener('input',e=>{
 });
 // 勾选只改选中状态，不重画表格：焦点留在原来的勾选框上，键盘可以接着选。
 let datasetAnchor=null;
-function pickedText(total,hidden){return '已选 '+total+' 项'+(hidden?'，'+hidden+' 项不在当前列表':'');}
+// 超过引用上限时仍可下载，只有「引用到对话」不可用。
+function pickedRoom(){const ids=datasetViews.all.ids;return refRoom()+(runState.refs[sid()]||[]).filter(r=>ids.has(r.id)).length;}
+function pickedText(total,hidden){const room=pickedRoom();return refPickText(total,room)+(hidden&&total<=room?'，'+hidden+' 项不在当前列表':'');}
+const pickedOff=(action,total)=>!total||action==='datasetRefs'&&total>pickedRoom();
 const datasetBoxes=()=>[...document.querySelectorAll('[data-dataset-id]:not(:disabled)')];
 function paintDatasetSelection(){
   const ids=datasetViews[DBT.section].ids,boxes=datasetBoxes(),all=document.querySelector('[data-dataset-all]'),bulk=document.querySelector('[data-dataset-body] .rw-bulk');
@@ -106,7 +109,7 @@ function paintDatasetSelection(){
   if(!bulk)return;
   bulk.classList.toggle('is-idle',!ids.size);
   if(ids.size)bulk.querySelector('span').textContent=pickedText(ids.size,ids.size-picked);
-  for(const button of bulk.querySelectorAll('button'))button.disabled=!ids.size;
+  for(const button of bulk.querySelectorAll('button'))button.disabled=pickedOff(button.dataset.rw,ids.size);
 }
 function pickDataset(box,checked,range){
   const ids=datasetViews[DBT.section].ids,boxes=datasetBoxes(),end=boxes.indexOf(box),start=range?boxes.findIndex(b=>b.dataset.datasetId===datasetAnchor):-1;
@@ -141,8 +144,7 @@ document.addEventListener('keydown',e=>{
 function selectedDatasets(){return datasetRows(DBT.section).filter(r=>datasetViews[DBT.section].ids.has(r.id));}
 function referenceDatasets(rows){
   if(!rows.length||rows.some(r=>r.unavailable)){toast('请先获取来源快照');return;}
-  const refs=runState.refs[sid()]||=[];
-  for(const {ref} of rows)if(!refs.some(x=>x.id===ref.id))refs.push(ref);
+  putRefs(rows.map(r=>r.ref));
   save();go('chat');document.querySelector('#ask')?.focus();
 }
 actions.datasetRef=id=>referenceDatasets(datasetRows(DBT.section).filter(r=>r.id===id));
