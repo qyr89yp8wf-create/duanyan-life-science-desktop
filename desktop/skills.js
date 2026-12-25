@@ -272,13 +272,12 @@ atFilter=function(query,mode){
     render();
    }
  })).filter(match);
- const docs=atDocs().filter(x=>!refs.some(r=>r.n===x.n)).map(x=>({...x,kind:'文件',icon:ic('file')})).filter(match);
  const plugins=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),alias:'工具 '+t.en,kind:'插件',icon:toolIcon(t.key)})).filter(match);
  const skills=all().filter(enabled).map(s=>({k:s.key,n:s.name,kind:'技能',alias:'工具',icon:toolIcon(s.icon),pick(){
    if(enabled(get(s.key))){S.useTools=[s.key];MV_EXPERT=null}
    render();
  }})).filter(match);
- const files=refs.concat(docs);
+ const files=refs;
  // Keep each group reachable by name and keep tools above the long tail of files.
  const group=(label,rows)=>rows.map((row,i)=>({...row,section:i===0?label:''}));
  if(mode!=='doc')return [...group('插件',plugins),...group('技能',skills)];

@@ -1,7 +1,5 @@
 const originalChat=V.chat, originalComposer=composer, originalSend=agentSend, originalNew=newChat;
-const directions={protein:'蛋白质',darkvirome:'病毒暗物质',vcell:'虚拟细胞',resist:'基因序列分析',sleep:'脑机理'};
-mvModeName=k=>directions[k]||'通用';
-MV_DEMO_CHATS.forEach(([k],i)=>MV_DIR['mvdemo-'+i]=k);
+MV_DEMO_CHATS.forEach((k,i)=>MV_DIR['mvdemo-'+i]=k);
 const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
@@ -15,7 +13,6 @@ keepSnap=(bodyLimit,sessionLimit)=>{
   if(!snap.conv[snap.sid]?.length){snap.sid=null;snap.bind=null}
   return snap;
 };
-const examples=[['检查一批数据文件','批量检查数据文件的质量'],['比较两次运行结果','比较两次运行结果']];
 function referenceChips(){
   return (runState.refs[sid()]||[]).map(ref=>'<span class="rw-ref" title="'+esc(ref.name+' · '+ref.version)+'"><span>'+esc(ref.name)+' · '+esc(ref.version)+'</span>'+btn('×','removeRef',ref.id,'quiet')+'</span>').join('');
 }
@@ -40,8 +37,7 @@ V.chat=()=>{
 };
 openSession=x=>selectThread(x.id);
 newChat=function(){originalNew();runState.active=sid();S.ask='';save();};
-mvHintHtml=()=>'';mvPaintCalls=()=>{};
-stChatOffer=()=>'';
+
 mvExpertSel=scenePicker;
 function setDraft(text){
   S.ask=text;
@@ -136,7 +132,6 @@ function showRun(id){
   if(S.route!=='runview'){ui.origin=S.route;ui.scroll=view.scrollTop;}
   ui.run=id;ui.sampleQuery='';ui.items='全部';ui.limit=30;remember();go('runview');
 }
-function showPlan(id){if(S.route==='tasklist')ui.scroll=view.scrollTop;ui.plan=id;remember();go('scheduledetail');}
 function showList(){remember();go('tasklist');view.scrollTop=ui.scroll||0;}
 function noticeRuns(){
   return runs().filter(r=>r.watchReport||(!r.plan&&r.source!=='定时执行'&&(r.batch||r.session||r.parent)));
@@ -147,68 +142,15 @@ const noticeReads=runState.noticeReads||=Object.fromEntries(
 );
 function noticeIsRead(r){return noticeReads[r.id]===r.state;}
 function markNoticeRead(r){noticeReads[r.id]=r.state;}
-function noticeSummary(r){
-  const done=count(r,'完成'),total=r.entries.length;
-  if(r.state==='待补充')return r.need||r.scope||'请补充任务输入。';
-  if(r.state==='部分成功'||r.state==='失败'){
-    const failed=count(r,'失败'),invalid=count(r,'输入有误');
-    const reason=r.entries.find(e=>e.reason)?.reason;
-    return [done+' / '+total+' 项完成',failed&&failed+' 项失败',invalid&&invalid+' 项输入有误',reason].filter(Boolean).join(' · ');
-  }
-  if(r.state==='已完成')return (r.virtualCell||r.artifact?.file)?'结果文件 · '+outputName(r):done+' / '+total+' 项完成';
-  if(r.state==='排队中')return total+' 项输入等待执行';
-  return done+' / '+total+' 项完成';
-}
-function notifyPage(){
-  const records=noticeRuns().sort((a,b)=>b.at-a.at);
-  const groups=[
-    ['待处理',['待补充','部分成功','失败']],
-    ['进行中',['排队中','运行中']],
-    ['已结束',['已完成','已停止']]
-  ];
-  const sections=groups.map(([label,states])=>{
-    const items=records.filter(r=>states.includes(r.state));
-    if(!items.length)return '';
-    return '<section class="rw-notices"><h2>'+label+' <small>'+items.length+'</small></h2><ul>'+items.map(r=>{
-      const unread=!noticeIsRead(r);
-      return '<li><button class="rw-notice" type="button" data-rw="run" data-id="'+esc(r.id)+'">'+
-        '<span class="rw-notice-dot'+(unread?' unread':'')+'" aria-label="'+(unread?'未读':'已读')+'"></span>'+
-        '<span class="rw-notice-body"><span class="rw-notice-title"><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</span>'+
-        '<span class="rw-notice-summary">'+esc(noticeSummary(r))+'</span></span>'+
-        '<span class="rw-notice-meta">'+esc(r.source)+'<br>提交于 '+stamp(r.at)+'</span></button></li>';
-    }).join('')+'</ul></section>';
-  }).join('');
-  return page(title('通知','',records.some(r=>!noticeIsRead(r))?btn('全部标为已读','readNotices'):'')+
-    (sections||hint('暂无任务通知。')));
-}
-V.runview=runDetail;V.tasklist=taskPage;V.schedules=V.schedulenew=V.scheduledetail=taskPage;V.batchdetail=batchPage;V.runnotices=()=>V.researchdesk();
-NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAVNAME.runnotices='通知';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
-inboxMenu=()=>go('researchdesk');
+V.runview=runDetail;V.tasklist=taskPage;V.batchdetail=batchPage;
+NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
-function mineData(){
-  return datasetWorkspace();
-
-}
-// 输入框内的工具选择器与目录使用同一份可用性。
-atSkills=()=>sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),s:t.scene||'通用工具',kind:'工具'}));
-const originalAtPick=atPick;
 atPick=function(i){
-  const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return originalAtPick(i);
+  const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return;
   const key=item.k.slice(12);
   const el=document.getElementById('ask'),tok=el&&atToken(el);
   if(tok)setDraft(el.value.slice(0,tok.start)+el.value.slice(el.selectionStart));
   AT.open=false;chooseSceneTool(key);
 };
-toolMenu=el=>menu(el,sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>'<button class="menu-i" data-pick="'+t.key+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join(''),chooseSceneTool);
 V.shelf=toolShelf;
-const featureNames={chat:'新建对话',tasklist:'任务',data:'数据库',shelf:'专家工具'};
-GS_FEATURES.splice(0,GS_FEATURES.length,...GS_FEATURES.filter(f=>['chat','tasklist','data','shelf'].includes(f.id)));
-gsIndex=()=>{
- const rows=GS_FEATURES.map(f=>({kind:'功能',key:'f:'+f.id,label:featureNames[f.id],sub:'侧栏入口',open:f.id==='chat'?newChat:()=>go(f.id),feature:f,hay:[featureNames[f.id],...f.alias].join(' ').toLowerCase()}));
- const add=(kind,id,name,sub,open)=>rows.push({kind,key:id,label:name,sub,open,hay:(name+' '+sub).toLowerCase()});
- SESSIONS.filter(s=>!s.arch).forEach(s=>add('对话','s:'+s.id,s.title,s.at,()=>selectThread(s.id)));
- for(const [id,name] of [['cxg','CZ CELLxGENE Discover'],['scp','scPerturb']])add('数据集','catalog-'+id,name,'公共目录快照',()=>go(id));
- runs().forEach(r=>{add('运行',r.id,r.name,r.id+' · '+r.state,()=>showRun(r.id));if(count(r,'完成'))add('数据集',outputId(r),outputName(r),r.id,()=>openOutput(r));});
- return rows;
-};GS_ORDER.push('运行');
 function openOutput(r){if(r.virtualCell){showRun(r.id);return;}const d=formDialog('产物预览',outputPreview(r)+btn('来源运行','run',r.id),'关闭',()=>{});d.querySelector('[data-cancel]').hidden=true;}

@@ -54,14 +54,7 @@ body[data-route="chat"] #view .cot {
   border-radius: 0; box-shadow: none;
 }
 body[data-route="chat"] #view .cot-t { color: var(--ink-2); font-weight: 600; }
-body[data-route="chat"] #view .cot-n { color: var(--ink); font-size: var(--type-body-size); }
 body[data-route="chat"] #view .cot-x { color: var(--ink-3); font-size: var(--type-caption-size); }
-body[data-route="chat"] .dock-chart-link {
-  min-height: 36px; border: none; border-radius: 20px;
-  padding: 8px 16px; background: var(--paper); color: var(--ink-2); box-shadow: none;
-}
-
-body[data-route="chat"] .dock-feature-link { border-radius: 12px; }
 body[data-route="chat"] #view .chat-ask { padding-block: 8px 20px; background: var(--surface); box-shadow: none; }
 body[data-route="chat"] #view .research-composer { background: transparent; box-shadow: none; }
 html body[data-route="chat"] #view .page.chat .ask {
@@ -127,8 +120,6 @@ body[data-route="chat"] #view :is(.cot-t,.cot-t .t-xs,.cot-s .t-sm,.cot-k,.reply
 body[data-route="chat"] .dock-page :is(small,.cell-legend,.cell-controls label,.cell-controls .dd-v) {
   font-size: var(--type-caption-size); line-height: 1.5;
 }
-body[data-route="chat"] #view .dock-chart-link b { font-size: var(--type-body-size); }
-body[data-route="chat"] #view .dock-chart-link small { font-size: var(--type-caption-size); }
 
 @media (max-width: 800px) {
   body[data-route="chat"] { --chat-gutter: 20px; }
@@ -152,32 +143,8 @@ body[data-route="chat"] #view [data-kind="virtualCell"] > .cell-run {
 }
 body[data-route="chat"] #view .cell-run strong { font: var(--type-control); color: var(--ink); }
 body[data-route="chat"] #view .cell-run button { margin-inline-start: auto; font: var(--type-caption); }
-body[data-route="chat"] #view [data-kind="virtualCell"] .dock-chart-link {
-  display:flex; align-items:center; width:100%; min-width:0; margin:0;
-  border:0; border-radius:0; padding:9px 12px;
-}
-body[data-route="chat"] #view [data-kind="virtualCell"] .dock-chart-link i { margin-inline-start:auto; }
-body[data-route="chat"] #view [data-kind="virtualCell"] > :is(.dock-chart-link,.cell-matrix-row) {
-  border-top:1px solid var(--line-2);
-}
-body[data-route="chat"] #view [data-kind="virtualCell"] > :is(.dock-chart-link,.cell-matrix-row):last-child {
-  border-radius:0 0 9px 9px; overflow:hidden;
-}
-body[data-route="chat"] #view .cell-matrix-row {
-  display:flex; align-items:center; background:var(--paper);
-}
-body[data-route="chat"] #view .cell-matrix-row:has([aria-expanded=true]) { background:var(--dry-soft); }
-body[data-route="chat"] #view .cell-matrix-row [data-download-file] {
-  padding:0 12px; border-left:1px solid var(--line); border-radius:0; color:var(--dry-ink);
-}
-body[data-route="chat"] #view .cell-matrix-row [data-download-file]:hover { text-decoration:underline; }
 body[data-route="chat"] #view .reply-files {
   display: grid; width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px;
-}
-body[data-route="chat"] #view .reply-files .thread-file-link {
-  display: flex; align-items: center; gap: 10px; width: auto; min-width: 0;
-  margin: 0; padding: 8px 12px; border-radius: inherit; color: var(--dry-ink);
-  font: var(--type-control); text-decoration: none;
 }
 body[data-route="chat"] #view .reply-files a + a { border-top: 1px solid var(--line-2); }
 body[data-route="chat"] #view .reply-files svg {
@@ -185,24 +152,12 @@ body[data-route="chat"] #view .reply-files svg {
 }
 body[data-route="chat"] #view .reply-files a span { min-width: 0; overflow-wrap: anywhere; }
 body[data-route="chat"] #view .reply-files a small { margin-inline-start: auto; flex: none; font: var(--type-caption); }
-body[data-route="chat"] #view .reply-files .thread-file-link:hover { background: transparent; }
 body[data-route="chat"] #view .reply-files .thread-file-row:hover { background: var(--surface-2); }
-body[data-route="chat"] #view .dock-chart-link[aria-expanded=false] { background: var(--paper); color: var(--ink-2); }
-body[data-route="chat"] #view .dock-chart-link[aria-expanded=false]:hover { background: var(--surface-2); }
-body[data-route="chat"] #view .dock-chart-link[aria-expanded=true] { background: var(--dry-soft); color: var(--dry-ink); }
-body[data-route="chat"] #view .dock-chart-link :is(.dock-link-icon,i) { color: inherit; }
 body[data-route="chat"] #view .reply-foot {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: fit-content; max-width: 100%;
 }
 body[data-route="chat"] #view :is(.reply-foot,.reply-files):empty { display: none; }
 body[data-route="chat"] #view .reply-foot :is(.reply-tool-labels,.reply-actions) { margin: 0; }
-body[data-route="chat"] #view .reply-foot .reply-tool-tag {
-  background: transparent; color: var(--ink-3); padding: 0; font: var(--type-caption);
-}
-body[data-route="chat"] #view .reply-foot .reply-tool-labels + .reply-actions { align-items: center; }
-body[data-route="chat"] #view .reply-tool-labels + .reply-actions::before {
-  content: ""; width: 1px; height: 14px; margin-inline-end: 4px; background: var(--line);
-}
 
 /* New conversation: one scene selector, one writing surface and draft suggestions. */
 html body[data-route="chat"] #view .rw-home-inner {

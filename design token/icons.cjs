@@ -69,7 +69,4 @@ function writeStyles(){
  if(!fs.existsSync(file)||fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n').trim()!==style.replace(/\r\n/g,'\n').trim())throw Error('Run node "design token/export.cjs" to update token files.');
  return style+fs.readFileSync(path.join(__dirname,'desktop-icons.css'),'utf8');
 }
-function taskAssets(dir){
- for(const [file,id] of Object.entries(tokens.taskFiles))fs.writeFileSync(path.join(dir,file+'.svg'),svg(id,size.feature).replaceAll('currentColor','#354251'));
-}
-module.exports={icons,library,tokens,svg,css,compile,taskAssets,writeStyles};
+module.exports={icons,library,tokens,svg,css,compile,writeStyles};

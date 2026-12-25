@@ -41,10 +41,6 @@
 /* ── 分期带 ───────────────────────────────────────────────── */
 .bv-st{fill:var(--dry);opacity:.28}
 .bv-st.sw{opacity:.14}
-.bv-st.sn1{opacity:.3}
-.bv-st.sn2{opacity:.52}
-.bv-st.sn3{opacity:.78}
-.bv-st.srem{fill:var(--ink-3);opacity:.5}
 
 /* ── 轨迹 ─────────────────────────────────────────────────── */
 .bv-field{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
@@ -157,13 +153,10 @@
 .dv-n{display:flex;flex-direction:column;gap:1px;min-width:0}
 .dv-n strong{font-size:.875rem;color:var(--ink);font-weight:600}
 .dv-n span{font-size:.75rem;color:var(--ink-4);line-height:1.5}
-.dv-t{height:16px;background:var(--surface-3);border-radius:var(--r1)}
-.dv-t i{display:block;height:100%;background:var(--dry);opacity:.6;border-radius:var(--r1)}
 .dv-v{text-align:right;font-weight:600;color:var(--ink);font-size:.9375rem}
 .dv-u{color:var(--ink-4);font-size:.75rem}
-.dv-arrow{color:var(--ink-4);font-size:.75rem;padding-left:5.5rem;line-height:1}
 @media (max-width:760px){.dv-stage{grid-template-columns:9rem minmax(0,1fr) 5rem}
-  .dv-u{display:none}.dv-arrow{padding-left:3.5rem}}
+  .dv-u{display:none}}
 
 /* ── 系统发育树 ───────────────────────────────────────────── */
 .dv-tree{overflow-x:auto}

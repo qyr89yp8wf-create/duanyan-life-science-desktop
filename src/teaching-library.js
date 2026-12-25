@@ -1,10 +1,5 @@
 /* A collection entry owns its labels and versions. Run snapshots stay immutable. */
 runState.collection ||= {};
-function collectionView(){
-  const rows=Object.entries(runState.collection);
-  return '<section class="rw-panel">'+field('搜索收藏','<input data-library-search placeholder="名称、编号、来源或标签">')+
-    '<div data-library-list>'+collectionRows(rows)+'</div></section>';
-}
 function collectionRows(rows){
   return rows.length?table(['名称','类型','版本','来源','操作'],rows.map(([id,d])=>tr([btn(d.name,'libraryDetail',id,'link'),esc(d.kind),'v'+d.versions.length,esc(d.source),btn('引用','libraryRef',id)]))):hint('暂无匹配的收藏。');
 }

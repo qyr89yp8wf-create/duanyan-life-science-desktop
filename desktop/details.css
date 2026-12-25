@@ -50,10 +50,6 @@ html body #app #view .rw-page:has(.detail-header){
 #app #view .rw-page:has(.detail-header) .rw-section-head :is(input,select){height:36px;min-width:0;max-width:100%;flex:0 1 auto}
 #app #view .rw-page:has(.detail-header) .rw-section-head input{width:220px}
 #app #view .rw-page:has(.detail-header) .rw-output footer{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
-#app #view .detail-samples{display:block}
-#app #view .detail-samples .rw-section-head:first-child{margin:0 0 var(--s1)}
-#app #view .detail-samples h3{margin:var(--s4) 0 var(--s1);font:var(--type-control)}
-#app #view .detail-samples p{margin:0 0 var(--s3)}
 #app #view .file-controls{margin:0 0 var(--s3)}
 #app #view .file-search{flex-wrap:nowrap}
 #app #view .file-search input{height:38px;width:clamp(200px,18vw,300px);min-width:0}
@@ -78,11 +74,6 @@ html body #app #view .rw-page:has(.detail-header){
   #app #view .detail-columns,#app #view .td-overview{grid-template-columns:1fr;gap:var(--s3)}
   #app #view .detail-columns>div+div{border:none;padding-left:0}
   #app #view .td-overview figure{width:min(100%,300px)}
-}
-
-#app #view .ext-results .source-status{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:var(--s1) var(--s4);
-  color:var(--ink-3);font:var(--type-caption)
 }
 #app #view .rw-page:has(.detail-header) .rw-output footer{justify-content:flex-start}
 #app #view .rw-page:has(.detail-header) .rw-output>button{align-self:flex-start;width:fit-content}

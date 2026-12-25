@@ -8,7 +8,7 @@
    v3.6 的 chat-groups.js、tool-details.js 都是整块的，从中间替换容易误删
    （这个坑踩过一次）。扫 DOM 慢一点，但改不坏别人的文件。 */
 
-if(typeof MVP!=='undefined'&&MVP){
+{
 
 /* ── 1 图标表 ─────────────────────────────────────────────
    统一 24×24、描边 2、圆头圆角、不填充、跟随文字色。
@@ -162,7 +162,6 @@ if(typeof paintChatGroups==='function'){
   };
 }
 
-
 /* 英文名改成单独一行后，那对全角括号就多余了（行首一个「（」很难看）。 */
 if(typeof catalogToolName==='function'){
   const skinPrevCatalog=catalogToolName;
@@ -171,14 +170,12 @@ if(typeof catalogToolName==='function'){
   };
 }
 
-
 /* 三个示例链接后面挂的「↗」是模板化痕迹（设计规范里点名禁止的那类）：
    它既不表示外链，也不表示方向，纯装饰。去掉。 */
 if(typeof startGuide==='function'){
   const skinPrevGuide=startGuide;
   startGuide=function(){return skinPrevGuide.apply(this,arguments).split(' ↗<').join('<');};
 }
-
 
 DBT.tab='mine';
 V.data=()=>page(title('数据库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
@@ -210,7 +207,6 @@ if(typeof sessDel==='function'){
     document.querySelector('#dlg [value="cancel"]')?.focus();
   };
 }
-
 
 /* ── 9 工具卡重做 ────────────────────────────────────────────
    四条改动：
@@ -422,26 +418,26 @@ if(typeof researchHistoryList==='function'){
     }
     if(before>0&&left===0)host.innerHTML='';
   };
-  if(typeof paintResearchHistory==='function')paintResearchHistory();
-}
-
-/* ── 16 这个构建不发站外文献请求 ────────────────────────────
-   走查时控制台里一屏 CORS 报错：启动就往 api.crossref.org 发了五到八个请求。
-   它们来自工作台的「课题相关发现」——而这个构建的侧栏只有五个入口，
-   根本没有工作台，拿回来的结果没有任何地方显示。
-   更要紧的是，请求里带的是订阅关键词（"五分期"、"Plasmodiophora brassicae"
-   这类课题线索），在 file:// 和 localhost 下被 CORS 挡住只是吵，
-   发到 https 的 Pages 上就是真的送出去了。
-   既然这个构建没有消费方，就不发；精选文献照旧可用。 */
-if(typeof wbLoadPapers==='function'){
-  wbLoadPapers=async function(){
-    if(typeof WB==='undefined')return;
-    WB.papersBusy=false;WB.paperPending=false;WB.papersError='';
-    if(typeof wbCurated==='function'&&typeof wbMergePapers==='function'){
-      try{WB.papers=wbMergePapers(wbCurated());WB.papersSource='课题相关文献精选';}catch(e){}
-    }
-    if(typeof wbPapersPaint==='function'&&typeof S!=='undefined'&&S.route==='workbench')wbPapersPaint();
+  /* 每次切页都会走到这里。对话、项目和未读都没变时不重画列表，只挪「当前」标记。 */
+  const drawHistory=researchHistoryList;
+  let drawn='',drawnIn=null;
+  const historyState=()=>JSON.stringify([nowStamp().slice(0,10),SESSIONS.map(s=>[s.id,s.title,s.at,s.activity,s.pin,s.arch]),historyUpdates,chatGroups]);
+  const markCurrent=box=>{
+    const id=S.route==='chat'?S.sid:'';
+    box.querySelectorAll('[data-history-open]').forEach(b=>{
+      const on=!!id&&b.dataset.historyOpen===id;
+      b.closest('.history-item').classList.toggle('is-current',on);
+      if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    });
+    box.querySelectorAll('[data-project-id]').forEach(e=>e.classList.toggle('desk-current',!!chatGroups.find(g=>g.id===e.dataset.projectId)?.members.includes(S.sid)));
   };
+  researchHistoryList=function(){
+    const box=document.getElementById('mvSidebarHistory');
+    if(box&&box===drawnIn&&drawn===historyState())return markCurrent(box);
+    drawHistory.apply(this,arguments);
+    drawn=historyState();drawnIn=document.getElementById('mvSidebarHistory');
+  };
+  if(typeof paintResearchHistory==='function')paintResearchHistory();
 }
 
 /* ── 17 首页：场景只负责筛工具，不替你选工具 ────────────────

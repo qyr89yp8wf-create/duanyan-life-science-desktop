@@ -109,7 +109,6 @@ html[data-mvp-skin] .kard-h strong{
 }
 html[data-mvp-skin] .kard-h .t-xs,html[data-mvp-skin] .kard-h .mut2{font-size:.6875rem}
 html[data-mvp-skin] .kard-b{padding:var(--s3) var(--s4) var(--s4)}
-html[data-mvp-skin] .kard-f{background:transparent;border-top:1px solid var(--line-2)}
 
 /* ── 4 执行过程：这个产品最独特的东西，给它分量 ─────────────── */
 html[data-mvp-skin] .cot{border-left:1px solid var(--line);padding-left:var(--s5)}
@@ -120,15 +119,7 @@ html[data-mvp-skin] .cot-t{font-size:.6875rem;color:var(--ink-4);letter-spacing:
 html[data-mvp-skin] .cot-s{grid-template-columns:9px 15px minmax(0,1fr) auto;
   gap:2px var(--s3);align-items:baseline}
 /* Keep untitled icon slots empty when a step has no type icon. */
-html[data-mvp-skin] .cot-s > .cot-n{grid-column:3}
-html[data-mvp-skin] .cot-s .cot-k:empty{display:none}
 html[data-mvp-skin] .cot-s .cot-x{grid-column:3/5}
-/* 4.5rem 放不下「Mann-Whitney U」这种标签，会折成两行 */
-html[data-mvp-skin] .cot-s .cot-io{grid-template-columns:6.5rem minmax(0,1fr)}
-html[data-mvp-skin] .cot-i{width:5px;height:5px;justify-self:center}
-html[data-mvp-skin] .cot-k{color:var(--ink-4);font-weight:500}
-html[data-mvp-skin] .cot-n{font-size:.8125rem;color:var(--ink-3)}
-html[data-mvp-skin] .cot-ms{font-family:var(--num);font-variant-numeric:tabular-nums}
 
 /* ── 5 数字 ───────────────────────────────────────────────── */
 html[data-mvp-skin] .num,
@@ -218,17 +209,6 @@ html[data-mvp-skin] .cot-s.is-key .ic-s{color:var(--zhu)}
 html[data-mvp-skin] .ds-bar{
   display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap;
   margin:var(--s5) 0 var(--s4);border-bottom:1px solid var(--line-2);
-}
-html[data-mvp-skin] .ds-bar .dataset-sections{
-  margin:0;padding:0;background:transparent;border-radius:0;gap:var(--s5);
-}
-html[data-mvp-skin] .ds-bar .dataset-sections button{
-  padding:0 0 9px;border-radius:0;color:var(--ink-4);font-size:.875rem;
-}
-html[data-mvp-skin] .ds-bar .dataset-sections button:hover{color:var(--ink-2);background:transparent}
-html[data-mvp-skin] .ds-bar .dataset-sections [aria-selected=true]{
-  background:transparent;color:var(--ink);font-weight:600;
-  box-shadow:inset 0 -2px 0 var(--ink);
 }
 html[data-mvp-skin] .ds-bar .rw-filters{margin:0 0 7px auto;gap:var(--s2)}
 html[data-mvp-skin] .ds-bar .rw-filters input{width:14rem}
@@ -507,9 +487,6 @@ html[data-mvp-skin] .skin-pick{
   display:inline-flex;align-items:center;gap:6px;
 }
 html[data-mvp-skin] .skin-pick+.skin-pick{margin-left:var(--s4)}
-html[data-mvp-skin] .skin-pick-l{
-  font-size:.6875rem;color:var(--ink-4);white-space:nowrap;
-}
 html[data-mvp-skin] .skin-pick .ctl-sel{margin:0}
 
 /* ── 21 弹窗统一 ────────────────────────────────────────────
@@ -573,7 +550,6 @@ html[data-mvp-skin] .brand-mark{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(59,95,155,.05);
 }
 
-
 /* ── 25 工具卡：定高、可点、一个动作 ──────────────────────── */
 html[data-mvp-skin] .rw-tool-card{
   display:flex;flex-direction:column;height:15.5rem;cursor:pointer;
@@ -605,50 +581,6 @@ html[data-mvp-skin] .rw-btn-outline:hover{
 @media (prefers-reduced-motion:reduce){
   html[data-mvp-skin] .rw-tool-card{transition:none}
 }
-
-/* ── 26 评测集卡片：和工具卡同一套 ────────────────────────── */
-html[data-mvp-skin] .cc-card{
-  display:flex;flex-direction:column;height:15.5rem;cursor:pointer;
-  background:#FCFCFD;border:1px solid rgba(23,26,31,.055);
-  border-top-color:rgba(255,255,255,.85);border-radius:13px;padding:var(--s5);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px rgba(23,26,31,.025),
-             0 12px 28px -16px rgba(23,26,31,.14);
-  transition:box-shadow .14s ease;
-}
-html[data-mvp-skin] .cc-card:hover{
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(23,26,31,.05),
-             0 16px 32px -18px rgba(23,26,31,.22);
-}
-html[data-mvp-skin] .cc-card:focus-visible{outline:2px solid var(--dry);outline-offset:2px}
-html[data-mvp-skin] .cc-card .cc-family{
-  align-self:flex-start;font-size:.6875rem;color:var(--ink-4);
-  background:var(--surface-2);border-radius:999px;padding:2px 9px;margin-bottom:var(--s3);
-}
-/* 标题不再是链接——整张卡就是那个链接 */
-html[data-mvp-skin] .cc-card h3{
-  margin:0 0 var(--s2);font-size:.9375rem;font-weight:600;color:var(--ink);
-}
-html[data-mvp-skin] .cc-card p{
-  margin:0 0 var(--s3);font-size:.8125rem;color:var(--ink-3);line-height:1.65;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-}
-html[data-mvp-skin] .cc-card small{font-size:.75rem;color:var(--ink-4)}
-html[data-mvp-skin] .cc-card footer{margin-top:auto;padding-top:var(--s3);display:flex}
-@media (prefers-reduced-motion:reduce){html[data-mvp-skin] .cc-card{transition:none}}
-
-/* ── 27 综合检索的候选词 ──────────────────────────────────── */
-html[data-mvp-skin] .skin-tries{
-  display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);
-}
-html[data-mvp-skin] .skin-tries-l{font-size:.6875rem;color:var(--ink-4);margin-right:2px}
-html[data-mvp-skin] .skin-try{
-  padding:4px 11px;border-radius:999px;background:var(--surface-2);
-  color:var(--ink-2);font-size:.8125rem;cursor:pointer;
-  box-shadow:inset 0 0 0 1px rgba(23,26,31,.06);
-}
-html[data-mvp-skin] .skin-try:hover{background:var(--surface-3);color:var(--ink)}
-html[data-mvp-skin] .ext-search .rw-filters{max-width:none}
-html[data-mvp-skin] .ext-search .rw-filters input{flex:1 1 auto;max-width:34rem}
 
 /* ── 28 综合检索结果表：切来源时列宽不许跳 ────────────────────
    这张表原本是自动列宽：点「全部 / UniProtKB / NCBI Gene」换一批行，
@@ -810,11 +742,11 @@ html[data-mvp-skin] .bv-bar{
   grid-template-columns:minmax(3.5rem,11rem) minmax(0,1fr) 4.5rem 5rem;gap:var(--s3);
 }
 html[data-mvp-skin] .bv-bar .p{white-space:nowrap}
-html[data-mvp-skin] .bv-bar .t,html[data-mvp-skin] .dv-t{
+html[data-mvp-skin] .bv-bar .t{
   height:7px;border-radius:2px;background:var(--line-2);
   box-shadow:inset 0 0 0 1px rgba(23,26,31,.05);
 }
-html[data-mvp-skin] .bv-bar .t i,html[data-mvp-skin] .dv-t i{
+html[data-mvp-skin] .bv-bar .t i{
   border-radius:2px;min-width:3px;background:var(--viz,var(--ink-2));opacity:1;
 }
 /* 参照行比本次浅一档，一眼分得出哪根是「这次」 */
@@ -883,7 +815,6 @@ html[data-mvp-skin] .kard .rw-table th{border-bottom-color:var(--line)}
 
 /* pLDDT 曲线是推算出来的量，跟着板块色走；原始记录（波形、轨迹）仍用墨 */
 html[data-mvp-skin] .dv-plddt-l{stroke:var(--viz,var(--ink-2))}
-
 
 /* 合并后的列宽：名称吃掉剩余宽度，其余按内容定死 */
 html[data-mvp-skin] [data-ds-section="all"] th:nth-child(3),
@@ -1089,7 +1020,6 @@ html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn{
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn:hover{
   background:#2b407b!important;border-color:#2b407b!important
 }
-.vc-model-options{max-height:200px;overflow:auto}.vc-model-option{display:block;padding:5px 0;cursor:pointer}
 
 html[data-mvp-skin] .rw-home-inner{width:min(100%,clamp(820px,66%,1280px));min-width:0}
 html[data-mvp-skin] .ask-bar .ctl-mdl,
@@ -1098,5 +1028,4 @@ html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd{
   background:transparent!important;border:0!important;box-shadow:none!important;
 }
 html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd{color:var(--ink-2);padding-inline:5px}
-html[data-mvp-skin] .ask-bar .ctl-mdl .tool-ic{display:none}
 html[data-mvp-skin] .ask-bar .ctl-mdl .ctl-dd:focus-visible{outline:2px solid var(--rw-accent);outline-offset:2px}

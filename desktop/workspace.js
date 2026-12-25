@@ -20,7 +20,7 @@ feedback.type='button';feedback.className='rail-action app-feedback';
 feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
 feedback.setAttribute('aria-haspopup','dialog');
 feedback.innerHTML='/* APP_FEEDBACK */';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.6.0'});
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.6.1'});
 side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
@@ -572,7 +572,6 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)leaveTimer=setTimeou
 for(const type of ['drop','dragend','blur'])window.addEventListener(type,()=>drop.hidden=true,true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')drop.hidden=true},true);
 }
-
 
 document.addEventListener('input',event=>{
  if(event.target.id!=='ask')return;

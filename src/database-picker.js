@@ -46,7 +46,9 @@ function databaseReferenceRows(){
   }
   return rows;
 }
-ceMaterialsMenu=function(){
+// 添加文件菜单在外层脚本里，从 window 上取。
+window.ceMaterialsMenu=ceMaterialsMenu;
+function ceMaterialsMenu(){
   const rows=databaseReferenceRows().map(r=>r.category==='上传文件'?r:{...r,category:'产出文件'}),categories=['全部','产出文件','上传文件'];
   const existing=new Set((runState.refs[sid()]||[]).map(r=>r.id)),selected=new Map();
   let category='全部';

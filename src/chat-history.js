@@ -16,15 +16,15 @@ function researchHistoryList(){
   const key=x=>{const at=String(x.at||'');if(at.startsWith('今天'))return today+' '+at.slice(2).trim();if(at.startsWith('昨天'))return yd+' '+at.slice(2).trim();if(/^\d{4}-/.test(at))return at;if(/^\d{2}-\d{2}/.test(at))return today.slice(0,5)+at;return at;};
   const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天';return k.slice(5,10);};
   const group=x=>x.pin?'置顶':key(x).startsWith(today)?'今天':key(x).startsWith(yd)?'昨天':'更早';
-  const sections=window.DY_MVP?['']:['置顶','今天','昨天','更早'];
+  const sections=[''];
   host.innerHTML=sections.map(g=>{
     const rows=sessions.filter(x=>!g||group(x)===g).sort((a,b)=>key(b).localeCompare(key(a))||(b.activity||0)-(a.activity||0));
     return rows.length?(g?`<h3 class="history-group">${g}</h3>`:'')+rows.map(x=>{
-      const projectName=window.DY_MVP?'':(DB.projects.find(p=>p.id===x.pid)?.name||'未关联课题');
+      const projectName='';
       const title=esc(x.title||'未命名对话');
-      const meta=window.DY_MVP?'':`<span class="history-meta"><span class="history-meta-name">${esc(projectName)}</span><span class="history-meta-at">${esc(when(x))}</span></span>`;
+      const meta='';
       const current=S.route==='chat'&&S.sid===x.id;
-      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${''}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;
@@ -38,9 +38,9 @@ function bindHistoryRows(host){
 }
 function paintResearchHistory(){
   let panel=document.getElementById('chatHistory');
-  if(!window.DY_MVP && S.route!=='chat'){if(panel)panel.hidden=true;return}
+  
   const messages=convOf(),id=S.sid||'new';
-  if(window.DY_MVP && S.route==='chat'){
+  if(S.route==='chat'){
     const draft=SESSIONS.find(s=>s.id===id && s.groupDraft);
     const first=draft && messages.find(m=>m.role==='me' && m.text);
     if(first){draft.title=first.text.slice(0,40);delete draft.groupDraft;keepSoon()}
@@ -82,7 +82,6 @@ function paintResearchHistory(){
   panel.hidden=false;
   researchHistoryList();
 }
-
 
 /* 搜索在独立弹层完成，输入时不改变侧栏范围或正在编辑的对话。 */
 function openHistorySearch(){

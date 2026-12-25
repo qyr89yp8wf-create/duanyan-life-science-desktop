@@ -7,7 +7,6 @@ const seqClassColor={'疏水':'#F9E3BF','极性':'#D9F0DB','带正电':'#C2D4F0'
 const seqSource={input:['#EDF1F6','#D3DCE7','#8798AD'],fresh:['#DCF0EE','#A1D6D1','#14998B']};
 const seqMark='#C9502F';
 const seqSpans=[20,60,120];
-const seqMinus=v=>String(v).replace('-','−');
 const seqMetric=(label,value,unit='nats/base')=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+unit+'</small></div>';
 const seqKinds={
  seqScore:{title:'整体评分',seq:()=>seqGene,start:1,sel:10,over:'GC 占比',

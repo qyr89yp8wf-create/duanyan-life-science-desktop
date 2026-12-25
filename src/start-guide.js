@@ -10,7 +10,6 @@ const startPrompts={
   vcell:['预测 T 细胞扰动','用 T_cells_control.h5ad 预测药物 A1 扰动后的表达变化，比较 CD4 记忆 T 细胞的 IL7R 表达。'],
   sleep:['比较睡眠阶段','请根据已有的神经活动记录，比较不同睡眠阶段的统计结果。'],
 
-
   lit:['检索相关文献','帮我查找虚拟细胞扰动预测的相关文献，列出研究问题、数据和出处。'],
 };
 const moreStartPrompts={
@@ -19,7 +18,6 @@ const moreStartPrompts={
   darkvirome:['对照报告来源','请对照两份已有注释报告，列出一致的记录和各自的出处。'],
   vcell:['比较表达分布','请比较药物 A1 扰动前后 CD4 记忆 T 细胞的 IL7R 表达分布，列出各区间占比。'],
   sleep:['解读神经活动图','请解读这份神经活动统计图，并说明各组之间的差异。'],
-
 
   lit:['按研究方法整理文献','请将相关文献按研究方法整理，并列出每篇论文的出处。'],
 };
@@ -47,12 +45,6 @@ function startGuide(){
     '<div class="start-compose"><div class="start-row start-tools" role="group" aria-label="选择工具"><div>'+tools.map(t=>'<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active?.key===t.key)+'">'+toolIcon(t.key)+toolNameMarkup(t)+'</button>').join('')+'</div></div>'+composer()+'</div>'+
     '<div class="start-row start-prompts" role="group" aria-label="快速开始"><div>'+prompts.map(([id,prompt])=>'<button type="button" data-rw="startPrompt" data-id="'+id+'"><span aria-hidden="true">↗</span>'+esc(prompt[0])+'</button>').join('')+'</div></div>';
 }
-actions.startScene=id=>{
-  startScene=Number(id);
-  const active=sceneTools.find(t=>S.useTools?.includes(t.name));
-  if(!active||!startScenes[startScene].tools.includes(active.key))chooseSceneTool(startScenes[startScene].tools[0]);
-  else render();
-};
 actions.startPrompt=id=>{
   const [key]=id.split('/');
   setDraft(promptFor(id)[1]);

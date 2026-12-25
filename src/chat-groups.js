@@ -11,7 +11,7 @@ function seedSidebarGroups(){
     '病毒暗物质':[]
   };
   const topics={darkvirome:'病毒暗物质',vcell:'虚拟细胞',resist:'基因序列分析',sleep:'脑机理'};
-  MV_DEMO_CHATS.forEach(([mode],i)=>byTopic[topics[mode]]?.push('mvdemo-'+i));
+  MV_DEMO_CHATS.forEach((mode,i)=>byTopic[topics[mode]]?.push('mvdemo-'+i));
   const assigned=new Set(chatGroups.flatMap(g=>g.members));
   for(const [name,ids] of Object.entries(byTopic)){
     const members=ids.filter(id=>!assigned.has(id) && SESSIONS.some(s=>s.id===id));

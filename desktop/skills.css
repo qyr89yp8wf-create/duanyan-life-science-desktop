@@ -51,8 +51,6 @@ html body #app #view #rw-tool-choices:popover-open{display:flex;flex-direction:c
 #rw-tool-choices .skill-options{flex-shrink:0;max-height:clamp(64px,round(down,calc(var(--picker-space, 480px) * .36),32px),160px)}
 
 #app #view .skill-section header .skill-actions{gap:var(--s2)}
-#app #view .skill-refresh{display:grid;place-items:center;height:34px;width:34px;padding:0;border:0;cursor:pointer}
-.skill-refresh:disabled{opacity:.55}
 #app #view .skill-section .skill-note{margin:var(--s2) 0 0;color:var(--ink-3);font:var(--type-caption);line-height:1.6}
 #app #view .skill-label strong small{margin-left:var(--s1);font:var(--type-caption);color:var(--ink-3)}
 .skill-section ul{overflow:hidden}

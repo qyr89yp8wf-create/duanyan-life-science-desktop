@@ -108,7 +108,4 @@ function confirmRemoval(message,onConfirm){
   if(ok){ok.classList.remove('btn-pri');ok.classList.add('btn-danger');}
   document.querySelector('#dlg button[value=cancel]')?.focus();
 }
-function showCopyLink(url){
-  modal('复制链接','<input class="input" aria-label="链接" readonly value="'+esc(url)+'">','完成');
-  document.querySelector('#dlg input')?.select();
-}
+

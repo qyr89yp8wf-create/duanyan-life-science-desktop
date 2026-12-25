@@ -1,6 +1,3 @@
-// 执行记录与产物以运行 ID 为主键。演示重试追加一条记录，保留原输入快照。
-const weeklyText = '每周一上午 9 点，把上周新增的数据文件做一份质量汇总';
-const weeklyName = '每周数据质量汇总';
 const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:{}, read:[]});
 // 旧版本或没写完整的存档可能缺字段。读进来时统一补全，页面就不用各自防着，也不会把 undefined 摆给用户看。
 (function tidyStore(){
@@ -69,13 +66,6 @@ function weekInputs(){
 function record({name,source,session='',plan='',batch='',parent='',entries=[],state,at=Date.now(),id=uid('RUN'),scope='示例输入'}){
   const r={id,name,source,session,plan,batch,parent,entries,state,at,scope};
   runs().unshift(r);return r;
-}
-function makeWeek(p,session){
-  const prior=stNext(p,Date.now()-8*86400000);
-  return record({name:p.name,source:'定时执行',session,plan:p.id,batch:uid('BATCH'),entries:weekInputs(),state:'部分成功',at:prior||Date.now(),scope:p.sources});
-}
-function weeklyPlan(){
-  return {...stBlank(),id:uid('PLAN'),name:weeklyName,content:weeklyText,sources:'上周新增的数据文件',period:'weekly',weekday:1,time:'09:00',zone:'Asia/Shanghai',enabled:true,example:true};
 }
 function seedReview(){
   mvSeedDemo();
@@ -154,7 +144,7 @@ function forgetThread(id){
 function selectThread(id){
   if(!liveThread(id)&&!CONV[id]?.length){toast('来源对话已删除');return;}
   setHistoryUpdate(id,false);
-  S.sid=id;S.ask=runState.drafts[id]||'';S.useTools=[];S.useDocs=[];S.askFiles=[];S.outOpen=false;
+  S.sid=id;S.ask=runState.drafts[id]||'';S.useTools=[];S.askFiles=[];S.outOpen=false;
   const x=SESSIONS.find(x=>x.id===id);
   S.bind=x?.pid||null;if(x?.pid)S.pid=x.pid;
   runState.active=id;save();go('chat');
@@ -178,10 +168,4 @@ function referenceOutput(r){
     convOf().push({role:'ai',text:'这份汇总来自以下运行。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
   }
   addRef({id:outputId(r),name:outputName(r),version:'v1',run:r.id},r.session);
-}
-function persistPlan(p){
-  if(runState.plans[p.id])runState.plans[p.id]=p;
-  else if(scItems().some(x=>x.id===p.id)){if(!stPersist(scItems().map(x=>x.id===p.id?p:x)))return false;}
-  else runState.plans[p.id]=p;
-  save();return true;
 }

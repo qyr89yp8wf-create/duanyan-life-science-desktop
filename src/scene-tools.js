@@ -178,15 +178,6 @@ function replyToolNames(message){
   }
   return names;
 }
-window.replyToolLabels=function(message){
-  const names=replyToolNames(message);
-  if(!names.size)return '';
-  const tags=Array.from(names,name=>{
-    const key=resolveSceneTool(name)?.key||(name==='文件检索'?'database':'auto');
-    return '<span class="reply-tool-tag" aria-label="使用的工具：'+esc(name)+'">'+toolIcon(key)+esc(name)+'</span>';
-  });
-  return '<div class="reply-tool-labels">'+tags.join('')+'</div>';
-};
 
 // 一步可以只写一行（名称|说明），也可以带上这一步留下的记录。
 window.stepOf=line=>typeof line==='string'?{n:line.split('|')[0],d:line.split('|')[1]}:{...line};

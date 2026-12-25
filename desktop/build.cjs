@@ -1,6 +1,6 @@
 const fs=require('node:fs'),cp=require('node:child_process');
 process.chdir(__dirname+'/..');
-fs.mkdirSync('dist/www',{recursive:true});
+fs.rmSync('dist/www',{recursive:true,force:true});fs.mkdirSync('dist/www',{recursive:true});
 cp.execFileSync(process.execPath,['wrap.js','src/index.html','dist/www/index.html']);
 const read=name=>fs.readFileSync(name,'utf8').replace(/\r\n/g,'\n');
 let src=read('dist/www/index.html');
@@ -14,7 +14,6 @@ replace("lbl.textContent='未分组'","lbl.textContent='默认项目'");
 replace('<head>',"<head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">");
 replace('data-act="acctna">退出登录','data-service="logout">退出登录');
 replace('<body>','<body><script src="./assets/vendor/markdown-it/markdown-it.min.js"></script><script>window.DY_MVP=1</script><link rel="stylesheet" href="desktop.css">');
-replace('https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.5.2/3Dmol-min.js','./3Dmol-min.js');
 src=src.replace(/<link rel="stylesheet" href="https:\/\/fonts.googleapis.com[^>]+>/g,'');
 replace('<script src="./site-config.js"></script>','<script>window.DUANYAN_CONFIG={managedProxy:false}</script>');
 const sample=JSON.parse(read('desktop/scanpy-example.json'));
@@ -30,8 +29,7 @@ const blockEnd=src.slice(src.lastIndexOf('}',src.indexOf(threadHead)),src.indexO
 replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow','chat-flow')+'}\n'+modules('pdf-view','artifacts')+threadHead);
 // 对话流：回答带上序号，停止后的空回答也有操作；没有模型时不走关键词猜测。
 replace('<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>','<div class="turn turn-ai${m._live?" is-playing":""}" data-i="${i}"><span class="turn-g" aria-hidden="true"></span>');
-replace("window.DY_MVP&&!m._live&&m.text?replyToolbar(m,i):''","window.DY_MVP&&!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''");
-replace("S.ask='';S.useTools=[];\n  traceBegin();","S.ask='';S.useTools=[];\n  if(window.plainReply?.(txt))return;\n  traceBegin();");
+replace("!m._live&&m.text?replyToolbar(m,i):''","!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''");
 replace("(example?82+((i+3)*137+thread.indexOf(message)*31)%710:null)","null");
 replace('aria-label="上传文件" title="上传文件"','aria-label="添加文件或引用" title="添加文件或引用"');
 replace('上传文件</span><span class="sb">从这台电脑选','添加本地文件</span><span class="sb">从这台电脑选');
@@ -69,15 +67,15 @@ replace('/* APP_FEEDBACK */',glyphs.svg('chat',18).replace('</svg>','<path d="M1
 replace('/* CONNECTOR_TRASH */',glyphs.svg('trash',16));
 replace('/* CONNECTOR_PLUS */',glyphs.svg('plus',16));
 
-if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.0</span>　Desktop');
+if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.1</span>　Desktop');
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
-for(const f of ['desktop.css','workspace.css','home.css','3Dmol-min.js'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
+for(const f of ['desktop.css','workspace.css','home.css'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));
 const v3=read('desktop/v3.css').replace(/\/\*[\s\S]*?\*\//g,'');
 if(/@keyframes|!important|url\([^)]*;/.test(v3))throw Error('v3.css: keyframes, !important and data URLs are not allowed');
 fs.writeFileSync('dist/www/v3.css',read('desktop/v3-tokens.css')+'@layer v3{\n'+v3.replace(/([^;{}\s])(\s*})/g,'$1;$2').replace(/;/g,' !important;')+'\n}\n');
-fs.cpSync('assets','dist/www/assets',{recursive:true});
-glyphs.taskAssets('dist/www/assets/tasks');
+// 首页照片已写进页面，只带上来源说明，不再重复放一份图片。
+fs.cpSync('assets','dist/www/assets',{recursive:true,filter:f=>!/[\\/]home[\\/].*\.jpg$/.test(f)});
 
 
-for(const f of ['3Dmol-LICENSE.txt','3Dmol-min.js.LICENSE.txt'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
+

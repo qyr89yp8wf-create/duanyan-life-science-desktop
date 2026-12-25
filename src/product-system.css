@@ -106,8 +106,7 @@ html #side .brand .side-toggle {box-shadow:none;border-color:transparent!importa
 
 html #view .db-tabs.is-flat {overflow-y:hidden;scrollbar-width:none}
 html #view .db-tabs.is-flat::-webkit-scrollbar {display:none}
-html #view .rd-stat-link b,html #side .history-open .history-update-dot {--alert-ink:var(--attention)}
-html #view .rd-stat-link b {color:var(--alert-ink)}
+html #side .history-open .history-update-dot {--alert-ink:var(--attention)}
 html #side .history-open .history-update-dot {background:var(--alert-ink)}
 html body :is(#app,dialog,.menu) :is(.is-danger,.danger,.delete-action,.rw-btn.is-danger) {color:var(--attention)!important}
 html body :is(#app,dialog,.menu) button.btn.btn-danger {background:var(--attention)!important;border-color:var(--attention)!important;color:light-dark(white,#231513)!important}
@@ -145,9 +144,6 @@ html body table .row-action-menu :is(button,a):hover {background:var(--surface-2
 .dock-code header strong {font:var(--type-caption);color:var(--ink-2)}
 :is(#view,#threadDock) .dock-code pre {margin:0;padding:12px;max-height:55vh;overflow:auto;white-space:pre;tab-size:2;font:13px/1.65 var(--mono);background:transparent;color:var(--ink)}
 :is(#view,#threadDock) .dock-code pre code {font:inherit;white-space:inherit;color:inherit;background:transparent;padding:0;border:0}
-.dock-inventory-row {display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line-2)}
-.dock-inventory-row .dock-file-row {min-width:0;border-bottom:0}
-.dock-inventory-row .btn {flex:none}
 html body #conversation-preview {color:var(--tooltip-text);background:var(--tooltip-bg);border-color:var(--tooltip-border);border-radius:var(--action-radius);box-shadow:none}
 html body #conversation-preview h2 {color:inherit}
 html body #conversation-preview :is(dt,footer,.preview-empty) {color:var(--tooltip-muted)}
@@ -211,6 +207,5 @@ body[data-route=chat] #view .thread-file-row{display:flex;align-items:center;gap
 body[data-route=chat] #view .reply-files{overflow:hidden}
 body[data-route=chat] #view .reply-files>.thread-file-row{border:0}
 body[data-route=chat] #view .reply-files>.thread-file-row+.thread-file-row{border-top:1px solid var(--line-2)}
-body[data-route=chat] #view .thread-file-row .thread-file-link{flex:1}
 body[data-route=chat] #view [data-download-file]{flex:none;padding:4px 7px;font:var(--type-caption)}
 .fbox:has(>.fbox-dl.is-row){display:flex;align-items:center}

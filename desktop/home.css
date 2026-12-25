@@ -121,17 +121,7 @@ html body #app #view .rw-tool-grid .rw-tool-card .tool-bilingual small{font:var(
 html body #app #view .rw-tool-grid .rw-tool-foot .rw-btn[data-rw]{margin:0!important;min-height:36px!important;border:1px solid transparent!important;background:var(--dry-soft)!important;color:var(--dry-ink)!important;box-shadow:none!important;border-radius:var(--r2)!important}
 html body #app #view .rw-tool-grid .rw-tool-foot .tool-detail-button[data-rw]{color:var(--ink-2)!important;background:var(--surface)!important;border-color:var(--line)!important}
 html body #app #view .rw-tool-grid .rw-tool-foot .rw-btn[data-rw]:hover{background:var(--dry)!important;color:var(--on-dry)!important}
-html body #app #view .rw-page .ext-search{padding:var(--s2) 0!important;width:100%;max-width:none}
-html body #app #view .ext-search>h2{display:none}
-html body #app #view .ext-search [data-ext-form]{align-items:stretch;gap:var(--s2);margin:0!important;padding:0}
-html body #app #view .ext-search [data-ext-form] input{height:48px!important;font:var(--type-body)!important;border-radius:var(--r2)!important}
-html body #app #view .ext-search [data-ext-form] button{height:48px!important;border-radius:var(--r2)!important}
-html body #app #view .ext-search [data-ext-form] .primary{padding-inline:var(--s6)!important}
-html body #app #view .ext-search .skin-tries{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);margin-block:var(--s4)!important}
-html body #app #view .ext-search .skin-try{font:var(--type-control);color:var(--ink-2)!important;padding-inline:var(--s3)!important;background:var(--paper)!important;border:1px solid var(--line-2)!important;border-radius:var(--r2)!important}
-html body #app #view .ext-search .skin-try:hover{color:var(--dry-ink)!important;background:var(--dry-soft)!important}
 html body #app #view .research-desk .rw-head{margin-bottom:0!important}
-html body #app #view .rd-summary .rd-stat span b{font:var(--type-page)!important}
 html body #app #view .research-desk .rd-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
 html body #app #view .research-desk .rd-plan{display:flex!important;flex-direction:column;align-items:stretch!important;min-width:0;gap:var(--s2)!important}
 html body #app #view .research-desk .rd-plan>:is(.rd-card-head,.rd-scope,.rd-times,.rd-card-foot){width:100%!important;min-width:0;align-self:stretch;box-sizing:border-box;text-align:left}
@@ -168,7 +158,6 @@ html[data-mvp-skin] body #app #side[data-collapsed="1"] :is(.nav,.gs-trigger,.br
  margin-inline:auto!important;padding:0!important;width:38px!important;min-width:38px!important;gap:0!important}
 html[data-mvp-skin] body #app #side[data-collapsed="1"] :is(.nav,.gs-trigger,.brand-home)>svg{position:static!important;transform:none!important;margin:0!important}
 html[data-mvp-skin] body #app #side[data-collapsed="1"] .nav{height:40px!important}
-
 
 @media(max-width:860px){
  html[data-mvp-skin] body.rw-drawer-open #app #side{
@@ -284,7 +273,7 @@ html body #app #view .ask-bar .skin-pick .dd-v{max-width:132px!important;white-s
  html body #app #view .ask-bar .desk-strip button[data-desk=project] span,
  html body #app #view .ask-bar .skin-pick .dd-v{display:none!important}
  html body #app #view .ask-bar .desk-strip button[data-desk=project]{min-width:32px!important;gap:2px!important}
- html body #app #view .ask-bar .skin-pick .ctl-sel,html body #app #view .ask-bar .skin-pick .dd-btn{width:auto!important;min-width:0!important;padding-inline:2px!important}
+ html body #app #view .ask-bar .skin-pick .ctl-sel{width:auto!important;min-width:0!important;padding-inline:2px!important}
  html body #app #view .ask-bar .rw-chosen-tool{padding-left:4px}
 }
 html[data-mvp-skin] body #app #side #chatGroups .group-name{display:flex!important;align-items:center!important;justify-content:flex-start;min-width:0;gap:var(--s2)!important;padding-left:var(--s2)!important}
@@ -293,41 +282,6 @@ html body #app #side #chatGroups .group-name .project-label{display:block!import
 html body #app #side #chatGroups section .history-item{margin-left:24px!important;width:calc(100% - 24px)!important}
 html body #app #view .thread-controls button:hover{background:var(--surface-2);color:var(--ink)}
 html body #app #view .thread-controls button:active{background:var(--line-2)}
-
-/* A single scroll area keeps selection and share actions visible. */
-#share-dialog{box-sizing:border-box;width:min(560px,94vw)!important;max-width:94vw!important;max-height:min(720px,88dvh)!important;padding:0;margin:auto;overflow:hidden;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--s4);box-shadow:var(--sh-2);font:var(--type-body)}
-#share-dialog[open]{display:flex;flex-direction:column}
-#share-dialog::backdrop{background:color-mix(in srgb,var(--ink) 26%,transparent)}
-#share-dialog :is(header,footer,.share-select){display:flex;align-items:center;gap:var(--s2);padding-inline:var(--s6);flex:none}
-#share-dialog header{justify-content:space-between;padding-top:var(--s4);padding-bottom:var(--s2)}
-#share-dialog h2{font:var(--type-page);letter-spacing:-.01em;margin:0}
-#share-dialog button{display:inline-flex;justify-content:center;align-items:center;gap:6px;cursor:pointer;height:34px;padding:0 12px;color:var(--ink-2);background:none;border:0;font:var(--type-control);white-space:nowrap}
-#share-dialog button[hidden]{display:none}
-#share-dialog header button{width:34px;margin-right:-8px;padding:0}
-#share-dialog button:hover{background:var(--surface-2)}
-#share-dialog .share-select{justify-content:space-between;color:var(--ink-3);font:var(--type-caption);padding-bottom:var(--s2);border-bottom:1px solid var(--line-2)}
-#share-dialog label{display:flex;align-items:flex-start;gap:var(--s3);cursor:pointer;min-width:0}
-#share-dialog .share-select label{align-items:center;height:32px;font:var(--type-control);color:var(--ink-2)}
-#share-dialog input{appearance:auto;accent-color:var(--dry);width:16px;height:16px;flex:none;margin:0;cursor:pointer}
-#share-dialog main{padding:0 var(--s6);overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
-#share-dialog article{padding:var(--s4) 0}
-#share-dialog article+article{border-top:1px solid var(--line-2)}
-#share-dialog article input{margin-top:3px}
-#share-dialog article label>span{min-width:0;flex:1}
-#share-dialog article strong{font:var(--type-control);font-weight:var(--type-semibold);display:block;line-height:22px}
-#share-dialog .share-text{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2);font:var(--type-body);line-height:1.7;margin-top:6px;cursor:pointer;user-select:text}
-#share-dialog .share-text.expanded{display:block}
-#share-dialog article:has(input:not(:checked)) :is(strong,.share-text){color:var(--ink-3)}
-#share-dialog article button{margin:4px 0 -6px 22px;font:var(--type-caption);color:var(--dry-ink);padding-inline:6px;height:28px}
-#share-dialog footer{border-top:1px solid var(--line-2);padding-block:var(--s4)}
-#share-dialog footer output{margin-right:auto;font:var(--type-caption);color:var(--ink-3)}
-#share-dialog footer button{border:1px solid var(--line);height:36px}
-#share-dialog footer [data-copy]{background:var(--dry);color:var(--on-dry);border-color:var(--dry)}
-#share-dialog footer [data-copy]:hover{background:var(--dry-ink)}
-#share-dialog footer button:disabled{opacity:.45;cursor:default}
-#share-dialog button:enabled:active{filter:brightness(.92)}
-#share-dialog :focus-visible{outline:2px solid var(--dry);outline-offset:2px}
-@media(max-width:520px){#share-dialog footer{flex-wrap:wrap;justify-content:flex-end}#share-dialog footer output{width:100%}}
 
 /* Project controls use a reserved hit area so hovering does not shift the heading. */
 html[data-mvp-skin] body #app #side #mvSidebarHistory #chatGroups>.group-bar [data-add-group]{
@@ -351,15 +305,9 @@ html body #project-editor .group-choices label{position:relative}
 html body #project-editor .group-choices svg{width:18px;height:18px}
 html body #desk footer .desk-skip{background:transparent;border-color:transparent;color:var(--ink-2)}
 html body #desk footer .desk-skip:hover{background:var(--surface-2);color:var(--ink)}
-html body #app #view .ext-search [data-ext-form] .saved-search{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);flex:none;white-space:nowrap;min-width:0!important;padding-inline:var(--s2)!important;border:0!important;font:var(--type-control);font-variant-numeric:tabular-nums}
-#app #view .saved-search svg{width:16px;height:16px;flex:none}
 #app #view .ext-results .rw-table table{min-width:540px}
 #app #view .ext-results :is(th,td):first-child{width:clamp(104px,18%,136px)}
 #app #view .ext-results :is(th,td):nth-child(3){width:min(31%,272px)}
-#app #view .saved-heading small{font:var(--type-caption);color:var(--ink-3)}
-#app #view .saved-heading{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap;margin-bottom:var(--s3)}
-#app #view .saved-heading h2{display:flex;align-items:baseline;gap:8px;margin:0 auto 0 0;font-size:16px;font-weight:var(--type-semibold)}
-#app #view .saved-heading input{height:38px;min-width:0;width:clamp(200px,20vw,300px)}
 #app #view [data-saved-results] .rw-hint{padding:48px 16px;text-align:center;color:var(--ink-3)}
 @media(max-height:700px){
  html body #project-editor header{padding-block:14px 4px}
@@ -379,9 +327,7 @@ html body #app #side #chatGroups .project-empty{
 @layer action-controls {
   html body #app #side #chatGroups .group-row:hover{background:var(--surface-2)!important;border-radius:var(--action-radius)}
   html body #app #side #chatGroups .group-row>button,
-  html body #app #view .research-desk .rd-stat-link,
   html body #app #view .research-desk .rd-title{background:transparent!important;--action-fill:transparent;--action-hover:transparent}
-  html body #app #view .research-desk .rd-stat-link b{color:var(--attention)!important;text-decoration:none!important}
   html body #app #view .rw-table tbody tr:is(:hover,[aria-selected=true])>td{background:var(--paper)!important}
   html body #app #view .quick-research button[data-rw=startPrompt]:hover{background:var(--surface-3)!important}
   html body #app #view .quick-research button[data-rw=startPrompt][aria-pressed=true]{background:var(--dry-soft)!important}

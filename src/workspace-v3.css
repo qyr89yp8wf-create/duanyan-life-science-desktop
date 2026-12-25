@@ -55,7 +55,6 @@ html #view :is(.btn-pri,.wb-button-primary,.rw-btn.primary):not(:disabled),html 
 }
 html #view :is(.btn-pri,.rw-btn.primary,.wb-button-primary):hover:not(:disabled){filter:brightness(.92)}
 #view :is(.rw-tabs,.rs-tabs,.rs-market-tabs,.pjx-tabs,.rh-tabs) :is(.active,.on,.is-on,[aria-selected=true]){color:var(--dry-ink)}
-#view .pjx-tab.is-on::after{background:var(--dry)}
 input,textarea{caret-color:var(--dry)}
 ::selection{background:var(--dry-soft);color:var(--dry-ink)}
 html :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible {outline:2px solid var(--focus)!important;outline-offset:2px}
@@ -82,10 +81,6 @@ html[data-mvp-skin] #view .chat-flow .turn-ai .turn-p{max-width:none;font:var(--
 #view .cot{--zhu:var(--dry);--zhu-soft:var(--dry-soft)}
 #view .cot-b{color:var(--ink-3)}
 #view .research-desk{gap:22px}
-#view .rd-summary{padding-block:15px}
-#view .rd-stat{gap:12px}
-#view .rd-stat b{font-size:var(--type-page-size);letter-spacing:-.025em}
-#view .rd-stat-link:hover{background:var(--dry-soft);border-radius:6px}
 #view .rd-heading{margin-bottom:10px}
 #view .rd-heading h2{margin:0}
 #view .rd-plan-grid{grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr))}
@@ -95,24 +90,7 @@ html[data-mvp-skin] #view .chat-flow .turn-ai .turn-p{max-width:none;font:var(--
   #view .rd-plan:only-child .rd-card-foot{grid-column:1/-1;margin:0}
   #view .rd-plan:only-child .rd-times{border-inline-start:1px solid var(--line-2);padding-inline-start:24px}
 }
-html #view .pjx-top{align-items:flex-start;gap:12px;padding:16px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
-#view .pjx-n{font-size:var(--workspace-heading);line-height:1.35;font-weight:650}
-#view .pjsp-i{font-variant-numeric:tabular-nums}
-#view .pjx-tabs{background:var(--surface)}
-#view .pjx-side,#view .pjx-chat{background:var(--surface)}
-#view .pjx-side-h,#view .pjn-h{background:var(--surface-2)}
-#view .pjx-f{border-bottom:1px solid var(--line-2);border-radius:0}
-#view .pjx-f:not(.is-ro):hover{background:var(--dry-soft)}
-#view .pjx-f-n{font-size:14px;font-weight:500;line-height:1.5}
-@media(min-width:1000px){
-  #view .pjx-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start}
-  #view .pjx-title{display:contents}
-  #view .pjx-title-row{grid-column:2;grid-row:1;align-self:center}
-  #view .pjx-actions{grid-column:3;grid-row:1;flex-wrap:wrap;align-self:center}
-  #view .pjsp{grid-column:2/-1;grid-row:2;flex-wrap:wrap;gap:12px}
-  #view .pjsp-rules{flex:1 1 440px;gap:8px 18px}
-}
-#view .rw-tool-grid,#view .dgrid,#view .sgrid{align-items:stretch}
+#view .rw-tool-grid{align-items:stretch}
 #view :is(.rw-tool-foot,.scard-f,.lv-card-foot){margin-top:auto}
 #view :is(.db-tabs,.rw-tabs,.dataset-sections,.pjx-tabs){max-width:100%;overflow-x:auto;scrollbar-width:thin}
 #view :is(.db-tab,.pjx-tab,.dataset-sections button){flex-shrink:0}
@@ -131,9 +109,7 @@ body[data-route=vcbench] #view .rw-panel>details{margin-top:16px;border-top:1px 
 #view .cell-distribution-table table{width:100%;border-collapse:collapse;margin-block:8px}
 #view .cell-distribution-table :is(th,td){padding:6px 10px;text-align:end}
 #view .cell-distribution-table :is(th,td):first-child{text-align:start}
-@media(max-width:1150px){#view .rd-batch-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}}
 @media(prefers-reduced-motion:reduce){#view .enter{animation:none!important}}
-
 
 .cell-ramp{display:inline-block;width:64px;height:9px;margin-right:6px;border:1px solid var(--line);background:linear-gradient(90deg,hsl(243 38% 88%),hsl(243 38% 36%))}
 
@@ -147,20 +123,10 @@ body[data-route=vcbench] #view .rw-panel>details{margin-top:16px;border-top:1px 
 
 /* Space form sections without changing the existing editor, disclosures or validation. */
 dialog[open] .wc-compose,dialog[open] .wc-controls{margin-block-start:14px}
-#view .st-list{background:var(--surface-2);border-inline-end:1px solid var(--line)}
-#view .st-main{background:var(--surface)}
-#view .st-card{border:1px solid var(--line);border-radius:var(--workspace-radius);box-shadow:none}
-#view .st-card:hover,#view .st-card:focus-visible{background:var(--dry-soft);border-color:var(--dry-dim)}
-#view .ms-table-head{background:var(--surface-2);color:var(--ink-3);border-bottom:1px solid var(--line)}
-#view .ms-cell,#view .ms-row-actions button,#view .ms-link{font-size:13px!important}
-#view .ms-row-actions button:hover{color:var(--dry-ink)}
 #view :is(.rs-form-scroll,.al-page,.settings-layout,.st-layout){scroll-padding-block:20px}
 #view :is(.rs-field,.lv-field,.al-field) label,#view .rs-field>span:first-child{color:var(--ink-2)}
-#view .device-copy .device-model,#view .lv-card-summary{color:var(--ink-3)}
-#view .rs-form-card:focus-within{border-color:var(--dry-dim)}
-#view .pjn-act:not(:disabled):hover{background:var(--dry-soft);border-color:var(--dry-dim)}
 #view .rw-tool-card .tool-bilingual small{color:var(--ink-3);font-weight:400}
-#view .rw-tool-foot button:focus-visible,#view .dataset-sections button:focus-visible{outline-offset:-2px}
+#view .rw-tool-foot button:focus-visible{outline-offset:-2px}
 #view .cell-result{min-width:0}
 #view .cell-result .cell-comparison{margin-block:14px}
 #view .cell-comparison svg g[data-cell-tip]:focus-visible{outline:none!important}

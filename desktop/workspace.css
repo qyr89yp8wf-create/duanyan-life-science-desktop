@@ -61,7 +61,6 @@ html body #app #view :is(.v2-home-top,.rw-chat-title),html body #app #threadDock
 html body #app #view :is(.v2-home-top,.rw-chat-title) strong{font:var(--type-control);color:var(--ink);font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 html body #app #view .v2-context{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;max-width:40%;color:var(--ink-3);font:var(--type-control)}
 .v2-context svg{flex:none}.v2-context span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v2-home-top button{display:flex;align-items:center;gap:var(--s2);margin-left:auto;background:none;border:0;color:var(--ink-3);font:var(--type-control);padding:var(--s2);cursor:pointer}
 html body #app #view .thread-controls{margin-left:auto;flex:none;gap:0}
 html body #app #view .thread-controls button,html body #app #threadDock :is(.dock-close,[data-v2-balance]){display:grid;place-items:center;width:40px!important;height:40px!important;background:none;border:none;border-radius:var(--r1);color:var(--ink-2);cursor:pointer}
 html body #app #threadDock .dock-bar{padding-inline:var(--s3)!important;gap:0}
@@ -117,17 +116,10 @@ html body #app #view .rw-table :is(.batch-row-actions,.favorite-actions){gap:var
 html body #app #view .rw-table :is(td,th).table-action-cell{padding-inline:var(--s3)!important}
 html body #app #view .research-desk{gap:var(--s5)!important}
 html body #app #view .research-desk .rw-head{margin-bottom:0!important}
-html body #app #view .rd-summary{border-radius:var(--r2);background:var(--paper)!important;padding:var(--s3) 0!important;border:0!important;align-items:center}
-html body #app #view .rd-summary .rd-stat{padding-inline:var(--s4)!important;gap:var(--s2);min-width:0;min-height:48px}
-html body #app #view .rd-stat span b{font:var(--type-section)!important;font-variant-numeric:tabular-nums}
 html body #app #view .rd-heading{margin-bottom:var(--s2)!important}
 html body #app #view .rd-heading :is(h2,small){font-variant-numeric:tabular-nums}
 html body #app #view .research-desk .rd-plan{padding:var(--s4)!important;gap:var(--s3)!important;border-color:var(--line-2)!important}
 .research-desk section{min-width:0}
-#desk-exceptions{scroll-margin-top:var(--s5)}
-#desk-exception-title{width:fit-content;border-radius:var(--r1)}
-#desk-exception-title:focus-visible{outline:2px solid var(--dry);outline-offset:3px}
-#desk-exceptions:focus-within .rd-heading .rh-icon{color:var(--attention)}
 .research-desk .rw-table{max-width:100%;overflow-x:auto}
 html body #app #view .research-desk section.rw-panel{padding:0!important;border:0!important}
 html body #app #view .research-desk :is(progress,.rd-card-foot,dd){font-variant-numeric:tabular-nums}
@@ -146,10 +138,6 @@ html body #app #view .rw-tool-grid .rw-tool-foot{display:flex!important;gap:var(
 html body #app #view .rw-tool-grid .rw-tool-foot button.rw-btn{padding-inline:var(--s3)!important;min-height:38px!important;background:var(--dry-soft)!important;border-color:transparent!important;color:var(--dry-ink)!important;white-space:nowrap}
 html body #app #view .rw-tool-grid .rw-tool-foot button.tool-detail-button{background:transparent!important;color:var(--ink-2)!important}
 html body #app #view :is(.rw-tool-groups,.rw-tool-grid) [hidden]{display:none!important}
-html body #app #view .ext-search{padding:var(--s5) 0!important;border:0!important;max-width:920px}
-html body #app #view .ext-search [data-ext-form]{display:flex;width:100%;max-width:100%}
-html body #app #view .ext-search [data-ext-form] input{flex:1;max-width:none!important;height:44px}
-html body #app #view .ext-search .skin-try{min-height:36px;border-radius:var(--r1)}
 html body #app #view .settings-layout{display:grid!important;grid-template-columns:180px minmax(0,1fr);gap:var(--s5) var(--s7);align-items:start;max-width:1160px!important}
 html body #app #view .settings-layout .settings-title{grid-column:1/-1;margin:0!important}
 html body #app #view .settings-layout .settings-menu{display:flex!important;flex-direction:column;gap:var(--s1);border:0!important;align-items:stretch!important}
@@ -162,7 +150,6 @@ html body #app #view .settings-content .set-r>*{min-width:0;overflow-wrap:anywhe
  html body #app #view .rw-tool-grid .rw-tool-card:not([hidden]){gap:var(--s2)!important}
  html body #app #view .settings-layout{grid-template-columns:minmax(0,1fr);gap:var(--s3)}
  html body #app #view .settings-layout .settings-menu{flex-direction:row;flex-wrap:wrap;margin:0!important}
- html body #app #view .rd-summary .rd-stat{padding-inline:var(--s2)!important}
 }
 @media(max-width:800px){
  html body #app #view .rw-tool-grid .rw-tool-card:not([hidden]){grid-template-columns:40px minmax(0,1fr)}
@@ -196,8 +183,6 @@ html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(3){min-width:136px}
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):last-child{min-width:112px}
 html body #app #view .settings-content table :is(td,th) *{max-width:100%;overflow-wrap:anywhere}
-html body #app #view .rd-stat-link{white-space:nowrap}
-@media(max-width:1150px){html body #app #view .rd-stat-link> :first-child:not(span){display:none}}
 @media(hover:hover) and (pointer:fine){
  html body #app #view :is(.rw-tool-card,.ask-bar .desk-strip button,.ask-bar .ctl-ic,.ask-bar .rw-picker-toggle,.ask-bar .ctl-mdl .ctl-dd,.rw-table tbody tr):hover{background:var(--paper)!important}
  html body #app #view .rw-tool-grid .rw-tool-foot button.rw-btn:not(:disabled):hover{background:var(--dry)!important;color:var(--on-dry)!important}
@@ -211,7 +196,6 @@ html body :is(dialog[open],#menu){box-shadow:var(--sh-3)}
  html[data-input=pointer] body #app :is(.side-toggle,.ctl-go,.dock-bar button,.rw-btn,.desk-strip button):enabled:active{scale:.97}
  html[data-input=pointer] body #app #threadDock:not([hidden]),#v2-drop:not([hidden]){animation:v2-show 120ms ease-out}
 }
-@keyframes v2-turn{from{transform:rotate(-90deg)}}
 @keyframes v2-show{from{opacity:0}}
 @keyframes v2-surface{from{opacity:0;scale:.985}to{opacity:1;scale:1}}
 html[data-input=keyboard] body :is(#menu,dialog[open],#threadDock,.side-toggle,.rw-btn){transition:none!important;animation:none!important}
@@ -222,7 +206,6 @@ html[data-input=keyboard] body :is(#menu,dialog[open],#threadDock,.side-toggle,.
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(4){width:76px!important;min-width:76px}
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(5){width:96px!important;min-width:96px}
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):last-child{position:static!important;box-shadow:none!important}
-@media(max-width:980px){html body #app #view .rd-summary .rd-stat>i{display:none}}
 
 @media(max-width:870px){html body #app #threadDock [data-v2-balance]{display:none}}
 

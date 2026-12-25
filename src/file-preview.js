@@ -1,5 +1,5 @@
 // Read-only viewer for the three My Files sources. Never render file text as HTML.
-if(typeof MVP!=='undefined'&&MVP){
+{
  const limit=256*1024;
  const plain=s=>'<pre>'+esc(s)+'</pre>';
  const section=(name,content)=>'<section><h2>'+esc(name)+'</h2>'+content+'</section>';

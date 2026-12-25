@@ -25,9 +25,8 @@
 #desk h3,#desk p,#desk footer{font-size:.8125rem;color:var(--ink-3);line-height:1.7}
 #desk h3{margin:var(--s2) 0 var(--s3)}
 #desk aside h3:not(:first-child){margin-top:var(--s6)}
-#desk .desk-recent,#desk .desk-row{display:flex;align-items:center;border-radius:var(--action-radius)}
-#desk .desk-thread{width:100%}
-#desk .desk-recent button:first-child,#desk .desk-row button{flex:1}
+#desk .desk-row{display:flex;align-items:center;border-radius:var(--action-radius)}
+#desk .desk-row button{flex:1}
 #desk .current,#desk .desk-row:hover{background:var(--dry-soft)}
 #desk .current button,#desk .desk-row svg{color:var(--dry)}
 #desk input[type=search]{width:100%;border:1px solid var(--line);padding:var(--s2) var(--s3);background:var(--surface);color:var(--ink);border-radius:var(--action-radius);font:inherit}
@@ -49,7 +48,6 @@ html body dialog#desk{max-width:min(1080px,94vw)!important;max-height:94vh;box-s
 #desk .desk-count{white-space:normal}
 #desk .desk-row button small{flex:none}
 #desk aside button{max-width:100%}
-#desk .desk-recent .icon{flex:none}
 #desk .desk-layout aside{box-sizing:border-box}
 #desk h3{font-weight:600}
 html body #view .rw-ref{color:var(--ink)!important;background:var(--dry-soft)!important;max-width:100%;overflow-wrap:anywhere;white-space:normal}

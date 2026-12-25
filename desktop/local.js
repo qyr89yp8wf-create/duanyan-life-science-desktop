@@ -116,7 +116,7 @@ if(emptyIds.size){
  LS.set('desk_sidebar',chatGroups);LS.set('chat_groups',chatGroups);
 }
 if(!runState.active||!CONV[runState.active]?.length){
- S.sid=runState.active='s'+Date.now();S.ask='';S.askFiles=[];S.useTools=[];S.useDocs=[];S.outOpen=false;
+ S.sid=runState.active='s'+Date.now();S.ask='';S.askFiles=[];S.useTools=[];S.outOpen=false;
 }
 if(emptyIds.size){save();keepNow()}
 function makeGroup(root){
