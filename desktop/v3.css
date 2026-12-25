@@ -47,7 +47,11 @@ html,body,#app{background:var(--v3-bg-canvas);color:var(--v3-text-primary);font-
 #app #side{margin:12px 0 12px 12px;height:calc(100vh - 24px);border-radius:var(--v3-radius-dialog);}
 #side#side .thread-time[data-state]{color:var(--v3-status-running);}
 #side#side .thread-time:is([data-state=待确认],[data-state=待处理]){color:var(--v3-status-warning);}
-html body #side#side .history-open .history-update-dot{background:var(--v3-status-running);}
+html body #side#side .history-open .history-update-dot:not([data-mark=wait]){background:var(--v3-status-running);}
+html body #side#side .history-update-dot[data-mark=wait]{background:#D39A3A;}
+#side#side #chatGroups .project-dot{position:absolute;top:50%;right:32px;margin:-3px 0 0;width:6px;height:6px;border-radius:50%;background:var(--v3-status-running);}
+#side#side #chatGroups [aria-expanded=true]>.project-dot{display:none;}
+#side#side #chatGroups .group-row:is(:hover,:focus-within) .project-dot{visibility:hidden;}
 /* 拖动条放在侧栏和内容之间的空隙里，只显示中间一小段，不画通高的线；拖动时侧栏紧跟指针 */
 #side:not([data-collapsed="1"])+.rw-sidebar-resize{inset-block:24px;left:calc(var(--rw-side-width) + 12px);width:12px;}
 #app#app>.rw-sidebar-resize{z-index:3;}
@@ -1652,8 +1656,8 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 #view#view .task-icon{display:grid;flex:none;place-items:center;width:36px;height:36px;border-radius:var(--v3-radius-control);background:var(--v3-glass-tint);color:var(--v3-action-primary);}
 #view#view .task-icon svg{width:18px;height:18px;}
 #view#view .task-id{display:grid;justify-items:start;min-width:0;}
-#view#view#view .task-id>.rw-btn.link{display:block;min-width:0;max-width:100%;height:22px;min-height:22px;margin:0;padding:0;overflow:hidden;color:var(--v3-text-primary);font:500 14px/22px var(--sans);text-align:left;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;}
-#view#view#view .task-id>.rw-btn.link:hover{color:var(--v3-text-link);}
+#view#view#view .task-name>.rw-btn.link{display:block;min-width:0;max-width:100%;height:22px;min-height:22px;margin:0;padding:0;overflow:hidden;color:var(--v3-text-primary);font:500 14px/22px var(--sans);text-align:left;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;}
+#view#view#view .task-name>.rw-btn.link:hover{color:var(--v3-text-link);}
 #view#view .task-id small{color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;}
 #view#view .task-progress{display:flex;align-items:center;gap:12px;}
 #view#view .task-bar{display:flex;flex:1 1 auto;min-width:40px;max-width:132px;height:6px;overflow:hidden;border-radius:3px;background:var(--v3-ink-200);}
@@ -1678,41 +1682,47 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expa
 #view#view#view .task-menu button:hover:not(:disabled){background:var(--v3-bg-hover);}
 #view#view#view .task-menu button:disabled{color:var(--v3-text-disabled);cursor:default;}
 #view#view .task-menu small{color:var(--v3-text-tertiary);font:400 12px/18px var(--sans);}
-/* 工作台：对话是一行，它的任务缩进列在下面 */
-#view#view .conv-cell{display:flex;align-items:center;gap:6px;min-width:0;margin-left:-8px;}
-#view#view#view .conv-fold{display:grid;flex:none;place-items:center;width:28px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:var(--v3-radius-small);background:transparent;box-shadow:none;color:var(--v3-text-secondary);}
-#view#view#view button.conv-fold{cursor:pointer;}
-#view#view#view button.conv-fold:hover{background:var(--v3-bg-hover);color:var(--v3-text-primary);}
-#view#view#view button.conv-fold:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:-2px;}
-#view#view .conv-fold svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s;}
-#view#view .conv-fold[aria-expanded=true] svg{transform:rotate(90deg);}
-#view#view .conv-name{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;}
-#view#view#view .conv-name>:is(.rw-btn.link,b){display:block;min-width:0;height:22px;min-height:22px;margin:0;padding:0;overflow:hidden;color:var(--v3-text-primary);font:600 14px/22px var(--sans);text-align:left;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;}
-#view#view#view .conv-name>.rw-btn.link:hover{color:var(--v3-text-link);}
-#view#view .conv-name .desk-chat-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--v3-status-running);}
-#view#view .conv-cell .task-id{flex:1 1 0;}
-#view#view .conv-cell .task-id small{max-width:100%;overflow:hidden;text-overflow:ellipsis;}
-#view#view .conv-cell small b{margin-right:8px;color:var(--v3-text-secondary);font-weight:500;}
-#view#view .conv-count{color:var(--v3-text-secondary);font:400 14px/22px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;}
-#view#view .desk-chat-live{display:flex;align-items:center;gap:12px;min-width:0;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);}
-#view#view .desk-tree .watch-live{display:flex;align-items:center;gap:10px;min-width:0;}
-#view#view .desk-tree .run-bar{flex:1 1 40px;width:auto;max-width:88px;margin:0;}
-#view#view .desk-tree :is(.watch-step,.desk-chat-live>span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#view#view#view .desk-tree tbody tr.desk-conv>td{height:64px;border-bottom:0;border-top:1px solid var(--v3-border-subtle);}
-#view#view#view .desk-tree tbody tr.desk-conv:first-child>td{border-top:0;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest)>td{height:54px;border:0;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest)>td:first-child{position:relative;padding-left:58px;}
-/* 竖线把任务和上面的对话连起来 */
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest)>td:first-child::before{content:"";position:absolute;top:0;bottom:0;left:30px;width:1px;background:var(--v3-border-default);}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest):is(:last-child,:has(+.desk-conv))>td{height:62px;padding-bottom:8px;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest):is(:last-child,:has(+.desk-conv))>td:first-child::before{bottom:14px;}
-#view#view#view .desk-tree tbody tr.desk-rest>td{height:44px;}
-#view#view#view .desk-tree tbody tr.desk-rest>td:first-child{overflow:visible;white-space:nowrap;}
-#view#view .desk-tree .desk-sub .task-icon{width:32px;height:32px;}
-#view#view .desk-tree .desk-sub .task-icon svg{width:17px;height:17px;}
-#view#view#view .desk-tree .desk-sub .task-id>.rw-btn.link{font-weight:400;}
-#view#view#view .desk-tree .desk-rest .rw-btn.link{height:32px;min-height:32px;margin:0 0 0 -8px;padding:0 8px;border-radius:var(--v3-radius-small);color:var(--v3-text-link);font:400 14px/20px var(--sans);text-decoration:none;}
-#view#view#view .desk-tree .desk-rest .rw-btn.link:hover{background:var(--v3-bg-hover);}
+/* 工作台：对话只有圆点、名称和跳转；任务缩进列在下面。长期任务用同样的三列，左右对得齐 */
+#view#view .desk-tree{margin:0;padding:0;list-style:none;}
+#view#view .desk-tree ul{margin:0;padding:0;list-style:none;}
+#view#view .desk-conv{padding:10px 14px 12px 24px;border-top:1px solid var(--v3-border-subtle);}
+#view#view .conv-head{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:36px;}
+#view#view .desk-mark{width:8px;height:8px;border-radius:50%;}
+#view#view .desk-mark[data-mark=new]{background:var(--v3-status-running);}
+#view#view .desk-mark[data-mark=wait]{background:#D39A3A;}
+#view#view#view :is(.conv-name,.sub-id>.rw-btn.link){display:block;justify-self:start;min-width:0;max-width:100%;height:24px;min-height:24px;margin:0;padding:0;overflow:hidden;color:var(--v3-text-primary);font:600 14px/24px var(--sans);text-align:left;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;}
+#view#view#view .sub-id>.rw-btn.link{font-weight:400;}
+#view#view#view .is-fresh>.sub-id>.rw-btn.link{font-weight:600;}
+#view#view#view :is(button.conv-name,.sub-id>.rw-btn.link):hover{color:var(--v3-text-link);}
+#view#view .desk-conv>ul{position:relative;margin-left:3px;padding-left:29px;}
+#view#view .desk-conv>ul::before{content:"";position:absolute;top:2px;bottom:6px;left:0;width:1px;background:var(--v3-border-default);}
+#view#view .desk-sub{display:grid;grid-template-columns:minmax(0,1fr) 232px 168px;align-items:start;gap:0 20px;padding:4px 0;}
+#view#view .desk-plan{display:grid;grid-template-columns:8px minmax(0,1fr) 232px 168px;align-items:start;gap:0 20px;padding:12px 14px 12px 24px;border-top:1px solid var(--v3-border-subtle);}
+#view#view .desk-plan>.desk-mark{margin:12px -8px 0 0;}
+#view#view .desk-plan>.sub-id{margin-left:-8px;}
+#view#view .sub-id{min-width:0;padding:4px 0;}
+#view#view .sub-text{color:var(--v3-text-secondary);font:400 14px/24px var(--sans);}
+#view#view .sub-id p{margin:0;font:400 13px/20px var(--sans);}
+#view#view .sub-why{display:-webkit-box;overflow:hidden;color:var(--v3-text-secondary);-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;}
+#view#view .sub-when{color:var(--v3-text-secondary);}
+#view#view .sub-state{display:flex;align-items:center;gap:10px;min-width:0;height:32px;}
+#view#view .sub-state time{color:var(--v3-text-secondary);font:400 13px/20px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;}
+#view#view .sub-state .task-num{min-width:0;font-size:13px;}
+#view#view .sub-state .task-bar{flex:0 1 64px;height:4px;}
+#view#view .sub-state :is(.task-bar,.run-bar) i{background:var(--v3-status-running);}
+#view#view .sub-state :is(.desk-chat-live,.watch-live){display:flex;align-items:center;gap:10px;width:100%;min-width:0;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);}
+#view#view .sub-state .watch-step{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#view#view .sub-state .run-bar{flex:0 0 64px;width:64px;height:4px;margin:0;}
+#view#view .sub-act{display:flex;justify-content:flex-end;}
+#view#view#view .desk-tree .rw-btn.link.desk-act{justify-self:end;width:auto;height:32px;min-height:32px;margin:0;padding:0 10px;border-radius:var(--v3-radius-control);color:var(--v3-text-link);font:500 14px/20px var(--sans);text-decoration:none;white-space:nowrap;}
+#view#view#view .desk-tree .rw-btn.link.desk-act.is-quiet{color:var(--v3-text-secondary);font-weight:400;}
+#view#view#view .desk-tree .rw-btn.link.desk-act:hover{background:var(--v3-bg-selected);color:var(--v3-text-selected);}
+#view#view#view .desk-rest .rw-btn.link{height:32px;min-height:32px;margin:0 0 0 -8px;padding:0 8px;border-radius:var(--v3-radius-small);color:var(--v3-text-secondary);font:400 13px/20px var(--sans);text-decoration:none;}
+#view#view#view .desk-rest .rw-btn.link:hover{background:var(--v3-bg-hover);color:var(--v3-text-primary);}
+#view#view .desk-tree>.desk-rest{padding:4px 24px 12px 44px;}
+#view#view #desk-plans .desk-empty{min-height:140px;}
+#view#view .task-name{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;}
+#view#view .task-name .desk-chat-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--v3-status-running);}
 /* 任务管理里的来源对话 */
 #view#view .task-id small:has(>span){display:flex;gap:12px;}
 #view#view .task-id small>span:first-child{flex:none;}
@@ -1757,18 +1767,15 @@ html body :is(#view#view,#threadDock,dialog) .rw-status::before{content:none;dis
 /* 列表至少留出这么高，筛选和搜索到只剩一两条时卡片不会塌下去 */
 #view#view .desk-list{min-height:max(520px,var(--desk-tall,0px));}
 #view#view .desk-list>.desk-empty{min-height:520px;box-sizing:border-box;}
+#view#view .desk-list.is-none,#view#view .desk-list.is-none>.desk-empty{min-height:240px;}
 @media(max-width:720px){
-#view#view#view .desk-tree tbody tr:nth-child(n){position:relative;border:0;}
-#view#view#view .desk-tree tbody tr.desk-conv:not(:first-child){border-top:1px solid var(--v3-border-subtle);}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest){padding:10px 14px 10px 46px;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest):nth-child(n)>td:nth-child(n){position:static;height:auto;padding-block:0;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest):nth-child(n)>td:first-child{padding-left:0;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest):nth-child(n)>td:first-child::before{top:0;bottom:0;left:24px;}
-#view#view#view .desk-tree tbody tr:is(.desk-sub,.desk-rest):is(:last-child,:has(+.desk-conv))>td:first-child::before{bottom:14px;}
-#view#view#view .desk-tree tbody tr.desk-conv>td{height:auto;border:0;}
-#view#view#view .desk-tree tbody tr.desk-conv>td:nth-child(2){padding-left:26px;}
-#view#view#view .desk-tree tbody tr.desk-sub>td:nth-child(2){padding-left:46px;}
-#view#view#view .desk-tree tbody tr>td:is(:nth-child(2),:nth-child(3)):empty{display:none;}
+#view#view .desk-conv{padding-inline:18px 6px;}
+#view#view .desk-conv>ul{padding-left:19px;}
+#view#view .desk-sub{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;}
+#view#view .desk-plan{grid-template-columns:8px minmax(0,1fr) auto;gap:0 12px;padding-inline:18px 6px;}
+#view#view .desk-plan>:is(.desk-mark,.sub-id){margin-inline:0;}
+#view#view .desk-plan>.sub-state{grid-column:2;}
+#view#view .sub-state{grid-row:2;height:24px;}
 }
 /* 专家：开关在右上角，停用后内容变淡，开关和详情仍然能点 */
 #view#view#view .expert-card header div{flex:1 1 auto;}

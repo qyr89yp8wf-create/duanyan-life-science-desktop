@@ -125,10 +125,16 @@ function paintChatGroups(){
   };
   labelFold();
   if(fold)fold.onclick=()=>{const expand=allFolded();sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
+  // 项目收起时，里面的对话有更新，点显示在项目名后面；展开后看对话自己的点。
+  const marks=window.threadMarks?.()||{};
+  const projectMark=g=>{
+    const list=g.members.filter(id=>rows.has(id)&&marks[id]?.mark),wait=list.some(id=>marks[id].mark==='wait'),why=list.length+' 段对话有更新'+(wait?'，有等你确认的':'');
+    return list.length?'<span class="history-update-dot project-dot" data-mark="'+(wait?'wait':'new')+'" role="img" aria-label="'+why+'" title="'+why+'"></span>':'';
+  };
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
     const count=g.members.filter(id=>rows.has(id)).length;
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'+projectMark(g)+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');

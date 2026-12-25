@@ -138,24 +138,23 @@ function rowActs(key,name,main,items){
     '<span class="row-action-menu task-menu" id="'+id+'" popover>'+items.join('')+'</span></span></div>';
 }
 const menuOff=(label,why)=>'<button type="button" disabled>'+label+'<small>'+why+'</small></button>';
-// nested：在工作台里挂在对话下面，不用再给「打开来源对话」。
-function taskActs(r,nested){
+function taskActs(r){
   const group=stateGroup(r.state),[label,action]=group==='待处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
   const running=group==='进行中';
   return rowActs(r.id,r.name,btn(label,action,r.batch,'link task-main'),[
     !running&&hasOutput(r)?btn('下载结果','download',r.id,'link'):menuOff('下载结果',running?'执行完成后可以下载':'没有产出结果'),
     label==='查看详情'?'':btn('查看详情','batch',r.batch,'link'),
-    nested?'':liveThread(r.session)?btn('打开来源对话','thread',r.session,'link'):menuOff('打开来源对话',r.session?'对话已删除':'不是从对话提交的')]);
+    liveThread(r.session)?btn('打开来源对话','thread',r.session,'link'):menuOff('打开来源对话',r.session?'对话已删除':'不是从对话提交的')]);
 }
 const threadTitleOf=id=>SESSIONS.find(s=>s.id===id)?.title||'';
 const taskTimeCell=t=>t?'<span class="task-time" data-tooltip="'+stamp(t)+'">'+shortTime(t)+'</span>':'';
-function taskCells(r,name,small,nested){
-  return ['<div class="task-cell"><span class="task-icon">'+taskIcon(r)+'</span><div class="task-id">'+btn(name,'batch',r.batch,'link')+'<small>'+small+'</small></div></div>',
-    taskProgress(r),'<div class="task-state">'+taskState(r)+'</div>',taskTimeCell(taskTime(r)),taskActs(r,nested)];
+function taskCells(r,small){
+  return ['<div class="task-cell"><span class="task-icon">'+taskIcon(r)+'</span><div class="task-id"><div class="task-name">'+(taskUnread(r)?'<span class="desk-chat-dot" role="img" aria-label="有更新" data-tooltip="有更新"></span>':'')+btn(r.name,'batch',r.batch,'link')+'</div><small>'+small+'</small></div></div>',
+    taskProgress(r),'<div class="task-state">'+taskState(r)+'</div>',taskTimeCell(taskTime(r)),taskActs(r)];
 }
 // 任务管理按任务平铺，名称下面写明它来自哪段对话。
 function batchTaskTable(batches){
-  return table(['任务名称','完成 / 总数','状态','更新于','操作'],batches.map(r=>tr(taskCells(r,r.name,'<span>'+esc(batchCode(r.batch))+'</span>'+
+  return table(['任务名称','完成 / 总数','状态','更新于','操作'],batches.map(r=>tr(taskCells(r,'<span>'+esc(batchCode(r.batch))+'</span>'+
     (liveThread(r.session)?'<button type="button" class="task-from" data-rw="thread" data-id="'+esc(r.session)+'" title="打开来源对话：'+esc(threadTitleOf(r.session)).replace(/"/g,'&quot;')+'">来自对话「'+esc(threadTitleOf(r.session))+'」</button>':'<span>'+(r.session?'来源对话已删除':'没有来源对话')+'</span>'))))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){

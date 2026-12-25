@@ -84,9 +84,10 @@ for(const r of runs().filter(r=>r.largeFasta)){
   if(r.state==='已完成')r.artifact=fastaScoreArtifact(r);
   save();
 }
+for(const r of runs())if(r.largeFasta&&r.session==='example-completed-fasta'&&r.name==='三份作物材料的抗病评分对比')r.name='作物材料抗病评分';
 if(!runState.completedFastaExample){
   const id='example-completed-fasta',title='三份作物材料的抗病评分对比';
-  const r=makeFastaRun(id,title);r.started=Date.now()-180000;fastaProgress(r);
+  const r=makeFastaRun(id,'作物材料抗病评分');r.started=Date.now()-180000;fastaProgress(r);
   const ranked=[...r.entries].sort((a,b)=>b.score-a.score);
   const [first,second,last]=ranked;
   const label=e=>e.name.replace('作物材料_','材料 ').replace('.fasta','');

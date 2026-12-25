@@ -1,7 +1,8 @@
 /* 与全部对话共用 SESSIONS / CONV，搜索只刷新列表，不重建正在编辑的正文。 */
-const historyUpdates=LS.get('chat_unread_v1',{'example-weekly-literature':true,'example-completed-fasta':true,'example-virtual-cell-drug':true});
+// 这里只记「有没看过的新回复」。任务结束、等确认、长期任务的更新由 threadWork() 另算，侧栏和工作台都读那一份。
+const historyUpdates=LS.get('chat_unread_v1',{'example-completed-fasta':'reply','example-virtual-cell-drug':'reply'});
 function setHistoryUpdate(id,unread){
-  if(unread)historyUpdates[id]=true;
+  if(unread)historyUpdates[id]='reply';
   else delete historyUpdates[id];
   LS.set('chat_unread_v1',historyUpdates);
 }
@@ -16,8 +17,8 @@ function researchHistoryList(){
   const key=x=>{const at=String(x.at||'');if(at.startsWith('今天'))return today+' '+at.slice(2).trim();if(at.startsWith('昨天'))return yd+' '+at.slice(2).trim();if(/^\d{4}-/.test(at))return at;if(/^\d{2}-\d{2}/.test(at))return today.slice(0,5)+at;return at;};
   const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天';return k.slice(5,10);};
   const group=x=>x.pin?'置顶':key(x).startsWith(today)?'今天':key(x).startsWith(yd)?'昨天':'更早';
-  // 等用户处理和正在进行的对话，在时间的位置写状态；悬停仍能看到时间。
-  const states=window.threadStates?.()||{};
+  // 等用户处理和正在进行的对话，在时间的位置写状态；悬停仍能看到时间。圆点说明有更新，悬停写明是什么。
+  const marks=window.threadMarks?.()||{};
   const sections=[''];
   host.innerHTML=sections.map(g=>{
     const rows=sessions.filter(x=>!g||group(x)===g).sort((a,b)=>key(b).localeCompare(key(a))||(b.activity||0)-(a.activity||0));
@@ -25,8 +26,8 @@ function researchHistoryList(){
       const projectName='';
       const title=esc(x.title||'未命名对话');
       const meta='';
-      const current=S.route==='chat'&&S.sid===x.id;
-      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${''}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time"${states[x.id]?` data-state="${states[x.id]}"`:''} title="${esc(x.at||'')}">${esc(states[x.id]||when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
+      const current=S.route==='chat'&&S.sid===x.id,{state='',mark='',why=''}=marks[x.id]||{};
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${''}><span class="history-title">${title}</span>${mark?`<span class="history-update-dot" data-mark="${mark}" role="img" aria-label="${esc(why)}" title="${esc(why).replace(/"/g,'&quot;')}"></span>`:''}${meta}</button><time class="thread-time"${state?` data-state="${state}"`:''} title="${esc(x.at||'')}">${esc(state||when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;

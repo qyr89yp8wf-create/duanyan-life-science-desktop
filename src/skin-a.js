@@ -308,7 +308,7 @@ if(typeof researchHistoryList==='function'){
   /* 每次切页都会走到这里。对话、项目和未读都没变时不重画列表，只挪「当前」标记。 */
   const drawHistory=researchHistoryList;
   let drawn='',drawnIn=null;
-  const historyState=()=>JSON.stringify([nowStamp().slice(0,10),SESSIONS.map(s=>[s.id,s.title,s.at,s.activity,s.pin,s.arch]),historyUpdates,chatGroups,window.threadStates?.()]);
+  const historyState=()=>JSON.stringify([nowStamp().slice(0,10),SESSIONS.map(s=>[s.id,s.title,s.at,s.activity,s.pin,s.arch]),chatGroups,window.threadMarks?.()]);
   const markCurrent=box=>{
     const id=S.route==='chat'?S.sid:'';
     box.querySelectorAll('[data-history-open]').forEach(b=>{

@@ -159,17 +159,19 @@ modelErr=function(error){
 };
 
 // 示例批量任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
+// 对话用提问的说法起名，任务用自己的名称，放在一起时分得清。
 for(const [id,tool,project,title,ask,scope,call] of [
- ['b1','protein','蛋白质序列研究','R5 候选 ΔTm 打分','请给 R5 的 240 条候选逐条做 ΔTm 打分，结果写回候选库。','R5 候选库，240 条。','ΔTm 打分'],
- ['b2','protein','蛋白质序列研究','Barnase 界面残基扫描','请对 Barnase 界面上的 96 个位点各做一次结构预测。','界面位点清单，96 个。','结构预测'],
- ['b3','protein','蛋白质序列研究','同源序列批量检索','请给这 48 条序列各查一次同源。','序列清单，48 条。','同源检索'],
- ['b5','vcell','虚拟细胞','K562 扰动预测对基线','请预测这 320 条 K562 扰动，并和基线比较。','K562 扰动清单，320 条。','扰动预测'],
- ['score','resist','基因序列分析','候选评分','请给这 3 条候选评分。','候选清单，3 条。','候选评分']
+ ['b1','protein','蛋白质序列研究','R5 候选的热稳定性评估','请给 R5 的 240 条候选逐条做 ΔTm 打分，结果写回候选库。','R5 候选库，240 条。','ΔTm 打分'],
+ ['b2','protein','蛋白质序列研究','Barnase 界面位点分析','请对 Barnase 界面上的 96 个位点各做一次结构预测。','界面位点清单，96 个。','结构预测'],
+ ['b3','protein','蛋白质序列研究','48 条序列的同源查找','请给这 48 条序列各查一次同源。','序列清单，48 条。','同源检索'],
+ ['b5','vcell','虚拟细胞','K562 扰动和基线的比较','请预测这 320 条 K562 扰动，并和基线比较。','K562 扰动清单，320 条。','扰动预测'],
+ ['score','resist','基因序列分析','给 3 条候选序列打分','请给这 3 条候选评分。','候选清单，3 条。','候选评分']
 ]){
  const r=runs().find(r=>r.batch&&!r.parent&&(id==='score'?r.teachingMethod==='score'&&(!r.session||r.session==='example-task-score'):r.batch===id));
  const thread='example-task-'+id;
  if(!r||runState.removedThreads?.includes(thread)||r.session&&r.session!==thread)continue;
- if(!SESSIONS.some(s=>s.id===thread)){
+ const old=SESSIONS.find(s=>s.id===thread);if(old?.title===r.name)old.title=title;
+ if(!old){
   const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
   SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
   CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「任务管理」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
