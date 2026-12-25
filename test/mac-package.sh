@@ -17,7 +17,7 @@ PROFILE="$(mktemp -d)"
 PID=$!
 trap 'kill "$PID" 2>/dev/null || true' EXIT
 for attempt in {1..40}; do
-  if [[ -d "$PROFILE/IndexedDB/duanyan_local_0.indexeddb.leveldb" ]] && kill -0 "$PID" 2>/dev/null; then
+  if grep -aqrs "duanyan://local" "$PROFILE/Local Storage/leveldb" && kill -0 "$PID" 2>/dev/null; then
     echo "Production application opened local origin"
     exit 0
   fi

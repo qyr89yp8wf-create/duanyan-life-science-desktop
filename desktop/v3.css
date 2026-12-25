@@ -1593,13 +1593,14 @@ html body #app #threadDock#threadDock li:is(:hover,:has(:focus-visible))>.dock-r
 #threadDock#threadDock [data-kind=dvStruct] .rw-table :is(td,th){height:auto;padding:0 10px 0 0;border:0;}
 #threadDock#threadDock [data-kind=dvStruct] .rw-table td:last-child{grid-column:1/-1;padding:4px 0 0;color:var(--v3-text-tertiary);}
 #threadDock#threadDock [data-kind=dvStruct] .rw-table th:last-child{display:none;}
-/* 项目标签：像文件夹的索引，垫在输入框后面露出上半截。底色比输入框深一级，输入框保持完整的圆角和描边，两层分得开 */
-#view#view .start-compose{--tab-h:34px;--tab-fill:#DFE7ED;--tab-line:#14294a1f;--tab-gap:1px;--tab-r:24px;}
-#view#view .start-compose:focus-within{--tab-gap:1.5px;}
+/* 项目标签：像文件夹的索引，左边和输入框是同一条直线，右下角用小弧线接到输入框上沿。底色比输入框深一级，两层分得开 */
+#view#view .start-compose{--tab-h:34px;--tab-fill:#DFE7ED;--tab-line:#14294a1f;--tab-gap:1px;--tab-drop:1px;--tab-r:10px;}
+#view#view .start-compose:focus-within{--tab-gap:1.5px;--tab-drop:0px;}
 #view#view .start-compose{margin-top:34px;}
-html body #app #view#view .ask-b>.desk-strip{position:absolute;z-index:1;left:0;bottom:calc(100% + var(--tab-gap));display:block;width:184px;max-width:calc(100% - 48px);height:calc(var(--tab-h) - var(--tab-gap));margin:0;padding:0;box-sizing:border-box;border:0;border-radius:12px 12px 0 0;background:linear-gradient(to top,#14294a12,transparent 7px) var(--tab-fill);box-shadow:0 0 0 1px var(--tab-line);clip-path:inset(-2px -2px -28px -2px);overflow:visible;transition:opacity .16s,visibility .16s,background-color .16s;}
-/* 输入框左上圆角外侧露出的一小块，让标签看起来延伸到后面 */
-html body #app #view#view .ask-b>.desk-strip::before{content:"";position:absolute;left:0;top:100%;width:var(--tab-r);height:calc(var(--tab-r) + var(--tab-gap));background:radial-gradient(circle at 100% 100%,transparent calc(var(--tab-r) + var(--tab-gap) - .3px),var(--tab-fill) calc(var(--tab-r) + var(--tab-gap) + .3px));box-shadow:-1px 0 0 var(--tab-line);pointer-events:none;transition:none;}
+html body #app #view#view .start-compose:has(.ask-b>.desk-strip){border-top-left-radius:0;}
+html body #app #view#view .ask-b>.desk-strip{position:absolute;z-index:1;left:0;bottom:calc(100% + var(--tab-gap));display:block;width:184px;max-width:calc(100% - 48px);height:calc(var(--tab-h) - var(--tab-gap));margin:0;padding:0;box-sizing:border-box;border:0;border-radius:12px 12px 0 0;background:var(--tab-fill);box-shadow:none;clip-path:inset(-2px -12px -1px -2px);overflow:visible;transition:opacity .16s,visibility .16s,background-color .16s;}
+html body #app #view#view .ask-b>.desk-strip::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 1px var(--tab-line);clip-path:polygon(-2px -2px,calc(100% + 2px) -2px,calc(100% + 2px) calc(100% - var(--tab-r) + var(--tab-drop) + .3px),100% calc(100% - var(--tab-r) + var(--tab-drop) + .3px),100% 100%,-2px 100%);pointer-events:none;}
+html body #app #view#view .ask-b>.desk-strip::after{content:"";position:absolute;left:100%;bottom:calc(0px - var(--tab-drop));clip-path:inset(0 0 var(--tab-drop) 0);width:var(--tab-r);height:var(--tab-r);background:radial-gradient(circle at 100% 0,transparent calc(var(--tab-r) - 1.15px),var(--tab-line) calc(var(--tab-r) - .85px),var(--tab-line) calc(var(--tab-r) - .15px),var(--tab-fill) calc(var(--tab-r) + .15px));pointer-events:none;transition:none;}
 html body #app #view#view .ask-b>.desk-strip:has(button:not(:disabled):is(:hover,[aria-expanded=true])){--tab-fill:#D2DDE5;}
 html body #app #view#view .ask-b>.desk-strip button[data-desk=project]{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-width:0;max-width:100%;height:100%;min-height:0;margin:0;padding:0 14px 0 16px;border:0;border-radius:12px 12px 0 0;background:transparent;box-shadow:none;color:var(--v3-ink-700);font:500 13px/20px var(--sans);}
 html body #app #view#view .ask-b>.desk-strip button[data-desk=project]>span{display:block;flex:1 1 0;text-align:left;min-width:0;max-width:none;overflow:hidden;color:inherit;font:inherit;text-overflow:ellipsis;white-space:nowrap;}
