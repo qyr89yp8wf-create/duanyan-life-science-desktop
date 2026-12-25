@@ -56,7 +56,8 @@ const pages={
  '批次详情':()=>{const r=auditRuns(r=>r.batch&&r.entries.length>5)[0];if(!r)return false;auditGo('batch',r.batch)},'批量条目':()=>{const r=auditRuns(r=>r.batch&&!r.parent&&r.state==='部分成功')[0];if(!r)return false;auditGo('run',r.id)},
  '数据库':()=>go('data'),'专家':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='专家').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
  ...Object.fromEntries(['protein','darkvirome','sleep','resist'].map(k=>['专家详情-'+k,new Function("go('shelf');auditGo('expertDetail','"+k+"')")])),
- ...Object.fromEntries(['进行中','成功','失败'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
+ '工作台-搜索':()=>{go('researchdesk');if(!document.querySelector('[data-desk-query]'))auditGo('deskFind')},'工作台-更多菜单':()=>{go('researchdesk');const b=document.querySelector('.task-more-btn');if(!b)return false;b.click()},
+ ...Object.fromEntries(['进行中','已完成','需处理'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
  ...Object.fromEntries(['protein','darkvirome','vcell','resist','sleep','lit'].map(k=>['插件详情-'+k,new Function("go('tools');auditGo('toolDetail','"+k+"')")])),
  '系统设置':()=>go('settings'),'搜索':()=>{go('chat');gsOpen()},'新建定时任务':()=>{go('tasklist');auditGo('watchEdit','')},
  // 弹窗和菜单

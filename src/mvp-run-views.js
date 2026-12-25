@@ -1,8 +1,9 @@
 const btn=(label,action,id='',style='')=>'<button type="button" class="rw-btn '+style+'" data-rw="'+action+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
-// 存档里的状态不改，显示时换成用户看的词；「部分成功」也算失败，具体原因悬停看。
-const stateName=s=>({'运行中':'进行中','已完成':'成功','部分成功':'失败'})[s]||s;
-const stateGroup=s=>s==='排队中'?'进行中':s==='待补充'?'失败':stateName(s);
-const tone=s=>['已完成','完成','已启用'].includes(s)?'ok':['失败','部分成功'].includes(s)?'error':s==='待补充'?'warn':s==='运行中'?'run':'neutral';
+// 存档里的状态不改，显示时换成用户看的词；有完成也有失败的叫「部分失败」，具体原因悬停看。
+const stateName=s=>({'运行中':'进行中','部分成功':'部分失败'})[s]||s;
+// 筛选用的归类：失败和部分失败都要人处理。
+const stateGroup=s=>['排队中','运行中'].includes(s)?'进行中':['部分成功','失败','待补充'].includes(s)?'需处理':s;
+const tone=s=>['已完成','完成','已启用'].includes(s)?'ok':s==='失败'?'error':['部分成功','待补充'].includes(s)?'warn':s==='运行中'?'run':'neutral';
 const tag=(s,why='')=>'<span class="rw-status" data-tone="'+tone(s)+'"'+(why?' tabindex="0" data-tooltip="'+esc(why).replace(/"/g,'&quot;')+'"':'')+'>'+esc(stateName(s))+(why?'<svg class="why" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.4v3.4M8 5.1v.1"/></svg>':'')+'</span>';
 // 失败原因归成几类，后面跟条数和原始说明。先认数据问题：「文件读取超时」属于读数据没成功。
 const failureKinds=[['数据读取失败',/读取|文件|格式|数据|缺|序列|编号|输入|字段|MB|未接入/],['工具调用失败',/超时|索引|服务|接口|工具|响应|不可用|网络|模型/],['执行中断',/关闭|中断|没有运行|没有打开|退出/]];
@@ -16,7 +17,7 @@ function failureReasons(r){
   return [...groups.values()].sort((a,b)=>b.n-a.n);
 }
 function failureText(r){
-  if(stateGroup(r.state)!=='失败')return '';
+  if(!count(r,'失败')&&stateGroup(r.state)!=='需处理')return '';
   const many=r.entries.length>1,list=failureReasons(r).slice(0,3);
   return list.length?list.map(g=>g.kind+(many?' '+g.n+' 条':'')+'：'+([...g.details].slice(0,2).join('；')||'没有记录原因')).join('\n'):'没有记录失败原因';
 }
@@ -95,33 +96,65 @@ function runTable(records){
       count(r,'完成')+' / '+r.entries.length,tag(r.state)
     ].map(td).join('')+'</tr>'));
 }
-function statusMatches(state){return !ui.statuses.length||ui.statuses.includes(stateGroup(state));}
-// 进度条只在没跑完时出现；总数、完成、失败的数字已经在前面三列。
-function batchState(r){
-  const total=r.entries.length,done=count(r,'完成'),failed=count(r,'失败');
-  if(r.state!=='运行中'||!total)return tag(r.state,failureText(r));
-  const share=n=>(100*n/total).toFixed(1)+'%';
-  return tag(r.state)+'<span class="run-bar" aria-hidden="true"><i style="width:'+share(done)+'"></i><i class="is-failed" style="width:'+share(failed)+'"></i></span>';
-}
+function statusMatches(state,name=stateGroup){return !ui.statuses.length||ui.statuses.includes(name(state));}
 // 内置示例的编号是 b1、nb1733…，显示时统一成 BATCH- 开头；搜索两种写法都认。
 const batchCode=id=>/^n?b\d+$/i.test(id)?'BATCH-'+id.replace(/\D/g,'').slice(-8).padStart(4,'0'):String(id);
-// 任务名称后面跟一个回到来源对话的入口，平时不显示，移到这一行或用键盘选中时出现。
-function taskName(label,action,id,session){
-  const back=!session?'':liveThread(session)?btn('返回来源对话','thread',session,'link task-source'):'<span class="task-source is-gone">来源对话已删除</span>';
-  return '<span class="task-name" title="'+esc(label)+'">'+btn(label,action,id,'link')+back+'</span>';
+// 每个任务最近一次变化的时间：状态或进度和上次记下的不同，就记当前时间；第一次见到的用它自己的时间。
+function taskTime(r){
+  const seen=runState.taskSeen||={},sign=r.state+'/'+count(r,'完成')+'/'+count(r,'失败'),old=seen[r.id];
+  if(old?.s!==sign){seen[r.id]={s:sign,at:old?Date.now():Math.min(Date.now(),Math.max(r.ended||0,r.started||0,r.at||0))};if(!taskTime.wait){taskTime.wait=true;queueMicrotask(()=>{taskTime.wait=false;save();});}}
+  return seen[r.id].at;
+}
+const dayOf=t=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(t);
+function shortTime(t){
+  const day=dayOf(t),clock=stamp(t).slice(-5);
+  return day===dayOf(Date.now())?clock:day===dayOf(Date.now()-864e5)?'昨天 '+clock:(day.slice(0,4)===dayOf(Date.now()).slice(0,4)?'':day.slice(0,4)+'/')+stamp(t).slice(0,5);
+}
+const taskOrders={need:'需处理优先',time:'最近更新',name:'任务名称'};
+function sortTasks(list,order){
+  const rank=r=>['需处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
+  return list.sort((a,b)=>order==='name'?a.name.localeCompare(b.name,'zh'):(order==='need'?rank(a)-rank(b):0)||time.get(b.id)-time.get(a.id)||b.at-a.at);
+}
+const batchTasks=()=>runs().filter(r=>r.batch&&!r.parent).map(batchNow);
+const taskText=r=>[r.name,r.id,r.batch,batchCode(r.batch)].join(' ').toLowerCase();
+// 图标按研究领域：先看来源对话，再看名称。
+function taskIcon(r){
+  const byName=[['vcell',/扰动|细胞/],['protein',/蛋白|ΔTm|残基|突变|界面/],['resist',/作物|基因|DNA|候选|评分/],['lit',/检索|文献/],['darkvirome',/病毒|vOTU/i],['sleep',/脑|神经|睡眠/]].find(([,match])=>match.test(r.name))?.[0];
+  return toolIcon(toolPaths[MV_DIR[r.session]]?MV_DIR[r.session]:byName||'database');
+}
+function taskProgress(r){
+  const total=r.entries.length,done=count(r,'完成'),failed=count(r,'失败')+count(r,'输入有误'),share=n=>(total?100*n/total:0).toFixed(1)+'%';
+  return '<div class="task-progress" data-tone="'+tone(r.state)+'"><span class="task-bar" aria-hidden="true"><i style="width:'+share(done)+'"></i><i class="is-failed" style="width:'+share(failed)+'"></i></span><span class="task-num">'+done+' / '+total+'</span></div>';
+}
+function taskState(r){
+  const failed=count(r,'失败')+count(r,'输入有误');
+  return tag(r.state,failureText(r))+(failed?'<span class="task-bad">'+failed+' 条失败</span>':'');
+}
+// 每行一个主操作，其余收进「…」。
+function taskActs(r){
+  const group=stateGroup(r.state),[label,action]=group==='需处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'?['查看结果','taskResult']:['查看详情','batch'];
+  const running=group==='进行中',ok=!running&&hasOutput(r),id='task-menu-'+r.id.replace(/[^\w-]/g,'_');
+  return '<div class="task-acts">'+btn(label,action,r.batch,'link task-main')+'<span class="task-more"><button type="button" class="task-more-btn" data-rw="taskMore" aria-haspopup="true" aria-controls="'+id+'" aria-expanded="false" aria-label="'+esc(r.name)+'的更多操作">'+
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>'+
+    '<span class="row-action-menu task-menu" id="'+id+'" popover>'+
+    (ok?btn('下载结果','download',r.id,'link'):'<button type="button" disabled>下载结果<small>'+(running?'执行完成后可以下载':'没有产出结果')+'</small></button>')+
+    (label==='查看详情'?'':btn('查看详情','batch',r.batch,'link'))+
+    (liveThread(r.session)?btn('打开来源对话','thread',r.session,'link'):'<button type="button" disabled>打开来源对话<small>'+(r.session?'对话已删除':'不是从对话提交的')+'</small></button>')+'</span></span></div>';
 }
 function batchTaskTable(batches){
-  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',taskName(r.name,'batch',r.batch,r.session),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),rowActions(r,['batch',r.batch])]))).replace('class="rw-table"','class="rw-table batch-table"');
+  return table(['任务名称','完成 / 总数','状态','更新于','操作'],batches.map(r=>tr([
+    '<div class="task-cell"><span class="task-icon">'+taskIcon(r)+'</span><div class="task-id">'+btn(r.name,'batch',r.batch,'link')+'<small>'+esc(batchCode(r.batch))+'</small></div></div>',
+    taskProgress(r),'<div class="task-state">'+taskState(r)+'</div>','<span class="task-time" data-tooltip="'+stamp(taskTime(r))+'">'+shortTime(taskTime(r))+'</span>',taskActs(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
   if(ui.tab==='定时任务'||ui.tab==='执行记录')return watchListContent();
   const q=ui.query.trim().toLowerCase();
-  const batches=runs().filter(r=>r.batch&&!r.parent).map(batchNow).filter(r=>statusMatches(r.state)&&[r.name,r.id,r.batch,batchCode(r.batch),stamp(r.at)].join(' ').toLowerCase().includes(q));
+  const batches=sortTasks(batchTasks().filter(r=>statusMatches(r.state)&&taskText(r).includes(q)),'time');
   return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
-  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','成功','失败','已停止','已跳过']:['进行中','成功','失败','已停止'];
+  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','需处理','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
   return page(title('任务管理')+
@@ -180,7 +213,7 @@ function batchRunDetail(r){
     (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+
     (r.parent?'<dt>重试来源</dt><dd>'+btn(r.parent,'run',r.parent,'link')+'</dd>':'')+'</dl></details></section>'+
     '<div class="rw-section-head"><h2>逐条执行明细</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select></div>'+
-    '<div data-sample-rows>'+itemRows(r)+'</div><div class="rw-section-head"><h2>结果与下载</h2>'+
+    '<div data-sample-rows>'+itemRows(r)+'</div><div class="rw-section-head"><h2 id="task-output">结果与下载</h2>'+
     btn('下载执行明细 CSV','entryCsv',r.id)+(failed?btn('下载失败清单','failedCsv',r.id):'')+'</div>'+
     (r.largeFasta?fastaTask(r,true):done?outputPreview(r):hint('条目完成后可在这里查看结果。'))+
     ('<h2>执行记录</h2>'+runTable(history)));

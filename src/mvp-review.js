@@ -131,6 +131,8 @@ function batchWizard(thread='',text=''){
 function showRun(id){
   const r=getRun(id);
   if(r&&!noticeIsRead(r)){markNoticeRead(r);save();}
+  // 看过报告就算看过这次结果，来源对话不再另外提示一遍
+  if(r&&isWatchRun(r)&&historyUpdates[r.session]&&!runs().some(x=>x.session===r.session&&watchUnread(x))){setHistoryUpdate(r.session,false);researchHistoryList();}
   if(S.route!=='runview'){ui.origin=S.route;ui.scroll=view.scrollTop;}
   ui.run=id;ui.sampleQuery='';ui.items='全部';ui.limit=30;remember();go('runview');
 }

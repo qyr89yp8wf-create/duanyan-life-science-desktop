@@ -37,7 +37,7 @@ window.auditLayout=()=>{
   const rows=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>shown(r)&&inView(r)).slice(0,30);
   for(const r of rows){
    const mids=[...r.cells].filter(c=>shown(c)&&c.innerText.trim()).map(c=>{
-    const parts=[...c.querySelectorAll('*')].filter(e=>shown(e)&&getComputedStyle(e).position!=='absolute'&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(textBox);
+    const parts=[...c.querySelectorAll('*')].filter(e=>shown(e)&&!e.closest('[popover]')&&getComputedStyle(e).position!=='absolute'&&[...e.childNodes].some(n=>n.nodeType===3&&n.data.trim())).map(textBox);
     if([...c.childNodes].some(n=>n.nodeType===3&&n.data.trim()))parts.push(textBox(c));
     if(!parts.length)return null;const top=Math.min(...parts.map(x=>x.top)),bot=Math.max(...parts.map(x=>x.bottom));return {top,mid:(top+bot)/2}}).filter(Boolean);
    if(mids.length<2)continue;

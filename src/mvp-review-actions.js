@@ -52,6 +52,10 @@ const actions={
   tab:t=>changeTab(t),list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';if(route&&route!=='tasklist'&&V[route])go(route);else showList();},
   createBatch:()=>batchWizard(),
+  newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
+  // 处理异常：打开详情，直接看没成功的条目和原因
+  taskFix:id=>{actions.batch(id);const r=batchNow(getRun(ui.run)),bad=['失败','输入有误'].find(s=>r&&count(r,s));if(bad){ui.items=bad;remember();render();}},
+  taskResult:id=>{actions.batch(id);requestAnimationFrame(()=>document.getElementById('task-output')?.scrollIntoView({block:'start'}));},
   retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
   stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已经完成的结果与失败记录会保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
@@ -63,13 +67,26 @@ const actions={
   chooseTool:chooseSceneTool,
   drawer:()=>toggleDrawer(!document.body.classList.contains('rw-drawer-open'))
 };
+// 「…」菜单：贴着按钮右下角打开，下面放不下就放到上面；滚动、点别处、按 Esc 都会收起。
+actions.taskMore=(id,button)=>{
+  const menu=button.nextElementSibling;
+  if(button._open||menu.matches(':popover-open')){button._open=false;if(menu.matches(':popover-open'))menu.hidePopover();return;}
+  menu.showPopover();button.setAttribute('aria-expanded','true');
+  const b=button.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
+  menu.style.setProperty('--menu-x',Math.max(8,Math.min(innerWidth-w-8,b.right-w))+'px');
+  menu.style.setProperty('--menu-y',(b.bottom+4+h<=innerHeight-8?b.bottom+4:Math.max(8,b.top-h-4))+'px');
+};
+// 点按钮收起菜单时，浏览器会先收一次；记下按下那一刻是不是开着，避免又弹出来。
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.task-more-btn');if(b)b._open=b.nextElementSibling.matches(':popover-open');},true);
+document.addEventListener('toggle',e=>{if(e.target.matches?.('.task-menu')&&e.newState==='closed')e.target.previousElementSibling.setAttribute('aria-expanded','false');},true);
+document.addEventListener('scroll',e=>{const menu=document.querySelector('.task-menu:popover-open');if(menu&&!menu.contains(e.target))menu.hidePopover();},true);
 function toggleDrawer(open){
   document.body.classList.toggle('rw-drawer-open',open);document.querySelector('#rw-menu')?.setAttribute('aria-expanded',String(open));
   if(open)document.querySelector('#side .brand button:not(.brand-home),#side button')?.focus();else document.querySelector('#rw-menu')?.focus();
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
-  if(action){e.preventDefault();e.stopPropagation();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
+  if(action){e.preventDefault();e.stopPropagation();action.closest('.task-menu')?.hidePopover();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
   if(row&&!e.target.closest('button,a,input')){showRun(row.dataset.rwRow);return;}
   if(document.body.classList.contains('rw-drawer-open')&&e.target.closest('#side [data-history-open],#side [data-navid],#side #bell'))toggleDrawer(false);
 },true);
