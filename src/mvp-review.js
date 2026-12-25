@@ -28,7 +28,7 @@ composer=function(){
     controls.prepend(details);
     for(const e of [...controls.querySelectorAll(':scope > .ctl-sel')])details.lastElementChild.append(e);
   }
-  const ta=t.content.querySelector('textarea');ta.placeholder='描述任务，或引用一份数据继续分析…';
+  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能，输入 @ 引用文件';
   ta.insertAdjacentHTML('beforebegin','<div class="rw-refs">'+referenceChips()+'</div>');
   return t.innerHTML;
 };

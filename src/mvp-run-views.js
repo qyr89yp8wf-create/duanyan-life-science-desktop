@@ -2,7 +2,7 @@ const btn=(label,action,id='',style='')=>'<button type="button" class="rw-btn '+
 // 存档里的状态不改，显示时换成用户看的词；有完成也有失败的叫「部分失败」，具体原因悬停看。
 const stateName=s=>({'运行中':'进行中','部分成功':'部分失败'})[s]||s;
 // 筛选用的归类：失败和部分失败都要人处理。
-const stateGroup=s=>['排队中','运行中'].includes(s)?'进行中':['部分成功','失败','待补充'].includes(s)?'需处理':s;
+const stateGroup=s=>['排队中','运行中'].includes(s)?'进行中':['部分成功','失败','待补充'].includes(s)?'待处理':s;
 const tone=s=>['已完成','完成','已启用'].includes(s)?'ok':s==='失败'?'error':['部分成功','待补充'].includes(s)?'warn':s==='运行中'?'run':'neutral';
 const tag=(s,why='')=>'<span class="rw-status" data-tone="'+tone(s)+'"'+(why?' tabindex="0" data-tooltip="'+esc(why).replace(/"/g,'&quot;')+'"':'')+'>'+esc(stateName(s))+(why?'<svg class="why" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.4v3.4M8 5.1v.1"/></svg>':'')+'</span>';
 // 失败原因归成几类，后面跟条数和原始说明。先认数据问题：「文件读取超时」属于读数据没成功。
@@ -17,7 +17,7 @@ function failureReasons(r){
   return [...groups.values()].sort((a,b)=>b.n-a.n);
 }
 function failureText(r){
-  if(!count(r,'失败')&&stateGroup(r.state)!=='需处理')return '';
+  if(!count(r,'失败')&&stateGroup(r.state)!=='待处理')return '';
   const many=r.entries.length>1,list=failureReasons(r).slice(0,3);
   return list.length?list.map(g=>g.kind+(many?' '+g.n+' 条':'')+'：'+([...g.details].slice(0,2).join('；')||'没有记录原因')).join('\n'):'没有记录失败原因';
 }
@@ -52,7 +52,7 @@ const td=c=>'<td>'+c+'</td>';
 const tr=c=>'<tr>'+c.map(td).join('')+'</tr>';
 const short=t=>'<span class="rw-code">'+esc(t??'—')+'</span>';
 function chartBody(r){
-  const categories=[['完成',count(r,'完成'),'#526690'],['失败',count(r,'失败'),'#a74858'],['等待',count(r,'等待'),'#788298'],['已停止',count(r,'已停止'),'#9c9fac']];
+  const categories=[['完成',count(r,'完成'),'#526690'],['失败',count(r,'失败'),'#C4604C'],['等待',count(r,'等待'),'#788298'],['已停止',count(r,'已停止'),'#9c9fac']];
   const bars=categories.map(([name,n,color],i)=>'<g transform="translate(0 '+(55+36*i)+')"><circle cx="12" cy="3" r="5" fill="'+color+'"/><text x="25" y="8">'+name+'</text><rect x="78" y="-7" width="'+(220*n/Math.max(1,r.entries.length))+'" height="17" fill="'+color+'"/><text x="310" y="8">'+n+' 份</text></g>').join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 200" role="img" aria-label="输入文件状态分布，单位为份"><title>输入文件状态分布（份）</title><g font-family="sans-serif" font-size="14" fill="#232735"><text x="8" y="22">输入文件状态分布（份）</text>'+bars+'</g></svg>';
 }
@@ -110,9 +110,9 @@ function shortTime(t){
   const day=dayOf(t),clock=stamp(t).slice(-5);
   return day===dayOf(Date.now())?clock:day===dayOf(Date.now()-864e5)?'昨天 '+clock:(day.slice(0,4)===dayOf(Date.now()).slice(0,4)?'':day.slice(0,4)+'/')+stamp(t).slice(0,5);
 }
-const taskOrders={need:'需处理优先',time:'最近更新',name:'任务名称'};
+const taskOrders={need:'待处理',time:'最近更新',name:'任务名称'};
 function sortTasks(list,order){
-  const rank=r=>['需处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
+  const rank=r=>['待处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
   return list.sort((a,b)=>order==='name'?a.name.localeCompare(b.name,'zh'):(order==='need'?rank(a)-rank(b):0)||time.get(b.id)-time.get(a.id)||b.at-a.at);
 }
 const batchTasks=()=>runs().filter(r=>r.batch&&!r.parent).map(batchNow);
@@ -132,7 +132,7 @@ function taskState(r){
 }
 // 每行一个主操作，其余收进「…」。
 function taskActs(r){
-  const group=stateGroup(r.state),[label,action]=group==='需处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
+  const group=stateGroup(r.state),[label,action]=group==='待处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
   const running=group==='进行中',ok=!running&&hasOutput(r),id='task-menu-'+r.id.replace(/[^\w-]/g,'_');
   return '<div class="task-acts">'+btn(label,action,r.batch,'link task-main')+'<span class="task-more"><button type="button" class="task-more-btn" data-rw="taskMore" aria-haspopup="true" aria-controls="'+id+'" aria-expanded="false" aria-label="'+esc(r.name)+'的更多操作">'+
     '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>'+
@@ -157,7 +157,7 @@ function taskContent(){
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
-  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','需处理','已停止'];
+  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','待处理','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
   return page(title('任务管理')+
@@ -210,7 +210,7 @@ function batchRunDetail(r){
     '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(liveThread(r.session)?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
-    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%"></progress>'+
+    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%'+(r.state==='失败'?'':';--bad:#D39A3A')+'"></progress>'+
     hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+'</div></div>'+
     '<details><summary>运行信息</summary><dl><dt>运行编号</dt><dd>'+esc(r.id)+'</dd><dt>提交时间</dt><dd>'+stamp(r.at)+'</dd>'+
     (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+

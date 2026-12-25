@@ -289,7 +289,7 @@ function watchOutput(r){
   const file=r.artifact?.file||(count(r,'完成')?outputName(r):'');
   return file?'<span class="watch-file" title="'+esc(file)+'">'+fileMark+'<span>'+esc(file)+'</span></span>':'<span class="watch-none">'+(r.state==='已跳过'?'未执行':'没有产出')+'</span>';
 }
-const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='需处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
+const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='待处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
 const watchName=r=>r.snapshot?.name||r.name;
 const unreadDot=r=>watchUnread(r)?'<span class="desk-chat-dot" aria-label="未读"></span>':'';
 const watchWhen=r=>{const late=r.due&&Math.abs(r.due-r.at)>60000&&r.state!=='已跳过';return '<span class="watch-when"'+(late?' data-tooltip="原定 '+stamp(r.due)+'"':'')+'>'+stamp(r.at)+'</span><small>'+esc(r.trigger||'定时触发')+'</small>';};
@@ -440,7 +440,7 @@ actions.watchThread=id=>{
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const card=show();if(card){card.classList.add('is-target');setTimeout(()=>card.classList.remove('is-target'),1600);}}));
 };
 // 工作台：任务列表（筛选、搜索、排序、翻页）＋ 定时任务 ＋ 最新对话。
-const deskGroups=['全部','进行中','已完成','需处理'],deskSize=5;
+const deskGroups=['全部','进行中','已完成','待处理'],deskSize=5;
 const desk={group:'全部',query:'',find:false,order:'need',page:0};
 // 重画后保持原来的滚动位置；内容变短时先把差的高度补上，避免页面往回跳。
 function deskKeep(change,focus){
@@ -475,18 +475,18 @@ function deskFound(){
   return sortTasks(list,desk.order);
 }
 function deskPager(total){
-  const pages=Math.ceil(total/deskSize);
+  const pages=Math.max(1,Math.ceil(total/deskSize)); // 只有一页也留着，旁边的排序框不会左右移动
   const turn=(name,target,glyph)=>'<button type="button" data-rw="deskPage" data-id="'+target+'" aria-label="任务列表'+name+'"'+(target<0||target>=pages?' disabled':'')+'>'+glyph+'</button>';
-  return pages>1?turn('上一页',desk.page-1,'‹')+'<span aria-live="polite">'+(desk.page+1)+' / '+pages+'</span>'+turn('下一页',desk.page+1,'›'):'';
+  return turn('上一页',desk.page-1,'‹')+'<span aria-live="polite">'+(desk.page+1)+' / '+pages+'</span>'+turn('下一页',desk.page+1,'›');
 }
 function deskList(list){
   if(list.length)return batchTaskTable(list.slice(desk.page*deskSize,(desk.page+1)*deskSize));
-  const text=desk.query.trim()?'没有找到「'+desk.query.trim()+'」。':{全部:'还没有任务。在对话里提交多个文件，任务会出现在这里。',进行中:'没有进行中的任务。',已完成:'还没有完成的任务。',需处理:'没有需要处理的任务。'}[desk.group];
+  const text=desk.query.trim()?'没有找到「'+desk.query.trim()+'」。':{全部:'还没有任务。在对话里提交多个文件，任务会出现在这里。',进行中:'没有进行中的任务。',已完成:'还没有完成的任务。',待处理:'没有待处理的任务。'}[desk.group];
   return '<div class="desk-empty">'+hint(text)+(desk.query.trim()?btn('清除筛选','deskClear','','link'):'')+'</div>';
 }
 function deskTasks(){
   const all=batchTasks(),list=deskFound(),number=g=>g==='全部'?all.length:all.filter(r=>stateGroup(r.state)===g).length;
-  const filters=deskGroups.map(g=>'<button type="button" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='需处理'&&number(g)?' is-need':'')+'">'+number(g)+'</span></button>').join('');
+  const filters=deskGroups.map(g=>'<button type="button" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='待处理'&&number(g)?' is-need':'')+'">'+number(g)+'</span></button>').join('');
   return '<section class="desk-card" id="desk-tasks" aria-labelledby="desk-tasks-title"><header class="desk-head"><h2 id="desk-tasks-title">任务列表</h2>'+
     '<div class="detail-switch" role="group" aria-label="按状态筛选任务">'+filters+'</div><div class="desk-tools">'+
     (desk.find?'<input type="search" data-desk-query value="'+esc(desk.query)+'" placeholder="名称或编号" aria-label="搜索任务">':'')+
@@ -520,7 +520,7 @@ function deskPlan({r,plan,fresh}){
   if(!r)return '<li class="desk-run">'+deskDate(plan.next)+'<div class="desk-run-id">'+btn(plan.name,'watchOpen',plan.id,'link')+'<small>'+esc(when)+'</small></div><span class="desk-run-state">未执行</span><p class="desk-out is-none">'+stamp(plan.next)+' 首次执行</p></li>';
   const file=r.artifact?.file||(count(r,'完成')?outputName(r):''),bad=r.state==='失败';
   const out=r.state==='运行中'?'<div class="desk-out">'+watchLive(r)+btn('查看进度','run',r.id,'link')+'</div>':
-    file||bad?'<button type="button" class="desk-out'+(bad?' is-bad':'')+'" data-rw="run" data-id="'+esc(r.id)+'">'+(bad?'':fileMark)+'<span>'+esc(bad?watchWhy(r)||'没有记录失败原因':file)+'</span><b>'+(bad?'查看原因':/\.md$/.test(file)?'查看报告':'查看结果')+deskGo+'</b></button>':
+    file||bad?'<button type="button" class="desk-out'+(bad?' is-bad':'')+'" data-rw="run" data-id="'+esc(r.id)+'">'+(bad?'<svg class="bad-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/></svg>':fileMark)+'<span>'+esc(bad?watchWhy(r)||'没有记录失败原因':file)+'</span><b>'+(bad?'查看原因':/\.md$/.test(file)?'查看报告':'查看结果')+deskGo+'</b></button>':
     '<p class="desk-out is-none">'+esc(r.reason||'这次没有产出文件')+'</p>';
   return '<li class="desk-run">'+deskDate(r.at)+'<div class="desk-run-id">'+(fresh?'<span class="desk-chat-dot" aria-label="有新结果"></span>':'')+btn(watchName(r),'watchThread',r.id,'link')+'<small>'+esc(when)+'</small></div>'+
     '<span class="desk-run-state">'+tag(r.state)+'</span>'+out+'</li>';
@@ -567,8 +567,8 @@ function deskStamp(){
 const sinceText=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/60000));return n<1?'刚刚':n<60?n+' 分钟前':n<1440?Math.floor(n/60)+' 小时前':Math.floor(n/1440)+' 天前';};
 const deskClock=()=>{const t=sinceText(deskStamp());return t==='刚刚'?'刚刚更新':'更新于 '+t;};
 function deskSummary(){
-  const need=batchTasks().filter(r=>stateGroup(r.state)==='需处理').length,plans=deskPlans().fresh,{live,fresh}=deskTalks();
-  return [need&&need+' 个任务需要处理',plans&&plans+' 个定时任务有新结果',live.length&&live.length+' 段对话正在回答',fresh.length&&fresh.length+' 段对话有新回复'].filter(Boolean).join('，')||'没有需要处理的事项';
+  const need=batchTasks().filter(r=>stateGroup(r.state)==='待处理').length,plans=deskPlans().fresh,{live,fresh}=deskTalks();
+  return [need&&need+' 个任务待处理',plans&&plans+' 个定时任务有新结果',live.length&&live.length+' 段对话正在回答',fresh.length&&fresh.length+' 段对话有新回复'].filter(Boolean).join('，')||'没有待处理的事项';
 }
 V.researchdesk=()=>page('<div class="research-desk"><header class="rw-head desk-top"><div><h1>工作台</h1><p>'+deskSummary()+'</p></div><div class="desk-top-act">'+
   '<span class="desk-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</span>'+

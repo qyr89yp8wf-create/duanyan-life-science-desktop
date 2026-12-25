@@ -57,7 +57,7 @@ const pages={
  '数据库':()=>go('data'),'专家':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='专家').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
  ...Object.fromEntries(['protein','darkvirome','sleep','resist'].map(k=>['专家详情-'+k,new Function("go('shelf');auditGo('expertDetail','"+k+"')")])),
  '工作台-搜索':()=>{go('researchdesk');if(!document.querySelector('[data-desk-query]'))auditGo('deskFind')},'工作台-更多菜单':()=>{go('researchdesk');const b=document.querySelector('.task-more-btn');if(!b)return false;b.click()},
- ...Object.fromEntries(['进行中','已完成','需处理'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
+ ...Object.fromEntries(['进行中','已完成','待处理'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
  ...Object.fromEntries(['protein','darkvirome','vcell','resist','sleep','lit'].map(k=>['插件详情-'+k,new Function("go('tools');auditGo('toolDetail','"+k+"')")])),
  '系统设置':()=>go('settings'),'搜索':()=>{go('chat');gsOpen()},'新建定时任务':()=>{go('tasklist');auditGo('watchEdit','')},
  // 弹窗和菜单
@@ -93,7 +93,7 @@ const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技�
     await page.waitForTimeout(name.startsWith('步骤和文件')?420:140);count++;
     const text=mark(name),there=await page.evaluate(t=>!t||t==='@弹层'&&[...document.querySelectorAll('dialog[open]:not(#desktop-login),#menu:not([hidden]),:popover-open')].some(m=>m.offsetHeight>20)||(document.body.innerText+[...document.querySelectorAll('input')].map(i=>i.placeholder).join()).includes(t),text);
     if(!there){bad.push([d,w,name,'没有到达这一页｜应出现「'+text+'」']);if(shots)await page.screenshot({path:path.join(shots,'没到_'+d+'_'+w+'_'+name+'.png')});continue}
-    for(const x of await page.evaluate(()=>auditLayout()))if(!(/^fuzz/.test(d)&&x.startsWith('整列都是空的')))bad.push([d,w,name,x]);
+    for(const x of await page.evaluate(()=>auditLayout()))if(!(/^(fuzz|empty)/.test(d)&&x.startsWith('整列都是空的')))bad.push([d,w,name,x]);
     if(shots)await page.screenshot({path:path.join(shots,d+'_'+w+'_'+name.replace(/\W/g,m=>/[\u4e00-\u9fff]/.test(m)?m:'-')+'.png')});
     await page.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(x=>x.id!=='desktop-login'&&x.close());document.querySelectorAll(':popover-open').forEach(x=>x.hidePopover());document.querySelectorAll('details[open]').forEach(x=>x.open=false);document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))});
    }catch(e){bad.push([d,w,name,'打不开｜'+e.message.split('\n')[0].slice(0,120)])}

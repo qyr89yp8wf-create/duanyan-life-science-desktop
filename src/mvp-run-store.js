@@ -38,7 +38,7 @@ ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.sou
 if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
 if(!Array.isArray(ui.statuses))ui.statuses=['异常待处理','异常任务'].includes(ui.status)?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
 // 筛选词跟着界面一起换过，旧的选择对应过来。
-ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'需处理','失败':ui.tab==='批量任务'?'需处理':'失败'})[s]||s))];
+ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'待处理','需处理':'待处理','失败':ui.tab==='批量任务'?'待处理':'失败'})[s]||s))];
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));

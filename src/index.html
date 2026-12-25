@@ -5368,7 +5368,7 @@ function atPanel(){
 /* 插入符在输入框里的像素位置：拿一个和输入框同字体、同宽、同内边距的影子 div，
    把光标前的文字放进去，末尾插一个零宽字符，量它的位置。
    textarea 没有别的办法拿到这个坐标。 */
-function caretXY(ta){
+function caretXY(ta,at=ta.selectionStart){
   const st=getComputedStyle(ta);
   const d=document.createElement('div');
   ['boxSizing','width','paddingTop','paddingRight','paddingBottom','paddingLeft',
@@ -5378,7 +5378,7 @@ function caretXY(ta){
   d.style.position='absolute';d.style.left='-9999px';d.style.top='0';
   d.style.visibility='hidden';d.style.height='auto';
   d.style.whiteSpace='pre-wrap';d.style.overflowWrap='break-word';
-  d.textContent=ta.value.slice(0,ta.selectionStart);
+  d.textContent=ta.value.slice(0,at);
   const sp=document.createElement('span');sp.textContent='\u200b';d.appendChild(sp);
   document.body.appendChild(d);
   const x=sp.offsetLeft, y=sp.offsetTop;
@@ -5391,15 +5391,14 @@ function atPlace(){
   if(!box||!ta)return;
   const wrap=box.parentElement;                       // .ask-b，它是定位参照
   if(!wrap)return;
-  const c=caretXY(ta);
-  const taX=ta.offsetLeft;
-  const w=box.offsetWidth, maxX=wrap.clientWidth-w-8;
-  box.style.left=Math.max(8,Math.min(taX+c.x-12,maxX))+'px';
-  /* 面板贴着整个输入框的外沿出，朝空间大的一侧展开，不盖住正在打的字和下面的按钮。 */
-  const card=(ta.closest('.start-compose,.ask')||wrap).getBoundingClientRect(),base=wrap.getBoundingClientRect().top;
-  const above=card.top-16,below=innerHeight-card.bottom-16,down=below>above;
-  box.style.maxHeight=Math.min(360,Math.max(above,below))+'px';
-  box.style.top=(down?card.bottom-base+8:card.top-base-8)+'px';
+  /* 对齐到「/」或「@」那个字符，不跟着后面打的字走：继续输入时面板不左右移动。 */
+  const c=caretXY(ta,atToken(ta)?.start), field=ta.getBoundingClientRect(), base=wrap.getBoundingClientRect();
+  const x=field.left-base.left+c.x-14, maxX=wrap.clientWidth-box.offsetWidth-8;
+  box.style.left=Math.max(8,Math.min(x,maxX))+'px';
+  /* 贴着这一行的下沿展开；下面放不下（对话页的输入框在窗口底部）就从这一行的上沿往上展开。 */
+  const line=field.top+c.y, below=innerHeight-line-c.lh-18, above=line-18, down=below>=260||below>=above;
+  box.style.maxHeight=Math.min(360,down?below:above)+'px';
+  box.style.top=(down?line+c.lh+6:line-6)-base.top+'px';
   box.style.transform=down?'none':'translateY(-100%)';
   const active=box.querySelector('.is-on');
   if(active&&active.offsetTop+active.offsetHeight>box.clientHeight)box.scrollTop=active.offsetTop+active.offsetHeight-box.clientHeight;
