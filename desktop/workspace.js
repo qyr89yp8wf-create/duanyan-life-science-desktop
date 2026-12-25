@@ -7,7 +7,6 @@ const arrow=svg('M5 12h14m-6-6 6 6-6 6');
 
 const handoff=svg('M9 6l6 6-6 6',14);
 const folderIcon=svg('M3 6V4h7l2 2h9v14H3zM3 9h18');
-const square=svg('M4 4h16v16H4z M4 9h16 M9 9v11');
 const side=document.getElementById('side');
 const quickSearch=side.querySelector('.gs-trigger');
 quickSearch.replaceChildren(quickSearch.querySelector('svg'));
@@ -15,13 +14,6 @@ quickSearch.classList.add('rail-action');
 quickSearch.dataset.tooltip='搜索（Ctrl+K）';
 side.querySelector('.brand').append(quickSearch);
 side.querySelector('.acct-b').dataset.tooltip='系统设置';
-const feedback=document.createElement('button');
-feedback.type='button';feedback.className='rail-action app-feedback';
-feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
-feedback.setAttribute('aria-haspopup','dialog');
-feedback.innerHTML='/* APP_FEEDBACK */';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.6.2'});
-side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
 // Ignore only a focus reset caused by the native frame. Real input wins.
@@ -44,10 +36,9 @@ window.preserveCaptionFocus=()=>{
  setTimeout(cancel,500);
 };
 const currentGroup=()=>projectForChat(sid());
-const modeInfo=()=>currentGroup()?.name||'默认项目';
 function heading(){
- const group=currentGroup();
- return '<span class="v2-context" title="'+esc(group?.root?.path||modeInfo())+'">'+(group?folderIcon:square)+'<span>'+esc(modeInfo())+'</span>'+handoff+'</span>';
+ const group=currentGroup();if(!group)return '';
+ return '<span class="v2-context" title="'+esc(group.root?.path||group.name)+'">'+folderIcon+'<span>'+esc(group.name)+'</span>'+handoff+'</span>';
 }
 const aiNote='<p class="ai-note">内容由 AI 生成，可能存在偏差，请注意核实</p>';
 const priorComposer=composer;
@@ -55,10 +46,10 @@ composer=function(){
  const markup=priorComposer(...arguments);if(S.route!=='chat')return markup;
  const t=document.createElement('template');t.innerHTML=markup;
  const q=s=>t.content.querySelector(s),bar=q('.ask-bar'),strip=q('.desk-strip');
- if(!bar||!strip)return markup;
+ if(!bar)return markup;
  // 项目做成输入框上沿的文件夹标签，不占输入框里面的高度；底部只留附件、工具、模型和发送。
  const home=!convOf().length;
- q('.ask-b').prepend(strip);
+ if(strip)q('.ask-b').prepend(strip); // 只有新对话能选项目；下面的按钮和提示每次都要处理
  const tools=q('.rw-picker-toggle');
  if(tools&&!convOf().length){
   tools.title='选择工具';
@@ -66,9 +57,10 @@ composer=function(){
  }
  const attach=q('[data-act=askfile]'),location=q('[data-desk=project]');
  if(location){
-  location.title=location.ariaLabel='切换项目 · '+modeInfo();
+  const group=currentGroup();
+  location.title=location.ariaLabel=group?'切换项目 · '+group.name:'选择项目';
   location.setAttribute('aria-haspopup','menu');
-  location.insertAdjacentHTML('beforeend',svg('M6 9l6 6 6-6',12));
+  if(group)location.insertAdjacentHTML('beforeend',svg('M6 9l6 6 6-6',12));
  }
  if(attach){
   attach.innerHTML=clipIcon;
@@ -264,10 +256,13 @@ window.tryQuestions=text=>{
  return (quickTopics.find(([label])=>label===name)?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0])).slice(0,3);
 };
 function quickResearch(){
+ // 虚拟细胞和文献专家各有一个完整示例，没有对应照片，用一行文字。
+ const own=window.startExpert,solo=own?.thread===sid()&&['vcell','lit'].includes(own.key)&&pluginEnabled(own.key)?own.key:'';
+ if(solo)return '<div class="quick-research is-plain" role="group" aria-label="示例问题"><div class="quick-bar"><span>示例问题</span></div><button type="button" class="quick-line" data-rw="startPrompt" data-id="'+solo+'" aria-pressed="'+(S.ask===promptFor(solo)[1])+'"><b>'+esc(promptFor(solo)[0])+'</b><span>'+esc(promptFor(solo)[1])+'</span></button></div>';
  const topic=startTopic();
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
  const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
- if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个项目用到的插件已停用，暂时没有示例问题。':'插件都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openPlugins">管理插件</button></div>';
+ if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个领域的专家已停用，暂时没有示例问题。':'专家都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理专家</button></div>';
  const start=quickPage%Math.ceil(ids.length/3)*3,batch=ids.slice(start,start+3);
  // 最后一批不满 3 个时，用前面照片不重复的问题补齐。
  for(const id of ids)if(batch.length<3&&!batch.some(k=>cardPhoto[k]===cardPhoto[id]))batch.push(id);
@@ -383,94 +378,7 @@ matchMedia('(min-width:861px)').addEventListener('change',()=>requestAnimationFr
 document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
-// 执行过程只展示，不带文件入口；文件从回答下方的「产出文件」打开。
-const cotIcon=(cls,path)=>'<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
-const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
- steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
- cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
-const copyGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>';
-// 执行过程分两段：「研究过程」一行一个动作，纯文字；「调用工具」每次调用一行，展开就是当时的脚本和输出原文。
-const asStep=x=>Array.isArray(x)?{n:x[0],d:x[1]}:x;
-const isShell=code=>/^\s*(pip|npm|cd|ls|cat|grep|python3?|bash)\s/.test(code);
-// 「NexoMiner · 聚类定种」里前半是工具名，只取动作；前半是中文的两段都是动作。
-const stepParts=x=>{const [head,...rest]=String(x.n).split(' · ');return rest.length&&/^[\x20-\x7e]+$/.test(head)?[head,rest.join(' ')]:['',[head,...rest].join('，')]};
-const stepName=x=>stepParts(x)[1];
-// 动作后面带上它处理的文件，最多两个；动作里已经写了就不重复。
-function stepLine(x){
- const d=x.det||{},text=[...(x.io||[]).map(p=>p?.[1]),x.d,d.args,d.code].filter(Boolean).join('\n'),name=stepName(x);
- const files=[...new Set(text.match(/[\w\u4e00-\u9fff-]+(?:\.[\w-]+)*\.(?:csv|tsv|xlsx|fasta|fa|nwb|edf|h5ad|pdb|md|py|json|pdf|npz)\b/gi)||[])].filter(f=>!name.includes(f));
- return [name,files.slice(0,2).join('、')+(files.length>2?' 等 '+files.length+' 个文件':'')].filter(Boolean).join(' ');
-}
-// 没有脚本的调用，把传进去的参数按 JSON 原样列出来。
-function stepInput(d,flat){
- if(d.code)return String(d.code).replace(/\n+$/,'');
- if(d.diff)return String(d.diff).replace(/\n+$/,'');
- if(!d.args)return '';
- const rows=String(d.args).trim().split('\n').map(l=>l.match(/^(\S(?:.*?\S)?) {2,}(.+)$/));
- return rows.every(Boolean)?JSON.stringify(Object.fromEntries(rows.map(m=>[m[1],m[2]])),null,flat?0:2):String(d.args).trim();
-}
-function stepCall(x){
- const d=x.det||{};
- if(![d.args,d.code,d.out,d.err,d.diff].some(Boolean)&&x.st!=='err')return null;
- const tool=x.k==='tool'&&stepParts(x)[0]||(d.code?isShell(d.code)?'bash':'python':({ctx:'read',search:'search',out:'write',check:'check'})[x.k]||'run');
- // 收起时露出脚本里真正干活的第一行。
- const lines=stepInput(d,true).split('\n').map(l=>l.trim()).filter(Boolean);
- return {tool,brief:!d.code&&d.path||lines.find(l=>!/^(import|from|#)/.test(l))||lines[0]||stepName(x)};
-}
-const spanOf=ms=>ms>=1?ms<950?Math.max(.1,ms/1000).toFixed(1)+' 秒':ms<60000?(ms/1000).toFixed(1)+' 秒':Math.round(ms/60000)+' 分钟':'';
-function cotScript(d,failed){
- const input=stepInput(d),lang=d.code?isShell(d.code)?'sh':'py':d.args&&input[0]==='{'?'json':'';
- const out=String(d.err||(failed?'工具执行失败':'')||d.out||'').replace(/\n+$/,'');
- return '<div class="cot-pre"><pre>'+(input?'<code>'+(lang&&window.hiCode?window.hiCode(input,lang):esc(input))+'</code>':'')+(out?'<samp'+(failed?' class="is-err"':'')+'>'+esc(out)+'</samp>':'')+'</pre>'+
-  '<button type="button" class="cot-copy" data-step-copy aria-label="复制">'+copyGlyph+'</button></div>';
-}
-CARD.cot=c=>{
- // 「成稿」只是收尾，不是一个动作，不列出来。
- const steps=c.steps.map((x,i)=>({...asStep(x),i})).filter(x=>x.n!=='成稿');
- const calls=steps.map(x=>({x,call:stepCall(x)})).filter(p=>p.call),took=spanOf(steps.reduce((n,x)=>n+(+x.ms||+x.dur||0),0));
- const failed=calls.filter(p=>p.x.st==='err').length;
- const sum=[calls.length?calls.length+' 次工具调用':steps.length+' 步',failed?failed+' 次失败':'',took].filter(Boolean).join(' · ');
- const says=steps.map(x=>'<p class="cot-s cot-say'+(x.st==='err'?' is-err':'')+'">'+esc(stepLine(x))+'</p>').join('');
- const rows=calls.map(({x,call})=>'<div class="cot-s cot-call'+(x.st==='err'?' is-err':x.st==='skip'?' is-skip':'')+(x.open?' is-on':'')+'"><button class="cot-r" type="button" data-step="'+x.i+'" aria-expanded="'+!!x.open+'">'+
-  '<i class="cot-dot" aria-hidden="true"></i><code class="cot-tool">'+esc(call.tool)+'</code><code class="cot-brief">'+esc(call.brief)+'</code>'+
-  '<span class="cot-end">'+(x.st==='err'?'失败':x.st==='skip'?'已跳过':spanOf(+x.ms||+x.dur||0))+'</span>'+cotIcon('cot-car2','<path d="m6 9 6 6 6-6"/>')+
-  '</button><div class="cot-x"><div class="cot-xb">'+cotScript(x.det||{},x.st==='err')+'</div></div></div>').join('');
- return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
-  cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
-  '<span class="cot-h">执行过程</span><span class="cot-sum" data-sum="'+esc(sum)+'">'+sum+'</span></button>'+
-  '<div class="cot-fold"><div class="cot-b"><section class="cot-part"><h3>研究过程</h3><div class="cot-lines">'+says+'</div></section>'+
-  (rows?'<section class="cot-part cot-calls"><h3>调用工具</h3>'+rows+'</section>':'')+'</div></div></div>';
-};
 const view=document.getElementById('view');
-// 按钮自己绑了点击事件，所以在捕获阶段先接管。
-view.addEventListener('click',event=>{
- const toggle=event.target.closest('.cot-t[data-act=cottoggle]');
- if(toggle){
-  // 原地展开收起，不重画整段对话：焦点和滚动位置都不变。
-  event.stopPropagation();
-  const card=cardById(toggle.dataset.id);if(!card)return;
-  card.open=!card.open;
-  toggle.setAttribute('aria-expanded',String(card.open));toggle.closest('.cot').classList.toggle('is-open',card.open);
- }
-},true);
-// 展开一步的记录：原地展开，不重画，焦点和滚动位置都不变。
-view.addEventListener('click',event=>{
- const row=event.target.closest('.cot-r');
- if(row&&!event.target.closest('[data-step-copy]')){
-  event.stopPropagation();
-  const box=row.closest('.cot-s'),open=row.getAttribute('aria-expanded')!=='true';
-  row.setAttribute('aria-expanded',String(open));box.classList.toggle('is-on',open);
-  const card=cardById(row.closest('.cot')?.querySelector('.cot-t')?.dataset.id);
-  const step=card?.steps?.[row.dataset.step];
-  if(step&&!Array.isArray(step))step.open=open;
-  return;
- }
- const copy=event.target.closest('[data-step-copy]');
- if(!copy)return;
- event.stopPropagation();
- const block=copy.previousElementSibling,text=(block.querySelector('code')||block).textContent;
- navigator.clipboard?.writeText(text).then(()=>toast('已复制'),()=>toast('没有复制成功'));
-},true);
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
 let followEnd=true;
 view.addEventListener('wheel',event=>{if(event.deltaY<0)followEnd=false;},{passive:true});

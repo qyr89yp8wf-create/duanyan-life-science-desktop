@@ -22,7 +22,8 @@ function artifactEntry(cards){
 }
 
 /* ---- 表格 ---- */
-const csvText=rows=>'\uFEFF'+rows.map(row=>row.map(v=>{const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
+// 单元格以 = + @ - 开头又不是数字时，表格软件会当公式执行，前面补一个单引号。
+const csvText=rows=>'\uFEFF'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^([=+@\t\r]|-.)/.test(s)&&!Number.isFinite(Number(s)))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\r\n');
 function parseSeparated(text,sep=','){
  const rows=[];let row=[],field='',quoted=false;
  text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -237,7 +238,7 @@ function artifactSiblings(file){
  }
  if(r?.artifact&&/周报.*\.md$/.test(file.name)){
   const pages=()=>cached(file.id+':'+r.artifact.body.length,()=>pdfPages(r.artifact.body));
-  return [{id:file.id+':pdf',index:file.index,name:file.name.replace(/\.md$/,'.pdf'),d:{pages,make:()=>pdfBlob(pages()),mime:artifactMime.pdf}}];
+  return [{id:file.id+':pdf',index:file.index,name:file.name.replace(/\.md$/,'.pdf'),d:{pages,text:()=>r.artifact.body,make:()=>pdfBlob(pages()),mime:artifactMime.pdf}}];
  }
  return [];
 }
@@ -264,7 +265,7 @@ window.artifactPreview=async(f,box)=>{
   const records=text.split(/^>/m).filter(part=>part.trim()).map(part=>{const [name,...rows]=part.trim().split(/\r?\n/);return {name,seq:rows.join('').replace(/\s/g,'')}});
   box.className='seq-view';
   box.innerHTML=records.map(r=>'<section><header><strong>'+esc(r.name)+'</strong><span>'+r.seq.length+(/^[ACGTUN]+$/i.test(r.seq)?' bp':' aa')+'</span></header><ol>'+(r.seq.match(/.{1,30}/g)||[]).map((row,i)=>'<li><i>'+(i*30+1)+'</i><code>'+esc(row.match(/.{1,10}/g).join(' '))+'</code></li>').join('')+'</ol></section>').join('');
-  box.querySelectorAll('section').forEach((part,i)=>part.querySelector('header').append(dockCopy('复制序列',()=>records[i].seq,()=>part.querySelector('ol'))));
+  box.querySelectorAll('section').forEach((part,i)=>part.querySelector('header').append(dockCopy('复制序列',{text:()=>records[i].seq},()=>part.querySelector('ol'))));
   return true;
  }
  if(ext==='md'){

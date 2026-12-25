@@ -52,24 +52,22 @@ async function showWorkspace(){
  if(g)return openDir(g);
  const root=await loadWorkspace();
  if(!root)throw Error('请先在常规设置中选择本地数据存储位置。');
- return openDir({root,name:root.name,defaultSpace:true});
+ return openDir({root,name:'本地文件夹',defaultSpace:true});
 }
 function projectMenu(anchor){
- const active=currentGroup(),items=[undefined,...chatGroups];
- const row=(g,n)=>'<button type="button" class="menu-i" data-pick="'+n+'" aria-checked="'+(g===active)+'"><span class="ck">'+(g===active?CK:'')+'</span><span class="nm">'+esc(g?.name||'默认项目')+'</span></button>';
- const head='<div class="project-menu-title">'+(convOf().length?'移动当前对话至':'选择项目')+'</div>';
- const foot='<button type="button" class="menu-i" data-go="newProject"><span class="ck">＋</span>新建项目</button><button type="button" class="menu-i" data-go="editProject"><span class="ck">'+ic('folder')+'</span>'+(active?'编辑当前项目':'默认项目位置')+'</button>';
- menu(anchor,head+'<div class="desk-options">'+items.map(row).join('')+'</div>'+foot,id=>{
-  if(id==='editProject'){
-   if(active)return editProject(active);
-   go('settings');document.querySelector('[data-desk=storage]')?.focus();return;
-  }
+ const active=currentGroup(),items=chatGroups;
+ const row=(g,n)=>'<button type="button" class="menu-i" data-pick="'+n+'" aria-checked="'+(g===active)+'"><span class="ck">'+(g===active?CK:'')+'</span><span class="nm">'+esc(g.name)+'</span></button>';
+ // 没选项目时标签上已经写着「选择项目」，菜单里不再重复。
+ const head=active?'<div class="project-menu-title">选择项目</div>':'';
+ const foot='<button type="button" class="menu-i" data-go="newProject"><span class="ck">＋</span>新建项目</button>'+(active?'<button type="button" class="menu-i" data-go="editProject"><span class="ck">'+ic('folder')+'</span>编辑当前项目</button><button type="button" class="menu-i" data-go="noProject"><span class="ck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></span>不使用项目</button>':'');
+ menu(anchor,head+(items.length?'<div class="desk-options">'+items.map(row).join('')+'</div>':'')+foot,id=>{
+  if(id==='editProject')return editProject(active);
   const draft=document.getElementById('ask')?.value;
   if(draft!==undefined&&draft!==S.ask)setDraft(draft);
   if(id==='newProject')return editProject(null,{id:sid(),fromComposer:true});
-  if(active!==items[+id]){
-   const started=convOf().length>0;
-   assignChatGroup(sid(),items[+id]);if(started)saveChatGroups();refresh();
+  const target=id==='noProject'?undefined:items[+id];
+  if(active!==target){
+   assignChatGroup(sid(),target);refresh();
   }
   document.getElementById('ask')?.focus();
  });
@@ -79,7 +77,7 @@ function updateStorage(){
  if(!path)return;
  path.title=path.textContent=workspace?.storage||(native?'正在读取…':'请在桌面客户端中查看');
  const note=document.querySelector('[data-storage-note]');
- note.textContent=workspace?.restart?'重启后，缓存也将保存到新位置。':'默认项目文件和缓存将保存到此位置。';
+ note.textContent=workspace?.restart?'重启后，缓存也将保存到新位置。':'没有选择项目时，文件保存到此位置的「默认项目」文件夹；缓存也在此位置。';
  document.querySelector('[data-desk=storage]').disabled=!native;
 }
 window.showStorage=()=>{
@@ -187,7 +185,7 @@ function editProject(group=null,session=null,initial=null){
  q('form').onsubmit=e=>{
   e.preventDefault();if(submit.disabled)return;
   const name=input.value.trim();
-  if(name==='默认项目'||chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请换一个名称。';input.focus();return}
+  if(chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请换一个名称。';input.focus();return}
   const target=group||{id:crypto.randomUUID(),members:[],folded:false,pinned:false};
   Object.assign(target,{name,root});
   if(!group||oldIcon!==value('groupIcon')||oldColor!==value('groupColor')){
@@ -224,10 +222,11 @@ window.deskProjects={
  }
 };
 const baseComposer=composer;
+// 项目只在新建对话时选。对话开始后不再放项目标签，所属项目看顶部，换项目用侧栏菜单。
 composer=function(){
  const markup=baseComposer(...arguments);
- if(S.route!=='chat')return markup;
- return markup+'<div class="desk-strip">'+button('project',currentGroup()?.name||'默认项目','folder')+'</div>';
+ if(S.route!=='chat'||convOf().length)return markup;
+ return markup+'<div class="desk-strip">'+button('project',currentGroup()?.name||'选择项目','folder',currentGroup()?'':'is-empty')+'</div>';
 };
 function refresh(){
  const ask=document.querySelector('#ask');

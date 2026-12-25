@@ -124,7 +124,7 @@ function installSidebarResize(){
   side.after(handle);
   const desktop=matchMedia('(min-width:861px)'),minWidth=216,defaultWidth=252;
   // Keep enough space for both the composer and the output pane.
-  const maxWidth=()=>Math.max(minWidth,Math.min(480,app.clientWidth-(document.body.classList.contains('thread-split')&&innerWidth>870?680:480)));
+  const maxWidth=()=>Math.max(minWidth,Math.min(480,app.clientWidth-(document.body.classList.contains('thread-split')&&innerWidth>860?680:480)));
   const clamp=n=>Math.min(maxWidth(),Math.max(minWidth,Math.round(n)));
   let preferred=LS.get('sidebar_width',defaultWidth);
   if(!Number.isFinite(preferred))preferred=defaultWidth;

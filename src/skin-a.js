@@ -162,14 +162,6 @@ if(typeof paintChatGroups==='function'){
   };
 }
 
-/* 英文名改成单独一行后，那对全角括号就多余了（行首一个「（」很难看）。 */
-if(typeof catalogToolName==='function'){
-  const skinPrevCatalog=catalogToolName;
-  catalogToolName=function(v){
-    return skinPrevCatalog(v).replace('<small>（','<small>').replace('）</small>','</small>');
-  };
-}
-
 /* 三个示例链接后面挂的「↗」是模板化痕迹（设计规范里点名禁止的那类）：
    它既不表示外链，也不表示方向，纯装饰。去掉。 */
 if(typeof startGuide==='function'){
@@ -189,10 +181,12 @@ V.data=()=>page(title('数据库')+'<h2 class="my-files-title">我的文件</h2>
    不改 index.html 本体，整函数覆盖掉。 */
 if(typeof sessDel==='function'){
   sessDel=function(x){
+    const subs=window.threadTasks?.(x.id)||[],plans=subs.filter(s=>s.plan).length,running=subs.filter(s=>s.group==='进行中').length;
+    const kept=subs.length?'它的 '+subs.length+' 个任务会保留，可以在任务管理里查看'+(plans?'；其中 '+plans+' 个定时任务仍会按时执行':'')+(running?'；正在进行的不会中断':'')+'。':'';
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，这条对话不再出现在列表里，且无法恢复。'+
-      '对话里生成的文件会一起从数据库移除；由它发起的任务和任务结果会保留。</p>','删除',()=>{
+      '对话里生成的文件会一起从数据库移除。'+kept+'</p>','删除',()=>{
       forgetThread(x.id);
       setTimeout(render,0);toast('已删除');
     });
@@ -208,113 +202,6 @@ if(typeof sessDel==='function'){
   };
 }
 
-/* ── 9 工具卡重做 ────────────────────────────────────────────
-   四条改动：
-     1 整张卡可点，点进详情 —— 所以「查看详情」这个链接没必要存在了，
-       卡片本身就是那个链接
-     2 「添加到对话」从文字链改成线框按钮：它是这张卡上唯一的动作，
-       该长得像个动作
-     3 卡片定高，每行对齐；描述超出就截断（完整的在详情页）
-     4 「扰动预测评测榜单」挪进详情页
-
-   第 4 条多说一句。那行字只有虚拟细胞这一张卡有，挤在底部会把这张卡
-   顶高一行，整行就不齐了；而且卡片现在只负责两件事——这是什么工具、
-   加不加进对话。一个只属于某个工具的二级入口是第三件事，它该待在详情页，
-   那儿有地方说清楚它是什么。 */
-if(typeof toolShelf==='function'){
-  toolShelf=function(){
-    const groups=new Map();
-    for(const tool of sceneTools){
-      const name=toolTaxonomy[tool.key]?.category||'通用工具';
-      if(!groups.has(name))groups.set(name,[]);
-      groups.get(name).push(tool);
-    }
-
-    const card=t=>{
-
-      const tax=toolTaxonomy[t.key];
-      return '<article class="rw-panel rw-tool-card" role="button" tabindex="0"'
-        +' data-rw="toolDetail" data-id="'+esc(t.key)+'"'
-        +' aria-label="'+esc(t.zh)+'　查看详情">'
-        +'<span class="rw-tool-tile">'+toolIcon(t.key)+'</span><div>'
-        +(tax?'<div class="rw-discipline">'+esc(tax.path.at(-1))+'</div>':'')
-        +'<h3>'+catalogToolName(t)+'</h3>'
-        +'<p>'+esc(t.summary)+'</p></div>'
-        +'<footer class="rw-tool-foot">'
-        +'<button type="button" class="rw-btn rw-btn-outline" data-rw="chooseTool"'
-        +' data-id="'+esc(t.key)+'">添加到对话</button>'+btn('查看详情','toolDetail',t.key,'tool-detail-button')+'</footer></article>';
-    };
-    const ordered=[...groups].sort(([a],[b])=>(parseInt(a,10)||Infinity)-(parseInt(b,10)||Infinity));
-    /* 这一页只有 8 个工具、6 个分组，其中 5 个组各只有 1 个——
-       按组做筛选芯片的话，筛选器比内容还多，点进去永远是一张卡。
-       真正会发生的是「只记得它是干什么的，不记得叫什么」：
-       所以只放一个搜索框，搜的范围是卡片上的全部文字
-       （中文名、英文名、学科、用途说明），说明里被截断的那部分也能搜到。 */
-    const bar='<div class="ds-bar"><div class="rw-filters">'
-      +'<input type="search" data-tool-query aria-label="搜索工具"'
-      +' placeholder="搜索工具名称或用途" value="'+esc(SKIN_TOOLQ)+'">'
-      +'<span class="ds-count" data-tool-count aria-live="polite"></span>'
-      +'</div></div>';
-    return page('<header class="rw-head"><h1>专家工具</h1>'+bar+'</header>'+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
-      const heading=esc(toolTaxonomy[tools[0].key]?.group||name);
-      return '<section '+(tools.some(t=>t.key==='vcbench')?'class="vc-tool-pair" ':'')+'aria-label="'+heading+'"><h2>'+heading+'</h2>'
-        +'<div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
-    }).join('')+'</div>'
-    +'<p class="hint" data-tool-empty hidden></p>');
-  };
-  /* mvp-review.js 里是 V.shelf=toolShelf，按引用存的——
-     只改函数名，路由还指着旧的那个。这一行才是真正换上去。 */
-  if(typeof V!=='undefined')V.shelf=toolShelf;
-}
-
-/* 筛选直接在 DOM 上做，不重绘整页：重绘会把输入框的焦点和光标位置弄丢，
-   而且这一页每张卡都是一次布局。 */
-let SKIN_TOOLQ='';
-function skinToolFilter(){
-  const host=document.querySelector('#view .rw-tool-groups');
-  if(!host)return;
-  const q=SKIN_TOOLQ.trim().toLowerCase();
-  let shown=0,total=0;
-  host.querySelectorAll('section').forEach(sec=>{
-    let any=false;
-    sec.querySelectorAll('.rw-tool-card').forEach(c=>{
-      total++;
-      const hit=!q||c.textContent.toLowerCase().includes(q);
-      c.hidden=!hit;
-      if(hit){any=true;shown++}
-    });
-    sec.hidden=!any;
-  });
-  /* 条数只在筛的时候说：没筛的时候写「共 8 个」是填位置，数一眼就知道 */
-  const count=document.querySelector('[data-tool-count]');
-  if(count)count.textContent=q?('显示 '+shown+' / '+total+' 个'):'';
-  const empty=document.querySelector('[data-tool-empty]');
-  if(empty){
-    empty.hidden=!(q&&!shown);
-    if(!empty.hidden)empty.textContent='没有名称或用途里带「'+SKIN_TOOLQ.trim()+'」的工具。';
-  }
-}
-document.addEventListener('input',e=>{
-  if(!e.target.matches||!e.target.matches('[data-tool-query]'))return;
-  SKIN_TOOLQ=e.target.value;
-  skinToolFilter();
-});
-/* 离开这一页时把关键词清掉：下次进来应该看到全部工具，
-   而不是上次搜剩下的那一张 */
-if(typeof go==='function'){
-  const skinPrevGo=go;
-  go=function(route){
-    if(route!=='shelf')SKIN_TOOLQ='';
-    return skinPrevGo.apply(this,arguments);
-  };
-}
-/* 整张卡可点：键盘也要能进去 */
-document.addEventListener('keydown',e=>{
-  const card=e.target.closest&&e.target.closest('.rw-tool-card[data-rw]');
-  if(!card||e.target!==card)return;
-  if(e.key!=='Enter'&&e.key!==' ')return;
-  e.preventDefault();card.click();
-});
 /* ── 10 评测集卡片：和工具卡同一套 ──────────────────────────
    原来一张卡上有三个可点的东西：标题是链接、「查看详情」是按钮、
    「下载」是文字链——三个入口里有两个去同一个地方。
@@ -421,7 +308,7 @@ if(typeof researchHistoryList==='function'){
   /* 每次切页都会走到这里。对话、项目和未读都没变时不重画列表，只挪「当前」标记。 */
   const drawHistory=researchHistoryList;
   let drawn='',drawnIn=null;
-  const historyState=()=>JSON.stringify([nowStamp().slice(0,10),SESSIONS.map(s=>[s.id,s.title,s.at,s.activity,s.pin,s.arch]),historyUpdates,chatGroups]);
+  const historyState=()=>JSON.stringify([nowStamp().slice(0,10),SESSIONS.map(s=>[s.id,s.title,s.at,s.activity,s.pin,s.arch]),historyUpdates,chatGroups,window.threadStates?.()]);
   const markCurrent=box=>{
     const id=S.route==='chat'?S.sid:'';
     box.querySelectorAll('[data-history-open]').forEach(b=>{

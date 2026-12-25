@@ -1,32 +1,47 @@
 const sceneTools=[
-  {key:'protein',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
-  {key:'darkvirome',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'按样本查阅已有研究报告、注释和证据来源。'},
-  {key:'vcell',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
-  {key:'resist',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
-  {key:'sleep',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
-  {key:'lit',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
-
+  {key:'protein',expert:'蛋白质专家',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
+  {key:'darkvirome',expert:'暗病毒专家',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'按样本查阅已有研究报告、注释和证据来源。'},
+  {key:'vcell',expert:'虚拟细胞专家',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
+  {key:'resist',expert:'基因测序专家',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
+  {key:'sleep',expert:'脑机理专家',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
+  {key:'lit',expert:'文献专家',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
 ];
+// 插件：把表格画成科研图。需要的列、计算和绘制在 desktop/charts.js。
+const chartTools=[
+  {key:'chart-volcano',zh:'火山图',en:'Volcano plot',group:'差异分析',match:/火山图|volcano/i,summary:'按倍数变化和显著性标出上调、下调基因。',needs:'基因名、log2FC、p 值或校正 p 值',returns:'上调和下调基因数、最显著的基因'},
+  {key:'chart-heatmap',zh:'表达热图',en:'Heatmap',group:'表达矩阵',match:/热图|heat ?map/i,summary:'比较多个样本的表达高低，相似的基因排在一起。',needs:'一列基因名，两列以上样本数值',returns:'按行标准化和聚类后的表达矩阵'},
+  {key:'chart-embed',zh:'降维散点图',en:'UMAP / t-SNE / PCA',group:'单细胞',match:/降维|散点图|umap|t-?sne|\bpca\b/i,summary:'按已有的二维坐标展示细胞分群。',needs:'横坐标、纵坐标，分群可选',returns:'各分群的细胞数和位置'},
+  {key:'chart-box',zh:'箱线图',en:'Box / violin plot',group:'分组比较',match:/箱线图|箱形图|小提琴图|box ?plot|violin/i,summary:'比较各组数值的分布，可以切换成小提琴图。',needs:'一列分组、一列数值；或每列一组数值',returns:'各组的样本数、中位数和四分位数'},
+  {key:'chart-line',zh:'折线图',en:'Line plot',group:'时间与剂量',match:/折线图|时间曲线|剂量曲线|line ?(?:plot|chart)/i,summary:'展示指标随时间或剂量的变化，重复测量取均值并画误差线。',needs:'横坐标、数值，分组可选',returns:'各组在每个点的均值和误差'},
+  {key:'chart-enrich',zh:'富集气泡图',en:'Enrichment dot plot',group:'功能富集',match:/富集|气泡图|bubble|dot ?plot/i,summary:'展示 GO、KEGG 等富集结果里最显著的通路。',needs:'通路名、p 值、基因数，基因比例可选',returns:'按显著性排序的通路'},
+  {key:'chart-survival',zh:'生存曲线',en:'Kaplan–Meier curve',group:'临床随访',match:/生存曲线|生存分析|kaplan|\bkm\b/i,summary:'估计各组的生存率，并做 log-rank 检验。',needs:'随访时间、结局（1 为发生，0 为删失），分组可选',returns:'中位生存时间、检验结果和风险人数'},
+  {key:'chart-logo',zh:'序列标识图',en:'Sequence logo',group:'序列保守性',match:/序列标识|标识图|motif|logo/i,summary:'展示一组等长序列在每个位置的保守程度。',needs:'FASTA，或一列等长的 DNA、RNA、蛋白质序列',returns:'每个位置的碱基或氨基酸比例'}
+];
+for(const t of chartTools)t.name=t.zh;
+const everyTool=[...sceneTools,...chartTools];
+const isChart=key=>String(key).startsWith('chart-');
 const disabledPlugins=new Set(LS.get('disabled_plugins',[]));
 const pluginEnabled=key=>!disabledPlugins.has(key);
+// 专家、插件、技能共用的启用开关。
+function availabilitySwitch(key,name,on,plugin=false){
+  const label=on?'停用':'启用',safe=v=>esc(v).replace(/"/g,'&quot;');
+  const attrs=plugin?'data-rw="togglePlugin" data-id="'+safe(key)+'"':'data-sk="toggle" data-key="'+safe(key)+'"';
+  return '<button type="button" class="skill-switch" role="switch" aria-checked="'+on+'" '+attrs+' aria-label="'+safe(label+name)+'" data-tooltip="'+label+'"></button>';
+}
 function pluginAction(key,style){
-  const button=btn('添加到对话','chooseTool',key,style);
+  const button=btn('添加到对话','useChart',key,style);
   return pluginEnabled(key)?button:button.replace('<button ','<button disabled ');
 }
 S.useTools=(S.useTools||[]).filter(name=>!['数据库检索','外部数据库检索','虚拟细胞评测','证据链检索','eviden','Evidence Search'].includes(name));
 function resolveSceneTool(value){
   if(typeof value==='object'&&value?.zh)return value;
-  return sceneTools.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value);
+  return everyTool.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value);
 }
 function toolDisplayName(value){
   const t=resolveSceneTool(value);
-  return t?t.zh:(value?.name||value);
+  return t?t.expert||t.zh:(value?.name||value);
 }
 function toolNameMarkup(value){return esc(toolDisplayName(value)||'');}
-function catalogToolName(value){
-  const t=resolveSceneTool(value);
-  return t?'<span class="tool-bilingual">'+esc(t.zh)+'<small>（'+esc(t.en)+'）</small></span>':esc(value?.name||value||'');
-}
 // 学科归属用于目录展示，对话中的场景路由仍使用工具 key。
 const toolTaxonomy={
   protein:{
@@ -66,6 +81,17 @@ const toolPaths={
   lit:'<path d="M3 5c4-1 6-1 9 1 3-2 5-2 9-1v13c-4-1-6-1-9 1-3-2-5-2-9-1zM12 6v13"/>',
   database:'<ellipse cx="10" cy="5" rx="7" ry="2.5"/><path d="M3 5v10c0 1.5 3 2.5 6 2.5M17 5v3M3 10c0 1.5 3.2 2.5 7 2.5"/><circle cx="16" cy="15" r="3.5"/><path d="m18.5 17.5 3 3"/>',
   model:'<path d="m12 3 8 4.5v9l-8 4.5-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  'chart-volcano':'<path d="M4 4v16h16"/><path d="M12 16.5v.1M10.5 14v.1m3.2.4v.1M8 9.5v.1M7.5 6v.1m8.8 3.4v.1M17.5 6v.1"/>',
+  'chart-heatmap':'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  'chart-embed':'<g fill="currentColor" stroke="none"><circle cx="7" cy="5.5" r="1.55"/><circle cx="4.5" cy="9.5" r="1.55"/><circle cx="9.5" cy="9.5" r="1.55"/><circle cx="17" cy="8" r="1.55"/><circle cx="20" cy="11.5" r="1.55"/><circle cx="15.5" cy="12" r="1.55"/><circle cx="9" cy="16.5" r="1.55"/><circle cx="13" cy="18.5" r="1.55"/><circle cx="8" cy="20.5" r="1.55"/></g>',
+  'skill-check':'<path d="m4 6.5 1.6 1.6L8.5 5M4 13l1.6 1.6 2.9-3.1M12 7h8M12 13.5h8M12 19.5h8M4.5 19.5h3"/>',
+  'skill-table':'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M10 10v9"/>',
+  'skill-any':'<path d="M12 3.5 19.5 7.5v9L12 20.5 4.5 16.5v-9z"/><path d="m9 12 2 2 4-4"/>',
+  'chart-box':'<path d="M7 4v3m0 8v5M17 4v5m0 6v5M4 7h6v8H4zm10 2h6v6h-6zM4 11.5h6m4 1h6"/>',
+  'chart-line':'<path d="M4 4v16h16"/><path d="m7.5 15 3.5-5 3.5 2.5L20 6"/>',
+  'chart-enrich':'<path d="M4 4v16h16"/><circle cx="9" cy="15" r="1.5"/><circle cx="12.5" cy="10.5" r="2"/><circle cx="17" cy="6.5" r="2.5"/>',
+  'chart-survival':'<path d="M4 4v16h16"/><path d="M4 6h5v4h4v4h4v3h3"/>',
+  'chart-logo':'<path d="M4 20h16M4.5 17 8 5l3.5 12M5.8 13h4.4M14.5 9.5h5M17 9.5V17"/>',
   down:'<path d="m6 9 6 6 6-6"/>'
 };
 function toolIcon(key){
@@ -73,22 +99,22 @@ function toolIcon(key){
 }
 function chooseSceneTool(key){
   if(!pluginEnabled(key))return;
-  const tool=sceneTools.find(t=>t.key===key);
-  S.useTools=(S.useTools||[]).filter(name=>!sceneTools.some(t=>t.name===name));
+  const tool=everyTool.find(t=>t.key===key);
+  S.useTools=(S.useTools||[]).filter(name=>!everyTool.some(t=>t.name===name));
   if(tool)S.useTools.push(tool.name);
   MV_EXPERT=tool?.scene?tool.key:null;
   if(S.route==='chat')render();else go('chat');
   document.getElementById('ask')?.focus();
 }
 function scenePicker(){
-  const active=sceneTools.find(t=>S.useTools?.includes(t.name))?.key||'auto';
+  const active=everyTool.find(t=>S.useTools?.includes(t.name))?.key||'auto';
   const chips=(S.useTools||[]).map(name=>{
-    const label=esc(name);
+    const label=esc(name),shown=esc(toolDisplayName(name));
     return '<span class="rw-chosen-tool"><span class="rw-tool-name" title="'+esc(toolDisplayName(name))+'">'+toolNameMarkup(name)+'</span>'+
-      '<button type="button" data-rmtool="'+label+'" aria-label="移除 '+label+'" title="移除工具">'+
+      '<button type="button" data-rmtool="'+label+'" aria-label="移除 '+shown+'" title="移除工具">'+
       '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="m4 4 8 8m0-8-8 8"/></svg></button></span>';
   }).join('');
-  const rows=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>
+  const rows=everyTool.filter(t=>pluginEnabled(t.key)).map(t=>
     '<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active===t.key)+'">'+toolIcon(t.key)+'<span>'+toolNameMarkup(t)+'</span></button>').join('');
   return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="选择工具">'+toolIcon('tool')+'</button>'+
     '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+rows+'</span></span>'+
@@ -99,9 +125,11 @@ function installScenePicker(){
     const panel=button.nextElementSibling;
     if(!panel.matches(':popover-open'))panel.showPopover();
     const rect=button.getBoundingClientRect();
-    if(panel.querySelector('.skill-options'))panel.style.setProperty('--picker-space',Math.max(rect.top,innerHeight-rect.bottom)-14+'px');
-    const h=panel.offsetHeight;
-    const top=rect.bottom+h+6<=innerHeight-8?rect.bottom+5:Math.max(8,rect.top-h-5);
+    // 先选放得下的一侧，再按这一侧的空间定高度，菜单不会盖住按钮。
+    const above=rect.top-13,below=innerHeight-rect.bottom-13;
+    panel.style.setProperty('--picker-space',Math.max(above,below)+'px');
+    const h=panel.offsetHeight,down=below>=above||h<=below;
+    const top=down?rect.bottom+5:Math.max(8,rect.top-h-5);
     panel.style.top=top+'px';panel.style.left=Math.max(8,Math.min(rect.left,innerWidth-panel.offsetWidth-8))+'px';
     button.setAttribute('aria-expanded','true');
     panel.ontoggle=()=>button.setAttribute('aria-expanded',String(panel.matches(':popover-open')));
@@ -143,27 +171,6 @@ function installScenePicker(){
   });
 }
 installScenePicker();
-function toolShelf(){
-  const groups=new Map();
-  for(const tool of sceneTools){
-    const name=toolTaxonomy[tool.key]?.category||'通用工具';
-    if(!groups.has(name))groups.set(name,[]);
-    groups.get(name).push(tool);
-  }
-  const card=t=>{
-    const tax=toolTaxonomy[t.key];
-    return '<article class="rw-panel rw-tool-card"><span class="rw-tool-tile">'+toolIcon(t.key)+'</span><div>'+
-      (tax?'<div class="rw-discipline">'+esc(tax.path.at(-1))+'</div>':'')+
-      '<h3><button class="tool-detail-title" data-rw="toolDetail" data-id="'+t.key+'">'+catalogToolName(t)+'</button></h3><p>'+esc(t.summary)+'</p>'+
-      btn('查看详情','toolDetail',t.key,'link')+btn('添加到对话','chooseTool',t.key,'link')+'</div></article>';
-  };
-  const ordered=[...groups].sort(([a],[b])=>(parseInt(a,10)||Infinity)-(parseInt(b,10)||Infinity));
-  return page(title('工具')+'<div class="rw-tool-groups">'+ordered.map(([name,tools])=>{
-    const heading=esc(toolTaxonomy[tools[0].key]?.group||name);
-    return '<section aria-label="'+heading+'"><h2>'+heading+'</h2><div class="rw-tool-grid">'+tools.map(card).join('')+'</div></section>';
-  }).join('')+'</div>');
-}
-
 function replyToolNames(message){
   const steps=(message.cot?.steps||[]).filter(step=>step.k==='tool'&&step.st==='ok');
   const names=new Set([...(message.usedTools||[]),...(message.usedSkills||[]),...steps.map(step=>step.n)].map(toolDisplayName).filter(Boolean));
@@ -196,7 +203,7 @@ const exampleTraceSteps={
     {n:'绘制分布',d:'按细胞类型着色并关联图例。',k:'out',det:{
       path:'plots/umap.py',
       diff:'--- a/plots/umap.py\n+++ b/plots/umap.py\n@@ -1,2 +1,6 @@\n import scanpy as sc\n-sc.pl.umap(data)\n+sc.pl.umap(\n+    adata,\n+    color="bulk_labels",\n+    legend_loc="right margin",\n+)',
-      out:'已更新 plots/umap.py · +5 −1'}}],
+      out:'已更新 plots/umap.py · +5 −1\n细胞类型分布_UMAP_bulk_labels.png'}}],
   'example-skill-install':[
     {n:'定位技能目录',d:'读取本地目录中的 SKILL.md。',k:'ctx',det:{
       args:'目录  D:\\Research\\Skills\\paper-notes',
@@ -343,8 +350,8 @@ window.exampleProcess=function(message,thread){
   let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
   const model=steps.find(s=>s.det&&!s.det.code&&['calc','exec','tool'].includes(s.k))||steps.find((s,i)=>i&&s.det);
   if(calls.length&&model){
-    const line='插件  '+calls.map(c=>c.n).join('、');
-    records=steps.map(s=>s===model&&!s.det.args?.startsWith('插件  ')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
+    const line=(calls.some(c=>c.k==='tool')?'专家  ':'技能  ')+calls.map(c=>c.n).join('、');
+    records=steps.map(s=>s===model&&!/^(插件|专家|技能)  /.test(s.det.args||'')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
   }
   if(example&&steps.length===0&&exampleTraceSteps[example.id]){
     records=[...calls,...exampleTraceSteps[example.id].map(stepOf)];
@@ -355,7 +362,7 @@ window.exampleProcess=function(message,thread){
   const operations=[];
   const displaySteps=records.map((step,i)=>{
     if(Array.isArray(step))return step;
-    const n=step.n||step[0]||'处理',ms=step.ms??(example?82+((i+3)*137+thread.indexOf(message)*31)%710:null);
+    const n=step.n||step[0]||'处理',ms=step.ms??null;
     const status=step.st==='err'?'失败':step.st==='skip'?'跳过':ms==null?'':(ms/1000).toFixed(2)+' s';
     const io=(step.io||[]).filter(Array.isArray).map(pair=>pair.join('：'));
     const desc=step.d||step[1]||'';
@@ -375,7 +382,8 @@ window.exampleProcess=function(message,thread){
     }
     if(!op)return ms==null?step:{...step,ms};
     operations.push({...op,status});
-    return ms==null?step:{...step,ms};
+    const wrote=op.diff?{wrote:op.title}:{};
+    return ms==null?{...step,...wrote}:{...step,...wrote,ms};
   });
   return cardHTML({...trace,steps:displaySteps,running:!!message._live})+(operations.length?
     '<template class="step-data">'+esc(JSON.stringify(operations))+'</template>':'');

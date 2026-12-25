@@ -2770,9 +2770,9 @@ let atFilter;
 function atPanel(){
   if(!AT.open||!AT.list.length)return '';
   const isDoc=AT.mode==='doc';
-  return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'插件和技能'}">
+  return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'专家、插件和技能'}">
     ${AT.list.map((x,i)=>`${x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':''}<button class="at-i${i===AT.i?' is-on':''}" type="button" role="option" aria-selected="${i===AT.i}" data-ati="${i}">
-      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${!['文件','插件','技能'].includes(x.kind)?'<small>'+esc(x.kind)+'</small>':''}</button>`).join('')}
+      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${!['文件','专家','插件','技能'].includes(x.kind)?'<small>'+esc(x.kind)+'</small>':''}</button>`).join('')}
   </div>`;
 }
 /* 插入符在输入框里的像素位置：拿一个和输入框同字体、同宽、同内边距的影子 div，

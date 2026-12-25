@@ -70,9 +70,9 @@
 </div></section>
 <main>
 <section class="ch how"><div class="wrap"><h2 id="how">一次分析，在一段对话里走完</h2>
- <div class="steps" role="tablist" data-cam aria-label="一次分析的步骤"><button role="tab" id="t0" aria-selected="true" aria-controls="view"><b>提问</b><span>用一句话说明要做什么</span></button><button role="tab" id="t1" aria-selected="false" tabindex="-1" aria-controls="view"><b>过程</b><span>每一步都写在对话里</span></button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="view"><b>结果</b><span>图表可以逐位查看</span></button><button role="tab" id="t3" aria-selected="false" tabindex="-1" aria-controls="view"><b>报告</b><span>翻页、缩放，或下载</span></button></div>
+ <div class="steps" role="tablist" data-cam aria-label="一次分析的步骤"><button role="tab" id="t0" aria-selected="true" aria-controls="view"><b>提问</b><span>用一句话说明要做什么</span></button><button role="tab" id="t1" aria-selected="false" tabindex="-1" aria-controls="view"><b>过程</b><span>点开一步，看当时的脚本和输出</span></button><button role="tab" id="t2" aria-selected="false" tabindex="-1" aria-controls="view"><b>结果</b><span>图表可以逐位查看</span></button><button role="tab" id="t3" aria-selected="false" tabindex="-1" aria-controls="view"><b>报告</b><span>翻页、缩放，或下载</span></button></div>
  <p class="note" aria-hidden="true"></p>
- <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam">{{img:flow1:2400|在首页输入框写下问题}}{{img:flow2:2400|对话里依次出现执行步骤}}{{img:flow3:2400|右侧打开逐位解读图}}{{img:flow4:2400|右侧打开 PDF 报告}}</div></div></div></section>
+ <div class="shot view" id="view" role="tabpanel" aria-labelledby="t0"><div class="cam">{{img:flow1:2400|在首页输入框写下问题}}{{img:flow2:2400|左侧列出执行步骤，右侧是选中那一步的脚本和输出}}{{img:flow3:2400|右侧打开逐位解读图}}{{img:flow4:2400|右侧打开 PDF 报告}}</div></div></div></section>
 
 <section class="ch"><div class="wrap">
  <div class="fields"><h2 id="fields">四个领域，<br>24 段示例对话</h2><div class="pick" role="tablist" aria-label="研究领域" aria-orientation="vertical" data-peek>
@@ -85,18 +85,18 @@
 <section class="ch" id="more"><div class="wrap"><h2>样本多了，结果也找得到</h2>
  <div class="duo"><div class="full"><div class="crop" data-full="tasks" style="--w:1400px;--l:-272px;--t:-116px">{{img:tasks:2824|批量任务列表：编号、名称、完成数和状态}}</div><h3>批量任务</h3><p>部分失败时，完成的结果会保留，可以只重试失败的几条。</p></div>
  <div><div class="crop" style="--w:1180px;--l:-232px;--t:-142px">{{img:data:2440|数据库里的文件列表}}</div><h3>数据库</h3><p>按名称、编号或来源查找，再引用到下一段对话。</p></div>
- <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|四位领域专家}}</div><h3>专家工具</h3><p>四位领域专家和六个专业插件，按需要启用。</p></div>
+ <div><div class="crop" style="--w:1180px;--l:-232px;--t:-160px">{{img:tools:2440|科研图表插件列表}}</div><h3>专家工具</h3><p>六位领域专家，八种科研图表，按需要启用。</p></div>
  <div><div class="crop" style="--w:1180px;--l:-232px;--t:-152px;height:300px">{{img:plans:2440|定时任务：执行周期和下次执行时间}}</div><h3>定时任务</h3><p>同一份检索或分析按周按天跑，每期结果单独存档。</p></div></div></div></section>
 
 {{py:LOGIN}}
-<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.6.2，支持 Windows 和 macOS</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
+<section class="end" id="download"><div class="wrap"><div class="head quiet"><h2>下载端砚</h2><p>v1.6.3，支持 Windows 和 macOS</p></div>{{py:ROWS}}{{py:HELPS}}</div></section>
 </main>{{py:foot()}}
 <dialog class="big" aria-label="放大的界面截图"><div class="in"></div><button class="zoom" type="button" aria-label="关闭" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 <script>{{cell.js}}</script><script>{{lib.js}}
 CELL_SCENES.hero={cx:.5,at:[0,.365],size:.27,tilt:-.62,ink:1,reach:.41,form:1,cycle:['helix','cell','divide']};
 const field=cellField('hero');$('.field').append(field);
 // 第一章：四张界面叠在一起，切换时淡入，同时把镜头推到对应的位置（按 1440×900 的坐标）
-const VIEW=[[424,208,850,520],[452,60,810,480],[272,0,1168,686],[272,0,1168,686]],SMALL=[[424,266,430,440],[466,123,540,560],[850,110,580,760],[850,110,580,760]];
+const VIEW=[[424,208,850,520],[272,0,1168,686],[272,0,1168,686],[272,0,1168,686]],SMALL=[[424,266,430,440],[1002,110,438,540],[1002,110,438,540],[1002,110,438,540]];
 const view=$('.view'),cam=$('.cam'),shots=$$('img',cam),steps=$('.steps'),note=$('.note');let at=0;
 const aim=()=>{const w=view.clientWidth,h=view.clientHeight,small=w<600,v=(small?SMALL:VIEW)[at],min=Math.max(w/1440,h/900),s=clamp(small?Math.min(w/v[2],h/v[3]):w/v[2],min,min*3),cy=Math.min(v[1]+v[3]/2,v[1]+h/s/2);
  cam.style.transform=`translate(${clamp(w/2-(v[0]+v[2]/2)*s,w-1440*s,0)}px,${clamp(h/2-(small?v[1]+v[3]/2:cy)*s,h-900*s,0)}px) scale(${s})`;};

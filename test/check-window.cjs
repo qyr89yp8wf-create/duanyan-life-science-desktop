@@ -9,7 +9,7 @@ module.exports=async(win,dir)=>{
   throw Error(s+' '+await js("document.body.innerText.slice(-250)"));
  };
  const click=sel=>js('document.querySelector('+JSON.stringify(sel)+').click()');
- await wait("document.querySelector('[data-desk=project]')");
+ await wait("document.querySelector('.desk-send')");
  assert.equal(await js("typeof require"),'undefined');
  await wait("document.querySelector('#chatGroups').textContent.includes('本地项目')");
  const request=async(action,id='',rel='',text='')=>{

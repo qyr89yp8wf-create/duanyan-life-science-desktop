@@ -174,8 +174,6 @@ html[data-mvp-skin] body #app #side[data-collapsed="1"] .nav{height:40px!importa
  html[data-mvp-skin] body.rw-drawer-open #app #side #navAcct{padding:var(--s2) var(--s3)!important}
  html[data-mvp-skin] body.rw-drawer-open #app #side .acct-b{width:100%!important;justify-content:flex-start!important}
 }
-html body.thread-split #app #view .thread-controls [data-thread-ui=files]{display:none!important}
-html body #app #threadDock .dock-bar .dock-close{flex:none!important}
 html body #app #view .settings-content .desk-config{display:flex!important;border:1px solid var(--line-2);border-radius:var(--r3);background:var(--surface);align-items:center;gap:var(--s3);padding:var(--s4) var(--s5)!important;flex-wrap:wrap}
 html body #app #view .desk-config>div:first-child{flex:1 1 240px;min-width:0}
 html body #app #view .desk-config strong{display:block;font:var(--type-control)}
@@ -377,38 +375,3 @@ html body #app #view .research-desk .rw-table td:first-child :is(.rw-btn,small){
 #app #view .mention-list .at-i+.mention-heading{border-top:1px solid var(--line-2);margin-top:var(--s1);padding-top:var(--s2)}
 html body #app #view .mention-list .at-i.is-on{background:var(--dry-soft);color:var(--dry-ink)}
 
-/* Keep reply feedback aligned with the shared form-dialog body and footer. */
-html[data-mvp-skin] dialog.reply-feedback{--dialog-pad:var(--s6);width:min(560px,calc(100vw - 32px))}
-html[data-mvp-skin] .reply-feedback>form>header{
-  flex:none;display:flex;align-items:center;justify-content:space-between;
-  padding:var(--s3) var(--dialog-pad);margin:0;border-bottom:1px solid var(--line-2)
-}
-html[data-mvp-skin] .reply-feedback #feedback-heading{margin:0;font:var(--type-section);color:var(--ink)}
-.reply-feedback .feedback-close{display:grid;place-items:center;width:32px;height:32px}
-.reply-feedback .feedback-close svg,.reply-feedback .feedback-images button svg{width:16px;height:16px}
-html[data-mvp-skin] .reply-feedback .rw-dialog-body .rw-field{
-  display:flex;flex-direction:column;gap:var(--s2);font:var(--type-control);color:var(--ink-2);margin:0
-}
-html[data-mvp-skin] .reply-feedback .rw-field textarea{
-  width:100%;min-height:112px;height:clamp(112px,18dvh,176px);max-height:42dvh;
-  padding:var(--s3);border:1px solid var(--line);font:var(--type-body);resize:vertical
-}
-html[data-mvp-skin] .reply-feedback .feedback-tools{
-  margin-top:var(--s3);gap:var(--s3);font:var(--type-caption);color:var(--ink-3)
-}
-.reply-feedback .feedback-tools button,.reply-feedback .rw-dialog-actions button{min-height:36px;padding-inline:var(--s4)}
-.reply-feedback .feedback-images:empty{display:none}
-.reply-feedback .feedback-images button{width:22px;height:22px;display:grid;place-items:center;padding:0}
-html[data-mvp-skin] .reply-feedback .rw-dialog-body .feedback-log{margin-top:var(--s5)}
-html[data-mvp-skin] .reply-feedback .feedback-log input[readonly]{
-  width:100%;background:var(--paper);color:var(--ink-3);border:1px solid var(--line-2);font:var(--type-caption)
-}
-html[data-mvp-skin] .reply-feedback form .rw-dialog-actions{
-  display:flex;justify-content:flex-end;align-items:center;padding:var(--s3) var(--dialog-pad);
-  border-top:1px solid var(--line-2);margin:0
-}
-
-html[data-mvp-skin] .reply-feedback :is(.feedback-warning,.feedback-error){
-  margin:var(--s2) 0 0;font:var(--type-caption);color:var(--danger,var(--attention));line-height:1.6
-}
-.reply-feedback :is(.feedback-warning,.feedback-error):empty{display:none}

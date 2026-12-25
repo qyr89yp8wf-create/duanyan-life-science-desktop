@@ -1,7 +1,7 @@
 {
   "name": "duanyan-desktop-mvp",
   "productName": "Duanyan",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "description": "端砚生命科学桌面版",
   "private": true,
   "main": "electron/main.cjs",
@@ -36,7 +36,7 @@
         ]
       }
     ],
-    "artifactName": "Duanyan-v1.6.2-${os}-${arch}.${ext}",
+    "artifactName": "Duanyan-v1.6.3-${os}-${arch}.${ext}",
     "mac": {
       "target": [
         "dmg",

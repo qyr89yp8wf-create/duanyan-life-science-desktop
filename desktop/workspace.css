@@ -62,8 +62,7 @@ html body #app #view :is(.v2-home-top,.rw-chat-title) strong{font:var(--type-con
 html body #app #view .v2-context{display:inline-flex;align-items:center;gap:var(--s2);min-width:0;max-width:40%;color:var(--ink-3);font:var(--type-control)}
 .v2-context svg{flex:none}.v2-context span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #app #view .thread-controls{margin-left:auto;flex:none;gap:0}
-html body #app #view .thread-controls button,html body #app #threadDock :is(.dock-close,[data-v2-balance]){display:grid;place-items:center;width:40px!important;height:40px!important;background:none;border:none;border-radius:var(--r1);color:var(--ink-2);cursor:pointer}
-html body #app #threadDock .dock-bar{padding-inline:var(--s3)!important;gap:0}
+html body #app #view .thread-controls button{display:grid;place-items:center;width:40px!important;height:40px!important;background:none;border:none;border-radius:var(--r1);color:var(--ink-2);cursor:pointer}
 html body #app #threadDock .dock-page{padding:var(--s4) var(--s5)!important;background:var(--paper)}
 html body #app #threadDock .dock-page :is(.rw-panel,.kard,.dock-section){border-color:var(--line-2)!important;box-shadow:none!important}
 html body #app #view .page.chat :is(.chat-flow,.chat-ask){padding-inline:clamp(16px,2vw,32px)!important;max-width:836px!important}
@@ -85,7 +84,6 @@ html body #app #view .rw-ref{white-space:normal;overflow-wrap:anywhere}
  html body #app #view .ask-bar{gap:0!important}
  html body #app #view .ask-bar .desk-strip{gap:0}
 }
-@media(max-width:870px){html body #app #threadDock:not([hidden]){width:min(96vw,580px)!important}}
 /* Navigation alignment and dense application pages */
 html[data-mvp-skin] body #app #side[data-collapsed="0"] .brand{display:flex!important;align-items:center!important;justify-content:space-between}
 html body #app #side .brand :is(.brand-home,.side-toggle){align-self:center!important;margin-block:0!important}
@@ -194,7 +192,7 @@ html body :is(dialog[open],#menu){box-shadow:var(--sh-3)}
  html[data-input=pointer] body :is(#desk[open],#project-editor[open],#menu){animation:v2-surface 140ms ease-out both}
  html[data-input=pointer] body #app :is(.group-row,.desk-strip button,.rw-tool-card,.rw-btn,.ctl-go,.side-toggle,.dock-bar button){transition:background-color 110ms ease-out,color 110ms ease-out,scale 100ms ease-out}
  html[data-input=pointer] body #app :is(.side-toggle,.ctl-go,.dock-bar button,.rw-btn,.desk-strip button):enabled:active{scale:.97}
- html[data-input=pointer] body #app #threadDock:not([hidden]),#v2-drop:not([hidden]){animation:v2-show 120ms ease-out}
+ #v2-drop:not([hidden]){animation:v2-show 120ms ease-out}
 }
 @keyframes v2-show{from{opacity:0}}
 @keyframes v2-surface{from{opacity:0;scale:.985}to{opacity:1;scale:1}}
@@ -207,7 +205,6 @@ html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(5){width:96px!important;min-width:96px}
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):last-child{position:static!important;box-shadow:none!important}
 
-@media(max-width:870px){html body #app #threadDock [data-v2-balance]{display:none}}
 
 /* Keep checkboxes square and compact table actions within reach. */
 html body #app #view .task-state-filter label input[type=checkbox]{width:16px!important;height:16px!important;min-height:16px!important;min-width:16px!important;padding:0!important;flex:none}

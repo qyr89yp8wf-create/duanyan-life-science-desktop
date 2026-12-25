@@ -16,6 +16,8 @@ function researchHistoryList(){
   const key=x=>{const at=String(x.at||'');if(at.startsWith('今天'))return today+' '+at.slice(2).trim();if(at.startsWith('昨天'))return yd+' '+at.slice(2).trim();if(/^\d{4}-/.test(at))return at;if(/^\d{2}-\d{2}/.test(at))return today.slice(0,5)+at;return at;};
   const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天';return k.slice(5,10);};
   const group=x=>x.pin?'置顶':key(x).startsWith(today)?'今天':key(x).startsWith(yd)?'昨天':'更早';
+  // 等用户处理和正在进行的对话，在时间的位置写状态；悬停仍能看到时间。
+  const states=window.threadStates?.()||{};
   const sections=[''];
   host.innerHTML=sections.map(g=>{
     const rows=sessions.filter(x=>!g||group(x)===g).sort((a,b)=>key(b).localeCompare(key(a))||(b.activity||0)-(a.activity||0));
@@ -24,7 +26,7 @@ function researchHistoryList(){
       const title=esc(x.title||'未命名对话');
       const meta='';
       const current=S.route==='chat'&&S.sid===x.id;
-      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${''}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${''}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time"${states[x.id]?` data-state="${states[x.id]}"`:''} title="${esc(x.at||'')}">${esc(states[x.id]||when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;
@@ -132,7 +134,7 @@ document.addEventListener('click',async event=>{
   }
 });
 function replyToolbar(message,index){
-  const actions=[['copy','复制回复'],['up','有帮助'],['down','没有帮助'],['more','更多操作']];
+  const actions=[['copy','复制回复'],['up','有帮助'],['down','没有帮助']];
   return '<div class="reply-actions" role="group" aria-label="回复操作" data-reply-index="'+index+'">'+actions.map(([key,label])=>{
     const vote=key==='up'||key==='down';
     return '<button type="button" data-reply-action="'+key+'" aria-label="'+label+'" title="'+label+'" '+(vote?'aria-pressed="'+(message.feedback===key)+'"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+(key==='down'?'<g transform="rotate(180 12 12)">'+replyIcons.up+'</g>':replyIcons[key])+'</svg></button>';
@@ -151,82 +153,6 @@ document.addEventListener('click',async e=>{
       bar.querySelectorAll('[aria-pressed]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.replyAction===message.feedback)));
       keepSoon();
     }
-    if(action==='more')menu(b,'<button class="menu-i" data-pick="feedback">提交反馈</button>',choice=>{
-      if(choice==='feedback')openReplyFeedback(b,message);
-    });
   }catch(error){if(error.name!=='AbortError')toast('操作未完成，请检查浏览器权限后重试');}
 });
 
-function saveReplyFeedback(record){
-  return new Promise((resolve,reject)=>{
-    const request=indexedDB.open('duanyan-reply-feedback',1);
-    request.onupgradeneeded=()=>request.result.createObjectStore('feedback',{autoIncrement:true});
-    request.onerror=()=>reject(request.error);
-    request.onsuccess=()=>{
-      const db=request.result,tx=db.transaction('feedback','readwrite');
-      tx.oncomplete=()=>{db.close();resolve();};
-      tx.onabort=()=>{db.close();reject(tx.error);};
-      tx.objectStore('feedback').add(record);
-    };
-  });
-}
-function openReplyFeedback(opener,message){
-  if(!message.logId){message.logId='LOG-'+crypto.randomUUID();keepSoon();}
-  openFeedbackForm(opener,{thread:S.sid||'new',replyIndex:Number(opener.closest('.reply-actions').dataset.replyIndex),logId:message.logId});
-}
-function openFeedbackForm(opener,context){
-  const global=context.scope==='application';
-  const dialog=document.createElement('dialog');
-  dialog.className='rw-dialog reply-feedback';dialog.setAttribute('aria-labelledby','feedback-heading');
-  dialog.innerHTML='<form><header><h2 id="feedback-heading">'+(global?'提交反馈':'回复反馈')+'</h2><button type="button" class="feedback-close" data-button="icon" aria-label="关闭反馈">×</button></header>'+
-    '<div class="rw-dialog-body"><label class="rw-field">问题描述<textarea autofocus required maxlength="10000" placeholder="'+(global?'请描述遇到的问题或改进建议':'这条回复哪里有问题？你期望得到怎样的回答？')+'"></textarea></label>'+
-    '<div class="feedback-tools"><button type="button" class="rw-btn feedback-pick">添加截图</button><span class="feedback-count">0 / 6 张</span><small>0 / 10000</small></div>'+
-    '<input hidden multiple type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="feedback-images"></div><p class="feedback-warning" role="status"></p>'+
-    (global?'':'<label class="rw-field feedback-log">日志 ID<input type="text" readonly></label>')+
-    '<p class="feedback-error" role="alert"></p></div>'+
-    '<footer class="rw-dialog-actions"><button class="rw-btn primary" type="submit" disabled>提交反馈</button></footer></form>';
-  document.body.append(dialog);
-  const q=s=>dialog.querySelector(s),input=q('input[type=file]'),description=q('textarea'),submit=q('[type=submit]');
-  if(!global)q('.feedback-log input').value=context.logId;
-  const files=[],warning=q('.feedback-warning'),maxImages=6;
-  function refresh(){
-    q('small').textContent=description.value.length+' / 10000';
-    q('.feedback-count').textContent=files.length+' / '+maxImages+' 张';
-    q('.feedback-pick').disabled=files.length>=maxImages;
-    submit.disabled=!description.value.trim();
-  }
-  description.oninput=refresh;
-  q('.feedback-close').onclick=()=>dialog.close();
-  q('.feedback-pick').onclick=()=>input.click();
-  input.onchange=()=>{
-    const list=[...input.files];input.value='';
-    const valid=list.filter(file=>['image/png','image/jpeg','image/webp','image/gif'].includes(file.type));
-    const accepted=valid.slice(0,maxImages-files.length);
-    const notes=[];
-    if(valid.length>accepted.length)notes.push('最多可添加 6 张截图，已保留前 6 张。');
-    if(list.length>valid.length)notes.push('已跳过不支持的文件，请选择 PNG、JPEG、WebP 或 GIF 图片。');
-    for(const file of accepted){
-      const url=URL.createObjectURL(file),item={file,url};files.push(item);
-      const tile=document.createElement('span'),img=document.createElement('img'),remove=document.createElement('button');
-      img.src=url;img.alt=file.name;remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','移除 '+file.name);
-      remove.onclick=()=>{files.splice(files.indexOf(item),1);URL.revokeObjectURL(url);tile.remove();warning.textContent='';refresh();};
-      tile.append(img,remove);q('.feedback-images').append(tile);
-    }
-    refresh();
-    warning.textContent=notes.join(' ');
-    if(notes.length)warning.scrollIntoView({block:'nearest'});
-  };
-  let saving=false;
-  q('form').onsubmit=async e=>{
-    e.preventDefault();if(saving||!description.value.trim())return;
-    saving=true;q('form').inert=true;
-    try{
-      await saveReplyFeedback({...context,at:Date.now(),description:description.value.trim(),images:files.map(item=>item.file)});
-      dialog.close();toast('反馈已保存到本机');
-    }catch{q('.feedback-error').textContent='本地保存失败，请检查浏览器存储空间后重试。';}
-    finally{saving=false;q('form').inert=false;}
-  };
-  dialog.oncancel=e=>{if(saving)e.preventDefault();};
-  dialog.onclose=()=>{files.forEach(item=>URL.revokeObjectURL(item.url));dialog.remove();if(opener.isConnected)opener.focus();};
-  dialog.showModal();
-}

@@ -33,11 +33,13 @@ function paintReply(m){
   const open=m._open??!writing;
   cot.classList.toggle('is-open',open);cot.querySelector('.cot-t').setAttribute('aria-expanded',open);
   cot.classList.toggle('is-run',!writing);
-  for(const part of cot.querySelectorAll('.cot-part'))part.hidden=!part.querySelector('.cot-s:not([hidden])');
   const sum=cot.querySelector('.cot-sum');sum.textContent=writing?sum.dataset.sum:'第 '+Math.min(m._at+1,total)+' / '+total+' 步';
  }
  const box=turn.querySelector('.turn-p');
  if(box){box.hidden=!writing;m._size=clipText(box,m._shown||0);}
+ // 右侧开着执行过程时，步数变了才跟着更新。
+ const seen=m._at+'/'+writing;
+ if(m._seen!==seen){m._seen=seen;if(threadDock.open&&threadDock.tab==='steps')paintSteps();}
 }
 function tickReply(m){
  if(!m._live){inFlight.delete(m);return;}
@@ -53,7 +55,7 @@ function tickReply(m){
  setTimeout(()=>tickReply(m),33);
 }
 function endReply(m){
- for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows'])delete m[key];
+ for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows','_seen'])delete m[key];
  inFlight.delete(m);
  const id=threadOf(m);if(!id)return;
  save();keepNow();
@@ -73,13 +75,13 @@ window.haltReply=m=>{
  m.text=m._at>=stepCount(m)&&box?box.innerText.trim():'';
  // 播放顺序是先文字后工具：停在哪里就留到哪里，还没轮到的工具调用不留。
  if(m.cot&&!m._bare){
-  const rows=[...document.querySelectorAll('#view .turn-ai[data-i="'+convOf().indexOf(m)+'"] .cot-s')],kept=new Set(rows.slice(0,m._at).map(r=>r.querySelector('.cot-r')?.dataset.step));
-  const says=rows.filter(r=>r.matches('.cot-say')).length;
-  if(rows.length&&m._at<rows.length)m.cot.steps=m.cot.steps.slice(0,Math.min(says,m._at)).map((x,i)=>Array.isArray(x)||kept.has(String(i))?x:{...x,det:x.det?.think?{think:x.det.think}:undefined});
+  // 右侧面板和对话显示的是同一份步骤，停下来以后也按这一份留。
+  const shown=cotShown.get(m.cot.id)?.steps;
+  if(shown&&m._at<shown.length)m.cot.steps=shown.slice(0,m._at);
  }
  if(!m.cot?.steps?.length)delete m.cot;
  dropRuns(m);m.cards=[];m.usedTools=[];m.stopped=true;
- for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows'])delete m[key];
+ for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows','_seen'])delete m[key];
  inFlight.delete(m);return true;
 };
 // 工作台要显示对话的执行进度，这里把正在回答的几条报出去。
@@ -88,6 +90,9 @@ window.liveReplies=()=>[...inFlight].filter(m=>threadOf(m)).map(m=>{
  return {id,title:SESSIONS.find(s=>s.id===id)?.title||'新对话',step:Math.min(m._at+1,total),total,
   stage:m._at>=total?'正在写回答':(m.cot?.steps?.[m._at]?.n||'执行中')};
 });
+// 右侧面板用：这段过程是不是正在执行、执行到第几步。
+window.liveCot=id=>{const m=[...inFlight].find(x=>x.cot?.id===id);return m?{at:m._at,writing:m._at>=stepCount(m)}:null;};
+window.keepCotOpen=id=>{const m=[...inFlight].find(x=>x.cot?.id===id);if(m)m._open=true;};
 window.stopReply=id=>{const m=[...inFlight].find(x=>threadOf(x)===id);if(!m)return false;const ok=haltReply(m);if(ok){save();keepNow();}return ok;};
 const finishNow=()=>{for(const m of inFlight)if(onScreen(m))endReply(m);};
 function dropRuns(m){
@@ -106,6 +111,8 @@ view.addEventListener('click',event=>{
 const processOf=window.exampleProcess;
 window.exampleProcess=(m,thread)=>{
  if(m._bare&&!m.steps&&!m.usedTools?.length)return '';
+ // 自己发出的提问，没有记录执行过程就不显示，不拿示例的过程补上。
+ if(!m.steps&&!m.usedTools?.length&&!m.cot?.steps?.length&&thread.slice(0,thread.indexOf(m)).findLast(x=>x.role==='me')?.sent)return '';
  if(!m.cot&&m.steps)m.cot={t:'cot',id:uid('cot'),open:false,steps:m.steps.map((line,i)=>({k:i?'exec':'ctx',...stepOf(line)}))};
  if(!m.cot)processOf(m,thread);
  // 看完整回答时过程默认收起，每段对话都一样；用户点开过的保持点开。
@@ -120,7 +127,7 @@ const acceptPlain=acceptMessage;
 acceptMessage=function(text){
  const refs=[...(runState.refs[sid()]||[])],files=[...(S.askFiles||[])];
  naming=text;acceptPlain(text);naming='';
- const m=convOf().at(-1);m.asked=text;
+ const m=convOf().at(-1);m.asked=text;m.sent=1;
  if(refs.length)m.refs=refs;if(files.length)m.files=files;
 };
 // 对话标题：示例用自己的短名；其他取第一句，去掉「请、帮我」和句末标点。放不下由界面省略，不硬切。
@@ -174,7 +181,7 @@ async function checkSamples(){
  checkUploads('用示例文件检查质量',refs);
 }
 async function checkUploads(text,refs){
- const thread=sid(),summary=/汇总/.test(text)&&!/质量|检查/.test(text),more=/报告|图表|画图/.test(text);
+ const thread=sid(),summary=/汇总/.test(text)&&!/质量|检查/.test(text),more=/报告/.test(text),charts=/图表|画图/.test(text);
  acceptMessage(text);S.useTools=[];convOf().at(-1).again=true;render();scrollEnd();
  const entries=[];
  for(const ref of refs){
@@ -194,7 +201,7 @@ async function checkUploads(text,refs){
  const good=entries.filter(e=>e.facts),bad=entries.filter(e=>!e.facts);
  const describe=e=>{const f=e.facts,issues=[f.missing&&'缺失值 '+f.missing+' 处',f.repeat&&'重复 '+f.repeat+' 行',f.uneven&&'列数不一致 '+f.uneven+' 行'].filter(Boolean);
   return e.name+'\n'+f.rows+' 行，'+f.cols+' 列。'+(summary?(f.columns.length?f.columns.slice(0,6).map(c=>c.name+'：平均 '+c.mean+'，范围 '+c.min+' 到 '+c.max).join('；')+'。':'没有数值列。'):issues.length?issues.join('，')+'。':'没有发现缺失、重复或列数不一致。');};
- const parts=[...(more?['暂不支持用上传的文件生成报告和图表，已先完成质量检查。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n没有检查：'+e.reason+'。')];
+ const parts=[...(more?['暂不支持用上传的文件生成报告，已先完成质量检查。']:[]),...(charts?['画图请单独发一句，比如「画一张箱线图」。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n没有检查：'+e.reason+'。')];
  const reply={role:'ai',text:parts.join('\n\n'),cards:[],steps:[
   '读取文件|'+entries.length+' 个，读到 '+good.length+' 个。',
   ...(good.length?[summary?'统计数值列|有效值个数、最小值、最大值、平均值。':'逐行检查|缺失值、重复行、列数是否一致。']:[])]};
@@ -249,6 +256,7 @@ function askAgain(index){
  dropRuns(list[index]);list.splice(index-1);
  const key=sid();runState.refs[key]=[...(mine.refs||[])];S.askFiles=[...(mine.files||[])];
  S.ask=mine.asked||mine.text;const box=document.getElementById('ask');if(box)box.value=S.ask;
+ if(mine.tool)S.useTools=[mine.tool];
  agentSend();
  runState.refs[key]=held;S.askFiles=files;setDraft(draft);save();
  if(draft||held.length||files.length)render();
@@ -263,7 +271,7 @@ document.addEventListener('click',event=>{
  }
  const need=event.target.closest('[data-need]');
  if(need){
-  if(need.dataset.need==='sample'){checkSamples();return;}
+  if(need.dataset.need==='sample'){const kind=convOf().at(-1)?.chart;kind?runChartSample(kind):checkSamples();return;}
   event.stopPropagation();document.querySelector('.chat-ask [data-act=askfile]')?.click();return;
  }
  const again=event.target.closest('[data-again]');if(again){askAgain(+again.dataset.again);return;}
@@ -291,26 +299,22 @@ const icons={
  go:'<path d="m9 6 6 6-6 6"/>',
  again:'<path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
- file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z M14 3v4h4"/>',
- note:'<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-6l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'
+ file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z M14 3v4h4"/>'
 };
 const glyph=name=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>';
 const plainToolbar=replyToolbar;
 replyToolbar=function(m,index){
  const last=index===convOf().length-1;
  // 还在等用户填内容或做选择，没有回答可以评价。
- if(m.cards?.some(c=>['batchPlan','choosePurpose','teachingConfirm','missingProtein'].includes(c.t)))return '';
+ if(m.cards?.some(c=>['batchPlan','choosePurpose','teachingConfirm','missingProtein','chartColumns'].includes(c.t)&&!c.done))return '';
+ if(m.chartOff)return last?'<div class="card-actions"><button type="button" class="rw-btn primary" data-rw="toolDetail" data-id="'+m.chartOff+'">查看插件</button></div>':'';
  if(m.needFile)return last?'<div class="card-actions"><button type="button" class="rw-btn primary" data-need="add">添加文件</button><button type="button" class="rw-btn" data-need="sample">用示例文件试一次</button></div>':'';
  if(m.tryIds)return last?'<div class="try-list" role="group" aria-label="可以运行的示例">'+m.tryIds.map(id=>'<button type="button" data-try="'+id+'"><span>'+esc(promptFor(id)[0])+'</span>'+glyph('go')+'</button>').join('')+'</div>':'';
  const redo=last&&convOf()[index-1]?.again;
  if(m.stopped)return '<div class="reply-stopped"><span>已停止</span>'+(redo?'<button type="button" data-again="'+index+'">'+glyph('again')+'重新生成</button>':'')+'</div>';
- const html=plainToolbar(m,index).replace(/<button[^>]*data-reply-action="more"[\s\S]*?<\/button>/,'<button type="button" data-reply-action="note" aria-label="提交反馈" title="提交反馈">'+glyph('note')+'</button>');
+ const html=plainToolbar(m,index);
  return redo?html.replace(/(<button[^>]*data-reply-action="up")/,'<button type="button" data-again="'+index+'" aria-label="重新生成" title="重新生成">'+glyph('again')+'</button>$1'):html;
 };
-document.addEventListener('click',event=>{
- const b=event.target.closest('[data-reply-action=note]');if(!b)return;
- openReplyFeedback(b,convOf()[+b.closest('.reply-actions').dataset.replyIndex]);
-});
 const plainCopy=userCopyButton;
 userCopyButton=(index,session)=>'<div class="user-actions">'+plainCopy(index,session)+
  '<button type="button" class="user-copy" data-user-edit="'+index+'" aria-label="重新编辑" title="重新编辑">'+glyph('edit')+'</button></div>';
@@ -350,12 +354,15 @@ window.openPlace=()=>{
  const asks=view.querySelectorAll('.turn-me');
  if(asks.length>1)el.scrollTop=Math.max(0,asks[asks.length-1].getBoundingClientRect().top-el.getBoundingClientRect().top-24);
 };
-// Esc 收起右侧面板，焦点回到对话里打开它的那一行。菜单、弹窗、选词面板开着时，Esc 先归它们。
+// Esc 先清空搜索，再收起右侧面板；焦点回到对话里打开它的那一行。菜单、弹窗、选词面板开着时，Esc 先归它们。
 document.addEventListener('keydown',event=>{
- if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!threadDock.open||S.route!=='chat')return;
+ if(!threadDock.open||S.route!=='chat'||event.isComposing)return;
+ if((event.metaKey||event.ctrlKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='f'&&!document.querySelector('dialog[open]')){event.preventDefault();const box=document.querySelector('.dock-find input');box.focus();box.select();return;}
+ if(event.key!=='Escape'||event.defaultPrevented)return;
  if(AT.open||document.querySelector('dialog[open],#menu:not([hidden]),:popover-open'))return;
- const turn=threadDock.cards.find(c=>c.key===threadDock.active)?.turn;threadDock.open=false;paintThreadDock();
- (document.querySelector('.art-open[data-turn="'+turn+'"]')||document.getElementById('ask'))?.focus({preventScroll:true});
+ if(event.target.closest?.('.dock-find')&&threadDock.query)return searchDock('');
+ if(threadDock.full){threadDock.full=false;paintThreadDock();return;} // 放大时先回到分栏
+ closeDock();
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};

@@ -167,18 +167,15 @@ window.hiCode=function(text,lang){
   }
   return out.join('');
 };
-// 介绍：提供方写的 README；没有单独写的，按已登记的信息排出来。概述单独放在上面那张卡片里，这里不重复。
-function pluginReadme(t,d){
-  if(d.readme)return d.readme;
-  const scenes=detailScenarios[t.key]||[],questions=pluginQuestions[t.key]||[],lines=[];
-  if(scenes.length){
-    lines.push('## 能做什么','','| 场景 | 适合解决的问题 | 需要你提供 | 返回 |','| --- | --- | --- | --- |',
-      ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'');
-  }
-  lines.push('## 使用说明','','- 在对话输入框的「工具」里选中本插件后提问，或在这一页点「添加到对话」。',
-    '- 产出的文件在对话右侧的产出文件面板里查看和下载。',
-    '- 结果中的数值以本次运行的输入为准，示例数据会在界面上标明。');
-  return lines.join('\n');
+// 插件的介绍：需要哪些列、可以调什么、产出什么。和绘图时用的是同一份定义。
+function chartReadme(t){
+  const spec=window.chartSpec(t.key);
+  return ['## 表格需要哪些列','','| 列 | 是否必需 | 能自动识别的列名 | 说明 |','| --- | --- | --- | --- |',
+    ...spec.fields.map(f=>'| '+[f.label,f.need?'必需':'可选',f.names,f.note].join(' | ')+' |'),'',
+    '列名对不上时，会在对话里请你选择。支持 '+spec.accept+'，单个文件不超过 5 MB。','',
+    '## 绘制后可以调整','',...spec.opts.map(o=>'- '+o.label+'：'+o.list.map(v=>v[1]).join('、')),'',
+    '## 产出文件','','- PNG：适合放进文档和幻灯片。','- SVG：矢量图，可以在 Illustrator、Inkscape 里继续编辑。','- 绘图数据 CSV：图里用到的数值。','',
+    '## 计算方法','',...spec.method.map(m=>'- '+m)].join('\n');
 }
 // 领域专家：每位对应一个研究领域，对话时调用该领域的工具。
 const domainExperts=[
@@ -191,16 +188,26 @@ const domainExperts=[
   {key:'sleep',zh:'脑机理专家',domain:'脑机理',summary:'对齐神经活动和行为记录，按个体汇总统计，附上原始片段。',
    overview:'面向神经活动与行为的关系。先确认实验对象、时间基准和对照条件，再做分组比较，结果关联到原始记录。',
    duties:['按个体汇总，不把试次数当成样本量','统一时间轴，列出被排除的事件','写明结论适用的条件和局限'],needs:'试次表、神经活动记录或脑电记录，以及分组条件'},
+  {key:'vcell',zh:'虚拟细胞专家',domain:'虚拟细胞',summary:'预测药物等扰动后的表达变化，和对照样本比较分布。',
+   overview:'面向细胞扰动响应。先确认对照样本、处理条件和细胞类型，再预测处理后的表达，并与对照比较。',
+   duties:['写明预测用的对照样本和处理条件','按细胞类型分别比较，不只看总体平均','区分模型预测和实测结果'],needs:'未处理细胞的 H5AD 文件，以及药物或基因扰动条件'},
+  {key:'lit',zh:'文献专家',domain:'文献',summary:'按研究问题查找论文，比较数据和方法，标明出处。',
+   overview:'面向文献调研。先确认研究问题和纳入条件，再按研究对象、数据来源和方法整理论文，每条结论都能找到原文位置。',
+   duties:['说明每篇论文入选的理由','比较方法时写明所用数据和指标','结论附上原文出处'],needs:'研究问题、纳入条件，或要比较的几篇论文'},
   {key:'resist',zh:'基因测序专家',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量给材料排序。',
    overview:'面向 DNA 序列分析。可以续写片段、逐位评分、比较变异前后的分数，也可以批量处理多份 FASTA 并按分项得分排序。',
    duties:['核对位点编号与参考碱基','说明分数的计算范围和单位','区分模型分数和表型结论'],needs:'DNA 片段或 FASTA 文件，以及要比较的位点或评分细则'}
 ];
+// 页面和工具菜单里的专家按同一个顺序排。
+domainExperts.sort((a,b)=>sceneTools.findIndex(t=>t.key===a.key)-sceneTools.findIndex(t=>t.key===b.key));
 const expertTool=x=>sceneTools.find(t=>t.key===x.key);
 function expertReadme(x){
   const scenes=detailScenarios[x.key]||[],questions=pluginQuestions[x.key]||[];
-  return ['## 可以交给它的工作','','| 工作 | 可以这样问 | 你会得到 |','| --- | --- | --- |',
-    ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.output].join(' | ')+' |'),'',
-    '## 分析时会做到','',...x.duties.map(d=>'- '+d)].join('\n');
+  return ['## 可以交给它的工作','','| 工作 | 可以这样问 | 需要你提供 | 你会得到 |','| --- | --- | --- | --- |',
+    ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'',
+    '## 分析时会做到','',...x.duties.map(d=>'- '+d),'',
+    '## 使用说明','','- 点「开始对话」会新开一段对话；已有的对话里，在输入框的工具菜单中选择这位专家。',
+    '- 产出的文件在对话右侧查看和下载。','- 结果中的数值以本次输入为准，示例数据会在界面上标明。'].join('\n');
 }
 function readmeHtml(md){
   if(!window.markdownit)return '<pre>'+esc(md)+'</pre>';
@@ -213,35 +220,38 @@ function readmeHtml(md){
     return '<pre class="md-code"><code>'+window.hiCode(text,lang||'')+'</code></pre>';
   });
 }
-let currentDetailTool=sessionStorage.getItem('tool-detail-key')||'protein';
-if(!sceneTools.some(t=>t.key===currentDetailTool))currentDetailTool='protein';
-let detailSceneIndex=0;
-actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
-actions.toolShelfBack=()=>go('shelf');
+let currentDetailTool=sessionStorage.getItem('tool-detail-key')||chartTools[0].key;
+if(!isChart(currentDetailTool))currentDetailTool=chartTools[0].key;
+// 原来的分析插件已经并进专家，旧入口直接到专家详情。
+// 从列表进详情再返回，列表回到原来的位置。
+let shelfTop=0;
+const leaveShelf=()=>{shelfTop=S.route==='shelf'?document.getElementById('view').scrollTop:0;};
+actions.toolDetail=key=>{if(!isChart(key))return actions.expertDetail(key);leaveShelf();currentDetailTool=key;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
+actions.toolShelfBack=()=>{go('shelf');document.getElementById('view').scrollTop=shelfTop;};
 // 详情分两张卡片：概述（是什么、需要什么）和介绍（能做什么、怎么用）。
 function detailCards(overview,facts,readme){
   return '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(overview)+'</p>'+
     (facts.length?'<dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+'</div>'+
     '</div></section><section class="td-intro"><h2>介绍</h2><div class="td-card td-readme md-view">'+readmeHtml(readme)+'</div></section>';
 }
-actions.expertDetail=key=>{currentExpert=key;sessionStorage.setItem('expert-detail-key',key);go('expertdetail');};
+actions.expertDetail=key=>{leaveShelf();currentExpert=key;sessionStorage.setItem('expert-detail-key',key);go('expertdetail');};
 // 找专家开始：新开一段对话，并带上这个领域的工具。
 actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();window.startExpert={thread:sid(),key};chooseSceneTool(key);};
 let currentExpert=sessionStorage.getItem('expert-detail-key')||'protein';
 const expertStart=(x,style)=>pluginEnabled(x.key)?btn('开始对话','expertChat',x.key,style):btn('开始对话','expertChat',x.key,style).replace('<button ','<button disabled ');
+const availableText=(key,name)=>pluginEnabled(key)?'':'<p class="td-off" role="status">'+name+'已停用。启用后才能在对话里选用，已有的对话不受影响。</p>';
 V.expertdetail=()=>{
-  const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x);
-  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),x.zh,'领域专家 · '+toolTaxonomy[x.key].group,expertStart(x,'primary'),'',
-    '<span class="td-icon">'+toolIcon(x.key)+'</span>')+
-    detailCards(x.overview,[['需要你提供',x.needs],['调用的工具',t.zh+(pluginEnabled(x.key)?'':'（已停用，启用后才能开始对话）')]],expertReadme(x))+'</article>');
+  const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x),d=toolDetailContent[x.key]||{},more=d.overview||'';
+  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),x.zh,'领域专家 · '+(toolTaxonomy[x.key]?.group||'文献调研'),
+    availabilitySwitch(x.key,x.zh,pluginEnabled(x.key),true)+expertStart(x,'primary'),'','<span class="td-icon">'+toolIcon(x.key)+'</span>')+availableText(x.key,'这位专家')+
+    detailCards(x.overview+more,[['需要你提供',x.needs],['分析工具',t.zh+(/^[\x20-\x7e]+$/.test(t.name)?'（'+t.name+'）':'')],...(d.facts?[d.facts]:[])],expertReadme(x))+'</article>');
 };
 NAV_PARENT.expertdetail='shelf';NAVNAME.expertdetail='专家详情';NAV_ROUTE.expertdetail=1;
 V.tooldetail=()=>{
-  const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0];
-  const d=toolDetailContent[t.key]||{overview:t.summary||''},scenes=detailScenarios[t.key]||[];
-  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
-    t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
-    '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
-    detailCards(d.overview,[...(scenes.length?[['主要能力',scenes.map(s=>s.name).join('、')]]:[]),...(d.facts?[d.facts]:[])],pluginReadme(t,d))+'</article>');
+  const t=chartTools.find(tool=>tool.key===currentDetailTool)||chartTools[0],spec=window.chartSpec(t.key);
+  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,t.en+' · '+t.group,
+    availabilitySwitch(t.key,t.zh,pluginEnabled(t.key),true)+btn('用示例数据试一次','sampleChart',t.key).replace('<button ',pluginEnabled(t.key)?'<button ':'<button disabled ')+pluginAction(t.key,'primary'),'',
+    '<span class="td-icon">'+toolIcon(t.key)+'</span>')+availableText(t.key,'这个插件')+
+    detailCards(spec.overview,[['需要的列',t.needs],['返回',t.returns]],chartReadme(t))+'</article>');
 };
-NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;
+NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='插件详情';NAV_ROUTE.tooldetail=1;

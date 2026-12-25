@@ -65,7 +65,7 @@ const seqReport=()=>{const rows=seqReading(),top=key=>rows.map((r,i)=>({...r,n:i
 // 每种组件对应的产出文件。
 const seqFiles={
  seqScore:[['整体评分.csv',()=>csvText([['序列','全长 (bp)','参与评分位数','平均对数似然 (nats/base)'],['gene_fragment_840bp',840,839,'-1.4002']])]],
- seqRead:[['逐位解读报告.pdf',null,{pages:seqOnce(()=>pdfPages(seqReport()))}],['逐位解读_840bp.csv',()=>csvText(seqReadRows())]],
+ seqRead:[['逐位解读报告.pdf',null,{pages:seqOnce(()=>pdfPages(seqReport())),text:()=>seqReport()}],['逐位解读_840bp.csv',()=>csvText(seqReadRows())]],
  seqVariant:[['G6A_评分对照.csv',()=>csvText([['序列','替换','全序列评分 (nats/base)','分差'],['参考序列','','-1.195333',''],['变异序列','G6A','-1.199935','-0.004602']])]],
  seqGrow:[['续写结果_3条.fasta',()=>[0,1,2].map(k=>seqFasta('candidate_'+(k+1)+' input=1-300 generated=301-480',seqFull(k))).join('')]],
  seqProtein:[['翻译对照_3条.xlsx',null,{sheets:seqOnce(()=>[0,1,2].map(k=>({name:'候选 '+(k+1),rows:seqTranslationRows(k)})))}],['候选3_预测结构.pdb',()=>seqPdb(2),{view:box=>{box.innerHTML='<seq-structure cand="2"></seq-structure>'}}]]
@@ -73,7 +73,7 @@ const seqFiles={
 (window.artifactSources??=[]).push(messages=>messages.flatMap((m,index)=>(m.cards||[]).filter(c=>seqFiles[c.t]).flatMap(c=>seqFiles[c.t].map(([name,make,more={}])=>{
  const d={make};
  if(more.view)d.view=more.view;
- if(more.pages){d.pages=more.pages;d.make=()=>pdfBlob(more.pages())}
+ if(more.pages){d.pages=more.pages;d.text=more.text;d.make=()=>pdfBlob(more.pages())}
  if(more.sheets){Object.defineProperty(d,'sheets',{get:more.sheets});d.make=()=>workbookBlob(more.sheets())}
  return {id:c.id+':'+name,index,name,d};
 }))));

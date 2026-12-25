@@ -1,18 +1,13 @@
-#threadDock{position:relative;z-index:3;display:flex;flex-flow:column;align-self:stretch;flex:0 0 var(--dock-size);width:var(--dock-size);min-width:0;height:100dvh;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink);border-left:1px solid var(--line);animation:dock-arrive .18s ease-out}
+#threadDock{position:relative;z-index:3;display:flex;flex-flow:column;align-self:stretch;flex:0 0 var(--dock-size);width:var(--dock-size);min-width:0;height:100dvh;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink)}
 #threadDock[hidden]{display:none}
-@keyframes dock-arrive{from{opacity:.5;transform:translateX(16px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#threadDock{animation:none}}
 body.thread-split #main,body.thread-split #view{min-width:0}
 body.thread-split #view .page.chat{width:100%;max-width:100%;padding-inline:clamp(12px,1.8vw,28px)!important;box-sizing:border-box}
 body.thread-split #view .chat-ask,body.thread-split #view .chat-flow{max-width:100%;min-width:0}
 body.thread-split #main{container:split-chat / inline-size}
 @container split-chat (max-width:850px){#chatHistory{display:none}}
 .dock-grip{position:absolute;z-index:2;top:0;bottom:0;left:-4px;width:8px;cursor:col-resize;touch-action:none}
-.dock-grip:hover,.dock-grip:focus-visible,#threadDock.resizing .dock-grip{background:linear-gradient(to right,transparent 3px,var(--dry) 3px,var(--dry) 5px,transparent 5px)}
 #threadDock.resizing{user-select:none}
 .dock-bar{display:flex;align-items:center;min-height:44px;padding:0 8px 0 6px;gap:6px;background:var(--surface-2);border-bottom:1px solid var(--line)}
-.dock-close{border:0;background:transparent;color:var(--ink-3);cursor:pointer}
-.dock-close{flex:none;width:30px;height:30px;border-radius:5px;font-size:20px;line-height:1}
 .dock-page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,2.2vw,36px);scrollbar-gutter:stable}
 .dock-page h2{margin:0 0 20px;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
 .dock-page h2 small{font-size:13px;color:var(--ink-3);margin-left:5px}
@@ -27,9 +22,6 @@ body.thread-split #main{container:split-chat / inline-size}
 .mini-feature-scale,.mini-feature-row{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 .mini-feature-scale{color:var(--ink-3);font-size:11px;margin:5px 0 15px}
 .mini-feature-row{padding:7px 0;border-top:1px solid var(--line-2);font-size:13px}.mini-feature p{margin:0 0 12px;font-size:13px}
-@media(max-width:800px){#threadDock{position:fixed;inset:0 0 0 auto;width:min(100vw,var(--dock-size));height:100dvh;z-index:30}}
-@media(max-width:620px){#threadDock{width:100vw}.dock-grip{display:none}}
-
 @container split-chat (max-width:700px){
   html body.thread-split #view :is(.page.chat,.chat-flow,.chat-ask){padding-inline:12px!important}
 }

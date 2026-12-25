@@ -68,7 +68,7 @@ function groupChoices(name,options,current){
 function chooseChatGroup(session){
   if(!chatGroups.length)return window.deskProjects.edit(null,session);
   const options=chatGroups.map(g=>'<option value="'+esc(g.id)+'" '+(g.members.includes(session.id)?'selected':'')+'>'+esc(g.name)+'</option>');
-  modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">默认项目</option>'+options.join('')+'</select></label>','移动',()=>{
+  modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">不使用项目</option>'+options.join('')+'</select></label>','移动',()=>{
     const target=document.getElementById('groupTarget').value;
     assignChatGroup(session.id,chatGroups.find(g=>g.id===target));queueMicrotask(render);
     saveChatGroups();
@@ -82,7 +82,7 @@ function groupOptions(button,g){
     if(action==='files')return window.deskProjects.files(g);
     if(action==='edit')return window.deskProjects.edit(g);
     if(action==='remove'){
-      return modal('移除项目','<p>「'+esc(g.name)+'」中的对话将保留在默认项目中，磁盘文件不会删除。</p>','移除',()=>{
+      return modal('移除项目','<p>「'+esc(g.name)+'」中的对话会移到侧栏的「对话」，磁盘文件不会删除。</p>','移除',()=>{
         window.deskProjects.remove(g);
       });
     }

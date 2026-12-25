@@ -160,6 +160,7 @@ actions.datasetTask=()=>{
     const entries=rows.map(r=>({name:r.ref.name,version:r.ref.version,sourceId:r.id,status:'完成'}));
     const r=record({name:v.name.trim()||'文件汇总',source:'批量执行',batch:uid('BATCH'),scope:datasetTabs[DBT.section],state:'已完成',entries});
     r.artifact={file:'文件清单.csv',body:[['名称','版本','来源编号'],...entries.map(e=>[e.name,e.version,e.sourceId])].map(row=>row.map(csvCell).join(',')).join('\r\n')};
+    homeThread(r,'已汇总在「我的文件」中选择的 '+entries.length+' 个文件。');
     save();showRun(r.id);
   });
 };

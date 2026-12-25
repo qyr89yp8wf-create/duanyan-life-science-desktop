@@ -66,9 +66,6 @@ html body #view .rw-home .rw-settings summary{background:var(--surface)!importan
  html body #view .desk-strip small{order:3;width:100%;text-align:right}
  html body #view .desk-strip .icon{margin-left:auto}
 }
-@media(max-width:870px){
- html body #threadDock{position:fixed;inset:0 0 0 auto;width:min(100vw,var(--dock-size));height:100dvh;z-index:30;box-shadow:var(--sh-3)}
-}
 @media(max-height:640px){#desk .desk-layout{height:51vh}#desk :is(header,footer){padding-block:var(--s2)}}
 
 html body #chatGroups .desk-current .group-name{color:var(--dry-ink);font-weight:600}

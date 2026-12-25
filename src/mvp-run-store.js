@@ -130,6 +130,14 @@ function retryRun(r,items=r.entries){
   save();return retry;
 }
 const liveThread=id=>!!id&&SESSIONS.some(s=>s.id===id);
+// 任务都挂在对话下面。不是从对话提交的，补一段来源对话，之后在工作台和侧栏都找得到。
+function homeThread(r,text){
+  if(liveThread(r.session))return r;
+  const id='s'+Date.now().toString(36)+crypto.randomUUID().slice(0,4),at=nowStamp();
+  SESSIONS.unshift({id,title:r.name,at,activity:Date.now()});
+  CONV[id]=[{role:'ai',at,text,cards:[{t:'reviewRun',id:uid('card'),run:r.id}]}];
+  r.session=id;return r;
+}
 // 删除对话时，正文、分组、草稿、引用和未读标记一起清掉，不留下找不到主人的数据。
 function forgetThread(id){
   const i=SESSIONS.findIndex(s=>s.id===id);if(i>=0)SESSIONS.splice(i,1);

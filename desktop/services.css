@@ -40,6 +40,6 @@ html[data-mvp-skin] body #app #side[data-collapsed="1"] :is(.brand,.acct-row) .r
 
 html[data-mvp-skin] body #app #side[data-collapsed="0"] #navAcct{padding-right:0!important}
 
-html[data-mvp-skin] body #app #side #navAcct .acct-row :is(.acct-b,.app-feedback){height:36px!important;min-height:36px!important;box-sizing:border-box!important;align-self:center!important;margin-block:0!important;border-radius:var(--r2)!important;padding-block:0!important}
+html[data-mvp-skin] body #app #side #navAcct .acct-row .acct-b{height:36px!important;min-height:36px!important;box-sizing:border-box!important;align-self:center!important;margin-block:0!important;border-radius:var(--r2)!important;padding-block:0!important}
 html[data-mvp-skin] body #app #side #navAcct .acct-row .acct-b:hover{background:var(--surface-3)!important}
 html[data-mvp-skin] body #app #side #navAcct .acct-b .avatar,#desktop-login .login-account span{background:var(--dry)!important;color:var(--surface)!important;border:none!important;box-shadow:none!important}

@@ -104,7 +104,7 @@ function advanceTeaching(r){
 }
 function teachingBatchDialog(method='protein',initial='',thread=sid()){
   const available=key=>pluginEnabled(['extend','score'].includes(key)?'resist':'protein');
-  if(!available(method))return toast('该插件已停用，可在专家工具中重新启用。');
+  if(!available(method))return toast('对应的专家已停用，可以在「专家工具」里重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
   const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
@@ -315,7 +315,7 @@ for(const r of [...runs()]){
 const startWithRun=actions.teachingStart;
 actions.teachingStart=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
-  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('该插件已停用，可在专家工具中重新启用。');
+  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的专家已停用，可以在「专家工具」里重新启用。');
   if(!['pastedProtein','hemoglobin'].includes(c?.key))return startWithRun(id);
   if(c.answered)return;
   c.answered=true;push(proteinReply(c.key));save();render();

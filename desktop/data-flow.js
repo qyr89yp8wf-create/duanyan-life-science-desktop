@@ -174,7 +174,7 @@ for(const [id,tool,project,title,ask,scope,call] of [
   SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
   CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「任务管理」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
-    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+r.batch+'\n条数  '+r.entries.length+'\n状态  '+r.state+'\n进度和结果在「任务管理」里查看。'}}]}];
+    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「任务管理」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
   if(group)group.members.push(thread);
  }
