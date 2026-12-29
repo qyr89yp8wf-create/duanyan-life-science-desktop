@@ -33,9 +33,8 @@ main{position:relative;width:max-content;max-width:46vw;margin-left:clamp(64px,1
 .bar i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--v3-ink-fill);transform:translateX(-100%)}
 .now{display:flex;justify-content:space-between;gap:16px;margin:14px 0 0;font:var(--v3-type-body);color:var(--v3-text-primary)}
 .now b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--v3-text-tertiary)}
-.note{margin:4px 0 0;font:var(--v3-type-caption);color:var(--v3-text-tertiary)}
 .fail{display:none}
-.is-fail :is(.bar,.now,.note){display:none}
+.is-fail :is(.bar,.now){display:none}
 .is-fail .fail{display:block}
 .fail h1{margin:0;font:var(--v3-type-section)}
 .fail p{margin:6px 0 20px;font:var(--v3-type-body);color:var(--v3-text-secondary);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -51,7 +50,7 @@ footer{position:absolute;left:clamp(64px,11.5vw,240px);bottom:6vh;display:flex;g
 <div class="launch-logo" role="img" aria-label="端砚 生命科学"><!-- MARK --><strong>端砚</strong><span>生命科学</span></div>
 <div class="launch-state">
 <div class="bar" role="progressbar" aria-label="打开端砚" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-<p class="now"><span role="status"></span><b aria-hidden="true">0%</b></p><p class="note"></p>
+<p class="now"><span role="status"></span><b aria-hidden="true">0%</b></p>
 <div class="fail" role="alert"><h1></h1><p></p><button type="button" data-do="retry">重试</button><button type="button" data-do="quit">退出</button></div>
 </div></main><footer>Desktop<span>v{{VERSION}}</span></footer><div class="drag"></div></div>
 <script>
@@ -62,7 +61,7 @@ footer{position:absolute;left:clamp(64px,11.5vw,240px);bottom:6vh;display:flex;g
  // 三步对应三件真实的事，主进程做到哪一步才会走到哪一步；形态跟着步骤变。
  const STEPS=[{form:'cell',to:30,say:'正在读取本机数据'},{form:'divide',to:68,say:'正在载入界面'},{form:'helix',to:94,say:'正在准备工作区'}];
  // least：首次安装和升级后每一步至少停留这么久，看得清在做什么；平时打开不多等。
- const MODES={first:{least:1700,note:'首次打开需要准备几秒，以后会更快'},update:{least:1700,note:'已更新到 v{{VERSION}}，原来的对话和项目都在'},daily:{least:0,note:''}};
+ const MODES={first:{least:1700},update:{least:1700},daily:{least:0}};
  let field=null,mode=MODES.first,shown=-1,asked=-1,since=0,value=0,goal=0,pace=.6,timer=0,settle=null,last=0;
  const ring=open=>{const r=logo.querySelector('svg').getBoundingClientRect();field.ripple(r.x+r.width/2,r.y+r.height/2,open);};
  function show(n){
@@ -86,14 +85,13 @@ footer{position:absolute;left:clamp(64px,11.5vw,240px);bottom:6vh;display:flex;g
  window.launch={
   start(kind){
    mode=MODES[kind]||MODES.first;clearTimeout(timer);shown=asked=-1;value=goal=0;pace=mode.least?.6:.25;settle=null;
-   state.classList.remove('is-fail','is-done');box.classList.toggle('is-quick',!mode.least);$('.note').textContent=mode.note;
+   state.classList.remove('is-fail','is-done');box.classList.toggle('is-quick',!mode.least);
    // 平时打开没时间看完整段变化，点阵一出来就是双螺旋。
    const form=mode.least?'cell':'helix';
    if(field)field.become(form,true);else{CELL_SCENES.launch.cycle=[form];field=cellField('launch');box.prepend(field);}
    launch.step(0);
   },
   step(n){asked=Math.max(asked,n);advance();},
-  slow(){$('.note').textContent='比平时久一点，仍在继续';},
   fail(why){clearTimeout(timer);settle=null;$('.fail h1').textContent='没能打开端砚';$('.fail p').textContent=why;state.classList.add('is-fail');$('.fail button').focus();},
   // to：主界面里 logo 图形的位置，以及接着显示的是登录页还是首页。
   async finish(to){

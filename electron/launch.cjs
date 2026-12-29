@@ -12,21 +12,20 @@ async function openLaunch(win,kind){
   const web=view.webContents,alive=()=>!web.isDestroyed()&&!win.isDestroyed();
   const run=(code,ms=3000)=>alive()?Promise.race([web.executeJavaScript(code).catch(()=>null),later(ms,null)]):Promise.resolve(null);
   const fit=()=>{if(alive()){const [width,height]=win.getContentSize();view.setBounds({x:0,y:0,width,height})}};
-  let answer=null,slow=0;
+  let answer=null;
   const reply=(event,action)=>{if(event.sender===web&&answer&&['retry','quit'].includes(action)){answer(action);answer=null}};
-  const close=()=>{clearTimeout(slow);ipcMain.off('launch',reply);if(!win.isDestroyed()){win.off('resize',fit);win.contentView.removeChildView(view)}if(!web.isDestroyed())web.close()};
+  const close=()=>{ipcMain.off('launch',reply);if(!win.isDestroyed()){win.off('resize',fit);win.contentView.removeChildView(view)}if(!web.isDestroyed())web.close()};
   view.setBackgroundColor('#00000000');
   web.on('will-navigate',event=>event.preventDefault());web.setWindowOpenHandler(()=>({action:'deny'}));
   win.contentView.addChildView(view);fit();win.on('resize',fit);ipcMain.on('launch',reply);
   try{await web.loadURL(page)}catch(err){close();throw err}
-  const start=()=>{clearTimeout(slow);slow=setTimeout(()=>run('launch.slow()'),12000);return run('launch.start('+JSON.stringify(kind)+')')};
+  const start=()=>run('launch.start('+JSON.stringify(kind)+')');
   return {
     start,close,
     step:n=>run('launch.step('+n+')'),
     // 出错时停在这一页，等用户选重试或退出。
-    fail(message){clearTimeout(slow);run('launch.fail('+JSON.stringify(message)+')');web.focus();return new Promise(done=>{answer=done;win.once('closed',()=>done('closed'))})},
+    fail(message){run('launch.fail('+JSON.stringify(message)+')');web.focus();return new Promise(done=>{answer=done;win.once('closed',()=>done('closed'))})},
     async finish(main){
-      clearTimeout(slow);
       const to=await main.executeJavaScript(TARGET).catch(()=>null);
       const at=await run('launch.finish('+JSON.stringify(to)+')',12000);
       if(at&&!main.isDestroyed())await main.executeJavaScript(MATCH(at)).catch(()=>{});
