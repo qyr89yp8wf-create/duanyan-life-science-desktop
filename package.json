@@ -1,7 +1,7 @@
 {
   "name": "duanyan-desktop-mvp",
   "productName": "Duanyan",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "description": "端砚生命科学桌面版",
   "private": true,
   "main": "electron/main.cjs",
@@ -36,7 +36,7 @@
         ]
       }
     ],
-    "artifactName": "Duanyan-v1.6.5-${os}-${arch}.${ext}",
+    "artifactName": "Duanyan-v1.6.6-${os}-${arch}.${ext}",
     "mac": {
       "target": [
         "dmg",
@@ -45,6 +45,29 @@
       "category": "public.app-category.education",
       "icon": "desktop/logo.png",
       "identity": "-"
+    },
+    "dmg": {
+      "title": "端砚 生命科学",
+      "background": "desktop/installer/dmg-background.png",
+      "window": {
+        "width": 660,
+        "height": 440
+      },
+      "iconSize": 96,
+      "iconTextSize": 13,
+      "contents": [
+        {
+          "x": 170,
+          "y": 226,
+          "type": "file"
+        },
+        {
+          "x": 490,
+          "y": 226,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     },
     "win": {
       "target": [
@@ -56,7 +79,11 @@
     "nsis": {
       "oneClick": false,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "installerSidebar": "desktop/installer/nsis-side.bmp",
+      "uninstallerSidebar": "desktop/installer/nsis-side.bmp",
+      "installerHeader": "desktop/installer/nsis-head.bmp",
+      "include": "desktop/installer/welcome.nsh"
     }
   }
 }

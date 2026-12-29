@@ -7,13 +7,15 @@ const CELL_SCENES={
  login:{at:[.50,.50],size:.60,tilt:-.40,ink:1,reach:9,cycle:['helix','divide','cell']},
  home:{at:[.24,.17],size:.42,tilt:-.98,ink:.60,reach:.62,cycle:['helix','cell','divide']},
 };
+// 启动界面和登录页同一个位置、同一个大小，形态不自己轮换，由加载进度一步步推着走：细胞、分裂、双螺旋。
+CELL_SCENES.launch={...CELL_SCENES.login,cycle:['cell'],hand:true,morph:2.1};
 // 首页之外都是内容：形体原地淡出，不移动也不变形，只留底纹很慢地起伏。
 CELL_SCENES.page={...CELL_SCENES.home,ink:.34,form:0};
-const CELL_QUIET='.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
+const CELL_QUIET='.launch-logo,.launch-state,.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
 function cellField(first='page'){
  const PITCH=10,HOLD=1.2,MORPH=9,QUIET=16,OVER=2;
  const canvas=document.createElement('canvas');canvas.className='cell-field';canvas.setAttribute('aria-hidden','true');
- canvas.show=()=>{};canvas.repaint=()=>{};
+ canvas.show=canvas.repaint=canvas.become=canvas.ripple=canvas.match=()=>{};canvas.moment=()=>null;
  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});
  if(!gl)return canvas;
  const css=getComputedStyle(document.documentElement);
@@ -86,7 +88,7 @@ function cellField(first='page'){
   // 颜色只有 256 级，每次至少走一级，保证能走到头。
   gl_FragColor=was+sign(d)*min(abs(d),max(abs(d)*vec4(K,K,K,G),vec4(1./255.)));}`;
  const print=`precision highp float;
- uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T,H;uniform vec3 M,A,B,E;
+ uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T,H;uniform vec3 M,A,B,E;uniform vec4 Z;uniform float J;
  void main(){
   vec2 s=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D),cell=floor(s/P),c=(cell+.5)*P;
   vec2 u=vec2((cell.x+.5)/N.x,1.-(cell.y+.5)/N.y),h=.25/N;
@@ -97,13 +99,17 @@ function cellField(first='page'){
   // 鼠标附近只比底纹大一点、深一点；到了标题和控件旁边就让开。
   float near=M.z*calm*exp(-dot(away,away)/12000.);
   float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I)*H;
+  // 开场：形体跟着涟漪走到哪里亮到哪里。
+  if(J>0.)tone*=smoothstep(-20.,150.,Z.z-length(c-Z.xy));
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
   float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*.45);
+  // 一圈涟漪从一点往外走，经过的底纹点变大一点、深一点。
+  float ring=Z.w*calm*exp(-pow((length(c-Z.xy)-Z.z)/46.,2.));r+=ring*(1.35-min(r,1.35)*.5);
   float lit=smoothstep(.62,.96,light)*step(.02,f.z);
   vec3 col=mix(A,B,max(lit,(1.-I)*.75));
   float body=smoothstep(.015,.08,tone),k=smoothstep(r+.55/D,r-.55/D,length(s-c));
-  col=mix(mix(E,col,body),B,near*.4);
-  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+near*.06*(1.-body);
+  col=mix(mix(E,col,body),B,max(near*.4,ring*.75*(1.-body)));
+  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+(near*.06+ring*.5)*(1.-body);
   k=min(k,1.);gl_FragColor=vec4(col*k,k);}`;
  function program(fragment){
   const p=gl.createProgram();
@@ -129,6 +135,7 @@ function cellField(first='page'){
  const raw=plate();let ink=[plate(),plate()];
  gl.disable(gl.BLEND);
  const still=matchMedia('(prefers-reduced-motion: reduce)');
+ const wave={x:0,y:0,r:0,a:0,age:9};
  const pointer={x:0,y:0,on:0,ax:0,ay:0,a:0};
  let name=CELL_SCENES[first]?first:'page',now=null,goal=null,visible=false,frame=0,last=0,clock=20,fromTime=20,toTime=20,lost=false,cols=0,rows=0,zones=[],speed=[0,0,0,0,0,0,0],calm=0,born=0,idle=false,drift=20;
  // step：现在在循环里的第几个形态；from/to/part：正在从哪个形态变到哪个形态，变了多少。
@@ -170,6 +177,7 @@ function cellField(first='page'){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
   press.use();press.unit('S',0);press.set('N',cols,rows);press.set('R',w,h);press.set('P',PITCH);press.set('D',canvas.height/h);press.set('I',now[4]);press.set('T',drift);press.set('H',now[6]);
   press.set('M',pointer.ax,pointer.ay,pointer.a*(.4+.6*now[6]));
+  press.set('Z',wave.x,wave.y,wave.r,wave.a);press.set('J',wave.open&&wave.age<1.9?1:0);
   press.set('A',...rgb('--v3-dot-ink','#0E2A4A'));press.set('B',...rgb('--v3-dot-lit','#0E8C8C'));press.set('E',...rgb('--v3-dot-base','#8AA0B0'));
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
@@ -184,8 +192,9 @@ function cellField(first='page'){
    const off=v-goal[i],push=(speed[i]+pull*off)*dt,next=goal[i]+(off+push)*decay;speed[i]=(speed[i]-pull*push)*decay;
    if(Math.abs(next-goal[i])<.0008&&Math.abs(speed[i])<.0008){speed[i]=0;return goal[i];}
    busy=true;return next;});
-  if(live()&&part<1){part=Math.min(1,part+dt/MORPH);busy=true;}
-  else if(live()&&(held+=dt)>HOLD){const cycle=CELL_SCENES[name].cycle;step=(step+1)%cycle.length;become(CELL_FORMS[cycle[step]]);}
+  if(live()&&part<1){part=Math.min(1,part+dt/(CELL_SCENES[name].morph||MORPH));busy=true;}
+  else if(live()&&!CELL_SCENES[name].hand&&(held+=dt)>HOLD){const cycle=CELL_SCENES[name].cycle;step=(step+1)%cycle.length;become(CELL_FORMS[cycle[step]]);}
+  if(wave.age<1.9){wave.age+=dt;wave.r=wave.reach*(1-Math.pow(1-Math.min(1,wave.age/1.9),2.2));wave.a=Math.min(1,wave.age/.12)*Math.pow(Math.max(0,1-wave.age/1.9),1.4);busy=true;}else wave.a=0;
   const p=pointer,follow=(key,to,rate,near)=>{const next=Math.abs(to-p[key])<near?to:p[key]+(to-p[key])*(1-Math.exp(-dt*rate));busy||=next!==to;p[key]=next;};
   follow('ax',p.x,7,.5);follow('ay',p.y,7,.5);follow('a',p.on,p.on===1?3.5:1.4,.004);
   return busy;
@@ -239,5 +248,10 @@ function cellField(first='page'){
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
  canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
  canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();wake();};
+ // 启动界面用：换成指定形态；从一点荡开一圈；把这一刻的姿态交给另一块点阵接着画，两块画面对得上。
+ canvas.become=(next,now)=>{const f=CELL_FORMS[next];if(f===undefined||f===to)return;become(f);if(now){from=f;part=1;}wake();};
+ canvas.ripple=(x,y,open=false)=>{if(still.matches)return;Object.assign(wave,{x,y,open,age:0,r:0,a:0,reach:Math.hypot(canvas.clientWidth,canvas.clientHeight)*.9});wake();};
+ canvas.moment=()=>({clock:toTime,drift});
+ canvas.match=at=>{if(!at||plain())return;step=0;from=to=CELL_FORMS[CELL_SCENES[name].cycle[0]];part=1;held=0;clock=fromTime=toTime=at.clock;drift=at.drift;if(goal){now=[...goal];speed.fill(0);}born=2;paint(0);wake();};
  return canvas;
 }

@@ -121,14 +121,7 @@ html body #app #view .rw-tool-grid .rw-tool-card .tool-bilingual small{font:var(
 html body #app #view .rw-tool-grid .rw-tool-foot .rw-btn[data-rw]{margin:0!important;min-height:36px!important;border:1px solid transparent!important;background:var(--dry-soft)!important;color:var(--dry-ink)!important;box-shadow:none!important;border-radius:var(--r2)!important}
 html body #app #view .rw-tool-grid .rw-tool-foot .tool-detail-button[data-rw]{color:var(--ink-2)!important;background:var(--surface)!important;border-color:var(--line)!important}
 html body #app #view .rw-tool-grid .rw-tool-foot .rw-btn[data-rw]:hover{background:var(--dry)!important;color:var(--on-dry)!important}
-html body #app #view .research-desk .rw-head{margin-bottom:0!important}
-html body #app #view .research-desk .rd-plan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
-html body #app #view .research-desk .rd-plan{display:flex!important;flex-direction:column;align-items:stretch!important;min-width:0;gap:var(--s2)!important}
-html body #app #view .research-desk .rd-plan>:is(.rd-card-head,.rd-scope,.rd-times,.rd-card-foot){width:100%!important;min-width:0;align-self:stretch;box-sizing:border-box;text-align:left}
-html body #app #view .research-desk .rd-plan .rd-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left!important}
-html body #app #view .research-desk .rd-plan .rd-scope{margin:0!important;overflow-wrap:anywhere;color:var(--ink-2)}
-html body #app #view .research-desk .rd-plan .rd-times{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:var(--s3);padding:var(--s1) 0 0!important;border:0!important;margin:auto 0 0!important;overflow-wrap:anywhere}
-html body #app #view .research-desk .rd-plan .rd-card-foot{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin:0!important;padding:var(--s1) 0 0!important;border-top:1px solid var(--line-2)}
+
 @media(max-width:1160px){
  html body #app #view .rw-tool-groups>section h2{margin-top:var(--s2)!important}
 }
@@ -324,8 +317,7 @@ html body #app #side #chatGroups .project-empty{
 /* A single row owns the hover fill. Interactive children inherit it. */
 @layer action-controls {
   html body #app #side #chatGroups .group-row:hover{background:var(--surface-2)!important;border-radius:var(--action-radius)}
-  html body #app #side #chatGroups .group-row>button,
-  html body #app #view .research-desk .rd-title{background:transparent!important;--action-fill:transparent;--action-hover:transparent}
+  html body #app #side #chatGroups .group-row>button{background:transparent!important;--action-fill:transparent;--action-hover:transparent}
   html body #app #view .rw-table tbody tr:is(:hover,[aria-selected=true])>td{background:var(--paper)!important}
   html body #app #view .quick-research button[data-rw=startPrompt]:hover{background:var(--surface-3)!important}
   html body #app #view .quick-research button[data-rw=startPrompt][aria-pressed=true]{background:var(--dry-soft)!important}
@@ -348,11 +340,6 @@ html body #app #view .mention-list .at-i>small{font:var(--type-caption);color:va
 html body #app #view .mention-list .at-i:hover:not(.is-on){background:var(--surface-2)}
 
 /* Keep both task tables on one column grid, even if only some rows can be retried. */
-html body #app #view .research-desk .rw-table table{table-layout:fixed;width:100%;min-width:620px}
-html body #app #view .research-desk .rw-table th:first-child{width:auto!important}
-html body #app #view .research-desk .rw-table th:nth-child(n+2):nth-child(-n+4){width:10%!important}
-html body #app #view .research-desk .rw-table th:nth-child(5){width:14%!important}
-html body #app #view .research-desk .rw-table td:first-child :is(.rw-btn,small){max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left}
 
 /* Composer choices: the trigger never represents the current selection. */
 @layer action-controls {
@@ -376,4 +363,4 @@ html body #app #view .research-desk .rw-table td:first-child :is(.rw-btn,small){
 html body #app #view .mention-list .at-i.is-on{background:var(--dry-soft);color:var(--dry-ink)}
 /* 工作台任务列表：下面还有内容时底边淡出，滑到底或内容不够长时不出现 */
 @keyframes desk-fade{0%,90%{opacity:1}100%{opacity:0}}
-#view .desk-list:has(>.desk-convs)::after{content:"";position:sticky;bottom:0;display:block;height:28px;margin-top:-28px;opacity:0;background:linear-gradient(transparent,var(--v3-bg-surface));pointer-events:none;animation:desk-fade linear both;animation-timeline:scroll(nearest)}
+

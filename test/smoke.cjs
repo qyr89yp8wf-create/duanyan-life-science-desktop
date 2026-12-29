@@ -6,4 +6,7 @@ for(let n=0;n<2;n++){
  const r=cp.spawnSync(require('electron'),['.'],{stdio:'inherit',timeout:60000,env:{...process.env,DUANYAN_TEST_DIR:dir}});
  if(r.error||r.status!==0||!fs.existsSync(path.join(dir,'pass'+n)))throw r.error||Error('启动测试失败 '+n+' '+r.status);
 }
+// 启动界面走完后要记下版本，下次才知道是平时打开还是刚升级。
+if(JSON.parse(fs.readFileSync(path.join(dir,'launch.json'),'utf8')).version!==require('../package.json').version)throw Error('启动界面没有走完');
+console.log('PASS launch screen');
 console.log('PASS restart');

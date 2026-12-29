@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width"><meta name="color-scheme" content="only light"><title>端砚 · 生命科学</title>
+<style>
+/* TOKENS */
+@font-face{font-family:Geist;src:url('assets/fonts/geist-latin.woff2') format('woff2');font-weight:100 900;font-display:block}
+:root{--sans:"Geist","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:transparent;overflow:hidden}
+body{color:var(--v3-text-primary);font:var(--v3-type-body);-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+#launch{position:fixed;inset:0;display:flex;align-items:center;background:var(--v3-wash-deep);transition:opacity .34s linear}
+#launch.is-gone{opacity:0}
+.drag{position:absolute;inset:0 0 auto;height:40px;-webkit-app-region:drag}
+.cell-field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* 左边一列和登录页同一条左边线，进度条就在登录按钮的位置 */
+main{position:relative;width:max-content;max-width:46vw;margin-left:clamp(64px,11.5vw,240px);transform:translateY(-1vh)}
+/* logo 的比例和侧栏、登录页一致，只是放大；载入完缩回它在主界面里的位置 */
+.launch-logo{display:flex;align-items:baseline;width:max-content;margin:0;font-size:clamp(40px,3.6vw,56px);line-height:1.375;font-weight:400;white-space:nowrap;transform-origin:0 0;opacity:0;animation:logo-in .7s .1s var(--ease) forwards}
+.launch-logo svg{align-self:center;flex:none;width:1.375em;height:1.375em;margin-right:.55em}
+.launch-logo strong{margin-right:.125em;font-weight:600}
+.launch-logo span{font-size:.8125em;color:var(--v3-text-tertiary)}
+.launch-logo.is-home{opacity:1;animation:none;transition:transform .72s var(--ease)}
+.launch-logo.is-mark :is(strong,span){opacity:0;transition:opacity .3s}
+/* 平时打开不多等，收尾的动作也快一些 */
+.is-quick .launch-logo.is-home{transition-duration:.42s}
+#launch.is-quick{transition-duration:.22s}
+@keyframes logo-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.launch-state{width:320px;max-width:100%;min-height:104px;margin-top:clamp(36px,6.4vh,64px);opacity:0;animation:state-in .5s .45s linear forwards}
+.launch-state.is-done{opacity:0;animation:none;transition:opacity .24s linear}
+@keyframes state-in{to{opacity:1}}
+.bar{height:4px;overflow:hidden;border-radius:var(--v3-radius-full);background:var(--v3-mist-200)}
+.bar i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--v3-ink-fill);transform:translateX(-100%)}
+.now{display:flex;justify-content:space-between;gap:16px;margin:14px 0 0;font:var(--v3-type-body);color:var(--v3-text-primary)}
+.now b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--v3-text-tertiary)}
+.note{margin:4px 0 0;font:var(--v3-type-caption);color:var(--v3-text-tertiary)}
+.fail{display:none}
+.is-fail :is(.bar,.now,.note){display:none}
+.is-fail .fail{display:block}
+.fail h1{margin:0;font:var(--v3-type-section)}
+.fail p{margin:6px 0 20px;font:var(--v3-type-body);color:var(--v3-text-secondary);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.fail button{height:var(--v3-size-control);padding:0 18px;border:0;border-radius:var(--v3-radius-full);font:var(--v3-type-control);cursor:pointer;background:var(--v3-action-primary);color:var(--v3-text-inverse)}
+.fail button:hover{background:var(--v3-action-primary-hover)}
+.fail button+button{margin-left:8px;background:transparent;color:var(--v3-text-secondary)}
+.fail button+button:hover{background:var(--v3-glass-hover)}
+.fail button:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:2px}
+footer{position:absolute;left:clamp(64px,11.5vw,240px);bottom:6vh;display:flex;gap:8px;color:var(--v3-text-tertiary);font:400 12px/19px var(--sans);letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){.launch-logo,.launch-state{opacity:1;animation:none}.launch-logo.is-home{transition:none}}
+</style></head>
+<body><div id="launch"><main>
+<div class="launch-logo" role="img" aria-label="端砚 生命科学"><!-- MARK --><strong>端砚</strong><span>生命科学</span></div>
+<div class="launch-state">
+<div class="bar" role="progressbar" aria-label="打开端砚" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+<p class="now"><span role="status"></span><b aria-hidden="true">0%</b></p><p class="note"></p>
+<div class="fail" role="alert"><h1></h1><p></p><button type="button" data-do="retry">重试</button><button type="button" data-do="quit">退出</button></div>
+</div></main><footer>Desktop<span>v{{VERSION}}</span></footer><div class="drag"></div></div>
+<script>
+/* CELL_FIELD */
+{
+ const $=s=>document.querySelector(s),box=$('#launch'),logo=$('.launch-logo'),state=$('.launch-state'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // 三步对应三件真实的事，主进程做到哪一步才会走到哪一步；形态跟着步骤变。
+ const STEPS=[{form:'cell',to:30,say:'正在读取本机数据'},{form:'divide',to:68,say:'正在载入界面'},{form:'helix',to:94,say:'正在准备工作区'}];
+ // least：首次安装和升级后每一步至少停留这么久，看得清在做什么；平时打开不多等。
+ const MODES={first:{least:1700,note:'首次打开需要准备几秒，以后会更快'},update:{least:1700,note:'已更新到 v{{VERSION}}，原来的对话和项目都在'},daily:{least:0,note:''}};
+ let field=null,mode=MODES.first,shown=-1,asked=-1,since=0,value=0,goal=0,pace=.6,timer=0,settle=null,last=0;
+ const ring=open=>{const r=logo.querySelector('svg').getBoundingClientRect();field.ripple(r.x+r.width/2,r.y+r.height/2,open);};
+ function show(n){
+  shown=n;since=performance.now();goal=STEPS[n].to;
+  $('.now span').textContent=STEPS[n].say;$('.bar').setAttribute('aria-valuenow',n?STEPS[n-1].to:0);
+  if(mode.least){field.become(STEPS[n].form);ring(n===0);}
+ }
+ // 一步一步走，不跳过；这一步停够了才进下一步。
+ function advance(){
+  clearTimeout(timer);
+  const left=shown<0?0:mode.least-(performance.now()-since);
+  if(left>0){timer=setTimeout(advance,left);return;}
+  if(shown<asked){show(shown+1);advance();return;}
+  if(settle&&shown===STEPS.length-1){settle();settle=null;}
+ }
+ function draw(t){
+  const dt=Math.min(.05,(t-last)/1000||0);last=t;value+=(goal-value)*(1-Math.exp(-dt/pace));if(goal-value<.2)value=goal;
+  $('.bar i').style.transform='translateX('+(value-100)+'%)';$('.now b').textContent=Math.round(value)+'%';requestAnimationFrame(draw);
+ }
+ requestAnimationFrame(draw);
+ window.launch={
+  start(kind){
+   mode=MODES[kind]||MODES.first;clearTimeout(timer);shown=asked=-1;value=goal=0;pace=mode.least?.6:.25;settle=null;
+   state.classList.remove('is-fail','is-done');box.classList.toggle('is-quick',!mode.least);$('.note').textContent=mode.note;
+   // 平时打开没时间看完整段变化，点阵一出来就是双螺旋。
+   const form=mode.least?'cell':'helix';
+   if(field)field.become(form,true);else{CELL_SCENES.launch.cycle=[form];field=cellField('launch');box.prepend(field);}
+   launch.step(0);
+  },
+  step(n){asked=Math.max(asked,n);advance();},
+  slow(){$('.note').textContent='比平时久一点，仍在继续';},
+  fail(why){clearTimeout(timer);settle=null;$('.fail h1').textContent='没能打开端砚';$('.fail p').textContent=why;state.classList.add('is-fail');$('.fail button').focus();},
+  // to：主界面里 logo 图形的位置，以及接着显示的是登录页还是首页。
+  async finish(to){
+   launch.step(STEPS.length-1);
+   await new Promise(done=>{settle=done;advance();});
+   pace=.09;goal=100;$('.bar').setAttribute('aria-valuenow',100);$('.now span').textContent='准备好了';if(mode.least)ring();
+   await wait(mode.least?620:140);
+   state.classList.add('is-done');
+   if(to?.scene&&to.scene!=='login')field.show(to.scene);
+   const from=logo.querySelector('svg').getBoundingClientRect(),base=logo.getBoundingClientRect();
+   if(to?.w&&!still){
+    logo.classList.add('is-home');if(to.bare)logo.classList.add('is-mark');
+    const k=to.w/from.width;
+    logo.style.transform='translate('+(to.x-base.x-(from.x-base.x)*k)+'px,'+(to.y-base.y-(from.y-base.y)*k)+'px) scale('+k+')';
+    await wait(mode.least?740:300);
+   }else await wait(mode.least?260:120);
+   return field.moment();
+  },
+  async leave(){box.classList.add('is-gone');await wait(mode.least?360:240);}
+ };
+ document.addEventListener('click',e=>{const a=e.target.closest('[data-do]')?.dataset.do;if(a)window.launchHost?.(a);});
+}
+</script></body></html>

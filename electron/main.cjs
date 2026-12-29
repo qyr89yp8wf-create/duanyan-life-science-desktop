@@ -2,6 +2,7 @@
 const {app,BrowserWindow,dialog,ipcMain,Menu,net,protocol,shell,session}=require('electron');
 const path=require('node:path');
 const fs=require('node:fs/promises');
+const {existsSync}=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const {openLibrary,within}=require('./library.cjs');
 const home='duanyan://local/index.html';
@@ -13,7 +14,8 @@ if(testing)app.setPath('userData',testing);
 else if(!app.commandLine.hasSwitch('user-data-dir'))app.setPath('userData',path.join(app.getPath('appData'),'Duanyan MVP'));
 protocol.registerSchemesAsPrivileged([{scheme:'duanyan',privileges:{secure:true,standard:true,supportFetchAPI:true}}]);
 const {manage}=require('./workspace.cjs');
-let win,db,lastSaved='',busy=false;
+const {openLaunch}=require('./launch.cjs');
+let win,db,lastSaved='',busy=false,opening=false,loginWaiting=false;
 function saved(file){
   lastSaved=file;
   if(win&&!win.isDestroyed())win.webContents.send('saved',path.basename(file));
@@ -24,6 +26,8 @@ function focusWindow(){if(win){if(win.isMinimized())win.restore();win.show();win
 function returnFromLogin(url){
   if(!isLogin(url))return;
   focusWindow();
+  // 还在启动时先记下，主界面出来后再带到确认账号这一步。
+  if(opening){loginWaiting=true;return}
   if(win&&!win.isDestroyed())win.webContents.send('login');
 }
 function isApp(url){return url.split('#')[0]===home}
@@ -93,8 +97,19 @@ function configure(){
   });
   Menu.setApplicationMenu(isMac?Menu.buildFromTemplate([{role:'appMenu'},{role:'editMenu'},{role:'windowMenu'}]):null);
 }
+// 记下上次打开的是哪个版本：没有记录是首次安装，版本不同是刚升级，其余是平时打开。
+// 1.6.5 及以前没有这份记录，看有没有用过的痕迹；要赶在界面启动之前看，启动后这个目录总会有。
+const usedBefore=existsSync(path.join(app.getPath('userData'),'Local Storage'));
+const seenFile=()=>path.join(app.getPath('userData'),'launch.json');
+async function launchKind(){
+  const seen=await fs.readFile(seenFile(),'utf8').then(JSON.parse).catch(()=>null);
+  if(seen?.version)return seen.version===app.getVersion()?'daily':'update';
+  return usedBefore?'update':'first';
+}
 async function openWindow(){
-  win=new BrowserWindow({show:false,width:1380,height:890,minWidth:840,minHeight:580,title:'端砚 · 生命科学',
+  opening=true;
+  const kind=await launchKind();
+  win=new BrowserWindow({show:false,backgroundColor:'#EDF1F4',width:1380,height:890,minWidth:840,minHeight:580,title:'端砚 · 生命科学',
     // 不要系统标题栏（里面有图标和名字），只留窗口按钮，按钮下面透出页面底色
     titleBarStyle:'hidden',trafficLightPosition:{x:18,y:8},...(!isMac&&{titleBarOverlay:{color:'#00000000',symbolColor:'#0b1a2e',height:28}}),
     webPreferences:{
@@ -108,9 +123,37 @@ async function openWindow(){
     return {action:'deny'};
   });
   win.on('closed',()=>{win=null});
-  await win.loadURL(home);
+  const main=win.webContents,launch=await openLaunch(win,kind).catch(err=>{console.error(err);return null});
+  if(win?.webContents!==main)return;
+  if(!testing)win.show();
+  main.once('dom-ready',()=>launch?.step(2));
+  for(;;){
+    await launch?.start();
+    try{
+      db??=await openLibrary(path.join(app.getPath('userData'),'projects.json'));
+      launch?.step(1);
+      await main.loadURL(home);
+      break;
+    }catch(err){
+      if(!win||main.isDestroyed())return; // 加载时用户关了窗口
+      console.error(err);
+      if(!launch||testing)throw err;
+      const choice=await launch.fail(reason(err));
+      if(choice==='closed')return;
+      if(choice==='quit'){app.quit();return}
+    }
+  }
+  await launch?.finish(main);
+  opening=false;
+  if(!win||main.isDestroyed())return;
+  await fs.writeFile(seenFile(),JSON.stringify({version:app.getVersion()})).catch(()=>{});
+  if(loginWaiting){loginWaiting=false;main.send('login')}
   if(testing){await require('../test/check-window.cjs')(win,testing);app.exit(0)}
-  else win.show();
+}
+function reason(err){
+  if(err instanceof SyntaxError)return '本机的项目列表文件损坏，无法读取。';
+  if(/^E(ACCES|PERM|ROFS)$/.test(err.code))return '没有读写数据文件夹的权限，请检查后重试。';
+  return '界面没有载入成功，请重试。仍然不行时，重新安装可以解决，原来的对话会保留。';
 }
 if(!app.requestSingleInstanceLock())app.quit();
 else{
@@ -120,7 +163,6 @@ else{
   app.on('window-all-closed',()=>{if(!isMac)app.quit()});
   app.whenReady().then(async()=>{
     if(isMac&&!app.isPackaged)app.dock?.setIcon(path.join(__dirname,'../desktop/logo.png')); // 从源码运行时也用端砚图标
-    db=await openLibrary(path.join(app.getPath('userData'),'projects.json'));
     configure();
     await openWindow();
     app.on('activate',()=>{if(!win)openWindow()});

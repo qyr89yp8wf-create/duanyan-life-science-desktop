@@ -112,15 +112,10 @@ html body #app #view .rw-table .rw-status{white-space:nowrap}
 html body #app #view .rw-table .row-action-more{min-width:36px;min-height:36px;color:var(--ink-2)}
 html body #app #view .rw-table :is(.batch-row-actions,.favorite-actions){gap:var(--s2)}
 html body #app #view .rw-table :is(td,th).table-action-cell{padding-inline:var(--s3)!important}
-html body #app #view .research-desk{gap:var(--s5)!important}
-html body #app #view .research-desk .rw-head{margin-bottom:0!important}
+
 html body #app #view .rd-heading{margin-bottom:var(--s2)!important}
 html body #app #view .rd-heading :is(h2,small){font-variant-numeric:tabular-nums}
-html body #app #view .research-desk .rd-plan{padding:var(--s4)!important;gap:var(--s3)!important;border-color:var(--line-2)!important}
-.research-desk section{min-width:0}
-.research-desk .rw-table{max-width:100%;overflow-x:auto}
-html body #app #view .research-desk section.rw-panel{padding:0!important;border:0!important}
-html body #app #view .research-desk :is(progress,.rd-card-foot,dd){font-variant-numeric:tabular-nums}
+
 /* Tools: category, purpose and action share one row. */
 html body #app #view .rw-tool-groups{display:block!important}
 html body #app #view .rw-tool-groups>section:not([hidden]){display:grid!important;grid-template-columns:clamp(128px,14vw,188px) minmax(0,1fr);align-items:baseline;gap:var(--s4);padding-block:var(--s2)!important;border-bottom:1px solid var(--line-2);margin:0!important}
@@ -204,7 +199,6 @@ html[data-input=keyboard] body :is(#menu,dialog[open],#threadDock,.side-toggle,.
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(4){width:76px!important;min-width:76px}
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):nth-child(5){width:96px!important;min-width:96px}
 html body #app #view .settings-content table:has(.prov-mk) :is(td,th):last-child{position:static!important;box-shadow:none!important}
-
 
 /* Keep checkboxes square and compact table actions within reach. */
 html body #app #view .task-state-filter label input[type=checkbox]{width:16px!important;height:16px!important;min-height:16px!important;min-width:16px!important;padding:0!important;flex:none}

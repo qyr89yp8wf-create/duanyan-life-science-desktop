@@ -65,13 +65,22 @@ replace('/* PROJECT_SYMBOLS */{}',JSON.stringify(projectIcons));
 replace('/* CONNECTOR_TRASH */',glyphs.svg('trash',16));
 replace('/* CONNECTOR_PLUS */',glyphs.svg('plus',16));
 
-if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.5</span>　Desktop');
+if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.6</span>　Desktop');
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
 for(const f of ['desktop.css','workspace.css','home.css'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));
 const v3=read('desktop/v3.css').replace(/\/\*[\s\S]*?\*\//g,'');
 if(/@keyframes|!important|url\([^)]*;/.test(v3))throw Error('v3.css: keyframes, !important and data URLs are not allowed');
 fs.writeFileSync('dist/www/v3.css',read('desktop/v3-tokens.css')+'@layer v3{\n'+v3.replace(/([^;{}\s])(\s*})/g,'$1;$2').replace(/;/g,' !important;')+'\n}\n');
+// 启动界面单独一页：主界面还在载入时它就能动起来。点阵、logo、颜色和主界面用同一份。
+const logoMark=src.match(/class="brand-mark"[^>]*>(?:\s|<!--[\s\S]*?-->)*(<svg[\s\S]*?<\/svg>)/)?.[1];
+if(!logoMark)throw Error('launch.html: logo');
+let launch=read('desktop/launch.html');
+for(const [k,v] of Object.entries({'/* TOKENS */':read('desktop/v3-tokens.css'),'<!-- MARK -->':logoMark,'/* CELL_FIELD */':read('desktop/cell-field.js'),'{{VERSION}}':JSON.parse(read('package.json')).version})){
+ if(!launch.includes(k))throw Error('launch.html: '+k);
+ launch=launch.split(k).join(v);
+}
+fs.writeFileSync('dist/www/launch.html',launch);
 // 首页照片已写进页面，只带上来源说明，不再重复放一份图片。
 fs.cpSync('assets','dist/www/assets',{recursive:true,filter:f=>!/[\\/]home[\\/].*\.jpg$/.test(f)});
 

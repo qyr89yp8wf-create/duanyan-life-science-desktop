@@ -5,7 +5,7 @@ const view=document.getElementById('view');
 // [放标题的容器, 固定在上面的部分, 固定在下面的部分]
 const frames=[
  ['.page.chat:not(.is-land)','.rw-chat-title','.chat-ask'],
- ['.research-desk','.rw-head'],
+ ['.wb','.rw-head'],
  ['.td-sheet','.detail-header'],
  ['.ms-main','.ms-header,.ms-toolbar'],
  ['.page.rw-page','.rw-head,.rw-tabs,.rw-filters,.tool-bar,.my-files-title,.file-controls,.detail-header,.settings-menu'],
