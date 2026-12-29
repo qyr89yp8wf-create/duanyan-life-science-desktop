@@ -10,11 +10,13 @@ const stepParts=x=>{const [head,...rest]=String(x.n).split(' · ');return rest.l
 const stepName=x=>['tool','skill'].includes(x.k)&&!x.det&&!x.d?'调用 '+x.n:stepParts(x)[1];
 const stepText=text=>String(text??'').replace(/\n+$/,'').replace(/^插件 {2,}(.+)$/gm,(all,n)=>{const t=resolveSceneTool(n);return t&&!isChart(t.key)?'专家  '+toolDisplayName(t):all;}).replace(/^(状态 {2,})(\S+)$/gm,(all,head,s)=>head+({部分成功:'部分失败',运行中:'进行中'}[s]||s));
 // 动作后面带上它处理的文件，最多两个；动作里已经写了就不重复。没有文件的，露出脚本里真正干活的第一行。
+// 补齐示例脚本后再读，行上写的和点开看到的是同一份。
+const stepDet=x=>window.stepFill?window.stepFill(x):(x.det||{});
 function stepObject(x){
- const d=x.det||{},name=stepName(x),text=[...(x.io||[]).map(p=>p?.[1]),x.d,d.args,d.path,d.code].filter(Boolean).join('\n');
+ const d=stepDet(x),name=stepName(x),text=[...(x.io||[]).map(p=>p?.[1]),x.d,d.args,d.path,d.code].filter(Boolean).join('\n');
  const files=[...new Set(text.match(/[\w\u4e00-\u9fff-]+(?:\.[\w-]+)*\.(?:csv|tsv|xlsx|fasta|fa|nwb|edf|h5ad|pdb|md|py|json|pdf|npz)\b/gi)||[])].filter(f=>!name.includes(f));
  if(files.length)return {text:files.slice(0,2).join('、')+(files.length>2?' 等 '+files.length+' 个文件':'')};
- const line=String(d.code||'').split('\n').map(l=>l.trim()).find(l=>l&&!/^(import|from|#)/.test(l));
+ const line=String(d.code||'').split('\n').map(l=>l.trim()).find(l=>l&&!/^(import|from|#)/.test(l)&&l.includes('('));
  return line?{text:line,code:true}:{text:''};
 }
 const stepIcons={
@@ -119,7 +121,7 @@ function fileView(rows,ti){
 const blockView=(b,ti)=>({json:()=>codeView(b.text,'json'),seq:()=>seqView(b),table:()=>tableView(b),kv:()=>kvView(b.rows),files:()=>fileView(b.rows,ti),text:()=>preView(esc(b.rows.join('\n')),b.rows.length)})[b.t]();
 // 一步的输入和输出，各是一张或几张卡片：{side,label,html,raw,copy}
 function stepCards(s){
- const x=s.x,d=x.det||{},cards=[],add=(side,label,text,html,extra)=>cards.push({side,label,text,html,...extra});
+ const x=s.x,d=stepDet(x),cards=[],add=(side,label,text,html,extra)=>cards.push({side,label,text,html,...extra});
  const args=stepText(d.args);
  if(args){
   const blocks=readBlocks(args),plain=blocks.every(b=>b.t==='text');
@@ -147,7 +149,7 @@ function stepCards(s){
  return cards;
 }
 // 搜索用的文字：每行一段，命中时取那一行做摘要。
-const stepWords=s=>{const x=s.x,d=x.det||{};return [stepName(x),stepParts(x)[0],x.d,...(x.io||[]).map(p=>Array.isArray(p)?p.join(' '):''),d.think,d.args,d.path,d.code,d.diff,d.out,d.err].filter(Boolean).map(stepText).join('\n');};
+const stepWords=s=>{const x=s.x,d=stepDet(x);return [stepName(x),stepParts(x)[0],x.d,...(x.io||[]).map(p=>Array.isArray(p)?p.join(' '):''),d.think,d.args,d.path,d.code,d.diff,d.out,d.err].filter(Boolean).map(stepText).join('\n');};
 
 function paintSteps(){
  const d=threadDock,el=document.getElementById('threadDock'),body=el.querySelector('[data-pane=steps]');
@@ -171,23 +173,23 @@ function paintSteps(){
  if(list._stamp!==stamp){
   const focus=list.contains(document.activeElement)&&document.activeElement.dataset.step,fresh=list._session!==d.session;
   list._stamp=stamp;list._session=d.session;if(fresh)list.scrollTop=0;
-  list.innerHTML=groups.map(g=>{const rows=g.steps.filter(s=>hits.includes(s));return rows.length?'<section class="step-group"><h3 title="'+esc(g.ask)+'">'+esc(g.ask)+'</h3><ol>'+rows.map(s=>
+  list.innerHTML=groups.map(g=>{const rows=g.steps.filter(s=>hits.includes(s));return rows.length?'<section class="step-group"><ol>'+rows.map(s=>
    '<li><button type="button" class="step-row'+(s.x.st==='err'?' is-err':s.x.st==='skip'?' is-skip':'')+'" data-step="'+s.key+'">'+(s.now?cotIcon('step-ic is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):stepIcon(s.x))+
    '<span class="step-n">'+markText(stepName(s.x),d.query)+'</span><span class="step-e">'+(s.now?'执行中':stepEnd(s.x))+'</span>'+
    (o=>o?'<span class="step-o">'+o+'</span>':'')(q?hitLine(stepWords(s),d.query,stepName(s.x)):esc(stepObject(s.x).text))+'</button></li>').join('')+'</ol></section>':'';}).join('');
   if(focus)list.querySelector('[data-step="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
  }
- pickRow(list,'.step-row',b=>b.dataset.step===step?.key,34);
+ pickRow(list,'.step-row',b=>b.dataset.step===step?.key,0);
  if(!step){page._stamp='';page.innerHTML='<div class="dock-empty">'+(q?'<p>执行过程里没有「'+esc(d.query.trim())+'」</p>'+otherHits('files'):all.length?'':'<p>这段对话没有执行过程</p>')+'</div>';paintHits();return;}
  const stampOne=JSON.stringify([step.key,step.now,step.x,d.cards.map(c=>c.key)]);
  if(page._stamp===stampOne){if(page._query!==q){page._query=q;paintHits(true);}return;}
  const same=page._key===step.key;page._stamp=stampOne;page._query=q;page._key=step.key;
- const x=step.x,tool=x.k==='tool'&&stepParts(x)[0]||(x.det?.code?isShell(x.det.code)?'Shell':'Python':''),state=step.now?'进行中':x.st==='err'?'失败':x.st==='skip'?'已跳过':'已完成';
+ const x=step.x,tool=x.k==='tool'&&stepParts(x)[0]||(stepDet(x).code?isShell(stepDet(x).code)?'Shell':'Python':''),state=step.now?'进行中':x.st==='err'?'失败':x.st==='skip'?'已跳过':'已完成';
  const cards=stepCards(step),took=spanOf(+x.ms||+x.dur||0),scroll=page.scrollTop;
  page.innerHTML='<header class="step-head"><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></header>'+
-  (x.d?'<p class="step-say">'+esc(x.d)+'</p>':'')+(x.det?.think?'<section class="step-think"><h3>思考</h3><p>'+esc(x.det.think)+'</p></section>':'')+
+  (x.d?'<p class="step-say">'+esc(x.d)+'</p>':'')+(stepDet(x).think?'<section class="step-think"><h3>思考</h3><p>'+esc(stepDet(x).think)+'</p></section>':'')+
   cards.map((c,i)=>'<section class="io-card" data-io="'+i+'"><header><h3>'+c.side+'</h3>'+(c.label?'<span>'+esc(c.label)+'</span>':'')+'<div>'+(c.raw?'<button type="button" class="io-raw" data-io-raw aria-pressed="false">原文</button>':'')+'</div></header><div class="io-body">'+(c.wait?'<p class="io-wait">'+c.wait+'</p>':c.html)+'</div></section>').join('')+
-  (cards.length||x.d||x.det?.think?'':'<p class="step-say is-none">这一步没有记录输入和输出</p>');
+  (cards.length||x.d||stepDet(x).think?'':'<p class="step-say is-none">这一步没有记录输入和输出</p>');
  cards.forEach((c,i)=>{
   if(c.wait||c.nocopy)return;
   const box=page.querySelector('[data-io="'+i+'"]'),bar=box.querySelector('header>div'),main=box.querySelector('.io-body'),raw=bar.querySelector('[data-io-raw]');

@@ -26,7 +26,7 @@ const threadHead='/* Shared, non-modal output workspace for research conversatio
 const modules=(...names)=>names.map(name=>read('desktop/'+name+'.js')).join('\n')+'\n';
 // 序列组件放在 MVP 作用域里，那里才有示例会话和血红蛋白坐标；文件卡片两边都要用，放在外面。
 const blockEnd=src.slice(src.lastIndexOf('}',src.indexOf(threadHead)),src.indexOf(threadHead));
-replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow','chat-flow','chart-draw','charts')+'}\n'+modules('pdf-view','artifacts','process-view')+threadHead);
+replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow','chat-flow','chart-draw','charts')+'}\n'+modules('pdf-view','artifacts','step-data','process-view')+threadHead);
 // 对话流：回答带上序号，停止后的空回答也有操作；没有模型时不走关键词猜测。
 replace('<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>','<div class="turn turn-ai${m._live?" is-playing":""}" data-i="${i}"><span class="turn-g" aria-hidden="true"></span>');
 replace("!m._live&&m.text?replyToolbar(m,i):''","!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''");
@@ -65,7 +65,7 @@ replace('/* PROJECT_SYMBOLS */{}',JSON.stringify(projectIcons));
 replace('/* CONNECTOR_TRASH */',glyphs.svg('trash',16));
 replace('/* CONNECTOR_PLUS */',glyphs.svg('plus',16));
 
-if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.4</span>　Desktop');
+if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.5</span>　Desktop');
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
 for(const f of ['desktop.css','workspace.css','home.css'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));

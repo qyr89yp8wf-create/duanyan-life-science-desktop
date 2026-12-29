@@ -128,8 +128,11 @@ function paintChatGroups(){
   // 项目收起时，里面的对话有更新，点显示在项目名后面；展开后看对话自己的点。
   const marks=window.threadMarks?.()||{};
   const projectMark=g=>{
-    const list=g.members.filter(id=>rows.has(id)&&marks[id]?.mark),wait=list.some(id=>marks[id].mark==='wait'),why=list.length+' 段对话有更新'+(wait?'，有等你确认的':'');
-    return list.length?'<span class="history-update-dot project-dot" data-mark="'+(wait?'wait':'new')+'" role="img" aria-label="'+why+'" title="'+why+'"></span>':'';
+    const list=g.members.filter(id=>rows.has(id)&&marks[id]?.dot).map(id=>marks[id].dot);
+    const dot=list.includes('need')?'need':list.includes('new')?'new':list[0]||'';
+    if(!dot)return '';
+    const why=list.length+' 段对话'+({need:'要你处理',new:'有更新',live:'正在执行'})[dot];
+    return '<span class="history-update-dot project-dot" data-mark="'+dot+'" role="img" aria-label="'+why+'" title="'+why+'"></span>';
   };
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));

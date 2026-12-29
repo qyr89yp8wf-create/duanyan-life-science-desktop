@@ -103,7 +103,7 @@ function fastaTask(r,detail=false){
   fastaProgress(r);
   const done=count(r,'完成'),ranked=done===3;
   const entries=ranked?[...r.entries].sort((a,b)=>b.score-a.score):r.entries;
-  return '<section class="rw-run-card fasta-task" data-fasta-task="'+esc(r.id)+'"><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
+  return '<section class="rw-run-card fasta-task" data-fasta-task="'+esc(r.id)+'">'+'<header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
     (ranked?'':'<progress max="3" value="'+done+'" aria-label="已完成文件"></progress>')+hint('已完成 '+done+' / 3 个文件 · 共 518 MB')+
     table(ranked?['排名','文件','加权总分']:['文件','大小','状态'],entries.map((e,i)=>tr(ranked?[i+1,esc(e.name),'<span class="fasta-score"><meter min="0" max="100" value="'+e.score+'" aria-label="模拟得分"></meter><b>'+e.score+'</b></span>']:[esc(e.name),e.mb+' MB',e.status==='完成'?'完成':i===done?'评分中':'等待'])))+
     fastaRubricView(entries)+

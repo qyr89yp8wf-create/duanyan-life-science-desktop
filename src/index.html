@@ -1590,7 +1590,7 @@ body[data-route="toolnew"] #view,body[data-route="databasenew"] #view,body[data-
 "use strict";
 /* ---------------- store ---------------- */
 const LS={get(k,d){try{const v=localStorage.getItem('dy_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-          set(k,v){try{localStorage.setItem('dy_'+k,JSON.stringify(v))}catch(e){}}};
+          set(k,v){try{localStorage.setItem('dy_'+k,JSON.stringify(v));return true}catch(e){return false}}};
 
 /* 动态和课题的「最近更新」按「离现在多久」给时刻。写死 14:21 这种时间，
    早上打开页面就是未来时间，也和数据集/模型那边的时间对不上。 */
@@ -2772,7 +2772,7 @@ function atPanel(){
   const isDoc=AT.mode==='doc';
   return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'专家、插件和技能'}">
     ${AT.list.map((x,i)=>`${x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':''}<button class="at-i${i===AT.i?' is-on':''}" type="button" role="option" aria-selected="${i===AT.i}" data-ati="${i}">
-      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${!['文件','专家','插件','技能'].includes(x.kind)?'<small>'+esc(x.kind)+'</small>':''}</button>`).join('')}
+      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span><small>${esc(x.kind)}</small></button>`).join('')}
   </div>`;
 }
 /* 插入符在输入框里的像素位置：拿一个和输入框同字体、同宽、同内边距的影子 div，
@@ -4774,7 +4774,7 @@ document.querySelectorAll('#side [data-go]').forEach(b=>b.onclick=()=>go(b.datas
    探针里（navigator.webdriver）默认不开：几十个探针共用一个浏览器上下文、
    每条检查前重载，开着的话上一条建的项目会漏进下一条。要测这一层的探针
    自己写 localStorage.dy_keepTest='1'。 */
-const KEEP={ready:0,t:0,maxSess:40,maxBody:60000,maxLen:2600000,
+const KEEP={ready:0,t:0,maxSess:40,maxBody:60000,maxLen:2600000,gone:new Set(),
   seed:DB.projects.map(x=>x.id),
   on:(function(){try{return !navigator.webdriver||localStorage.getItem('dy_keepTest')==='1'}catch(e){return false}})()};
 function keepPack(o,lim,seen,d){
@@ -4816,7 +4816,35 @@ function keepSnap(lim,nSess){
   Object.keys(keys).forEach(k=>{const L=keepMsgs(CONV[k]);if(L.length)conv[k]=L});
   return keepPack({v:1,
     projects:DB.projects.filter(x=>KEEP.seed.indexOf(x.id)<0),
-    sessions:ses,conv:conv,sid:S.sid||null,bind:S.bind||null},lim,new Set(),0);
+    sessions:ses,conv:conv,sid:S.sid||null,bind:S.bind||null,gone:[...KEEP.gone].slice(-200)},lim,new Set(),0);
+}
+/* 别的标签页可能刚写过：按对话合并，不要整份盖掉。
+   对话只会往后加，所以同一段取长的那份；删掉的记在 gone 里，不会被对方的副本带回来。 */
+function keepMerge(mine){
+  let old=null;
+  try{old=JSON.parse(localStorage.getItem('dy_keep')||'null')}catch(e){}
+  if(!old||typeof old!=='object'||old.v!==1)return mine;
+  const gone=new Set([...(Array.isArray(old.gone)?old.gone:[]),...KEEP.gone]);
+  /* 本页有的那几段以本页为准，本页没有的才从存着的那份带回来。 */
+  const conv=Object.assign({},old.conv,mine.conv);
+  const seen=new Map();
+  for(const x of [...(Array.isArray(old.sessions)?old.sessions:[]),...(mine.sessions||[])]){
+    if(!x||typeof x.id!=='string'||gone.has(x.id))continue;
+    seen.set(x.id,Object.assign({},seen.get(x.id),x));
+  }
+  /* 顺序按本页的来，别的页新加的排在后面：列表不会因为别人写了一次就重新洗牌。 */
+  const order=(mine.sessions||[]).map(x=>x.id);
+  for(const x of (Array.isArray(old.sessions)?old.sessions:[]))if(!order.includes(x.id))order.push(x.id);
+  const sessions=order.map(id=>seen.get(id)).filter(Boolean).slice(0,KEEP.maxSess);
+  const keep=new Set(sessions.map(x=>x.id).concat('new',DB.projects.map(x=>pjSid(x.id))));
+  for(const id of Object.keys(conv))if(!keep.has(id)||gone.has(id))delete conv[id];
+  const pj=new Map();
+  for(const x of [...(Array.isArray(old.projects)?old.projects:[]),...(mine.projects||[])]){
+    if(!x||typeof x.id!=='string')continue;
+    const had=pj.get(x.id);
+    if(!had||(x.rounds||[]).length>=(had.rounds||[]).length)pj.set(x.id,x);
+  }
+  return Object.assign({},mine,{sessions:sessions,conv:conv,projects:[...pj.values()],gone:[...gone].slice(-200)});
 }
 function keepNow(){
   if(!KEEP.on||!KEEP.ready)return;
@@ -4825,7 +4853,7 @@ function keepNow(){
      localStorage 写满是抛异常，LS.set 会把它吞掉，所以这里自己写、自己接。 */
   const tries=[[KEEP.maxBody,KEEP.maxSess],[0,KEEP.maxSess],[0,10]];
   for(let i=0;i<tries.length;i++){
-    try{const j=JSON.stringify(keepSnap(tries[i][0],tries[i][1]));
+    try{const j=JSON.stringify(keepMerge(keepSnap(tries[i][0],tries[i][1])));
       if(j.length>KEEP.maxLen)continue;
       localStorage.setItem('dy_keep',j);KEEP.fail=0;return}catch(e){}
   }
@@ -4853,6 +4881,7 @@ function keepLoad(){
       const L=k.conv[id];if(!Array.isArray(L))return;
       CONV[id]=keepWake(L.filter(m=>m&&typeof m.role==='string').map(m=>{
         if(!Array.isArray(m.cards))m.cards=[];if(typeof m.text!=='string')m.text='';return m}),0)});
+    if(Array.isArray(k.gone))k.gone.forEach(id=>{if(typeof id==='string')KEEP.gone.add(id)});
     if(typeof k.sid==='string'&&CONV[k.sid]){S.sid=k.sid;
       if(typeof k.bind==='string'&&DB.projects.some(x=>x.id===k.bind))S.bind=k.bind}
   }catch(e){}
@@ -4906,12 +4935,29 @@ keepLoad();
 /* @include form-controls.js */
 /* @include table-actions.js */
 /* @include button-tooltips.js */
+/* 别的标签页新建了对话：这边补进列表，不用刷新也看得到。 */
+window.addEventListener('storage',e=>{
+  if(e.key!=='dy_keep'||!KEEP.on||!KEEP.ready)return;
+  let k=null;try{k=JSON.parse(e.newValue||'null')}catch(_){}
+  if(!k||typeof k!=='object'||k.v!==1)return;
+  let added=0;
+  for(const x of Array.isArray(k.sessions)?k.sessions:[]){
+    if(!x||typeof x.id!=='string'||KEEP.gone.has(x.id)||SESSIONS.some(y=>y.id===x.id))continue;
+    SESSIONS.push(x);CONV[x.id]=keepWake((k.conv||{})[x.id]||[],0);added++;
+  }
+  if(!added)return;
+  SESSIONS.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+  if(!document.querySelector('dialog[open]')&&!document.activeElement?.matches?.('input,textarea'))render();
+});
 window.addEventListener('pagehide',keepNow);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')keepNow()});
 const _h0=location.hash.slice(1);
 /* 开页时也归一：旧书签（#pw、#round、#task…）是搬过家，不是不存在。 */
 if(_h0){const _t=ROUTE_HOME(bootTab(_h0));S.route=_t;if(_t!==_h0)location.hash=_t;}
 
+// 第一条还没发出的对话：等各处初始化完再把草稿放回去，免得被重置清掉
+window.dropDeadRefs?.();
+window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>

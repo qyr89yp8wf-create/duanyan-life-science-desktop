@@ -45,7 +45,17 @@ const save = () => {
   const saved=key=>!!CONV[key]?.length;
   const active=saved(runState.active)?runState.active:'';
   const persisted=map=>Object.fromEntries(Object.entries(map).filter(([id])=>saved(id)));
-  LS.set('research_runs_v1',{...runState,active,drafts:persisted(runState.drafts),refs:persisted(runState.refs)});
+  // 写不下时先丢掉最老的执行记录保住最近的，再写不下才说一声，不让任务记录悄悄丢
+  const body={...runState,active,drafts:persisted(runState.drafts),refs:persisted(runState.refs)};
+  if(!LS.set('research_runs_v1',body)){
+    const kept=(body.runs||[]).slice(-200);
+    if(kept.length<(body.runs||[]).length&&LS.set('research_runs_v1',{...body,runs:kept})){
+      runState.runs=kept;
+      if(!save.trimmed){save.trimmed=true;toast('存储快满了，只保留了最近 200 条执行记录');}
+    }else if(!save.warned){
+      save.warned=true;toast('这台机器的存储空间不够，新的任务记录可能保存不下来');
+    }
+  }
   LS.set('review_active',active);keepSoon();
 };
 const remember = () => sessionStorage.setItem('dy_run_view',JSON.stringify(ui));
@@ -75,11 +85,13 @@ function seedReview(){
   if(!runState.initialized){
     for(const b of MV_BATCH){
       const states={running:'运行中',done:'已完成',partial:'部分成功',blocked:'待补充',queued:'排队中'};
-      const entries=Array.from({length:b.all},(_,i)=>({name:'条目 '+(i+1),version:'示例 v1',status:i<b.done?'完成':i<b.done+b.fail?'失败':'等待',reason:i>=b.done&&i<b.done+b.fail?b.note:'',records:null}));
+      const entries=Array.from({length:b.all},(_,i)=>({name:'条目 '+(i+1),version:'示例 v1',status:i<b.done?'完成':i<b.done+b.fail?'失败':'等待',reason:i>=b.done&&i<b.done+b.fail?b.why||b.note:'',records:null}));
       record({id:'RUN-'+b.id,name:b.n,source:'批量执行',batch:b.id,state:states[b.st],entries,scope:b.note,at:Date.now()-3600000});
     }
     runState.initialized=true;save();
   }
+  // 早先的示例把任务说明写成了失败原因，换成真正的原因。
+  for(const b of MV_BATCH)if(b.why)for(const e of runState.runs.find(r=>r.id==='RUN-'+b.id)?.entries||[])if(e.status==='失败'&&e.reason===b.note)e.reason=b.why;
   for(const r of runs().filter(r=>r.batch&&r.state==='待补充')){
     for(const e of r.entries.filter(e=>e.status!=='完成')){
       e.status='失败';e.reason||=r.need||'输入数据不可用';
@@ -145,6 +157,7 @@ function forgetThread(id){
   setHistoryUpdate(id,false);
   for(const g of chatGroups)g.members=g.members.filter(m=>m!==id);
   // 示例对话和定时任务的对话启动时会补建，记下来就不再补。
+  KEEP.gone.add(id);
   if(/^(example-|chat-PLAN|seq-)/.test(id)||id.startsWith('example'))runState.removedThreads=[...new Set([...(runState.removedThreads||[]),id])];
   if(sid()===id){S.sid='s'+Date.now();CONV[S.sid]=[];S.ask='';S.askFiles=[];S.useTools=[];runState.active='';}
   saveChatGroups();saveDrafts();save();keepNow();
@@ -164,12 +177,50 @@ function ensureThread(title){
   if(x.groupDraft){x.title=title;delete x.groupDraft;}
   x.at=nowStamp();runState.active=sid();return x;
 }
+// 第一条还没发出的对话：文字、项目和引用存在一处，刷新、重开或者去别的页面转一圈回来都还在。
+// 本地选的文件刷新后读不回来，所以不恢复，只告诉用户要重新添加。
+function keepNewDraft(){
+  const refs=(runState.refs[sid()]||[]).filter(r=>!refGone(r.id)).map(r=>({id:r.id,name:r.name,version:r.version,source:r.source,local:r.local,catalog:r.catalog}));
+  const body={text:S.ask||'',bind:S.bind||'',refs,files:(S.askFiles||[]).length,at:Date.now()};
+  LS.set('new_draft',body.text.trim()||refs.length||body.files?body:null);
+}
+// withRefs：刚打开应用时连引用一起接回来；点「新建对话」时只接文字，引用不跟着跑进新的一条
+window.restoreNewDraft=function restoreNewDraft(withRefs){
+  const d=LS.get('new_draft',null);
+  if(!d||typeof d!=='object'||CONV[sid()]?.length)return;
+  const refs=(Array.isArray(d.refs)?d.refs:[]).filter(r=>r&&typeof r.id==='string'&&!refGone(r.id));
+  if(!String(d.text||'').trim()&&!refs.length)return;
+  S.ask=String(d.text||'');
+  if(withRefs&&refs.length)runState.refs[sid()]=refs;
+  if(typeof d.bind==='string'&&d.bind&&DB.projects.some(x=>x.id===d.bind))S.bind=d.bind;
+  if(!withRefs)return;
+  const lost=(Array.isArray(d.refs)?d.refs.length:0)-refs.length;
+  if(lost||d.files)setTimeout(()=>toast(d.files?'本地选的文件需要重新添加':'有 '+lost+' 个引用的文件已被删除'),600);
+}
 // 一条消息最多引用多少个文件。所有入口共用这个数，要改只改这里。
 const REF_LIMIT=10;
-const refRoom=()=>Math.max(0,REF_LIMIT-(runState.refs[sid()]?.length||0));
+// 文件从数据库删掉后，草稿里的引用不再算数：不占名额，也不会被发出去。
+const refGone=id=>Object.values(runState.removedFiles||{}).some(list=>Array.isArray(list)&&list.includes(id));
+function liveRefs(key=sid()){
+  const list=runState.refs[key]||[];
+  const alive=list.filter(r=>!refGone(r.id));
+  if(alive.length!==list.length){runState.refs[key]=alive;save();}
+  return alive;
+}
+// 文件删掉后，各段对话里还没发出的引用一起清掉：名额立刻还回来，也不会再被发出去。
+window.dropDeadRefs=function dropDeadRefs(){
+  let n=0;
+  for(const key of Object.keys(runState.refs||{})){
+    const list=runState.refs[key]||[],alive=list.filter(r=>!refGone(r.id));
+    if(alive.length!==list.length){runState.refs[key]=alive;n+=list.length-alive.length;}
+  }
+  if(n)save();
+  return n;
+};
+const refRoom=()=>Math.max(0,REF_LIMIT-liveRefs().length);
 const refsLeft=n=>'最多引用 '+REF_LIMIT+' 个文件，有 '+n+' 个没有添加';
 function putRefs(list){
-  const refs=runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
+  liveRefs();const refs=runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
   const taken=fresh.slice(0,refRoom());
   refs.push(...taken);
   if(taken.length<fresh.length)toast(refsLeft(fresh.length-taken.length));

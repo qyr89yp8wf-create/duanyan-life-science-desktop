@@ -88,7 +88,11 @@ document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
   if(action){e.preventDefault();e.stopPropagation();action.closest('.task-menu')?.hidePopover();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
   if(row&&!e.target.closest('button,a,input')){showRun(row.dataset.rwRow);return;}
-  if(document.body.classList.contains('rw-drawer-open')&&e.target.closest('#side [data-history-open],#side [data-navid],#side #bell'))toggleDrawer(false);
+  // 窄屏上，侧栏里任何会换页的入口点完都收起抽屉，焦点交回正文，不用再点一次空白
+  if(document.body.classList.contains('rw-drawer-open')&&e.target.closest('#side [data-history-open],#side [data-navid],#side #bell,#side [data-go],#side a[href^="#"],#side .acct-b,#side [data-act],#side [data-service],#side [data-project-id]')){
+    toggleDrawer(false);
+    requestAnimationFrame(()=>{const v=document.getElementById('view');if(v){v.tabIndex=-1;v.focus({preventScroll:true});}});
+  }
 },true);
 document.addEventListener('input',e=>{
   if(e.target.id==='ask'&&S.route==='chat')setDraft(e.target.value);

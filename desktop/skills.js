@@ -109,7 +109,7 @@ V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
  if(tab==='experts')return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索专家或领域" aria-label="搜索专家"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div><div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+(plugins?'':'<p class="rw-hint skill-local-note">放进目录的本地技能要用桌面客户端管理，网页里只能查看。</p>')+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');
@@ -180,11 +180,16 @@ function renderSkillInstructions(body){
 function showDialog(title,body,confirm=false,setup=null){
  return new Promise(resolve=>{
   const d=document.createElement('dialog');
-  d.className=confirm?'skill-dialog':'skill-dialog skill-detail';d.tabIndex=-1;d.setAttribute('aria-labelledby','skill-heading');
-  d.innerHTML='<header><h2 id="skill-heading">'+esc(title)+'</h2><button type="button" aria-label="关闭" data-button="icon" data-close>'+ic('close')+'</button></header><div class="skill-content">'+body+'</div>'+
+  // 一层套一层时标题的编号不能重复，读屏软件才能把每个框和它的标题对上
+  const headId='skill-heading-'+(showDialog.n=(showDialog.n||0)+1);
+  d.className=confirm?'skill-dialog':'skill-dialog skill-detail';d.tabIndex=-1;d.setAttribute('aria-labelledby',headId);
+  d.innerHTML='<header><h2 id="'+headId+'">'+esc(title)+'</h2><button type="button" aria-label="关闭" data-button="icon" data-close>'+ic('close')+'</button></header><div class="skill-content">'+body+'</div>'+
   (confirm?'<footer><button class="rw-btn" data-close>取消</button><button class="rw-btn" data-button="danger" data-confirm>卸载</button></footer>':'');
   d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.close();if(e.target.closest('[data-confirm]'))d.close('yes')});
-  d.onclose=()=>{d.remove();resolve(d.returnValue==='yes')};if(setup)setup(d);document.body.append(d);d.showModal();d.focus();
+  // 关掉后焦点回到打开它的那个按钮
+  const opener=document.activeElement;
+  d.onclose=()=>{d.remove();if(opener?.isConnected)opener.focus({preventScroll:true});resolve(d.returnValue==='yes')};
+  if(setup)setup(d);document.body.append(d);d.showModal();d.focus();
  });
 }
 async function removeSkill(s){
@@ -267,7 +272,7 @@ atFilter=function(query,mode){
  const files=refs;
  // Keep each group reachable by name and keep tools above the long tail of files.
  const group=(label,rows)=>rows.map((row,i)=>({...row,section:i===0?label:''}));
- if(mode!=='doc')return [...group('专家',experts),...group('插件',plugins),...group('技能',skills)];
+ if(mode!=='doc')return [...group('技能',skills),...group('专家',experts),...group('插件',plugins)];
  const head=experts.length||plugins.length||skills.length?2:files.length;
  return [...group('文件',[...browse,...files.slice(0,head)]),...group('专家',experts),...group('插件',plugins),
    ...group('技能',skills),...group('更多文件',files.slice(head))];

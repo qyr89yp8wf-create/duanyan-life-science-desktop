@@ -1,5 +1,5 @@
 /* 与全部对话共用 SESSIONS / CONV，搜索只刷新列表，不重建正在编辑的正文。 */
-// 这里只记「有没看过的新回复」。任务结束、等确认、长期任务的更新由 threadWork() 另算，侧栏和工作台都读那一份。
+// 这里只记「有没看过的新回复」。任务结束、等确认、定时任务的更新由 threadWork() 另算，侧栏和工作台都读那一份。
 const historyUpdates=LS.get('chat_unread_v1',{'example-completed-fasta':'reply','example-virtual-cell-drug':'reply'});
 function setHistoryUpdate(id,unread){
   if(unread)historyUpdates[id]='reply';
@@ -26,8 +26,8 @@ function researchHistoryList(){
       const projectName='';
       const title=esc(x.title||'未命名对话');
       const meta='';
-      const current=S.route==='chat'&&S.sid===x.id,{state='',mark='',why=''}=marks[x.id]||{};
-      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${''}><span class="history-title">${title}</span>${mark?`<span class="history-update-dot" data-mark="${mark}" role="img" aria-label="${esc(why)}" title="${esc(why).replace(/"/g,'&quot;')}"></span>`:''}${meta}</button><time class="thread-time"${state?` data-state="${state}"`:''} title="${esc(x.at||'')}">${esc(state||when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
+      const current=S.route==='chat'&&S.sid===x.id,{dot='',why=''}=marks[x.id]||{};
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''}><span class="history-title">${title}</span></button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><span class="history-mark">${dot?`<span class="history-update-dot" data-mark="${dot}" role="img" aria-label="${esc(why)}" title="${esc(why).replace(/"/g,'&quot;')}"></span>`:''}</span><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;

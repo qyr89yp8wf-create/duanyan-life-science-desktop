@@ -74,7 +74,7 @@ function mvSeedDemo(){
 let MV_BATCH=[
  {id:'b1',n:'R5 候选 ΔTm 打分',k:'protein',st:'running',tool:'ΔΔG 预测',
   all:240,done:184,fail:3,at:'今天 09:40',from:'用实测数据训一个 ΔTm 打分器',
-  note:'对 R5 的候选逐条打分，结果写回候选库'},
+  note:'对 R5 的候选逐条打分，结果写回候选库',why:'打分服务响应超时'},
  {id:'b2',n:'Barnase 界面残基扫描',k:'protein',st:'done',tool:'结构预测',
   all:96,done:96,fail:0,at:'昨天 14:05',from:'结合界面上哪几个残基最保守',
   note:'界面上每个位点各跑一次'},

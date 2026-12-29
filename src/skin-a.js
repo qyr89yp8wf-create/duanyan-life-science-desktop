@@ -119,6 +119,8 @@ function skinSidebarSplit(){
     sc.parentNode.insertBefore(top,sc);}
   while(sc.firstChild&&sc.firstChild!==hist)top.append(sc.firstChild);
 }
+/* 项目名称 → 图标，侧栏和工作台用同一份 */
+window.projectSymbol=name=>{const hit=SKIN_GROUP.find(([re])=>re.test(name));return hit?skinIcon(hit[1],'ic-s'):'';};
 function skinPaint(root){
   if(!root||!root.querySelectorAll)return;
   root.querySelectorAll('.group-name').forEach(b=>{
@@ -386,6 +388,7 @@ actions.removeMyFile=key=>{
     if(!ids.includes(id))ids.push(id);
     if(kind==='upload'){runState.uploads=runState.uploads.filter(x=>x.id!==id);window.desktopUploads.remove(id).catch(()=>toast('本地文件清理失败'));}
     for(const view of Object.values(datasetViews))view.ids.delete(id);
-    save();render();toast('已删除文件');
+    const dropped=window.dropDeadRefs?.()||0;
+    save();render();toast(dropped?'已删除文件，'+dropped+' 处引用一并移除':'已删除文件');
   });
 };

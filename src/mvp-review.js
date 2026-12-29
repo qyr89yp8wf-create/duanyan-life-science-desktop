@@ -4,7 +4,7 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="search" title="对话内搜索" aria-label="对话内搜索">'+SEARCH_IC+'</button><button type="button" data-thread-ui="files" title="打开分栏" aria-label="打开分栏，查看执行过程和产出文件"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button></div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="files" title="打开分栏" aria-label="打开分栏，查看执行过程和产出文件"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button></div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -25,7 +25,7 @@ composer=function(){
     controls.prepend(details);
     for(const e of [...controls.querySelectorAll(':scope > .ctl-sel')])details.lastElementChild.append(e);
   }
-  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能，输入 @ 引用文件';
+  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能和专家，输入 @ 引用文件';
   ta.insertAdjacentHTML('beforebegin','<div class="rw-refs">'+referenceChips()+'</div>');
   return t.innerHTML;
 };
@@ -36,13 +36,14 @@ V.chat=()=>{
 
 };
 openSession=x=>selectThread(x.id);
-newChat=function(){originalNew();runState.active=sid();S.ask='';save();};
+newChat=function(){originalNew();runState.active=sid();S.ask='';window.restoreNewDraft?.(false);save();};
 
 mvExpertSel=scenePicker;
 function setDraft(text){
   S.ask=text;
-  if(!CONV[sid()]?.length)return;
-  runState.active=sid();runState.drafts[sid()]=text;
+  runState.active=sid();
+  // 第一条还没发出的对话没有稳定的编号，单独存一份，刷新后接着写
+  if(CONV[sid()]?.length)runState.drafts[sid()]=text;else keepNewDraft();
   saveDrafts();
 }
 // All send paths, including the regular chat composer, append a user message here.
@@ -54,6 +55,7 @@ push=function(message){
   ensureThread((message.text||'').split('\n引用：')[0].trim().slice(0,40)||'未命名对话');
   if(typeof commitProject==='function')commitProject(sid());
   delete runState.refs[sid()];delete runState.drafts[sid()];
+  LS.set('new_draft',null);
   save();keepNow();
 };
 function acceptMessage(text){

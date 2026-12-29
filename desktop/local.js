@@ -1,6 +1,8 @@
 // Runs in the same scope as the MVP so native references use its existing conversation store.
 {
 const native=window.desktopAPI||window.chrome?.webview, pending=new Map();
+// 网页里打开时，依赖客户端的入口先标出来，别等点了才说
+if(!native)document.documentElement.dataset.deskOnly='1';
 const folder='M2.5 6a2 2 0 0 1 2-2h5l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z';
 const icons={folder,file:'M5 3h9l5 5v13H5z M14 3v6h5 M8 13h8M8 17h5',save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',back:'M18 12H6m5-5-5 5 5 5',close:'M6 6l12 12M6 18 18 6',refresh:'M20 11a8 8 0 1 0-2 6M20 5v6h-6',open:'M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6'};
 const ic=k=>'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
@@ -414,7 +416,7 @@ async function perform(action,anchor){
  if(a==='update'){
   const status=anchor.closest('section').querySelector('[data-update-status]');
   status.hidden=false;status.textContent='正在检查更新…';anchor.disabled=true;
-  const failure='暂时无法检查更新，请稍后重试。';
+  const failure=native?'暂时无法检查更新，请稍后重试。':'检查更新需要桌面客户端，网页版看不到新版本。';
   try{
    const result=await call('checkUpdate');
    status.textContent=({available:'发现新版本 '+result.version,current:'已是最新版本',unconfigured:'尚未配置更新源'})[result.status]||failure;

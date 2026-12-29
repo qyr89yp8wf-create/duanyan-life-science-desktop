@@ -1,4 +1,4 @@
-const datasetTabs={upload:'上传文件',output:'产出文件',chat:'对话产出',results:'任务结果',all:'全部文件'};
+const datasetTabs={upload:'我上传的',output:'产出文件',chat:'对话产出',results:'任务结果',all:'全部文件'};
 const datasetViews=Object.fromEntries(Object.keys(datasetTabs).map(key=>[key,{query:'',ids:new Set()}]));
 function datasetSource(id){
   const session=SESSIONS.find(s=>s.id===id);
@@ -24,7 +24,7 @@ function datasetRows(key){
   return rows;
 }
 /* 我的文件共用搜索、列表与批量操作，来源单选。 */
-const SKIN_DBKINDS=[['output','产出文件'],['upload','上传文件']];
+const SKIN_DBKINDS=[['output','产出文件'],['upload','我上传的']];
 let fileKind='all';
 function skin1l(html){
   const raw=String(html==null?'':html);
@@ -41,8 +41,8 @@ function datasetTable(){
     const view=datasetViews.all,rows=datasetRows('all');
     const q=view.query.trim().toLowerCase();
     const visible=rows.filter(r=>r.search.includes(q));
-    // 搜索不会清掉已选；只去掉已经不存在的文件。
-    const existing=new Set(datasetRows(DBT.section).map(r=>r.id));
+    // 换分类、改关键词都不清掉已选；只去掉已经不存在的文件。没显示出来的那几个写在操作条上。
+    const existing=new Set(SKIN_DBKINDS.flatMap(([k])=>datasetRows(k).map(r=>r.id)));
     for(const id of view.ids)if(!existing.has(id))view.ids.delete(id);
     const hidden=[...view.ids].filter(id=>!visible.some(r=>r.id===id)).length;
     const available=visible.filter(r=>!r.unavailable);
@@ -54,7 +54,7 @@ function datasetTable(){
       [['引用到对话','datasetRefs'],['下载','datasetZip']]
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(pickedOff(a,view.ids.size)?'disabled':'')+'>'+l+'</button>').join('')+
       '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
-    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'还没有上传文件。上传后会引用到对话，并保存在这里。':'暂无文件。对话和任务生成的文件会出现在这里。')+(fileKind==='upload'?btn('上传文件','pickUpload','','primary'):'')+'</div>';
+    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'还没有添加文件。添加后保存在这里，可以在对话里引用。':'暂无文件。对话和任务生成的文件会出现在这里。')+(fileKind==='upload'?btn('添加文件','pickUpload','','primary'):'')+'</div>';
     return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
@@ -63,7 +63,6 @@ function datasetTable(){
 }
 function selectFileKind(k){
   fileKind=k;
-  datasetViews.all.ids.clear();
 }
 actions.pickUpload=()=>window.pickUpload?.();
 actions.clearFileSearch=()=>{
@@ -88,7 +87,7 @@ function datasetWorkspace(){
       '<span class="num">'+counts[k]+'</span></button>').join('')+'</div>';
   return '<div class="file-controls">'+chips+'<div class="file-search">'+
     '<input type="search" data-dataset-search aria-label="搜索我的文件" placeholder="搜索名称、编号或来源" value="'+esc(view.query)+'">'+
-    '</div></div><div data-dataset-body data-ds-section="all">'+datasetTable('all')+'</div>';
+    '</div>'+btn('添加文件','pickUpload','','primary file-add')+'</div><div data-dataset-body data-ds-section="all">'+datasetTable('all')+'</div>';
 }
 function refreshDatasetRows(){document.querySelector('[data-dataset-body]').innerHTML=datasetTable(DBT.section);}
 document.addEventListener('input',e=>{

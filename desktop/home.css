@@ -374,4 +374,6 @@ html body #app #view .research-desk .rw-table td:first-child :is(.rw-btn,small){
 }
 #app #view .mention-list .at-i+.mention-heading{border-top:1px solid var(--line-2);margin-top:var(--s1);padding-top:var(--s2)}
 html body #app #view .mention-list .at-i.is-on{background:var(--dry-soft);color:var(--dry-ink)}
-
+/* 工作台任务列表：下面还有内容时底边淡出，滑到底或内容不够长时不出现 */
+@keyframes desk-fade{0%,90%{opacity:1}100%{opacity:0}}
+#view .desk-list:has(>.desk-convs)::after{content:"";position:sticky;bottom:0;display:block;height:28px;margin-top:-28px;opacity:0;background:linear-gradient(transparent,var(--v3-bg-surface));pointer-events:none;animation:desk-fade linear both;animation-timeline:scroll(nearest)}

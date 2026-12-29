@@ -16,6 +16,7 @@
  --v3-ice-300:#A9C4CE;
  --v3-blue-50:#E6EDF3;
  --v3-blue-100:#D2DEE8;
+ --v3-blue-150:#CFE4E2;
  --v3-blue-300:#4FB3AE;
  --v3-blue-500:#0E8084;
  --v3-blue-400:#1F9A97;
@@ -28,16 +29,17 @@
  --v3-red-700:#A2402F;
  --v3-red-800:#7E2E21;
  --v3-amber-50:#FBF3E3;
+ --v3-amber-500:#D39A3A;
  --v3-amber-700:#8A5A0C;
  --v3-green-50:#E8F5F0;
  --v3-green-700:#1F6E56;
  --v3-data-1:#17395C;
  --v3-data-2:#0E8C8C;
- --v3-data-3:#E36B4E;
+ --v3-data-3:#D9657B;
  --v3-data-4:#7F8FA0;
  --v3-data-5:#7FB8C4;
  --v3-data-6:#4DBBA4;
- --v3-data-7:#F0B860;
+ --v3-data-7:#E3A07E;
  --v3-data-8:#44596A;
  --v3-data-9:#A3B6EC;
  --v3-data-10:#BFCAD3;
@@ -72,11 +74,13 @@
  --v3-status-danger-dot:var(--v3-red-500);
  --v3-status-danger-bg:var(--v3-red-50);
  --v3-status-warning:var(--v3-amber-700);
+ --v3-status-warning-dot:var(--v3-amber-500);
  --v3-status-warning-bg:var(--v3-amber-50);
  --v3-status-success:var(--v3-green-700);
  --v3-status-success-bg:var(--v3-green-50);
  --v3-status-running:var(--v3-blue-600);
  --v3-status-running-bg:var(--v3-blue-50);
+ --v3-status-running-track:var(--v3-blue-150);
  --v3-cell-mid:var(--v3-blue-300);
  --v3-text-selected:var(--v3-blue-700);
  --v3-cell-base:var(--v3-mist-400);
@@ -152,9 +156,4 @@
  --v3-shadow-chip:0 0 0 1px #14294a1a;
  --v3-shadow-button:none;
  --v3-shadow-rest:var(--v3-shadow-glass);
- /* 科研图的颜色：三个冷色一个暖色。暖色只用在要人注意的地方 */
- --v3-data-teal:#14998B;
- --v3-data-blue:#2B5BA8;
- --v3-data-sky:#5FB5EB;
- --v3-data-coral:#E36B4E;
 }
