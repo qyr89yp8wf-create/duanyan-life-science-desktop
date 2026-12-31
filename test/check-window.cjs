@@ -46,7 +46,9 @@ module.exports=async(win,dir)=>{
   await wait("document.querySelector('#view .art-open')?.innerText.includes('产出 1 个文件') && document.querySelector('#view .sent-files')?.innerText.includes('sample.csv') && /\\d+ 行，\\d+ 列/.test(document.querySelector('#view .turn-ai').innerText)");
   await click('#view .art-open');
   await click('#threadDock .dock-tool[data-tab=files]');
-  await wait("document.querySelector('#threadDock .dock-row[title=\"文件质量检查.csv\"][aria-current]')");
+  // 窗口窄时一次只显示列表或预览：先点列表里的文件，再确认预览的是它。
+  await click('#threadDock .dock-row[title="文件质量检查.csv"]');
+  await wait("threadDock.view&&document.querySelector('#threadDock [data-pane=files]:not([hidden])')?.innerText.includes('文件质量检查.csv')");
   await click('#threadDock .dock-fold');
   assert.equal(await js("document.querySelectorAll('[data-thread-ui=share]').length"),0);
   await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");

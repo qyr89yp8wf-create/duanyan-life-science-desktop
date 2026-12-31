@@ -93,8 +93,8 @@ svg .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .fold section{min-width:0}.fold .plot{margin-top:0}
 .spot{margin-top:14px;padding-top:12px;border-top:1px solid var(--v3-border-subtle)}.spot div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.spot dt{font-size:13px}.spot dl{display:block}
 @container (max-width:600px){.fold{grid-template-columns:minmax(0,1fr)}.where{flex-basis:100%}.odds{grid-template-columns:repeat(2,minmax(0,1fr))}.peaks>span{flex-basis:100%}.three{display:block}.three .metric{display:flex;align-items:baseline;padding:1px 0}.three .metric span{flex:1}.three .metric strong{font-size:18px;line-height:28px}.codon .line,.one .line{min-height:44px}.odds{min-height:74px}.foot.long{align-items:flex-start;min-height:44px}}
-@container (max-width:430px){.seg button{min-width:34px;padding:0 7px}form input{width:52px}.ctl{flex-wrap:wrap}}
-@container (max-width:360px){.where{flex-wrap:wrap}.home{margin-left:0}.duo .line{min-height:44px}.foot{align-items:flex-start;min-height:44px}.foot.long{min-height:68px}}
+@container (max-width:430px){.cap{flex-direction:column;align-items:flex-start}.cap .key{order:1;min-height:20px}.seg button{min-width:34px;padding:0 7px}form input{width:52px}.ctl{flex-wrap:wrap}}
+@container (max-width:360px){.codon{box-sizing:border-box;min-height:88px}.where{flex-wrap:wrap}.home{margin-left:0}.duo .line{min-height:44px}.foot{align-items:flex-start;min-height:44px}.foot.long{min-height:68px}}
 `;
 class SeqView extends HTMLElement{
  connectedCallback(){
