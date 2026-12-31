@@ -75,7 +75,7 @@ function teachingConfirm(key,parent=''){
 }
 CARD.teachingConfirm=c=>{
   const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);
-  return '<section class="rw-run-card"><small>输入快照</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看运行','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
+  return '<section class="rw-run-card"><small>输入快照</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看任务','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
 };
 agentSend=function(){
   const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;

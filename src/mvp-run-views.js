@@ -81,10 +81,10 @@ function runSummary(r){
 }
 function runCard(r){
   if(!r)return hint('本次运行的本地记录暂不可用。');
-  if(r.artifact)return outputPreview(r)+btn('查看运行','run',r.id);
-  return '<section class="rw-run-card"><small>运行记录</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
+  if(r.artifact)return outputPreview(r)+btn('查看任务','run',r.id);
+  return '<section class="rw-run-card"><small>'+(executionType(r)||'任务')+'</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
     hint(r.state==='待补充'?(r.need||'仍需补充一份输入文件或示例文件清单。'):runSummary(r))+
-    btn('查看运行','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
+    btn('查看任务','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
 }
 CARD.reviewRun=c=>runCard(getRun(c.run));
 function executionType(r){return r.plan?'定时任务':r.batch?'批量任务':'';}
@@ -231,21 +231,38 @@ function batchRunDetail(r){
     '<details><summary>运行信息</summary><dl><dt>运行编号</dt><dd>'+esc(r.id)+'</dd><dt>提交时间</dt><dd>'+stamp(r.at)+'</dd>'+
     (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+
     (r.parent?'<dt>重试来源</dt><dd>'+btn(r.parent,'run',r.parent,'link')+'</dd>':'')+'</dl></details></section>'+
-    '<div class="rw-section-head"><h2>逐条执行明细</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select></div>'+
-    '<div data-sample-rows>'+itemRows(r)+'</div><div class="rw-section-head"><h2 id="task-output">结果与下载</h2>'+
-    btn('下载执行明细 CSV','entryCsv',r.id)+(failed?btn('下载失败清单','failedCsv',r.id):'')+'</div>'+
-    (r.largeFasta?fastaTask(r,true):done?outputPreview(r):hint('条目完成后可在此处查看结果。'))+
+    '<div class="rw-section-head batch-head"><h2 id="task-output">执行明细与结果</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select>'+
+    (done&&!r.teachingMethod&&!r.largeFasta?btn('引用到对话','ref',r.id):'')+btn('下载','batchDownload',r.id)+'</div>'+
+    '<div data-sample-rows>'+itemRows(r)+'</div>'+batchExtra(r,done)+
     ('<h2>执行记录</h2>'+runTable(history)));
 }
+// 一张表里同时看输入、状态和结果；有得分的按得分排，点表头换方向。
+const batchScored=r=>r.batch&&(r.teachingMethod==='score'||r.largeFasta)&&r.entries.some(e=>e.score!=null);
+function entryResultText(r,e){
+  if(e.reason)return esc(e.reason);
+  if(e.status!=='完成')return '—';
+  if(batchScored(r))return '<b>'+esc(e.score??'—')+'</b>';
+  if(r.teachingMethod==='extend')return short(e.seq+'TACGGTAC');
+  if(r.teachingMethod==='design')return short('GGGGSGGGGSGS');
+  if(r.teachingMethod==='protein')return e.seq.length+' aa，含 '+new Set(e.seq).size+' 种氨基酸';
+  return e.score!=null?'得分 '+esc(e.score):e.records!=null?'记录数 '+esc(e.records):'已完成处理';
+}
 function itemRows(r){
-  const filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));
-  const limit=ui.limit||30;
-  const child=runs().some(x=>x.parent===r.id);
+  const scored=batchScored(r),filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));
+  if(scored)filtered.sort((a,b)=>(a.score==null)-(b.score==null)||(r.scoreOrder?a.score-b.score:b.score-a.score));
+  const limit=ui.limit||30,seq=r.batch&&r.teachingMethod;
   const rows=filtered.slice(0,limit).map(e=>{
     const key=r.id+'/'+r.entries.indexOf(e);
-    const summary=e.reason||(e.status==='完成'?(e.score!=null?'得分 '+e.score:e.records!=null?'记录数 '+e.records:'已完成处理'):'—');
     const action=e.status==='完成'?btn('查看结果','entryResult',key,'link'):e.status==='失败'?btn('重试此项','entryRetry',key,'link'):'—';
-    return tr([esc(e.name),esc(e.version),tag(e.status),esc(summary),action]);
+    return tr([esc(e.name),seq?short(e.seq):esc(e.version),tag(e.status),entryResultText(r,e),action]);
   });
-  return (rows.length?table(['文件 / 条目','输入版本','状态','结果摘要 / 原因','操作'],rows):hint('没有匹配的条目。'))+(filtered.length>limit?btn('显示更多条目','moreItems'):'');
+  const result=scored?'<button type="button" class="batch-sort" data-rw="scoreOrder" data-id="'+esc(r.id)+'" title="'+(r.scoreOrder?'改为从高到低':'改为从低到高')+'">'+(r.largeFasta?'加权总分':'平均对数似然')+'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(r.scoreOrder?'M12 19V5m-5 5 5-5 5 5':'M12 5v14m-5-5 5 5 5-5')+'"/></svg></button>':'结果摘要 / 原因';
+  return (rows.length?table(['文件 / 条目',seq?'输入内容':'输入版本','状态',result,'操作'],rows):hint('没有匹配的条目。'))+(filtered.length>limit?btn('显示更多条目','moreItems'):'');
+}
+// 表格放不下的结果接在表格下面：评分细则、报告和统计图、候选的后续分析。
+function batchExtra(r,done){
+  if(r.largeFasta){const view=fastaRubricView([...r.entries].sort((a,b)=>b.score-a.score));return view?'<section class="rw-output">'+view+'</section>':'';}
+  if(r.teachingMethod==='score'&&done)return '<div class="card-actions">'+btn('比较两次评分','compareSample',r.id)+btn('复核变异','variantSample',r.id)+'</div>';
+  if(!r.teachingMethod&&done&&(r.artifact||r.format==='report'||r.format==='chart'))return outputPreview(r);
+  return '';
 }

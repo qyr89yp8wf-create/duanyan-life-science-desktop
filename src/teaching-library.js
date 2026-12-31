@@ -579,9 +579,9 @@ CARD.reviewRun=c=>{
   if(!r?.artifact)return runCard(r);
   const a=r.artifact, visual=r.teachingMethod||a.id==='CEN-201'||a.file.endsWith('.csv');
   // 表格原文在右侧打开，对话里只留文字结论和文件卡片。
-  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看运行','run',r.id,'link')+'</div>';
+  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看任务','run',r.id,'link')+'</div>';
   const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
   return figures+'<div class="conversation-file-actions">'+
     
-    (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看运行','run',r.id,'link')+'</div>';
+    (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看任务','run',r.id,'link')+'</div>';
 };

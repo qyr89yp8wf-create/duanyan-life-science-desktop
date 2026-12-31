@@ -40,7 +40,7 @@ function heading(){
  const group=currentGroup();if(!group)return '';
  return '<span class="v2-context" title="'+esc(group.root?.path||group.name)+'">'+folderIcon+'<span>'+esc(group.name)+'</span>'+handoff+'</span>';
 }
-const aiNote='<p class="ai-note">内容由 AI 生成，可能存在偏差，请注意核实</p>';
+const aiNote='<p class="ai-note">内容由AI生成</p>';
 const priorComposer=composer;
 composer=function(){
  const markup=priorComposer(...arguments);if(S.route!=='chat')return markup;

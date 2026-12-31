@@ -53,11 +53,11 @@ function createThreadDock(){
   const pane=(name,label)=>'<div class="dock-body" data-pane="'+name+'"><section class="dock-page" aria-label="'+label+'预览" tabindex="0"></section></div>';
   const list=(name,label,html)=>'<section class="dock-list" data-list="'+name+'" aria-label="'+label+'列表">'+html+'</section>';
   el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" tabindex="0"></div>'+
-    '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+pane('steps','执行过程')+pane('files','产出文件')+
+    '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+
     '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
     '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button><button type="button" class="dock-all" data-artifact-all hidden>'+artifactDown+'<span>全部下载</span></button>'+
     '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div></div>'+
-    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div></div>';
+    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div>'+pane('steps','执行过程')+pane('files','产出文件')+'</div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -113,22 +113,35 @@ function showInDock(kind,key){
   if(kind==='steps'){d.step=key;d.stepPicked=true;}else{d.active=key;d.picked=true;}
   paintThreadDock();
 }
-// 给了文件就预览它；没给就恢复上次收起前的样子，第一次打开时列出清单。
+// 给了文件就列出清单并预览它；没给就恢复上次收起前的样子，第一次打开时清单和详情都开。
 function openThreadWorkspace(key){
   const d=threadDock;
   if(d.cards.some(c=>c.key===key)){
     // 正在搜索时点了没命中的文件：以点的为准，清空搜索。
-    if(d.list==='files'&&d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
+    if(d.list!=='files')Object.assign(d,{list:'files',query:'',failed:false});
+    else if(d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
     return showInDock('files',key);
   }
-  if(!d.open)Object.assign(d,d.last||{list:d.cards.length||!stepGroups().length?'files':'steps',view:false});
+  if(!d.open){if(d.last)Object.assign(d,d.last);else return toggleKind(d.cards.length||!stepGroups().length?'files':'steps');}
   paintThreadDock();
 }
-// 两份清单的按钮：没开就打开，开着的是另一份就切换，再点一次关闭。
-function toggleList(kind){
-  const d=threadDock,on=dockShown().list&&d.list===kind;
-  if(on)clearList();else{if(d.list!==kind)d.failed=false;d.list=kind;d.front='list';}
+// 右上角的两个按钮各管一类内容：这一类的清单或详情开着，按钮就是选中态；再点一次，这一类全部关掉。
+const kindShown=kind=>{const d=threadDock,shown=dockShown();return shown.list&&d.list===kind||shown.view&&d.tab===kind;};
+function closeKind(kind){
+  const d=threadDock;
+  if(d.list===kind)clearList();
+  if(d.view&&d.tab===kind){d.view=false;d.full=false;}
   if(!d.open)d.last=null;
+}
+function toggleKind(kind){
+  const d=threadDock;
+  if(kindShown(kind))closeKind(kind);
+  else{
+    if(d.list!==kind)Object.assign(d,{list:kind,query:'',failed:false});
+    // 清单和详情一起打开；还没有内容时只有清单。
+    d.view=!!(kind==='steps'?stepGroups().length:d.cards.length);
+    d.tab=kind;d.front='list';
+  }
   paintThreadDock();
 }
 // 清单关掉后，搜索和筛选一并清空，不留看不见的条件。
@@ -152,7 +165,7 @@ const dockButton=selector=>[...document.querySelectorAll('.thread-controls '+sel
 document.addEventListener('click',e=>{
   const b=e.target.closest('.dock-tool,.dock-fold');if(!b)return;
   const pick=b.matches('.dock-fold')?'.dock-fold':'.dock-tool[data-tab='+b.dataset.tab+']';
-  if(b.dataset.tab)toggleList(b.dataset.tab);else if(threadDock.open)closeDock();else openThreadWorkspace();
+  if(b.dataset.tab)toggleKind(b.dataset.tab);else if(threadDock.open)closeDock();else openThreadWorkspace();
   dockButton(pick)?.focus({preventScroll:true});
 });
 // 放大：对话让开，预览占满内容区。清单不受影响，仍由右上角的按钮开关。
@@ -211,7 +224,7 @@ function toggleArtifact(key){
   const d=threadDock,card=d.cards.find(c=>c.key===key);
   if(!card)return;
   holdPlace('.reply-files [data-artifact="'+CSS.escape(key)+'"]',()=>{
-    if(dockShown().view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.view=false;d.full=false;paintThreadDock();}
+    if(dockShown().view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){closeKind('files');paintThreadDock();}
     else openThreadWorkspace(key);
   });
 }
@@ -264,8 +277,8 @@ function paintThreadDock(){
   const visible=d.open&&S.route==='chat',shown=dockShown(),full=visible&&d.full&&shown.view;
   document.body.classList.toggle('thread-split',visible);document.body.classList.toggle('thread-full',full);
   document.querySelectorAll('.dock-tool').forEach(b=>{
-    const k=b.dataset.tab,on=visible&&shown.list&&d.list===k,name=k==='steps'?'执行过程':'产出文件';
-    b.setAttribute('aria-pressed',String(on));b.title=name+(all[k]?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
+    const k=b.dataset.tab,on=visible&&kindShown(k),name=k==='steps'?'执行过程':'产出文件';
+    b.setAttribute('aria-pressed',String(on));b.title=(on?'关闭':'')+name+(all[k]&&!on?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
   });
   document.querySelectorAll('.dock-fold').forEach(b=>{
     const label=visible?'收起分栏':'展开分栏';if(b.title===label)return;

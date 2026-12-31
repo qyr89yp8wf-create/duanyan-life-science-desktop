@@ -376,7 +376,7 @@ document.addEventListener('keydown',event=>{
  if(threadDock.full)return fullDock(false); // 放大时先回到分栏
  // 先关预览，再关清单。
  if(dockShown().view)return shutView();
- toggleList(threadDock.list);dockButton('.dock-fold')?.focus({preventScroll:true});
+ closeKind(threadDock.list);paintThreadDock();dockButton('.dock-fold')?.focus({preventScroll:true});
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};

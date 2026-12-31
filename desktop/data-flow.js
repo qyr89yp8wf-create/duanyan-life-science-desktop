@@ -168,12 +168,14 @@ for(const [id,tool,project,title,ask,scope,call] of [
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
     {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「任务管理」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
-  if(group)group.members.push(thread);
+  if(group&&!group.members.includes(thread))group.members.push(thread);
  }
  r.session=thread;
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
+// 旧版本补建示例对话时会把同一个编号重复记进项目，侧栏因此出现几行相同的对话。
+for(const g of chatGroups)g.members=[...new Set(g.members)];
 save();keepChatGroups();
 // 旧版本存下来的示例对话没有每一步的记录，换成新的；用户自己的对话不动。
 const freshSteps={'example-seekbrain-turn':()=>sbTurnMessages()[1],'example-seekbrain-psg':()=>sbPsgMessages()[1],'example-linker':miniReply};

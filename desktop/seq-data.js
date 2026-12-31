@@ -101,7 +101,7 @@ if(!LS.get('seq_examples_added',false)){
   CONV[e.id]=e.turns.flatMap(t=>[{role:'me',at,text:t.ask,...(t.file?{seqFile:t.file}:{})},{role:'ai',at,text:t.text,usedTools:['CENO'],cards:[{t:t.card,id:uid('card')}]}]);
   let group=chatGroups.find(g=>g.name===e.group);
   if(!group){group={id:uid('group'),name:e.group,members:[],folded:true};chatGroups.push(group);}
-  group.members.unshift(e.id);
+  if(!group.members.includes(e.id))group.members.unshift(e.id);
  }
  LS.set('chat_groups',chatGroups);LS.set('seq_examples_added',true);save();keepNow();
 }

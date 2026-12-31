@@ -78,6 +78,9 @@ function projectMenu(anchor){
   }
   document.getElementById('ask')?.focus();
  });
+ // 菜单和页签同宽，左右两边都对齐；图标仍和页签里的图标在一列。
+ const box=document.getElementById('menu'),strip=anchor.closest('.desk-strip');
+ if(box&&strip){const s=strip.getBoundingClientRect();box.style.left=s.left+'px';box.style.setProperty('width',s.width+'px','important');box.style.setProperty('--lead',anchor.getBoundingClientRect().left-s.left+'px');}
  // 项目多时列表自己滚动，打开就能看到已选的那个。
  const list=document.querySelector('#menu .desk-options'),on=list?.querySelector('[aria-checked=true]');
  if(on&&list.contains(document.activeElement))on.focus({preventScroll:true}); // 用键盘打开时，从已选的项目开始
@@ -235,6 +238,16 @@ window.deskProjects={
 const baseMenu=menu;
 menu=function(anchor){
  baseMenu(...arguments);
+ // 侧栏「更多」的菜单开在按钮左下方，右边和按钮对齐；下面放不下时往上收，并让出按钮。
+ if(anchor.matches?.('#side :is([data-history-more],[data-group-menu]),[data-rw=batchDownload]')){
+  const m=document.getElementById('menu');
+  if(m){
+   m.classList.add(anchor.closest('#side')?'is-more':'is-down');
+   const a=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,fit=a.bottom+4+h<=innerHeight-8;
+   m.dataset.side='bottom';m.style.right='auto';m.style.transformOrigin='100% 0';
+   m.style.left=Math.max(8,(fit?a.right:a.left-4)-w)+'px';m.style.top=(fit?a.bottom+4:Math.max(8,innerHeight-8-h))+'px';
+  }
+ }
  // 下拉框的菜单至少和控件一样宽；比控件宽时，靠右的控件改为右边对齐，不伸出所在的卡片。
  if(anchor.matches?.('.ctl-dd.as-input,.tc-bar *')){
   const m=document.getElementById('menu'),a=anchor.getBoundingClientRect();

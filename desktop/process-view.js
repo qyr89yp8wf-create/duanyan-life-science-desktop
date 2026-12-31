@@ -206,8 +206,10 @@ function paintStepPage(page,step,q){
 // 打开面板并选中一步。conversation 里折叠着的过程一并展开，那一行不在视野里才滚动。
 function openSteps(key){
  const d=threadDock;
- // 正在预览这一步时再点一次，关掉预览。
- if(key&&dockShown().view&&d.tab==='steps'&&d.step===key)return shutView();
+ // 正在看这一步时再点一次，清单和详情一起关掉。
+ if(key&&dockShown().view&&d.tab==='steps'&&d.step===key){closeKind('steps');return paintThreadDock();}
+ // 从对话里点一步：清单和详情一起打开。
+ if(d.list!=='steps')Object.assign(d,{list:'steps',query:'',failed:false});
  // 正在搜索时点了没命中的一步：以用户点的为准，清空搜索。
  if(key&&d.list==='steps'&&(d.query||d.failed)&&!dockItems('steps').some(s=>s.key===key)){d.query='';d.failed=false;}
  if(key)return showInDock('steps',key);
@@ -301,7 +303,7 @@ async function toPng(blob){
 function dockCopy(label,get,shown){
  const copy=document.createElement('button');copy.type='button';copy.className='dock-copy';copy.title=label;copy.setAttribute('aria-label',label);
  copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg><span aria-live="polite">复制</span>';
- const say=copy.lastElementChild;let timer;
+ const say=copy.lastElementChild,icon=copy.firstElementChild,drawn=icon.innerHTML;let timer;
  copy.onclick=async()=>{
   if(copy.disabled)return;
   clearTimeout(timer);copy.disabled=true;const slow=setTimeout(()=>{say.textContent='正在复制';},180);
@@ -312,7 +314,7 @@ function dockCopy(label,get,shown){
     if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
     else await navigator.clipboard.writeText(text);
    }
-   clearTimeout(slow);say.textContent='已复制';copy.classList.add('is-done');timer=setTimeout(()=>{say.textContent='复制';copy.classList.remove('is-done');},1600);
+   clearTimeout(slow);say.textContent='已复制';copy.classList.add('is-done');icon.innerHTML='<path d="m5 12.5 4.5 4.5L19 7.5"/>';timer=setTimeout(()=>{say.textContent='复制';copy.classList.remove('is-done');icon.innerHTML=drawn;},1600);
   }catch{
    clearTimeout(slow);say.textContent='复制';
    if(get.png)toast('图片复制失败，可改用下载');

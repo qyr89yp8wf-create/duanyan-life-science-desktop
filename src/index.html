@@ -2264,7 +2264,7 @@ function sessMenu(btn,id){
   /* 第二版：「继续对话」去掉——点对话本身就是继续。改绑项目不再关掉菜单再开一个，
      而是在菜单右边展开课题列表，选完即生效。 */
   const taskRows=window.threadScheduleMenu?.(id,row)||'';
-  menu(btn,'<div role="group" aria-labelledby="sess-conversation-label"><div class="menu-l" id="sess-conversation-label">对话</div>'
+  menu(btn,'<div role="group" aria-label="对话">'+(taskRows?'<div class="menu-l">对话</div>':'')
     +(row('group','移至分组'))
     +row('pin',x.pin?'取消置顶':'置顶')
     +row('rename','重命名')
@@ -4878,7 +4878,7 @@ function keepLoad(){
       ['kb','tools'].forEach(f=>{if(!Array.isArray(x[f]))x[f]=[]});
       DB.projects.push(keepWake(x,0))});
     if(Array.isArray(k.sessions)){
-      const ok=k.sessions.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string');
+      const seen=new Set(),ok=k.sessions.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&!seen.has(x.id)&&seen.add(x.id));
       SESSIONS.length=0;ok.forEach(x=>SESSIONS.push(x))}
     if(k.conv&&typeof k.conv==='object')Object.keys(k.conv).forEach(id=>{
       const L=k.conv[id];if(!Array.isArray(L))return;

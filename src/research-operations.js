@@ -483,7 +483,7 @@ const waitingCards={
 // 只认最后一条回答：用户接着往下问了，前面的确认就不再等。
 function waitingOf(id){
   const m=(CONV[id]||[]).at(-1);
-  if(!m||m.role!=='ai'||m._live||m.stopped||m.later)return null;
+  if(!m||m.role!=='ai'||m._live||m.stopped)return null;
   if(m.needFile)return {name:'补充文件',why:'添加文件后继续'};
   for(const c of m.cards||[]){const w=waitingCards[c.t]?.(c);if(w)return w;}
   return null;
@@ -600,6 +600,29 @@ const projectOf=id=>chatGroups.find(g=>g.members.includes(id))?.name||'';
 actions.deskMore=id=>deskKeep(()=>{desk.more[id]=desk.more[id]?0:deskFirst;},()=>document.querySelector('#wb-tasks [data-rw=deskMore][data-id="'+CSS.escape(id)+'"]'));
 actions.deskNext=id=>{const n=desk.more[id];deskKeep(()=>{desk.more[id]=n+deskStep;},()=>document.querySelectorAll('#wb-tasks .wb-sub[data-of="'+CSS.escape(id)+'"]')[n]?.querySelector('.wb-subname'));};
 actions.deskRest=()=>{const n=desk.limit;deskKeep(()=>{desk.limit=n+deskMax;},()=>document.querySelectorAll('#wb-tasks .wb-conv')[n]?.querySelector('button'));};
+// 从任务页打开来源对话：停在提交这个任务的那张卡片上，卡片底下垫一层浅蓝色块，两秒后淡去；侧边栏同时露出当前对话。
+const taskPages=['tasklist','batchdetail','runview','watchdetail'];
+function markSource(card){
+  document.querySelectorAll('.from-task').forEach(e=>e.classList.remove('from-task','is-fading'));
+  if(!card)return;
+  card.classList.add('from-task');
+  setTimeout(()=>card.classList.add('is-fading'),2000);
+  setTimeout(()=>card.classList.remove('from-task','is-fading'),3200);
+}
+actions.thread=id=>{
+  const from=S.route,row=document.activeElement?.closest?.('#view :is(tr,article)');
+  const ids=row?[...row.querySelectorAll('[data-rw][data-id]')].map(b=>b.dataset.id):from==='watchdetail'?[ui.watchId]:[ui.run];
+  const mine=taskPages.includes(from)?ids.flatMap(x=>{const r=getRun(x);return r?.batch?[x,...related('batch',r.batch).map(y=>y.id)]:[x,...related('batch',x).map(y=>y.id)];}).filter(Boolean):[];
+  selectThread(id);
+  if(!mine.length||S.route!=='chat')return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-fasta-task="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
+    const last=[...document.querySelectorAll('#view .turn-ai')].at(-1); // 对话里没有任务卡片时，落在最后一条回答上
+    const card=hit?.closest('.rw-run-card,.rw-output')||(hit?.closest('.turn-ai')||last)?.querySelector('.turn-b')||hit?.closest('.turn-ai')||last;
+    if(card){card.scrollIntoView({block:'center'});markSource(card);}
+    document.querySelector('#side .history-item.is-current')?.scrollIntoView({block:'nearest'});
+  }));
+};
 // 去确认：回到对话，停在等待确认的那张卡片。
 actions.deskConfirm=id=>{
   selectThread(id);
@@ -609,7 +632,6 @@ actions.deskConfirm=id=>{
     card?.querySelector('button.primary,textarea,button')?.focus({preventScroll:true});
   }));
 };
-actions.deskLater=id=>{const m=CONV[id]?.at(-1);if(!m)return;m.later=true;save();keepNow();researchHistoryList();deskKeep(()=>{},'#wb-tasks .wb-tabs [aria-pressed=true]');toast('已移出待确认，仍可在对话中提交');};
 const attr=text=>esc(text).replace(/"/g,'&quot;');
 const saySpan=text=>'<span title="'+attr(text)+'">'+esc(text)+'</span>';
 const wbGo='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
@@ -676,7 +698,7 @@ function wbConv(w,first){
   return '<li class="wb-conv'+(first?' is-first':'')+'" data-of="'+attr(w.id)+'"'+(w.id?' data-rw="thread" data-id="'+attr(w.id)+'"':'')+'><span class="wb-tile">'+(w.id?convIcon(w.id):rhIcon('layers'))+'</span>'+
     '<div class="wb-text"><div class="wb-line">'+(w.id?wbName('wb-name',w.title,'thread',w.id,w.title,''):'<b class="wb-name"><span>'+esc(w.title)+'</span></b>')+(mark?'<em class="wb-new">'+mark+'</em>':'')+
     (subs.length>1?'<button type="button" class="wb-fold" data-rw="deskMore" data-id="'+attr(w.id)+'" aria-expanded="'+!!open+'" aria-label="'+(open?'收起':'展开')+' '+subs.length+' 个任务">'+deskFold+'</button>':'')+(w.id?'<i class="wb-go" aria-hidden="true">'+wbGo+'</i>':'')+'</div>'+
-    '<div class="wb-say">'+say.join('<i aria-hidden="true"> · </i>')+(waitOn?'<button type="button" class="rw-btn link wb-later" data-rw="deskLater" data-id="'+attr(w.id)+'" aria-label="'+attr('暂不处理：'+w.wait.name)+'">暂不处理</button>':'')+'</div></div>'+
+    '<div class="wb-say">'+say.join('<i aria-hidden="true"> · </i>')+'</div></div>'+
     '<span class="wb-state">'+(state?tag(state):'')+'</span><span class="wb-do">'+wbDetail(go[0],go[1],w.title)+'</span></li>'+
     shown.map((s,i)=>{const say=taskSayText(s.r),same=say===prev;prev=say;return wbSub(s,w,i===shown.length-1&&left<=0,same);}).join('')+
     (open&&left>0?'<li class="wb-rest" data-of="'+attr(w.id)+'"><button type="button" class="rw-btn link wb-more" data-rw="deskNext" data-id="'+attr(w.id)+'"><span>另有 '+left+' 个任务</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>':'');

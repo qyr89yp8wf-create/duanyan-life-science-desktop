@@ -13,8 +13,9 @@ function exportOutput(r){if(r.virtualCell){const a=document.createElement("a");a
 function downloadDatasetBlob(blob,name){
   const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+const entryBad=e=>e.status==='失败'||e.status==='输入有误';
 function exportEntryList(id,failedOnly){
-  const r=getRun(id),entries=failedOnly?r.entries.filter(e=>e.status==='失败'):r.entries;
+  const r=getRun(id),entries=failedOnly?r.entries.filter(entryBad):r.entries;
   const rows=[['输入名称或编号','版本','状态','记录数','得分','原因'],...entries.map(e=>[e.name,e.version,e.status,e.records,e.score,e.reason])];
   const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
@@ -28,7 +29,7 @@ const actions={
     if(r.teachingMethod)batchProduct(single);
     const content=r.largeFasta&&e.rubricScores
       ?[e.name+' · 基因序列分析模拟评分',...fastaRubric.map((d,i)=>d.label+'（'+d.weight+'%） '+e.rubricScores[i]),'加权总分 '+e.score].join('\n')
-      :single.teachingMethod?single.artifact.body:body;
+      :single.teachingMethod?single.artifact.body.replace(/^## .*\n/,''):body;
     formDialog(e.name,'<pre style="white-space:pre-wrap">'+esc(content)+'</pre>','下载此项结果',()=>exportOutput({entries:[],artifact:{file:id+'-'+(Number(index)+1)+'.txt',body:content}}));
   },
   entryRetry:key=>{
@@ -36,6 +37,12 @@ const actions={
     if(e.status!=='失败')return;
     const retry=retryRun(r,[e]);
     if(retry)showRun(retry.id);
+  },
+  // 下载集中在一个菜单里：结果文件、整张明细表、没成功的条目。
+  batchDownload:id=>{
+    const r=batchNow(getRun(id)),bad=r.entries.filter(entryBad).length,done=count(r,'完成'),head=document.querySelector('[data-rw=batchDownload]');
+    const row=(k,n)=>'<button type="button" class="menu-i" data-pick="'+k+'"><span class="nm">'+n+'</span></button>';
+    menu(head,(done&&(r.artifact||!r.teachingMethod&&!r.largeFasta)?row('download','已完成的结果'):'')+row('entryCsv','执行明细 CSV')+(bad?row('failedCsv','失败清单 CSV'):''),k=>actions[k](id));
   },
   entryCsv:id=>exportEntryList(id,false),failedCsv:id=>exportEntryList(id,true),
   teachingStart:id=>{
