@@ -810,7 +810,8 @@ function threadFiles(){
 }
 window.threadFileLinks=(m,i)=>{
   const last=convOf().findLastIndex(x=>x.role==='ai');
-  const ids=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last)).map(f=>f.id);
+  // 找不到出自哪一轮的文件归到最后一轮，排在这一轮自己的文件之后。
+  const ids=threadFiles().filter(f=>f.index===i||(f.index<0&&i===last)).sort((a,b)=>(a.index<0)-(b.index<0)).map(f=>f.id);
   // 卡片在 syncThreadDock 里填：图表节点要等这一轮画完才知道有哪些。
   return '<section class="reply-files" aria-label="产出文件" data-files="'+esc(JSON.stringify(ids)).replace(/"/g,'&quot;')+'"></section>';
 };

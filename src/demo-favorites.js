@@ -1,6 +1,6 @@
 // Source IDs also resolve conversation outputs saved by earlier desktop builds.
 const conversationSources={
-  'fav-votu00417-rdrp':'example-nexominer-struct',
+  'fav-virome-rdrp':'example-virome-full',
   'fav-crop-score':'example-completed-fasta'
 };
 (function(){
@@ -11,17 +11,15 @@ const conversationSources={
   delete runState.collection['fav-camini-v3'];
   const seed=(id,d)=>{if(!runState.collection[id]&&!runState.removedFiles?.favorites?.includes(id))runState.collection[id]={...d,session:conversationSources[id]}};
 
-  seed('fav-votu00417-rdrp',{
-    name:'vOTU_00417 RdRp 核心区',kind:'蛋白质',
-    summary:'残基 201–468 · pLDDT 89.2 · 示例数据',tags:'暗病毒,RdRp',
+  // 旧示例的 RdRp 收藏随旧对话一起换掉；用户改过名称或内容的留着。
+  if(runState.collection['fav-votu00417-rdrp']?.name==='vOTU_00417 RdRp 核心区')delete runState.collection['fav-votu00417-rdrp'];
+  const rdrp=window.viromeData?.cases.full.tables.rdrps.rows.find(r=>r.rdrp_aa_length===691);
+  if(rdrp)seed('fav-virome-rdrp',{
+    name:'Uukuvirus dabieshanense RdRp',kind:'蛋白质',
+    summary:'691 aa · 样本 V350286944_L04_14 · 示例数据',tags:'暗病毒,RdRp',
     source:'对话产物',
-    versions:[{file:'vOTU_00417_rdrp_core.fasta',
-      body:'>vOTU_00417|RdRp core 201-468 (demo)\n'+
-        'MKNTIYSLSDLSKRLNLPQHIAQTIYDSDFSKRTHFSMDYSKFDSTLSSQLFSAIKQQLLH\n'+
-        'LSDHEIDLIDAIYHSNHLYNNRYYIVDGDLVSGDRGTSLFNTIANRLLMEYAFSKLDFNLH\n'+
-        'DVKLLAFGDDLIVSVSDEIDTAWLIDTINSTYGMTVTSADKSSTFTQLSYNEATFLKRGFV\n'+
-        'KHPKLDKTTWFAPLDRSSILSSLHWVKKGQFHDAIDSLRSLSLHSGPNFYDQLSNQLSTLF\n'+
-        'ADSGVKLNFS\n'}]
+    versions:[{file:'Uukuvirus_dabieshanense_RdRp.fasta',
+      body:'>'+rdrp.rdrp_id+' '+rdrp.contig_id+' 691 aa\n'+rdrp.rdrp_aa_seq.match(/.{1,60}/g).join('\n')+'\n'}]
   });
 
   seed('fav-crop-score',{

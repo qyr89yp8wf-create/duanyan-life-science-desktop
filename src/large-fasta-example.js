@@ -63,8 +63,6 @@ if(!runState.geneSequenceGroup){
     LS.set('chat_groups',chatGroups);runState.geneSequenceGroup=true;save();
   }
 }
-const beforeFastaUser=userMessageBody;
-userMessageBody=m=>m.fastaFiles?'<div class="fasta-uploads">'+fastaFiles.map(([name,mb])=>'<span><b>'+esc(name)+'</b><small>FASTA · '+mb+' MB</small></span>').join('')+'</div>'+esc(m.text):beforeFastaUser(m);
 function fastaProgress(r){
   if(r.state!=='运行中')return;
   if(!r.started){r.started=Date.now();save();}

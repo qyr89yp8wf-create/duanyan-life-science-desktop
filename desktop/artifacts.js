@@ -4,8 +4,8 @@ const artifactTypes={
  png:['图片','image'],svg:['图片','image'],jpg:['图片','image'],
  csv:['表格','sheet'],tsv:['表格','sheet'],xlsx:['表格','sheet'],
  pdf:['文档','doc'],md:['报告','doc'],txt:['文本','doc'],
- py:['代码','code'],js:['代码','code'],ts:['代码','code'],sh:['代码','code'],sql:['代码','code'],html:['代码','code'],css:['代码','code'],xml:['代码','code'],yaml:['代码','code'],r:['代码','code'],json:['数据','code'],
- fasta:['序列','seq'],fa:['序列','seq'],fna:['序列','seq'],pdb:['结构','seq'],h5ad:['矩阵','matrix']
+ py:['代码','code'],js:['代码','code'],ts:['代码','code'],sh:['代码','code'],sql:['代码','code'],html:['代码','code'],css:['代码','code'],xml:['代码','code'],yaml:['代码','code'],r:['代码','code'],json:['数据','code'],jsonl:['数据','code'],zip:['图片','image'],
+ gz:['序列','seq'],fastq:['序列','seq'],fq:['序列','seq'],fasta:['序列','seq'],fa:['序列','seq'],fna:['序列','seq'],pdb:['结构','seq'],h5ad:['矩阵','matrix']
 };
 const artifactExt=name=>(String(name).match(/\.([a-z0-9]+)$/i)?.[1]||'').toLowerCase();
 const artifactMime={png:'image/png',csv:'text/csv;charset=utf-8',pdf:'application/pdf',md:'text/markdown;charset=utf-8',py:'text/x-python;charset=utf-8',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};

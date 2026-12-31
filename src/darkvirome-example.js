@@ -1,20 +1,7 @@
-/* ── 暗病毒板块（NexoMiner）的三段示例对话 ───────────────────────
-   2026-12-09。
+/* 病毒暗物质挖掘。
+   上半部分的卡片只给旧存档用：用户在旧示例里追问过的对话还会用到，新的对话不再产生。
+   下半部分是现在的三段示例：完整分析、不含 reads、原始 reads。产出文件的内容和预览在 desktop/virome-view.js。 */
 
-   数值出处（病毒暗物质挖掘 NexoMiner 材料）：
-   · 91,870 个宿主文库 / 5,653 个宿主物种 → 381,715 条病毒基因组
-     → 63,938 个 vOTU → 2,360,333 个蛋白 → 639,737 个蛋白家族
-   · 目标召回率要高于最强基线 59.4%
-   · qPCR：195 条送检、163 条阳性（83.6%）、32 条复核后改判为假阴性 → 精确率 100%
-   · No-hit 蛋白家族靠结构比对找功能线索 —— 研究员原话
-   分层数、TM-score、树的拓扑是示例数据，卡片上标了。
-
-   这条线和蛋白质那条最大的不同：规模差四个数量级，而且候选不是分子。
-   所以列表不是主界面，漏斗和对账才是。 */
-
-const dvMineSession='example-nexominer-mine';
-const dvStructSession='example-nexominer-struct';
-const dvReconSession='example-nexominer-recon';
 
 /* ── 流水线漏斗 ───────────────────────────────────────────────
    五段的单位不一样（文库 / 基因组 / vOTU / 蛋白 / 蛋白家族），
@@ -170,81 +157,58 @@ CARD.dvRecon=()=>{
     '</div>';
 };
 
-/* ── 三段对话 ─────────────────────────────────────────────── */
-function dvMineMessages(){
-  return [
-   {role:'me',text:'这批宏转录组挖出多少 vOTU？有几个是科级新的？'},
-   {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种',det:{think:'新颖度要有参照系。这里取 ICTV MSL40 的已批准种，分层口径随参照版本变，换成 MSL38 结果会不同。'}},
-      {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']],det:{code:'cols = ["votu_id","representative","members","rdrp_model","ictv_nearest","aai","novelty"]\nvotu = pd.read_csv("votu_clusters.tsv", sep="\\t", usecols=cols)\nmsl  = normalize_columns(pd.read_excel("ICTV_MSL40.xlsx"))\nprint(len(votu), len(msl))',out:'63938 14690'}},
-      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']],det:{args:'模型  HMM009 · 7 个',out:'序列筛命中  1,806\n结构比对补回  512\n合计        2,318'}},
-      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']],det:{args:'聚类阈值  90% aa identity（种级）',out:'vOTU  63,938'}},
-      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']],det:{code:'tier = lambda aai: "目级及以上新" if aai < 0.30 else "科级新" if aai < 0.50 else "属级及以下"\nvotu["novelty"] = votu["aai"].map(tier)\nprint(votu["novelty"].value_counts().to_dict())',out:"{'属级及以下': 59499, '科级新': 4128, '目级及以上新': 311}" }},
-      {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']],det:{out:'本次          71.2%\n只做序列筛    52.8%\n最强基线      59.4%\n差            +11.8 个百分点'}},
-      {k:'exec',n:'自检',ms:520,d:'列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读',det:{think:'列名归一化记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读。科级及以上的 4,439 个没有自动定稿，要人工复核。'}},
-      {k:'out',n:'成稿',ms:80}]},
-    text:'这批数据聚出 63,938 个 vOTU。按 ICTV MSL40 分层，科级新 4,128 个（6.5%），目级及以上新 311 个（0.5%）。\n\n'+
-      '召回率 71.2%，比最强基线 59.4% 高 11.8 个百分点。这个差主要来自结构比对那一步：只做序列筛是 52.8%，补上结构比对补回的 512 条发散序列后才上到 71.2%。\n\n'+
-      '科级及以上的 4,439 个需要人工复核才能定稿，请导出后在外部完成。',
-    usedTools:['病毒暗物质挖掘'],
-    cards:[{t:'dvFunnel',id:uid('card')},
-           {t:'dvTiers',id:uid('card')},
-           {t:'dvTree',id:uid('card')},
-           {t:'dvRecall',id:uid('card')}]}];
-}
-function dvStructMessages(){
-  return [
-   {role:'me',text:'vOTU_00417 那个 No-hit 蛋白家族，序列比不出东西，用结构比对能不能找到功能线索？'},
-   {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'think',n:'序列比不出来，换结构这条路',ms:130,d:'No-hit 指的是序列层面没有同源。结构保守的时间尺度比序列长，所以还有机会'},
-      {k:'ctx',n:'取结构预测模型',ms:380,io:[['模型','vOTU_00417_rdrp_model.pdb'],['平均 pLDDT','81.4']],det:{args:'模型  vOTU_00417_rdrp_model.pdb\n链    A · 604 残基\n平均 pLDDT  81.4\n低置信区    N 端 1–46、C 端 571–604'}},
-      {k:'calc',n:'先看置信度能不能用',ms:240,d:'两端低置信区剔掉，只拿核心区比',io:[['核心区','残基 201–468'],['核心区 pLDDT','89.2']],det:{out:'核心区      残基 201–468\n核心区 pLDDT  89.2\n剔除        N 端 1–46、C 端 571–604'}},
-      {k:'tool',n:'结构比对 · 比 PDB 与 AFDB 代表集',ms:5610,io:[['命中','4'],['TM-score ≥ 0.5','3']],det:{out:'7XKQ_A  RdRp · Picornaviridae  TM-score 0.71  RMSD 2.1\n6I2H_A  RdRp · Narnaviridae    TM-score 0.64  RMSD 2.8\n5A22_B  RdRp · Totiviridae     TM-score 0.58  RMSD 3.4\n3OL6_A  反转录酶               TM-score 0.41  RMSD 5.2'}},
-      {k:'calc',n:'定保守基序',ms:320,d:'在核心区上找 RdRp 的三个标志基序',io:[['motif A','231–241'],['motif B','298–312'],['motif C','376–384 · GDD']],det:{out:'motif A  231–241  DX(4,5)D\nmotif B  298–312  QG\nmotif C  376–384  GDD'}},
-      {k:'exec',n:'自检',ms:410,d:'第 4 条命中 TM-score 0.41，低于 0.5，不写进结论',det:{think:'0.5 是这次设定的采信线。第 4 条 0.41 只在 motif A 附近局部相似，写进结论会让「推定 RdRp」显得比证据更确定。'}},
-      {k:'out',n:'成稿',ms:70}]},
-    text:'可以。核心区（残基 201–468，pLDDT 89.2）和三个 RdRp 结构都比上了，最高一条 TM-score 0.71。\n\n'+
-      '更关键的是 motif C：在 376–384 位找到 GDD，这是 RdRp 的催化基序，位置和 Picornaviridae 的参考结构对得上。序列层面找不到同源，但这个基序在结构上保住了。\n\n'+
-      '所以这个家族可以先标成「推定 RdRp」。第四条命中（反转录酶，TM-score 0.41）低于 0.5，没有写进结论。',
-    usedTools:['病毒暗物质挖掘'],
-    cards:[{t:'dvStruct',id:uid('card')}]}];
-}
-function dvReconMessages(){
-  return [
-   {role:'me',text:'qPCR 的结果回来了，和送检清单对一下账。'},
-   {role:'ai',
-    cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'ctx',n:'取送检清单与回传表',ms:300,io:[['送检','195 条'],['回传','195 行']],det:{args:'送检  送检清单\n回传  qpcr_ct_results.csv',out:'送检条数  195\n回传行数  195\n回传表的列  votu_id、primer、ct、call、recheck、final'}},
-      {k:'calc',n:'逐条对编号',ms:180,d:'按 votu_id 对齐，查漏和重复',io:[['对上','195'],['漏回','0'],['重复','0']],det:{code:'merged = sent.merge(back, on="votu_id", how="outer", indicator=True)\nprint(merged["_merge"].value_counts().to_dict())\nprint(back["votu_id"].duplicated().sum())',out:"{'both': 195, 'left_only': 0, 'right_only': 0}\n0" }},
-      {k:'calc',n:'按判读分组',ms:140,io:[['阳性','163'],['阴性','32']],det:{code:'print(back["call"].value_counts().to_dict())',out:"{'阳性': 163, '阴性': 32}" }},
-      {k:'think',n:'阴性要不要直接认',ms:220,d:'阴性有两种来源：真的不存在，或者引物没覆盖到。先看引物覆盖度再下结论'},
-      {k:'tool',n:'NexoMiner · 引物覆盖度复核',ms:2740,io:[['复核','32 条'],['覆盖度 < 0.6','32 条']],det:{out:'复核条数      32\n覆盖度 < 0.6  32 条\n示例  vOTU_01902  引物错配 3 处\n      vOTU_07311  覆盖度 0.42'}},
-      {k:'calc',n:'重设计引物后复测',ms:160,io:[['改判为阳性','32'],['仍阴性','0']],det:{out:'重测出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性   0 条\n改判后最终阳性  195 条'}},
-      {k:'exec',n:'自检',ms:390,d:'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开',det:{think:'改判把 32 条阴性翻成阳性，阳性率从 83.6% 变成 100%。这一步最容易被当成结论直接引用，所以每条的错配位置、覆盖度和重测 Ct 都要留在表里可查。'}},
-      {k:'out',n:'成稿',ms:60}]},
-    text:'195 条全部对上，没有漏回也没有重复。首轮 163 条阳性（83.6%）、32 条阴性。\n\n'+
-      '另外 32 条阴性做了复核：引物覆盖度都低于 0.6，重设计引物后复测全部出 Ct（31.4 – 33.9），所以是假阴性，改判为阳性。改判后精确率 100%。\n\n'+
-      '这个 100% 的前提是改判成立。每一条的改判依据——错配位置、覆盖度、重测 Ct——都记在表里，可以逐条点开查。',
-    usedTools:['病毒暗物质挖掘'],
-    cards:[{t:'dvRecon',id:uid('card')}]}];
+/* ── 三段示例对话 ─────────────────────────────────────────── */
+const dvSize=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':(n/1e6).toFixed(1)+' MB';
+const dvInputs=name=>viromeData.cases[name].inputs;
+const dvStep=(k,n,d,out,ms,more)=>({k,n,d,...(ms?{ms}:{}),det:{out,...more}});
+const dvPhases={
+ full:()=>[
+  dvStep('tool','候选发现','候选序列表共 27 条记录。','候选序列  27 条\n节段组  5 组\nV350286944_L04_14_results.json · 候选序列表\n文库组成.png · 3,845 条组装序列的来源',25957),
+  dvStep('tool','组装与节段配对','27 条组装序列均有覆盖率和平均深度记录。','组装序列  27 条\n配对成功的节段组  2 组，共 6 条序列\nV350286944_L04_14.json · 组装序列表\n节段组装_2张.zip · 2 个节段组',628214),
+  dvStep('tool','蛋白功能注释','共 28 条蛋白记录，20 条已注释，8 条无命中。','蛋白  28 条\n有注释命中  20 条\n无命中  8 条\nprotein_annotation_status.tsv · 蛋白注释表\n蛋白结构域_28张.zip · 每条蛋白一张',68085),
+  dvStep('check','分类、新颖性与完整度评估','共 23 条完整度评估记录，10 条 RdRp 分类与新颖性记录。','完整  1 条\n部分完整  13 条\n未确定  9 条\ncompleteness.tsv · 完整度评估表\nrdrp_labels.jsonl · RdRp 分类与新颖性表',46143),
+  dvStep('out','最终结果','8 条基因组记录、12 条组装序列和 8 个 RdRp 位点。','genomes.jsonl · 基因组，8 条\ncontigs.jsonl · 序列与蛋白注释，12 条\nrdrps.jsonl · RdRp 位点，8 条\nORF与蛋白结构域_8张.zip · 每个基因组一张')],
+ noreads:()=>[
+  dvStep('tool','候选发现','候选序列表共 27 条记录。','候选序列  27 条\nV350286944_L04_14_results.json · 候选序列表\n文库组成.png · 3,845 条组装序列的来源'),
+  dvStep('tool','组装与节段配对','共 27 条组装序列，本次未提供 reads。','组装序列  27 条\n读段覆盖率  —\n平均深度  —\nV350286944_L04_14.json · 组装序列表\n节段组装_2张.zip · 2 个节段组'),
+  dvStep('tool','蛋白功能注释','共 28 条蛋白记录，20 条已注释，8 条无命中。','蛋白  28 条\n有注释命中  20 条\n无命中  8 条\nprotein_annotation_status.tsv · 蛋白注释表\n蛋白结构域_28张.zip · 每条蛋白一张'),
+  dvStep('check','分类、新颖性与完整度评估','共 23 条完整度评估记录，10 条 RdRp 分类与新颖性记录。','completeness.tsv · 完整度评估表\nrdrp_labels.jsonl · RdRp 分类与新颖性表'),
+  dvStep('out','最终结果','8 条基因组记录、12 条组装序列和 8 个 RdRp 位点。','genomes.jsonl · 基因组，8 条\ncontigs.jsonl · 序列与蛋白注释，12 条\nrdrps.jsonl · RdRp 位点，8 条\nORF与蛋白结构域_8张.zip · 每个基因组一张')],
+ raw:()=>[
+  dvStep('tool','输入预处理','质控后保留 24,541,204 对读段，组装得到 41,915 条序列。','原始读段  27,824,118 对\n质控后读段  24,541,204 对\n全量组装序列  41,915 条\nDIAMOND 命中  70,178 行\npreparation_manifest.json · 预处理结果',9850220),
+  dvStep('tool','候选发现','候选序列表共 60 条记录。','候选序列  60 条\nSRR6051182_1_results.json · 候选序列表\n文库组成.png · 41,915 条组装序列的来源'),
+  dvStep('tool','组装与节段配对','共 63 条映射，对应 57 条组装序列，本次未附覆盖率和平均深度。','映射  63 条\n组装序列  57 条\nSRR6051182_1.json · 组装序列表\nsegment_demo.json · 节段配对表\n节段组装.png · 节段组示意'),
+  dvStep('tool','蛋白功能注释','共 65 条蛋白记录，31 条有标准 InterPro 命中。','蛋白  65 条\n有标准 InterPro 命中  31 条\nannotation_status.tsv · 蛋白注释表\n蛋白结构域_65张.zip · 每条蛋白一张'),
+  dvStep('check','分类、新颖性与完整度评估','共 60 条完整度评估记录，33 条 RdRp 分类与新颖性记录。','completeness.tsv · 完整度评估表\nrdrp_labels.jsonl · RdRp 分类与新颖性表'),
+  dvStep('out','最终结果','3 条基因组记录、3 条组装序列和 3 个 RdRp 位点。','genomes.jsonl · 基因组，3 条\ncontigs.jsonl · 序列与蛋白注释，3 条\nrdrps.jsonl · RdRp 位点，3 条\nORF与蛋白结构域_3张.zip · 每个基因组一张')]
+};
+const dvCases={
+ full:{title:'病毒样本完整分析',ask:()=>startPrompts.darkvirome[1],
+  text:'样本 V350286944_L04_14 已完成分析，最终交付 8 个基因组、12 条组装序列和 8 个 RdRp 位点。\n\n完整度为「完整」的有 1 个：Orthonairovirus nairobiense（Nairoviridae），由 3 个节段组成，长 18,635 nt。另有 Uukuvirus dabieshanense（Phenuiviridae），由 3 条序列组成，长 8,715 nt，评估为部分完整。\n\n其余 6 个没有匹配到参考物种：1 个归入 Hepeviridae，1 个未匹配到参考科，4 个的 RdRp 不足 200 个氨基酸，未做分类评估。'},
+ noreads:{title:'不含 reads 的样本分析',ask:()=>moreStartPrompts.darkvirome[1],
+  text:'样本 V350286944_L04_14 已完成分析，最终交付 8 个基因组、12 条组装序列和 8 个 RdRp 位点。\n\n本次没有提供 reads，组装序列没有覆盖率和平均深度，读段支持未验证。\n\n候选发现、蛋白注释和完整度评估的明细为示例数据，已在对应文件中标出。'},
+ raw:{title:'从原始 reads 分析样本',ask:()=>promptFor('darkvirome/struct')[1],
+  text:'样本 SRR6051182 已完成预处理和各阶段分析。质控后保留 24,541,204 对读段，组装得到 41,915 条序列，其中 60 条进入候选序列表；65 条蛋白里，31 条有标准 InterPro 命中。\n\n最终结果列出 3 个基因组、3 条组装序列和 3 个 RdRp 位点。完整度评估和最终结果为示例数据，序列用 N 和 X 占位，不能用于分析。'}
+};
+function dvMessages(name){
+ const c=dvCases[name],read=dvStep('ctx','读取输入文件',dvInputs(name).length+' 个文件',dvInputs(name).map(([file,label,bytes])=>file+' · '+label+'，'+dvSize(bytes)).join('\n'));
+ return [{role:'me',text:c.ask(),virome:name},{role:'ai',cot:{t:'cot',id:uid('cot'),open:true,steps:[read,...dvPhases[name]()]},text:c.text,usedTools:['病毒暗物质挖掘'],virome:name,cards:[]}];
 }
 
 function dvRestore(){
+  if(!window.viromeData)return;
   let changed=false;
-  const seeds=[[dvMineSession,'vOTU 挖掘与新颖度分层',dvMineMessages],
-               [dvStructSession,'No-hit 家族的结构线索',dvStructMessages],
-               [dvReconSession,'qPCR 回传对账',dvReconMessages]];
-  /* v3.6 里这个分组叫「病毒暗物质」，沿用它，不另起一个名字。 */
   let group=chatGroups.find(g=>g.name==='病毒暗物质');
   if(!group){group={id:uid('group'),name:'病毒暗物质',members:[],folded:false};chatGroups.unshift(group);changed=true;}
-  for(const [id,name,make] of seeds){
-    if(!SESSIONS.some(s=>s.id===id)){SESSIONS.unshift({id,title:name,at:nowStamp(),example:true});changed=true;}
-    if(!(CONV[id]||[]).length){CONV[id]=make();changed=true;}
-    if(!group.members.includes(id)){group.members.unshift(id);changed=true;}
+  for(const name of ['raw','noreads','full']){
+    const id='example-virome-'+name;
+    if(!SESSIONS.some(s=>s.id===id)){SESSIONS.unshift({id,title:dvCases[name].title,at:nowStamp(),example:true});changed=true;}
+    if(!(CONV[id]||[]).length){CONV[id]=dvMessages(name);changed=true;}
+    // 只在第一次放进分组，用户移走以后不再放回。
+    if(!runState.viromeSeeded&&!group.members.includes(id)){group.members.unshift(id);changed=true;}
     MV_DIR[id]='darkvirome';
   }
+  runState.viromeSeeded=true;
   if(changed){LS.set('chat_groups',chatGroups);save();keepNow();}
 }
 dvRestore();

@@ -14,7 +14,7 @@ const stepText=text=>String(text??'').replace(/\n+$/,'').replace(/^插件 {2,}(.
 const stepDet=x=>window.stepFill?window.stepFill(x):(x.det||{});
 function stepObject(x){
  const d=stepDet(x),name=stepName(x),text=[...(x.io||[]).map(p=>p?.[1]),x.d,d.args,d.path,d.code].filter(Boolean).join('\n');
- const files=[...new Set(text.match(/[\w\u4e00-\u9fff-]+(?:\.[\w-]+)*\.(?:csv|tsv|xlsx|fasta|fa|nwb|edf|h5ad|pdb|md|py|json|pdf|npz)\b/gi)||[])].filter(f=>!name.includes(f));
+ const files=[...new Set(text.match(/[\w\u4e00-\u9fff-]+(?:\.[\w-]+)*\.(?:csv|tsv|xlsx|fasta|fa|nwb|edf|h5ad|pdb|md|py|jsonl?|pdf|npz)\b/gi)||[])].filter(f=>!name.includes(f));
  if(files.length)return {text:files.slice(0,2).join('、')+(files.length>2?' 等 '+files.length+' 个文件':'')};
  const line=String(d.code||'').split('\n').map(l=>l.trim()).find(l=>l&&!/^(import|from|#)/.test(l)&&l.includes('('));
  return line?{text:line,code:true}:{text:''};
@@ -88,7 +88,7 @@ function readBlocks(text){
  for(const line of lines){
   if(dict.test(line)){blocks.push({t:'kv',rows:[...line.matchAll(/'([^']+)': (?:'([^']*)'|([-+\d.e]+))/g)].map(m=>[m[1],m[2]??m[3]])});continue;}
   const last=blocks.at(-1),cells=/^\s/.test(line)?[line]:cellSplit(line.trimEnd());
-  const file=line.match(/^([^\s/\\][^\n]*?\.(?:csv|tsv|xlsx|fasta|fa|h5ad|pdb|md|py|json|pdf|npz|png|svg|txt))(?: · (.+))?$/i);
+  const file=line.match(/^([^\s/\\][^\n]*?\.(?:csv|tsv|xlsx|fasta|fa|h5ad|pdb|md|py|jsonl?|pdf|npz|png|svg|txt|gz|zip))(?: · (.+))?$/i);
   if(file){last?.t==='files'?last.rows.push([file[1],file[2]||'']):blocks.push({t:'files',rows:[[file[1],file[2]||'']]});continue;}
   if(cells.length>2){last?.t==='table'&&last.rows[0].length===cells.length?last.rows.push(cells):blocks.push({t:'table',rows:[cells]});continue;}
   if(cells.length===2&&cells[0].length<=32){last?.t==='kv'?last.rows.push(cells):blocks.push({t:'kv',rows:[cells]});continue;}
@@ -324,7 +324,7 @@ function dockCopy(label,get,shown){
 }
 const blobText=async data=>data instanceof Blob?data.text():String(data);
 const fileText=async f=>(await blobText(f.r?outputBlob(f.r):await f.d.make())).replace(/^\uFEFF/,'');
-const textFile=/^(svg|py|js|ts|sh|json|sql|html|css|xml|yaml|r|txt|fasta|fa|fna|pdb)$/;
+const textFile=/^(svg|py|js|ts|sh|jsonl?|sql|html|css|xml|yaml|r|txt|fasta|fa|fna|pdb)$/;
 // PDF 复制的是读到的文字，不带排版记号；表格按列分开，能直接贴进表格软件。
 const plainText=text=>text.split('\n').filter(l=>!/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(l)).map(l=>/^\s*\|.*\|\s*$/.test(l)?l.trim().slice(1,-1).split('|').map(c=>c.trim()).join('\t'):l.replace(/^#+\s+/,'').replace(/\*\*/g,'')).join('\n');
 // 一份产出文件复制时取什么。

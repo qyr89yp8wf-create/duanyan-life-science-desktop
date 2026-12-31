@@ -31,8 +31,6 @@ V.runview=()=>{
     '<section class="detail-summary"><h2>任务输入</h2><dl><dt>输入文件</dt><dd>'+btn(virtualRef.name+' · v1','tcellOpen','','link')+'</dd><dt>处理条件</dt><dd>虚拟细胞 · 模拟药物 A1 · 未扰动 T 细胞对照组</dd>'+(liveThread(r.session)?'<dt>来源</dt><dd>'+btn('来源对话','thread',r.session,'link')+'</dd>':'')+'</dl></section>'+
     (r.state==='已完成'?virtualOutput(r):hint('任务执行中')));
 };
-const previousVirtualUser=userMessageBody;
-userMessageBody=m=>m.virtualInput?btn(virtualRef.name+' · 资料库 · v1','tcellOpen','','link')+'<p>'+esc(m.text)+'</p>':previousVirtualUser(m);
 function virtualRun(session,finished){
   const r=record({name:virtualName,source:'对话分析',session,state:finished?'已完成':'运行中',scope:virtualRef.name,entries:[{name:virtualRef.name,version:'v1',status:finished?'完成':'等待'}]});
   r.virtualCell=true;return r;

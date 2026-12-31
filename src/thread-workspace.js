@@ -245,7 +245,7 @@ function dockTime(at){
   const now=new Date(),today=now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate());
   return m[0].startsWith(today)?m[4]:(m[1]===String(now.getFullYear())?'':m[1]+'-')+m[2]+'-'+m[3]+' '+m[4];
 }
-const cardType=card=>card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件';
+const cardType=card=>card.file?.d?.kind||(card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件');
 // 选中列表里的一行；不在可见范围内才滚动列表。
 function pickRow(list,rows,match,head){
   list.querySelectorAll(rows).forEach(b=>{

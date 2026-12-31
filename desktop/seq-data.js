@@ -106,5 +106,3 @@ if(!LS.get('seq_examples_added',false)){
  LS.set('chat_groups',chatGroups);LS.set('seq_examples_added',true);save();keepNow();
 }
 const seqUploads={'gene_fragment_840bp.fasta':()=>seqGene,'reference_dna_444nt.fasta':()=>seqReference,'hbb-seed-300nt.fasta':()=>seqPrefix};
-const userBodyBeforeSeq=userMessageBody;
-userMessageBody=m=>seqUploads[m.seqFile]?'<div class="fasta-uploads"><span><b>'+esc(m.seqFile)+'</b><small>FASTA · '+seqUploads[m.seqFile]().length+' bp</small></span></div>'+esc(m.text):userBodyBeforeSeq(m);

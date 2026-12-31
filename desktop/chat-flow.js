@@ -320,12 +320,24 @@ userCopyButton=(index,session)=>'<div class="user-actions">'+plainCopy(index,ses
  '<button type="button" class="user-copy" data-user-edit="'+index+'" aria-label="重新编辑" title="重新编辑">'+glyph('edit')+'</button></div>';
 // 很长的输入先收起，不把回答推到几屏以外。
 const plainBody=userMessageBody;
-const sentFiles=m=>{
- const names=m.sources?.length&&/\n引用：/.test(m.text||'')?m.sources:m.files||[];
- return names.length?'<div class="sent-files">'+names.map(n=>'<span title="'+esc(n)+'">'+glyph('file')+'<b>'+esc(n)+'</b></span>').join('')+'</div>':'';
+// 随消息发出的文件：[名称, 说明, 点击后的动作]，放在气泡上方。
+const sentList=m=>{
+ if(m.fastaFiles)return fastaFiles.map(([name,mb])=>[name,mb+' MB']);
+ if(seqUploads[m.seqFile])return [[m.seqFile,seqUploads[m.seqFile]().length+' bp']];
+ if(window.viromeData?.cases[m.virome])return dvInputs(m.virome).map(([name,label,bytes])=>[name,label+' · '+dvSize(bytes)]);
+ if(m.virtualInput)return [[virtualRef.name,'资料库 · v1','tcellOpen']];
+ return (quoted(m)?m.sources:m.files||[]).map(name=>[name,'']);
+};
+const quoted=m=>m.sources?.length&&/\n引用：/.test(m.text||'');
+userMessageFiles=m=>{
+ const files=sentList(m);
+ return files.length?'<div class="sent-files" role="group" aria-label="附件">'+files.map(([name,note,act])=>{
+  const inner=artifactIcon(name)+'<span class="sent-text"><b>'+esc(name)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</span>';
+  return act?'<button type="button" class="sent-file" data-rw="'+act+'" data-id="" title="'+esc(name)+'">'+inner+'</button>':'<span class="sent-file" title="'+esc(name)+'">'+inner+'</span>';
+ }).join('')+'</div>':'';
 };
 userMessageBody=m=>{
- const files=sentFiles(m),html=files+plainBody(files?{...m,text:m.text.split('\n引用：')[0]}:m),long=(m.text||'').length>600||(m.text||'').split('\n').length>14;
+ const html=plainBody(quoted(m)?{...m,text:m.text.split('\n引用：')[0]}:m),long=(m.text||'').length>600||(m.text||'').split('\n').length>14;
  return long?'<div class="long-text'+(m.open?'':' is-cut')+'">'+html+'</div><button type="button" class="long-more" data-user-more="'+convOf().indexOf(m)+'" aria-expanded="'+!!m.open+'">'+(m.open?'收起':'展开全文')+'</button>':html;
 };
 

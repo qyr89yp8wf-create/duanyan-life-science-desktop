@@ -1,6 +1,6 @@
 const sceneTools=[
   {key:'protein',expert:'蛋白质专家',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
-  {key:'darkvirome',expert:'暗病毒专家',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'按样本查阅已有研究报告、注释和证据来源。'},
+  {key:'darkvirome',expert:'暗病毒专家',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'从测序样本中发现病毒序列，交付基因组、蛋白注释和 RdRp 位点。'},
   {key:'vcell',expert:'虚拟细胞专家',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
   {key:'resist',expert:'基因测序专家',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
   {key:'sleep',expert:'脑机理专家',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},

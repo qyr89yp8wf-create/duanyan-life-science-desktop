@@ -175,7 +175,7 @@ partial class Duanyan {
                 await Task.Delay(300);await snap("native-upload");
                 await js("document.querySelector('[data-rw=previewMyFile]').click()");
                 await check("document.querySelector('#file-preview')?.innerText.includes('17')");
-                await js("document.querySelector('#file-preview button').click();openSession(SESSIONS.find(x=>x.id==='example-nexominer-mine'))");
+                await js("document.querySelector('#file-preview button').click();openSession(SESSIONS.find(x=>x.id==='example-virome-full'))");
                 await check("document.querySelectorAll('.dock-tabs [role=tab]').length===4");
                 await js("openDockFiles(document.querySelector('.step-file').dataset.stepFile);document.querySelector('.is-target .dock-file-row').click()");
                 await check("document.querySelector('.execution-log')");

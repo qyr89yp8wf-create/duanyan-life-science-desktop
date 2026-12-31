@@ -2523,7 +2523,7 @@ function dressSelects(root){
       btn.disabled=sel.disabled;
       btn.title=o?o.textContent.trim():'';
     };
-    paint();
+    paint();sel.addEventListener('change',paint);
     btn.onclick=()=>{
       const O=[].slice.call(sel.options);
       menu(btn,(lab&&sel.id!=='askmdl'?`<div class="menu-l">${esc(lab)}</div>`:'')
@@ -2714,6 +2714,7 @@ function playCardIn(root){
   });
 }
 let userMessageBody=m=>esc(m.text);
+let userMessageFiles=()=>'';
 let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>');
 // 卡片末尾的按钮收进同一行，主按钮排最前。各种卡片都从这里出，间距只写一处。
 const cardActions=html=>html.replace(/(?:<button type="button" class="rw-btn[^>]*>[^<]*<\/button>)+(?=<\/section>$)/,row=>{
@@ -2938,7 +2939,7 @@ V.chat=()=>{
     <div class="chat-flow">
       ${L.map((m,i)=>m.role==='me'
         ? `<div class="turn turn-me"><span class="turn-g" aria-hidden="true">›</span>
-            <div class="turn-b">${userMessageBody(m)}</div>${userCopyButton(i,S.sid||'new')}</div>`
+            ${userMessageFiles(m)}<div class="turn-b">${userMessageBody(m)}</div>${userCopyButton(i,S.sid||'new')}</div>`
         : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
             <div class="turn-b">
               ${window.exampleProcess?window.exampleProcess(m,L):(m.cot?cardHTML(m.cot):'')}

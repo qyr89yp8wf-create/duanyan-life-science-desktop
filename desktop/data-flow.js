@@ -75,14 +75,6 @@ const stepsOf={
  'resist/more':[
   {n:'读取评分细则',d:'四项指标，每项满分 100。',k:'ctx',det:{out:'抗病表型匹配度  40%\n参考证据支持度  30%\n预测一致性      20%\n输入数据质量    10%'}},
   {n:'核对算例',d:'材料 A 按权重相加得 82。',k:'calc',det:{code:'print(85*0.40 + 80*0.30 + 75*0.20 + 90*0.10)',out:'82.0'}}],
- darkvirome:[
-  {n:'读取样本报告',d:'三张表：新颖度分层、结构比对、qPCR 回传。',k:'ctx',det:{out:'votu_clusters.tsv        63,938 行\nvOTU_00417_rdrp_model.pdb  604 残基\nqpcr_ct_results.csv      195 行'}},
-  {n:'逐项核对来源',d:'每项注释对应一张来源表。',k:'check',det:{out:'新颖度分层  来源 votu_clusters.tsv + ICTV MSL40\n功能注释    来源 结构比对命中表\n检出结果    来源 qPCR 回传表 + 引物覆盖度复核'}},
-  {n:'整理结论',d:'只写能查到出处的内容。',k:'out',det:{think:'三项注释来自三份不同的表。没有出处的推断不写进回答，读的人要能顺着每一句找到那张表。'}}],
- 'darkvirome/more':[
-  {n:'读取两份记录',d:'送检清单 195 条，qPCR 回传 195 条。',k:'ctx',det:{code:'print(len(sent), len(back))',out:'195 195'}},
-  {n:'按 votu_id 对照',d:'全部对得上，没有遗漏或重复。',k:'calc',det:{out:"{'both': 195, 'left_only': 0, 'right_only': 0}\n重复 0 条"}},
-  {n:'核对改判依据',d:'32 条首轮阴性，引物覆盖度都低于 0.6。',k:'check',det:{out:'覆盖度 < 0.6  32 条\n重设计后出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性      0 条'}}],
  sleep:[
   {n:'读取分期记录',d:'985 个 epoch，两名评分者一致的有 912 个。',k:'ctx',det:{out:'记录    psg_night_01.edf\nepoch   985（30 s/epoch）\n两人一致  912\n两人分歧  73（单独留出）'}},
   {n:'计算各阶段一致率',d:'REM 90.5% 最高，N1 63.0% 最低。',k:'calc',det:{out:'W    84.1%\nN1   63.0%\nN2   85.2%\nN3   67.4%\nREM  90.5%\n总体  82.6% · κ 0.76'}},
@@ -123,8 +115,7 @@ const exampleReplies=[
   return {text:'三份示例材料里，材料 B 的加权总分最高，为 91 分；材料 A 82 分，材料 C 76 分。\n\nB 在四项里有三项领先：抗病表型匹配度 95、参考证据支持度 90、预测一致性 88。输入数据质量是 A 最高，为 90 分。\n\n分值是模拟结果，实际抗病效果还需要表型试验确认。',cards:[card('reviewRun',{run:r.id})]};
  }],
  ['resist',moreStartPrompts.resist[1],()=>({text:'评分有四项指标，每项满分 100：\n\n'+fastaRubric.map(d=>d.label+'，权重 '+d.weight+'%：'+d.meaning+'。').join('\n')+'\n\n总分是各项分数乘以权重后相加。以材料 A 为例：85×40% + 80×30% + 75×20% + 90×10% = 82 分。\n\n指标、权重和分值都是示例设定。',cards:[card('cropRubric')]})],
- ['darkvirome',startPrompts.darkvirome[1],()=>({text:'示例样本报告里有三项注释，来源各不相同。\n\n新颖度分层：63,938 个 vOTU 中，科级新 4,128 个，目级及以上新 311 个。来源是与 ICTV MSL40 最近参考的平均氨基酸一致度。\n\n功能注释：vOTU_00417 的核心区标为「推定 RdRp」，最高 TM-score 0.71，376–384 位有 GDD 基序。来源是与 PDB 和 AFDB 代表集的结构比对。\n\n检出结果：送检 195 条，首轮 163 条阳性，其余 32 条复核后改判为阳性。来源是 qPCR 回传表和引物覆盖度复核。',cards:[card('dvTiers'),card('dvStruct'),card('dvRecon')]})],
- ['darkvirome',moreStartPrompts.darkvirome[1],()=>({text:'我对照了送检清单和 qPCR 回传表，两份都是 195 条，按 votu_id 全部对得上，没有遗漏或重复。\n\n首轮判读有 163 条阳性，出处是回传表的 Ct 值。另外 32 条首轮阴性，引物覆盖度都低于 0.6，重设计引物后复测为阳性，出处是复核记录。\n\n改判的每一条都要能查到依据，明细在文件里。',cards:[card('dvRecon')]})],
+ ...[[startPrompts.darkvirome,'full'],[moreStartPrompts.darkvirome,'noreads'],[promptFor('darkvirome/struct'),'raw']].map(([prompt,name])=>['darkvirome',prompt[1],()=>dvMessages(name)[1],name]),
  ['sleep',startPrompts.sleep[1],()=>{
   const m=sbPsgMessages()[1];
   return {...m,text:'五个睡眠阶段里，REM 的自动分期一致率最高，为 90.5%；N1 最低，为 63.0%；N3 为 67.4%。总体一致率 82.6%，Cohen κ 为 0.76。\n\nN1 的误判主要有两个去向：21% 判成 N2，11% 判成 W。N1 是清醒到浅睡的过渡阶段，人工评分也最容易在这里出现分歧。\n\n这些结果来自一夜、一个中心的示例记录，只比较了两名评分者一致的 912 个 epoch，不能直接推广到其他数据。'};
@@ -133,7 +124,6 @@ const exampleReplies=[
  ['lit',startPrompts.lit[1],()=>({text:'找到 3 篇和虚拟细胞扰动预测直接相关的论文。\n\n'+papers.map((p,i)=>(i+1)+'. '+p.name+'\n研究问题：'+p.ask+'\n数据：'+p.data+'\n出处：'+p.by+'，'+doi(p)).join('\n\n')+'\n\n'+paperNote,cards:[card('litTable')]})],
  ['lit',moreStartPrompts.lit[1],()=>({text:'按研究方法，这 3 篇论文分成两类。\n\n隐空间模型：先把表达谱压缩到低维空间，再推算扰动后的位置。\n'+papers.filter(p=>p.kind==='隐空间模型').map(p=>'· '+p.name+'，'+p.by+'，'+doi(p)).join('\n')+'\n\n知识图谱模型：把基因之间的关系加进模型，用来预测没有做过实验的基因组合。\n'+papers.filter(p=>p.kind==='知识图谱模型').map(p=>'· '+p.name+'，'+p.by+'，'+doi(p)).join('\n')+'\n\n'+paperNote,cards:[card('litTable',{byMethod:true})]})],
  ['protein',promptFor('protein/continue')[1],()=>({text:seqTurn('example-seq-continue',0).text+'\n\n'+seqTurn('example-seq-continue',1).text,cards:[card('seqGrow'),card('seqProtein')]}),'hbb-seed-300nt.fasta'],
- ['darkvirome',promptFor('darkvirome/struct')[1],()=>dvStructMessages()[1]],
  ['sleep',promptFor('sleep/n1')[1],()=>sbPsgMessages()[1]],
  ...[['resist/read','example-seq-read'],['resist/variant','example-seq-variant'],['resist/score','example-seq-score']].map(([id,from])=>['resist',promptFor(id)[1],()=>({text:seqTurn(from,0).text,cards:[card(seqTurn(from,0).card)]}),seqTurn(from,0).file]),
  ['protein',moreStartPrompts.protein[1],()=>({text:'请先补充要解读的序列：粘贴 FASTA 记录，或填写蛋白质编号。',cards:[card('missingProtein')]})]
@@ -145,7 +135,7 @@ agentSend=function(){
  // 带了自己的文件，就按文件来处理，不套用示例。
  if(!found||runState.refs[sid()]?.length||S.askFiles?.length)return sendExample.apply(this,arguments);
  acceptMessage(text);
- if(found[3])convOf().at(-1).seqFile=found[3];
+ if(found[3])convOf().at(-1)[found[0]==='darkvirome'?'virome':'seqFile']=found[3];
  const id=[...Object.keys(startPrompts),...Object.keys(moreStartPrompts).map(k=>k+'/more'),...Object.keys(extraPrompts)].find(k=>promptFor(k)[1]===text);
  const reply=found[2]();
  push({role:'ai',usedTools:[toolOf(found[0])],...(!reply.cot&&stepsOf[id]?{steps:stepsOf[id]}:{}),...reply});
@@ -182,10 +172,11 @@ for(const [id,tool,project,title,ask,scope,call] of [
  }
  r.session=thread;
 }
+// 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
+for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
 save();keepChatGroups();
 // 旧版本存下来的示例对话没有每一步的记录，换成新的；用户自己的对话不动。
-const freshSteps={'example-nexominer-mine':()=>dvMineMessages()[1],'example-nexominer-struct':()=>dvStructMessages()[1],'example-nexominer-recon':()=>dvReconMessages()[1],
- 'example-seekbrain-turn':()=>sbTurnMessages()[1],'example-seekbrain-psg':()=>sbPsgMessages()[1],'example-linker':miniReply};
+const freshSteps={'example-seekbrain-turn':()=>sbTurnMessages()[1],'example-seekbrain-psg':()=>sbPsgMessages()[1],'example-linker':miniReply};
 for(const s of SESSIONS.filter(s=>s.example))for(const m of CONV[s.id]||[]){
  if(m.role!=='ai'||m.cot?.steps?.some(x=>x.det)||m.steps?.some(x=>x.det))continue;
  const fresh=freshSteps[s.id]?.();

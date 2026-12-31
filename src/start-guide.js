@@ -6,7 +6,7 @@ const startScenes=[
 const startPrompts={
   protein:['解读血红蛋白功能','请解释 UniProt P69905 对应蛋白的功能。'],
   resist:['比较作物材料评分','请对比三份作物材料的分项评分和加权总分。'],
-  darkvirome:['阅读样本注释报告','请整理已有样本报告中的注释结果，并列出各项注释的来源。'],
+  darkvirome:['完整分析病毒样本','请分析样本 V350286944_L04_14，展示各阶段产物，并汇总最终结果。'],
   vcell:['预测 T 细胞扰动','用 T_cells_control.h5ad 预测药物 A1 扰动后的表达变化，比较 CD4 记忆 T 细胞的 IL7R 表达。'],
   sleep:['比较睡眠阶段','请根据已有的神经活动记录，比较不同睡眠阶段的统计结果。'],
 
@@ -15,7 +15,7 @@ const startPrompts={
 const moreStartPrompts={
   protein:['解读蛋白质序列','请解释这段蛋白质序列的功能，并说明判断依据。'],
   resist:['查看评分细则','请解释各项评分指标、权重和总分的计算方式。'],
-  darkvirome:['对照报告来源','请对照两份已有注释报告，列出一致的记录和各自的出处。'],
+  darkvirome:['分析不含 reads 的样本','样本 V350286944_L04_14 没有 reads，请只用组装序列和注释表分析，并列出最终交付。'],
   vcell:['比较表达分布','请比较药物 A1 扰动前后 CD4 记忆 T 细胞的 IL7R 表达分布，列出各区间占比。'],
   sleep:['解读神经活动图','请解读这份神经活动统计图，并说明各组之间的差异。'],
 
@@ -25,7 +25,7 @@ const moreStartPrompts={
 const extraPrompts={
   'protein/continue':['续写序列并查看结构','请用 hbb-seed-300nt.fasta 续写 3 条序列，每条新增 180 个碱基，并展示翻译后的氨基酸和三维结构。'],
   'protein/design':['设计钙结合微蛋白','设计一个全新的、热稳定性显著的微蛋白，在 70°C、pH 6.0–8.0 的条件下可逆地结合钙离子。'],
-  'darkvirome/struct':['查找蛋白功能线索','vOTU_00417 的蛋白序列未找到同源，请用结构比对查找功能线索。'],
+  'darkvirome/struct':['从原始 reads 开始分析','请从原始双端 reads 开始分析样本 SRR6051182，展示预处理和各阶段结果。'],
   'sleep/n1':['分析 N1 分期误差','该夜睡眠自动分期中，N1 的一致率为何偏低？请列出混淆矩阵。'],
   'resist/read':['逐位解读基因序列','请逐位解读 gene_fragment_840bp.fasta 中的基因序列。'],
   'resist/variant':['比较单碱基替换','请比较 reference_dna_444nt.fasta 第 6 位 G 替换为 A 前后，整条序列的评分变化。'],
