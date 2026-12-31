@@ -24,7 +24,7 @@ function databaseReferenceRows(){
     const id=outputId(r),chat=r.source==='对话分析'||(!!r.session&&!r.batch&&!r.plan&&!r.parent);
     if(hidden.results?.includes(id)||hidden.chat?.includes(id))continue;
     const session=r.session||(chat?SESSIONS.find(s=>CONV[s.id]?.some(m=>m.cards?.some(c=>c.run===r.id)))?.id:null);
-    rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+r.state,
+    rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+stateName(r.state),
       ref:{id,name:outputName(r),version:'v1',body:r.artifact?.body,run:r.id}});
   }
   for(const doc of conversationDocuments()){
