@@ -45,7 +45,6 @@ module.exports=async(win,dir)=>{
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
   await wait("document.querySelector('#view .art-open')?.innerText.includes('产出 1 个文件') && document.querySelector('#view .sent-files')?.innerText.includes('sample.csv') && /\\d+ 行，\\d+ 列/.test(document.querySelector('#view .turn-ai').innerText)");
   await click('#view .art-open');
-  await click('#threadDock .dock-tool[data-tab=files]');
   // 窗口窄时一次只显示列表或预览：先点列表里的文件，再确认预览的是它。
   await click('#threadDock .dock-row[title="文件质量检查.csv"]');
   await wait("threadDock.view&&document.querySelector('#threadDock [data-pane=files]:not([hidden])')?.innerText.includes('文件质量检查.csv')");
@@ -75,7 +74,7 @@ module.exports=async(win,dir)=>{
    const tick=t=>new Promise(r=>setTimeout(r,t||250)),open=id=>openSession(SESSIONS.find(s=>s.id==='example-'+id)),q=s=>document.querySelector(s),out={};
    open('seekbrain-turn');await tick();out.figures=document.querySelectorAll('#view .turn-ai :is(figure,canvas)').length;
    open('seq-read');await tick();const card=()=>q('#view .art-open');out.closed=!threadDock.open;
-   card().click();await tick(400);q('#threadDock .dock-tool[data-tab=files]').click();await tick();out.list=document.querySelectorAll('#threadDock .dock-row').length;
+   card().click();await tick(400);await tick();out.list=document.querySelectorAll('#threadDock .dock-row').length;
    [...document.querySelectorAll('#threadDock .dock-row')].find(r=>r.title.endsWith('.pdf')).click();
    await tick(700);const box=q('#threadDock .pdf-view'),pages=box.querySelector('.pdf-pages'),wide=pages.offsetWidth;
    box.querySelector('[data-pdf=next]').click();await tick(900);out.page=box.querySelector('input').value;
@@ -91,7 +90,7 @@ module.exports=async(win,dir)=>{
    for(const x of SESSIONS){openSession(x);await new Promise(r=>setTimeout(r,40));out.blocks+=document.querySelectorAll('#view .turn-ai .turn-p pre').length}
    openSession(SESSIONS.find(s=>s.id==='example-linker'));await tick();
    const f=threadDock.cards.find(c=>c.name==='模拟蛋白质序列.fasta').file;out.fasta=(await f.d.make()).split('\\n')[1].length;
-   document.querySelector('#view .art-open').click();document.querySelector('#threadDock .dock-tool[data-tab=files]').click();await tick();
+   document.querySelector('#view .art-open').click();await tick();
    [...document.querySelectorAll('#threadDock .dock-row')].find(r=>r.title==='模拟蛋白质序列.fasta').click();await tick();
    out.copy=document.querySelectorAll('#threadDock .seq-view .dock-copy').length;return out})()`);
   assert.deepEqual(code,{blocks:0,fasta:72,copy:1});
@@ -102,7 +101,7 @@ module.exports=async(win,dir)=>{
    for(const id of ['score','read','variant','continue']){
     openSession(SESSIONS.find(s=>s.id==='example-seq-'+id));await tick();
     out.inline=(out.inline||0)+document.querySelectorAll('#view seq-view').length;
-    document.querySelector('#view .art-open').click();document.querySelector('#threadDock .dock-tool[data-tab=files]').click();await tick();
+    document.querySelector('#view .art-open').click();await tick();
     for(const key of threadDock.cards.filter(c=>c.node?.querySelector('seq-view')).map(c=>c.key)){
      document.querySelector('#threadDock .dock-row[data-row="'+key+'"]').click();await tick();const v=document.querySelector('#threadDock .dock-page seq-view');
      const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]),log=[v.offsetWidth,v.offsetHeight];
