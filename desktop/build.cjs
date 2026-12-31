@@ -26,7 +26,7 @@ const threadHead='/* Shared, non-modal output workspace for research conversatio
 const modules=(...names)=>names.map(name=>read('desktop/'+name+'.js')).join('\n')+'\n';
 // 序列组件放在 MVP 作用域里，那里才有示例会话和血红蛋白坐标；文件卡片两边都要用，放在外面。
 const blockEnd=src.slice(src.lastIndexOf('}',src.indexOf(threadHead)),src.indexOf(threadHead));
-replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow','chat-flow','chart-draw','charts')+'}\n'+modules('pdf-view','artifacts','step-data','process-view','virome-view')+threadHead);
+replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-flow','task-view','chat-flow','chart-draw','charts')+'}\n'+modules('pdf-view','artifacts','step-data','process-view','virome-view')+threadHead);
 // 对话流：回答带上序号，停止后的空回答也有操作；没有模型时不走关键词猜测。
 replace('<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>','<div class="turn turn-ai${m._live?" is-playing":""}" data-i="${i}"><span class="turn-g" aria-hidden="true"></span>');
 replace("!m._live&&m.text?replyToolbar(m,i):''","!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''");

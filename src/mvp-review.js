@@ -113,18 +113,18 @@ function formDialog(name,html,submit,callback){
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');
-  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
+  formDialog('新建任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
     field('输入清单（每行一个 CSV、TSV 或 TXT 文件名）','<textarea required rows="5" name="items">'+names+'</textarea>'), '预览条目',v=>{
     const all=v.items.split(/\r?\n/).map(n=>n.trim()).filter(Boolean),seen=new Set();
     const list=all.map(n=>{const valid=/\.(csv|tsv|txt)$/i.test(n)&&!seen.has(n);seen.add(n);return {name:n,valid};}),valid=list.filter(e=>e.valid);
-    const d=formDialog('确认批次',hint('有效 '+valid.length+' 项 · 无效 '+(all.length-valid.length)+' 项。仅提交有效条目。')+
-      table(['输入','校验'],list.map(e=>tr([esc(e.name),e.valid?'有效':'格式不支持或名称重复'])))+field('批次名称','<input required name="name" value="文件质量批量检查">'), '提交批次',v2=>{
+    const d=formDialog('确认任务',hint('有效 '+valid.length+' 项 · 无效 '+(all.length-valid.length)+' 项。仅提交有效条目。')+
+      table(['输入','校验'],list.map(e=>tr([esc(e.name),e.valid?'有效':'格式不支持或名称重复'])))+field('任务名称','<input required name="name" value="文件质量检查">'), '提交',v2=>{
       if(!valid.length)return;
       if(thread){acceptMessage(text);}
       const r=record({name:v2.name,source:'批量执行',batch:uid('BATCH'),session:thread,entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'});
       r.tool=v.method;
-      if(thread)push({role:'ai',text:'批次已加入队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
-      else homeThread(r,'批次已加入队列，共 '+valid.length+' 项。');
+      if(thread)push({role:'ai',text:'任务已加入队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
+      else homeThread(r,'任务已加入队列，共 '+valid.length+' 项。');
       save();if(thread)render();else showRun(r.id);
     });d.querySelector('button.primary').disabled=!valid.length;
   });
@@ -147,7 +147,7 @@ const noticeReads=runState.noticeReads||=Object.fromEntries(
 function noticeIsRead(r){return noticeReads[r.id]===r.state;}
 function markNoticeRead(r){noticeReads[r.id]=r.state;}
 V.runview=runDetail;V.tasklist=taskPage;V.batchdetail=batchPage;
-NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
+NAVNAME.runview='任务详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
 atPick=function(i){
   const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return;

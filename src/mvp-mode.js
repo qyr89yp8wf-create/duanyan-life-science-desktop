@@ -24,7 +24,7 @@ document.documentElement.setAttribute('data-mvp-skin','graphite');
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   
-  NAVNAME.batchdetail='批量任务';
+  NAVNAME.batchdetail='任务详情';
 
   NAV_PARENT.batchdetail='batchjobs';
   /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
@@ -78,7 +78,7 @@ let MV_BATCH=[
  {id:'b2',n:'Barnase 界面残基扫描',k:'protein',st:'done',tool:'结构预测',
   all:96,done:96,fail:0,at:'昨天 14:05',from:'结合界面上哪几个残基最保守',
   note:'界面上每个位点各跑一次'},
- {id:'b3',n:'同源序列批量检索',k:'protein',st:'queued',tool:'同源检索',
+ {id:'b3',n:'同源序列检索',k:'protein',st:'queued',tool:'同源检索',
   all:48,done:0,fail:0,at:'今天 11:20',from:'检索同源序列',
   note:'48 条序列各查一次同源'},
  {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'虚拟细胞',

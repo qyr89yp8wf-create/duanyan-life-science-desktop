@@ -75,17 +75,9 @@ function outputPreview(r,compact=false){
 function runSummary(r){
   return count(r,'完成')+' 份完成 · '+count(r,'失败')+' 份失败'+(count(r,'输入有误')?' · '+count(r,'输入有误')+' 份输入有误':'')+(count(r,'等待')?' · '+count(r,'等待')+' 份等待':'');
 }
-function runCard(r){
-  if(!r)return hint('本次运行的本地记录暂不可用。');
-  if(r.artifact)return outputPreview(r)+btn('查看任务','run',r.id);
-  return '<section class="rw-run-card"><small>'+(executionType(r)||'任务')+'</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
-    hint(r.state==='待补充'?(r.need||'仍需补充一份输入文件或示例文件清单。'):runSummary(r))+
-    btn('查看任务','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
-}
-CARD.reviewRun=c=>runCard(getRun(c.run));
-function executionType(r){return r.plan?'定时任务':r.batch?'批量任务':'';}
+function executionType(r){return r.plan?'定时任务':'任务';}
 function runTable(records){
-  if(!records.length)return hint('暂无匹配的运行。可调整筛选条件，或从对话发起任务。');
+  if(!records.length)return hint('暂无执行记录。');
   return table(['执行记录 / 时间','任务类型','已完成 / 总数','状态'],records.slice().sort((a,b)=>b.at-a.at).map(r=>
     '<tr data-rw-row="'+esc(r.id)+'">'+[
       btn(r.name,'run',r.id,'link')+'<small>'+stamp(r.at)+' · '+esc(r.id)+'</small>',esc(executionType(r))+(r.parent?' · 重试':''),
@@ -111,8 +103,10 @@ function sortTasks(list,needFirst){
   const rank=r=>['待处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
   return list.sort((a,b)=>(needFirst?rank(a)-rank(b):0)||time.get(b.id)-time.get(a.id)||b.at-a.at);
 }
-const batchTasks=()=>runs().filter(r=>r.batch&&!r.parent).map(batchNow);
-const taskText=r=>[r.name,r.id,r.batch,batchCode(r.batch)].join(' ').toLowerCase();
+// 提交后在后台执行的才是任务；即时返回的单条回答不算，定时执行单独列。
+const isTask=r=>!r.parent&&!r.plan&&!!(r.batch||r.virtualCell);
+const batchTasks=()=>runs().filter(isTask).map(batchNow);
+const taskText=r=>[r.name,r.id,r.batch,r.batch?batchCode(r.batch):''].join(' ').toLowerCase();
 // 图标按研究领域：先看来源对话，再看名称。
 function taskIcon(r){
   const byName=[['vcell',/扰动|细胞/],['protein',/蛋白|ΔTm|残基|突变|界面/],['resist',/作物|基因|DNA|候选|评分/],['lit',/检索|文献/],['darkvirome',/病毒|vOTU/i],['sleep',/脑|神经|睡眠/]].find(([,match])=>match.test(r.name))?.[0];
@@ -129,29 +123,29 @@ function taskPage(){
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
-  if(!r)return page(btn('← 返回工作台','back')+hint('未找到该批次。'));
+  if(!r)return page(btn('← 返回工作台','back')+hint('未找到该任务。'));
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 // 没有来处可回时，定时任务的结果回到定时任务，其余回工作台。
 const backRoute=()=>ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
 function runBackLabel(){
-  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
+  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'任务详情'};
   return '← 返回'+(names[backRoute()]||NAVNAME[backRoute()]||'工作台');
 }
 function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn(runBackLabel(),'back')+hint('该运行在当前浏览器中不可用。'));
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
-  const next=r.state==='待补充'?btn('补充文件','supply',r.id,'primary'):r.state==='排队中'?btn('开始执行','start',r.id,'primary'):r.state==='运行中'?btn('继续执行','finish',r.id,'primary'):'';
-  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试失败条目。':'')};
+  const next=r.state==='待补充'?btn('补充文件','supply',r.id,'primary'):'';
+  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试任务，仅重新执行失败的条目。':'')};
   const actions=(r.parent?btn('查看原运行','run',r.parent):'')+
     (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止任务','stop',r.id):'')+
-    next+(failed?btn('重试失败条目（'+failed+'）','retry',r.id,next?'':'primary'):'');
+    next+(failed&&taskOver(r)?btn('重试任务','retry',r.id,next?'':'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,r.id+' · '+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed],...(count(r,'输入有误')?[['输入有误',count(r,'输入有误')]]:[])].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'</section>'+
     '<h2>结果预览</h2>'+outputPreview(r)+'<h2>步骤与输入来源</h2><section class="rw-panel">'+hint(r.scope)+
-    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.batch?btn('所属批次','batch',r.batch):'')+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</div></section>'+
+    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</div></section>'+
     '<div class="rw-section-head"><h2>输入条目</h2><input data-sample-find aria-label="查找样本编号" placeholder="查找样本编号" value="'+esc(ui.sampleQuery||'')+'"><select aria-label="条目状态" data-rw-filter="items">'+options(['全部','完成','失败','等待','已停止','输入有误'],ui.items)+'</select></div>'+
     '<div data-sample-rows>'+itemRows(r)+'</div>');
 }
@@ -163,15 +157,15 @@ function batchRunDetail(r){
   const history=related('batch',r.batch);
   const plan=getPlan(r.plan);
   const child=history.find(x=>x.parent===r.id);
-  const controls={'排队中':['开始执行','start'],'运行中':['继续执行','finish'],'待补充':['补充文件','supply']};
+  const controls={'待补充':['补充文件','supply']};
   const control=r.largeFasta?null:controls[r.state];
   const states=[...new Set(r.entries.map(e=>e.status))];
-  const actions=(waiting&&control?btn('停止任务','stop',r.id):'')+
+  const actions=((waiting||count(r,'运行中'))&&!taskOver(r)?btn('停止任务','stop',r.id):'')+
     (control?btn(control[0],control[1],r.id,'primary'):'')+
-    (failed?btn('重试失败条目（'+failed+'）','retry',r.id,control?'':'primary'):'');
-  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'批量任务 · ')+stamp(r.at),actions,tag(r.state))+
+    (failed&&taskOver(r)?btn('重试任务','retry',r.id,'primary'):'');
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'')+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
-    '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+(liveThread(r.session)?'对话「'+btn(threadTitleOf(r.session),'thread',r.session,'link')+'」':r.session?'来源对话已删除':esc(r.source))+'</dd></dl></div>'+
+    '<dl><dt>任务描述</dt><dd>'+esc(taskAbout(r))+'</dd><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+(liveThread(r.session)?'对话「'+btn(threadTitleOf(r.session),'thread',r.session,'link')+'」':r.session?'来源对话已删除':'无来源对话')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
     '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%'+(r.state==='失败'?'':';--bad:#D39A3A')+'"></progress>'+
     hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+'</div></div>'+
@@ -192,7 +186,7 @@ function entryResultText(r,e){
   if(r.teachingMethod==='extend')return short(e.seq+'TACGGTAC');
   if(r.teachingMethod==='design')return short('GGGGSGGGGSGS');
   if(r.teachingMethod==='protein')return e.seq.length+' aa，含 '+new Set(e.seq).size+' 种氨基酸';
-  return e.score!=null?'得分 '+esc(e.score):e.records!=null?'记录数 '+esc(e.records):'已完成处理';
+  return e.score!=null?esc((r.metric||'得分')+' '+e.score):e.records!=null?'记录数 '+esc(e.records):'已完成处理';
 }
 function itemRows(r){
   const scored=batchScored(r),filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));

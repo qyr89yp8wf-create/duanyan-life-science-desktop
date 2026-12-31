@@ -107,7 +107,7 @@ function teachingBatchDialog(method='protein',initial='',thread=sid()){
   if(!available(method))return toast('对应的工具已停用，可在「工具」中重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
-  const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
+  const d=formDialog('确认任务',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
     field('上传 FASTA、CSV 或 TSV','<input type="file" data-seq-file accept=".fa,.fasta,.faa,.fna,.csv,.tsv,.txt">')+
     field('输入记录','<textarea required name="records" rows="6">'+esc(raw)+'</textarea>')+
     '<div class="rw-form-row">'+field('编号列（从 1 开始）','<input name="idcol" type="number" min="1" value="1">')+field('序列列','<input name="seqcol" type="number" min="1" value="2">')+'</div><div data-preflight></div>','仅运行有效项',v=>{
@@ -136,7 +136,7 @@ function planBatch(text,method,records='',fromCard=false){
   if(!records&&method==='quality')records=files.join('\n');
   const given=!!records;
   if(fromCard)push({role:'me',text});else{acceptMessage(text);S.askFiles=[];}
-  push({role:'ai',text:given?'请核对本批输入，提交后可在此处查看进度。':'未收到输入清单，已填入示例。可替换为你的数据，或直接提交。',
+  push({role:'ai',text:given?'请核对输入，提交后可在此处查看进度。':'未收到输入清单，已填入示例。可替换为你的数据，或直接提交。',
     cards:[{t:'batchPlan',id:uid('plan'),method,records:records||planSample(method)}]});
   save();keepNow();render();
 }
@@ -157,7 +157,7 @@ const findBatchPlan=id=>{for(const m of convOf()){const i=(m.cards||[]).findInde
 CARD.batchPlan=c=>{
   const allowed=k=>k==='quality'||k===c.method||pluginEnabled(['extend','score'].includes(k)?'resist':'protein');
   const submit=btn('提交','planSubmit',c.id,'primary');
-  return '<section class="rw-run-card batch-plan" data-plan="'+esc(c.id)+'"><h3>批量任务</h3>'+
+  return '<section class="rw-run-card batch-plan" data-plan="'+esc(c.id)+'"><h3>核对输入</h3>'+
     field('处理方式','<select data-plan-method>'+Object.entries(planLabels).filter(([k])=>allowed(k)).map(([k,v])=>'<option value="'+k+'" '+(k===c.method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
     field(c.method==='quality'?'文件名，每行一个':'输入记录（FASTA、CSV 或 TSV）','<textarea data-plan-records rows="6" spellcheck="false">'+esc(c.records)+'</textarea>')+
     '<div data-plan-check aria-live="polite">'+planCheck(c)+'</div>'+
@@ -183,7 +183,7 @@ actions.planSubmit=id=>{
   const found=findBatchPlan(id);if(found?.c.t!=='batchPlan')return;
   const {m,i,c}=found,rows=planRows(c),valid=rows.filter(e=>!e.reason);if(!valid.length)return;
   const r=c.method==='quality'?
-    record({name:'文件质量批量检查',source:'批量执行',batch:uid('BATCH'),session:sid(),entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'}):
+    record({name:'文件质量检查',source:'批量执行',batch:uid('BATCH'),session:sid(),entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'}):
     makeTeachingBatch(c.method,readSequenceRows(c.records),sid());
   r.tool=planLabels[c.method];
   m.text='已提交 '+valid.length+' 项'+(rows.length>valid.length?'，'+(rows.length-valid.length)+' 项无效未运行':'')+'。';
@@ -198,7 +198,7 @@ outputPreview=function(r,compact){
     table(['样本','输入快照','结果'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status)])))+
     (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq?.length??'—',e.seq?.length?e.seq.length-1:'—',e.score??'—'])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
     '<footer>'+btn('下载已完成的结果','download',r.id)+btn('下载问题清单','issues',r.id)+
-    (r.entries.some(e=>e.status==='失败')?btn('重试失败条目','sampleRetry',r.id):'')+'</footer></section>';
+    (r.entries.some(e=>e.status==='失败')?btn('重试任务','sampleRetry',r.id):'')+'</footer></section>';
 };
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
@@ -207,7 +207,7 @@ actions.sampleRetry=id=>{
   r.state=r.entries.some(e=>e.reason)?'部分成功':'已完成';batchProduct(r);save();render();toast('已重试 '+redone+' 条，全部完成');
 };
 const oldRetry=actions.retry;actions.retry=id=>getRun(id)?.teachingMethod?actions.sampleRetry(id):oldRetry(id);
-const oldCreateBatch=actions.createBatch;actions.createBatch=()=>formDialog('新建批次',field('处理方式','<select name="method"><option value="protein">蛋白质组成解读</option><option value="design">教学连接肽设计</option><option value="score">候选评分</option><option value="extend">教学窗口续写</option><option value="quality">文件质量检查</option></select>'),'选择输入',v=>v.method==='quality'?oldCreateBatch():teachingBatchDialog(v.method));
+const oldCreateBatch=actions.createBatch;actions.createBatch=()=>formDialog('新建任务',field('处理方式','<select name="method"><option value="protein">蛋白质组成解读</option><option value="design">教学连接肽设计</option><option value="score">候选评分</option><option value="extend">教学窗口续写</option><option value="quality">文件质量检查</option></select>'),'选择输入',v=>v.method==='quality'?oldCreateBatch():teachingBatchDialog(v.method));
 const previousSend=agentSend;
 agentSend=function(){
   const text=(document.querySelector('#ask')?.value||S.ask||'').trim();
@@ -362,7 +362,7 @@ document.addEventListener('change',event=>{
 });
 collectionRows=function(rows){
   if(!rows.length)return priorRows(rows);
-  return '<div class="favorite-batch-action" hidden>'+btn('+创建批量任务','selectedWindows','','link')+'</div>'+table(['选择','名称','简介','序列','来源对话','操作'],rows.map(([id,d])=>{
+  return '<div class="favorite-batch-action" hidden>'+btn('创建任务','selectedWindows','','link')+'</div>'+table(['选择','名称','简介','序列','来源对话','操作'],rows.map(([id,d])=>{
     const file=d.versions.at(-1),sequence=file.body?.startsWith('>')?file.body.split('\n').slice(1).join(''):'';
     const conversation=SESSIONS.find(s=>s.id===(d.session||getRun(d.run)?.session));
     return tr([
@@ -557,9 +557,9 @@ replyBody=m=>{
   const a=r.artifact;
   if(r.teachingMethod){
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');
-    const parts=['本批共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
+    const parts=['共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
     if(invalid){const e=r.entries.find(e=>e.status==='输入有误');parts.push(e.name+' '+e.reason+'，已跳过。');}
-    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可重试失败条目。');
+    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可重试任务。');
     if(r.teachingMethod==='extend'&&done)parts.push('每条已完成的序列均新增 8 个碱基，下载的 FASTA 保留原编号。');
     return esc(parts.join(''));
   }
@@ -574,14 +574,3 @@ replyBody=m=>{
   return esc(m.text);
 };
 BARE.reviewRun=true;
-CARD.reviewRun=c=>{
-  const r=getRun(c.run);
-  if(!r?.artifact)return runCard(r);
-  const a=r.artifact, visual=r.teachingMethod||a.id==='CEN-201'||a.file.endsWith('.csv');
-  // 表格原文在右侧打开，对话里只留文字结论和文件卡片。
-  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看任务','run',r.id,'link')+'</div>';
-  const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
-  return figures+'<div class="conversation-file-actions">'+
-    
-    (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看任务','run',r.id,'link')+'</div>';
-};

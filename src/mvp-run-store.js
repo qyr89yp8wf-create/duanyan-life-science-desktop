@@ -137,7 +137,8 @@ function retryRun(r,items=r.entries){
   const entries=items.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
   if(!entries.length)return null;
   const retry=record({name:r.name,session:r.session,batch:r.batch,plan:r.plan,parent:r.id,source:'重试',entries,state:'已完成',scope:r.scope});
-  if(liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败的条目已重试完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
+  // 任务的重试并回原来那张卡片；定时执行的重试另起一条回答。
+  if(!r.batch&&liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败的条目已重试完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
   save();return retry;
 }
 const liveThread=id=>!!id&&SESSIONS.some(s=>s.id===id);

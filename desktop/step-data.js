@@ -89,13 +89,13 @@ const FILL={
     code:'make_pdf("逐位解读报告.pdf", figures)\ntable.to_csv("逐位解读_840bp.csv", index=False)\nprint(pages, table.shape)'},
   '读取序列文件':{code:'rec = next(SeqIO.parse("gene_fragment_840bp.fasta", "fasta"))\nprint(len(rec.seq), round(gc_percent(rec.seq), 2))',out:'840 50.48'},
 
-  /* ---- 批量任务 ---- */
-  '核对批量输入':{code:'for f in files:\n    print(f.name, f"{f.stat().st_size / 1024 ** 2:.0f} MB")\nprint("合计", f"{total / 1024 ** 2:.0f} MB")',
+  /* ---- 任务 ---- */
+  '核对输入文件':{code:'for f in files:\n    print(f.name, f"{f.stat().st_size / 1024 ** 2:.0f} MB")\nprint("合计", f"{total / 1024 ** 2:.0f} MB")',
     out:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'},
   '提交评分任务':{code:'batch = submit([f.name for f in files], tool="基因测序工具")\nprint(batch.id, len(batch.entries), batch.state)'},
-  '返回执行进度':{args:'批次  3 个条目\n入口  对话里的任务卡片、工作台',
+  '返回执行进度':{args:'条目  3 个\n入口  对话里的任务卡片、工作台',
     code:'print("进度可在对话里的任务卡片或「工作台」查看。")'},
-  '读取任务产物':{args:'批次  3 个条目\n产物  每个条目的评分记录',
+  '读取任务产物':{args:'条目  3 个\n产物  每个条目的评分记录',
     code:'for e in batch.entries:\n    print(e.name, e.status)'},
   '生成结果排名':{args:'来源  3 个条目的评分记录\n排序  总分降序',
     code:'rank = scores.sort_values("total", ascending=False).reset_index(drop=True)\nprint(rank.to_string(index=False))\nprint("第一名领先第二名", rank.total[0] - rank.total[1], "分")'},
@@ -104,7 +104,7 @@ const FILL={
 const lineOf=(text,key)=>(String(text||'').split('\n').find(l=>l.startsWith(key))||'').split(/ {2,}/)[1]||'';
 const BY_ARGS={
   '读取输入清单':x=>{const n=lineOf(x.det?.args,'条数');return {code:'items = read_snapshot("本地输入快照")\nprint(len(items), len(set(items)))',out:n?n+' '+n:''};},
-  '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'工具')||lineOf(x.det?.args,'专家').replace(/专家$/,'工具')||'工具')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
+  '提交任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'工具')||lineOf(x.det?.args,'专家').replace(/专家$/,'工具')||'工具')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
   '读取已引用的数据':()=>({}),
 };
 // 模型调用工具前的思考。示例只补有判断的步骤，纯读写的步骤没有这一段。
@@ -134,7 +134,7 @@ const THINK={
   '整理设计要求':'要求里有长度、温度、pH、钙结合位点和禁用残基五项约束。其中长度和禁用残基可以直接核对，其余需要实验验证。',
   '读取候选结果':'长度 72 在 65–85 之间，也不含 Met，可以直接核对的两项都符合。',
   '读取输入片段':'续写只能接在合法的碱基序列后面，先确认长度是 100 bp，并且只含 A、C、G、T。',
-  '核对批量输入':'三个文件合计 518 MB，不适合在对话里等待完成，改为提交批量任务，由任务页显示进度。',
+  '核对输入文件':'三个文件合计 518 MB，不适合在对话里等待完成，改为提交任务，在任务卡片中显示进度。',
   '汇总评分':'三份材料的评分维度和权重相同，总分可以直接比较。各维度的分值一并保留，便于看出差距来自哪一项。',
   '读取输入序列':'先确认输入是 300 bp 的合法序列。新增部分要与输入分开标注，方便区分原始序列和模型生成的序列。',
   '翻译氨基酸':'起始密码子在第 51 位，不能从第 1 位开始翻译，否则阅读框会错位。',

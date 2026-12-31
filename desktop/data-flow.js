@@ -150,7 +150,7 @@ modelErr=function(error){
  return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂无法回答此问题。':describeModelError(error);
 };
 
-// 示例批量任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
+// 示例任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
 // 对话用提问的说法起名，任务用自己的名称，放在一起时分得清。
 for(const [id,tool,project,title,ask,scope,call] of [
  ['b1','protein','蛋白质序列研究','R5 候选的热稳定性评估','请给 R5 的 240 条候选逐条做 ΔTm 打分，结果写回候选库。','R5 候选库，240 条。','ΔTm 打分'],
@@ -166,9 +166,9 @@ for(const [id,tool,project,title,ask,scope,call] of [
  if(!old){
   const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
   SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
-  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
+  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交任务，共 '+r.entries.length+' 条，进度和结果可以在下面的任务卡片或「工作台」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
-    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「工作台」里查看。'}}]}];
+    {n:'提交任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'任务编号  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「工作台」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
   if(group&&!group.members.includes(thread))group.members.push(thread);
  }
@@ -178,11 +178,11 @@ for(const [id,tool,project,title,ask,scope,call] of [
 if(!runState.stateExamples){
  runState.stateExamples=true;
  const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
- put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对本批输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
+ put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
  const at=Date.now()-54e5,entries=['PRM-01','PRM-02','PRM-03','PRM-04'].map(name=>({name,version:'v1',status:'失败',reason:'打分服务响应超时',records:null}));
  const r=record({id:'RUN-promoter',name:'启动子候选评分',source:'批量执行',batch:'b6',session:'example-task-failed',state:'失败',at,scope:'启动子候选清单 v1，4 条',entries});
  Object.assign(r,{started:at,ended:at+31e3});noticeReads[r.id]='失败';
- put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交 4 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交批量任务',d:'候选评分，共 4 条。',k:'out',det:{out:'批次  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
+ put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交任务，共 4 条，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交任务',d:'候选评分，共 4 条。',k:'out',det:{out:'任务编号  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
@@ -213,3 +213,27 @@ for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forge
 
 // 旧版批次结果用编号当文件名，换成任务名称。
 for(const r of runs())if(r.teachingMethod&&r.artifact?.file?.startsWith(r.id))r.artifact.file=r.name+r.artifact.file.slice(r.id.length);
+// 任务只有一种，不再叫「批量任务」：旧存档里的名称、步骤名和回答换成新叫法，只换一次。
+if(!runState.oneTask){
+ runState.oneTask=true;
+ const names={'同源序列批量检索':'同源序列检索','文件质量批量检查':'文件质量检查'},steps={'提交批量任务':'提交任务','核对批量输入':'核对输入文件'};
+ for(const r of runs())if(names[r.name])r.name=names[r.name];
+ for(const list of Object.values(CONV))for(const m of list||[])if(m.role==='ai'){
+  for(const x of [...(m.steps||[]),...(m.cot?.steps||[])]){
+   if(!steps[x.n]&&x.n!=='提交评分任务')continue;
+   x.n=steps[x.n]||x.n;if(x.det?.out)x.det.out=x.det.out.replace(/^批次条目  /,'条目  ').replace(/^批次  /,'任务编号  ');
+  }
+  if(m.text)m.text=m.text.replace('我已把它们放进同一个批量评分任务，','我已提交评分任务，').replace('你可以在这里看进度，也可以从任务列表打开这个批次。','').replace(/^已提交 (\d+) 条任务，进度/,'已提交任务，共 $1 条，进度').replace(/^批次已加入队列/,'任务已加入队列');
+ }
+ const about={'RUN-b1':'对 R5 候选库的 240 条序列计算 ΔTm，结果写回候选库','RUN-b2':'对 Barnase 界面的 96 个位点各做一次结构预测','RUN-b3':'为 48 条序列各检索一次同源序列','RUN-b5':'预测 320 条 K562 扰动的表达变化，并与基线比较','RUN-promoter':'对启动子候选清单中的 4 条序列评分'};
+ for(const [id,text] of Object.entries(about)){const r=getRun(id);if(r)r.about=text;}
+ for(const [id,text] of Object.entries({'RUN-b1':'R5 候选库，240 条','RUN-b2':'界面位点清单，96 个','RUN-b3':'序列清单，48 条','RUN-b5':'K562 扰动清单，320 条'})){const r=getRun(id);if(r)r.scope=text;}
+ // 示例任务的结果表要有数值：按条目序号算出固定的示意值。
+ for(const [id,metric,low,span,digits] of [['RUN-b1','预测 ΔTm（℃）',-4.2,11.6,1],['RUN-b2','pLDDT',71,24,1],['RUN-b5','与基线的相关系数',.42,.46,2]]){
+  const r=getRun(id);if(!r||r.metric)continue;
+  r.metric=metric;r.entries.forEach((e,i)=>{if(e.status==='完成')e.score??=(low+span*((Math.sin(i*12.9898+id.length)*43758.5453%1+1)%1)).toFixed(digits);});
+ }
+ // 两条已结束的示例任务标为有新状态，任务图标上能看到角标。
+ Object.assign(runState.taskNews||={},{'RUN-b2':'已完成','RUN-promoter':'失败'});
+ save();keepNow();
+}

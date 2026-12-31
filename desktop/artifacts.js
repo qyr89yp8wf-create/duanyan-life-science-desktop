@@ -42,7 +42,7 @@ const sheetLimit=200;
 function sheetView(rows,numbered){
  if(!rows.length)return '<p>文件为空</p>';
  const width=Math.max(...rows.map(r=>r.length)),head=rows[0],body=rows.slice(1,sheetLimit+1);
- const numeric=Array.from({length:width},(_,i)=>body.length&&body.every(r=>r[i]==null||r[i]===''||r[i]==='—'||/^[+\-−]?[\d,.]+%?$/.test(String(r[i]))));
+ const numeric=Array.from({length:width},(_,i)=>body.some(r=>r[i]!=null&&r[i]!=='')&&body.every(r=>r[i]==null||r[i]===''||r[i]==='—'||/^[+\-−]?[\d,.]+%?$/.test(String(r[i]))));
  const cell=(tag,v,i)=>'<'+tag+(numeric[i]?' class="is-num"':'')+'>'+esc(String(v??''))+'</'+tag+'>';
  return '<p class="sheet-note">'+(rows.length-1)+' 行 × '+width+' 列'+(rows.length-1>sheetLimit?'，显示前 '+sheetLimit+' 行':'')+'</p><div class="sheet-box"><table class="sheet"><thead><tr>'+(numbered?'<th class="sheet-no">1</th>':'')+
   Array.from({length:width},(_,i)=>cell('th',head[i],i)).join('')+'</tr></thead><tbody>'+

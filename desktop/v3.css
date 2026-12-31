@@ -595,11 +595,6 @@ dialog:not(#desktop-login) .wc-compose textarea,dialog:not(#desktop-login) .wc-c
 #view#view :is(.rw-page,.rw-page>.page-scroll)>h2{margin:var(--v3-gap-section) 0 var(--v3-gap-stack);}
 #view#view :is(.rw-page,.rw-page>.page-scroll)>section:not(.detail-summary){margin-top:32px;}
 #view#view :is(.rw-page,.rw-page>.page-scroll)>.rw-section-head+section{margin-top:0;}
-#view#view .rw-run-card.fasta-task{padding:20px;gap:var(--v3-gap-stack);border:0;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);}
-#view#view .rw-run-card.fasta-task .rw-hint{margin:-8px 0 0;}
-#view#view .rw-run-card.fasta-task h3{margin:16px 0 0;}
-#view#view .rw-run-card.fasta-task>.rw-btn{align-self:flex-start;padding-inline:16px;}
-#view#view .rw-run-card.fasta-task .rw-table{backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;box-shadow:0 0 0 1px var(--v3-border-subtle);border-radius:var(--v3-radius-inner);}
 #view#view .fasta-score{color:var(--v3-text-primary);}
 #view#view .fasta-score meter::-webkit-meter-bar{background:var(--v3-border-subtle);border:0;}
 #view#view .fasta-score meter::-webkit-meter-optimum-value{background:var(--v3-data-1);}
@@ -1492,12 +1487,6 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .rd-plan:not(:only-child) .rd-last{margin-bottom:14px;}
 #view#view .watch-more{padding:14px 0 18px;text-align:center;}
 /* 执行记录和工作台的定时任务：同一套行样式 */
-#view#view#view .watch-table :is(th,td):first-child{padding-left:28px;}
-#view#view#view .watch-table :is(th,td):nth-child(2){width:148px;}
-#view#view#view .watch-table :is(th,td):nth-child(3){width:104px;white-space:nowrap;color:var(--v3-text-secondary);}
-#view#view#view .watch-table :is(th,td):nth-child(4){width:104px;}
-#view#view#view .watch-table :is(th,td):nth-child(5){width:26%;}
-#view#view#view .watch-table :is(th,td):nth-child(6){width:216px;}
 #view#view .watch-name{position:relative;display:grid;gap:2px;min-width:0;justify-items:start;}
 #view#view#view .watch-name>.rw-btn.link{display:block;min-width:0;max-width:100%;height:24px;min-height:24px;margin:0;padding:0;overflow:hidden;color:var(--v3-text-primary);font:500 14px/24px var(--sans);text-align:left;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;}
 #view#view#view tr:hover .watch-name>.rw-btn.link{color:var(--v3-text-link);}
@@ -1509,9 +1498,6 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .file-mark{flex:none;width:16px;height:16px;fill:none;stroke:var(--v3-text-tertiary);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;}
 #view#view .watch-none{color:var(--v3-text-tertiary);font:400 14px/22px var(--sans);}
 @media(max-width:1180px){
-#view#view#view .watch-table :is(th,td):nth-child(3){display:none;}
-#view#view#view .watch-table :is(th,td):nth-child(2){width:132px;}
-#view#view#view .watch-table :is(th,td):nth-child(5){width:24%;}
 }
 /* 失败状态后面的小圆圈：悬停或用键盘选中时显示原因 */
 :is(#view,dialog) .rw-status[data-tooltip]{cursor:help;}
@@ -1523,7 +1509,6 @@ html body #side#side [data-fold-groups]{display:flex;align-items:center;justify-
 #view#view .why-list{margin:0 0 18px;padding:12px 16px;border-radius:var(--v3-radius-field);background:var(--v3-glass-tint);}
 #view#view#view .why-list h2{margin:0 0 2px;color:var(--v3-status-danger);font:500 14px/22px var(--sans);}
 #view#view .why-list p{margin:0;color:var(--v3-text-primary);font:400 14px/22px var(--sans);}
-#view#view .watch-chat-card.is-target{box-shadow:0 0 0 2px var(--v3-border-focus);}
 #view#view .watch-chat-card{transition:box-shadow .3s ease-out;}
 /* 执行过程：一步一行，整行可点，在右侧看脚本、输入和输出 */
 #view#view .cot-b{margin:0;padding:2px 0 6px 7px;list-style:none;}
@@ -1616,17 +1601,11 @@ html body #app #view#view .start-compose:has([data-desk=project][aria-expanded=t
 /* 工作台 */
 
 /* 任务表格：工作台和任务管理共用 */
-#view#view#view .batch-table :is(th,td):nth-child(1){width:auto;padding-left:24px;}
-#view#view#view .batch-table :is(th,td):nth-child(2){width:24%;}
-#view#view#view .batch-table :is(th,td):nth-child(3){width:178px;}
-#view#view#view .batch-table :is(th,td):nth-child(4){width:104px;}
-#view#view#view .batch-table :is(th,td):nth-child(5){width:148px;}
 #view#view .task-icon{display:grid;flex:none;place-items:center;width:36px;height:36px;border-radius:var(--v3-radius-control);background:var(--v3-glass-tint);color:var(--v3-action-primary);}
 #view#view .task-icon svg{width:18px;height:18px;}
 #view#view .task-state{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;}
 #view#view .task-time{color:var(--v3-text-secondary);font:400 14px/22px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;}
 #view#view#view .task-more-btn:is(:hover,[aria-expanded=true]){background:var(--v3-bg-hover);color:var(--v3-text-primary);}
-#view#view#view .task-menu :is(button,.rw-btn){display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;height:auto;min-height:36px;margin:0;padding:6px 12px;border:0;border-radius:12px;background:transparent;color:var(--v3-text-primary);font:400 14px/20px var(--sans);text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer;}
 #view#view#view .file-controls .file-add{flex:none;margin-left:12px;white-space:nowrap;}
 /* 工作台：左边任务列表，右边定时任务，各是一块面板，同时在第一屏。列表在面板里滚动，标题和筛选不动，所以筛选、搜索、展开都不改高度 */
 
@@ -1656,12 +1635,9 @@ html body #app #view#view .start-compose:has([data-desk=project][aria-expanded=t
 
 /* 任务管理里的来源对话 */
 @media(max-width:1240px){
-#view#view#view .batch-table :is(th,td):nth-child(4){display:none;}
-#view#view#view .batch-table :is(th,td):nth-child(2){width:22%;}
 }
 @media(max-width:860px){
 
-#view#view#view .batch-table :is(th,td):nth-child(1){padding-left:18px;}
 }
 
 #view#view #task-output{scroll-margin-top:28px;}
@@ -1870,7 +1846,6 @@ html body #app #view#view #rw-tool-choices:popover-open{display:block;overflow-y
 #view#view#view .rd-heading>.rw-btn{margin-left:auto;}
 #view#view .rd-unread{flex:none;font-size:12px;padding-inline:8px;white-space:nowrap;}
 /* 任务卡片里的表格与卡片内容同宽 */
-#view#view .rw-run-card.fasta-task .rw-table{width:100%;box-sizing:border-box;}
 /* 明细标题行：搜索框和下拉框同高同形 */
 #view#view#view .rw-page .rw-section-head :is(input,select,.ctl-dd){height:36px;min-height:36px;border-radius:var(--v3-radius-full);}
 /* 图表选项：标签在上、控件在下，左边对齐 */
@@ -2142,3 +2117,54 @@ html body #app #threadDock#threadDock .dock-find .dock-all:not([hidden]):not(#a)
 @media(max-width:679px){
 html body #app #threadDock#threadDock:not([hidden]):not(#a){border-left:0;}
 }
+/* ---------- 任务卡片：对话里和右侧列表同一张 ---------- */
+html body #app .task-card:not(.rd-plan,#a#a){display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;box-sizing:border-box;width:100%;max-width:440px;margin:0;padding:16px;border:0;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);color:var(--v3-text-primary);text-align:left;}
+html body #app .task-card:not(.rd-plan,#a#a) :is(p,header,footer,.task-main,.task-line){min-width:0;min-height:0;height:auto;max-width:100%;margin:0;padding:0;border:0;}
+html body #app .task-card:not(.rd-plan,#a#a) header{display:flex;flex-wrap:nowrap;align-items:baseline;gap:12px;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-name{flex:0 1 auto;min-width:0;height:auto;min-height:0;margin:0 auto 0 0;padding:0;overflow:hidden;border:0;border-radius:4px;background:transparent;box-shadow:none;color:var(--v3-text-primary);font:600 14px/22px var(--sans);text-align:left;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-name:hover{color:var(--v3-text-link);}
+html body #app .task-card:not(.rd-plan,#a#a) .task-name:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:2px;}
+html body #app .task-card:not(.rd-plan,#a#a) .rw-status{flex:none;margin:0;font:500 13px/20px var(--sans);}
+html body #app .task-card:not(.rd-plan,#a#a) .task-about{overflow:hidden;color:var(--v3-text-secondary);font:400 13px/20px var(--sans);text-overflow:ellipsis;white-space:nowrap;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-main>.task-line{margin-top:2px;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-line{display:flex;flex-wrap:wrap;gap:0 12px;color:var(--v3-text-tertiary);font:400 13px/20px var(--sans);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-line>.is-bad{display:-webkit-box;overflow:hidden;color:var(--v3-status-danger);-webkit-box-orient:vertical;-webkit-line-clamp:2;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-main>footer{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin-top:12px;}
+html body #app .task-card:not(.rd-plan,#a#a) footer .rw-btn{flex:none;box-sizing:border-box;height:32px;min-height:32px;margin:0;padding:0 14px;font:500 13px/20px var(--sans);}
+html body #app .task-card:not(.rd-plan,#a#a) footer [data-rw=taskResult][aria-pressed=true]{background:var(--v3-bg-selected);color:var(--v3-action-primary);box-shadow:inset 0 0 0 1px var(--v3-border-strong);}
+/* 圆环：进行中写百分比，结束后换图形 */
+html body #app .task-ring:not(#a#a){position:relative;display:grid;place-items:center;width:40px;height:40px;margin-top:2px;color:var(--v3-action-primary);}
+html body #app .task-ring:not(#a#a)>svg{display:block;grid-area:1/1;width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+html body #app .task-ring:not(#a#a) circle{stroke-width:3;stroke-linecap:butt;}
+html body #app .task-ring:not(#a#a) .is-rail{stroke:var(--v3-border-default);}
+html body #app .task-ring:not(#a#a)>b{grid-area:1/1;font:600 12px/16px var(--sans);font-variant-numeric:tabular-nums;}
+html body #app .task-ring:not(#a#a)>b>i{font:500 10px/16px var(--sans);}
+html body #app .task-ring:not(#a#a)[data-tone=ok]{color:var(--v3-status-success);}
+html body #app .task-ring:not(#a#a)[data-tone=warn]{color:var(--v3-status-warning);}
+html body #app .task-ring:not(#a#a)[data-tone=error]{color:var(--v3-status-danger);}
+html body #app .task-ring:not(#a#a)[data-tone=neutral]{color:var(--v3-text-tertiary);}
+body[data-route=chat] #view#view .turn-ai [data-kind=virtualCell]:has(>.task-card){padding:0;border:0;background:transparent;box-shadow:none;}
+/* 右侧任务列表 */
+#threadDock#threadDock [data-list=tasks]>ul{display:grid;gap:12px;padding:12px;}
+#threadDock#threadDock[data-list=tasks]:not(.no-view) .dock-main{grid-template-columns:300px minmax(0,1fr);}
+html body #app #threadDock .task-card:not(.rd-plan,#a#a){max-width:none;padding:14px;background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default);cursor:pointer;}
+html body #app #threadDock .task-card:not(.rd-plan,#a#a):hover{box-shadow:0 0 0 1px var(--v3-border-strong);}
+#threadDock#threadDock .rw-status[data-tone=ok]{color:var(--v3-status-success);}
+#threadDock#threadDock .rw-status[data-tone=run]{color:var(--v3-status-running);}
+#threadDock#threadDock .rw-status[data-tone=warn]{color:var(--v3-status-warning);}
+#threadDock#threadDock .rw-status[data-tone=error]{color:var(--v3-status-danger);}
+html body #app #threadDock .task-card:not(.rd-plan,#a#a) .task-about{display:-webkit-box;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;}
+/* 对话里的定时任务卡片和任务卡片同宽 */
+#view#view#view .turn-ai .watch-chat-card{box-sizing:border-box;max-width:440px;padding:16px;}
+#view#view#view .watch-chat-card>header{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:space-between;gap:12px;margin:0;}
+#view#view#view .watch-chat-card>header strong{min-width:0;overflow:hidden;font:600 14px/22px var(--sans);text-overflow:ellipsis;white-space:nowrap;}
+#view#view#view .watch-chat-card>header .rw-status{flex:none;font:500 13px/20px var(--sans);}
+#view#view#view .watch-chat-card>.rw-hint{margin:0;font:400 13px/20px var(--sans);}
+html body #app #view .watch-chat-card:not(#a#a)>footer{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:12px 0 0;padding:0;border:0;}
+html body #app #view .watch-chat-card:not(#a#a)>footer .rw-btn{box-sizing:border-box;height:32px;min-height:32px;margin:0;padding:0 14px;font:500 13px/20px var(--sans);}
+html body #app #view#view .batch-head .rw-btn:not(.primary,:disabled):hover,
+html body #app :is(.task-card,.watch-chat-card):not(#a#a) footer .rw-btn:not(.primary,[aria-pressed=true]):hover{background:#ccd9e3;}
+/* 任务图标的角标：有新状态、还没看过的个数。失败用红色 */
+html body #app :is(.thread-controls,.dock-bar) .dock-tool:not(#a#a)[data-news]{position:relative;overflow:visible;}
+html body #app .dock-tool[data-news]::after{content:attr(data-news);position:absolute;top:-3px;right:-4px;box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#0F766E;color:#fff;font:600 11px/16px var(--sans);font-variant-numeric:tabular-nums;text-align:center;}
+html body #app .dock-tool.is-bad[data-news]::after{background:var(--v3-status-danger);}

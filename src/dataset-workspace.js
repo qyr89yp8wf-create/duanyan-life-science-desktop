@@ -152,8 +152,8 @@ actions.datasetTask=()=>{
   const rows=selectedDatasets();
   if(!rows.length)return;
   const sequences=rows.every(r=>r.version?.body?.startsWith('>'));
-  formDialog('批量创建任务',field('任务名称','<input name="name" required value="文件汇总">')+
-    field('处理方式','<select name="method"><option value="inventory">汇总文件清单</option>'+(sequences?'<option value="sequence">批量序列分析</option>':'')+'</select>')+
+  formDialog('创建任务',field('任务名称','<input name="name" required value="文件汇总">')+
+    field('处理方式','<select name="method"><option value="inventory">汇总文件清单</option>'+(sequences?'<option value="sequence">序列分析</option>':'')+'</select>')+
     table(['输入','版本'],rows.map(r=>tr([esc(r.ref.name),esc(r.ref.version)]))),'创建任务',v=>{
     if(v.method==='sequence'){teachingBatchDialog(rows.every(r=>runState.collection[r.id]?.kind==='蛋白质')?'protein':'score',rows.map(r=>r.version.body).join('\n'));return;}
     const entries=rows.map(r=>({name:r.ref.name,version:r.ref.version,sourceId:r.id,status:'完成'}));

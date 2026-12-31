@@ -298,10 +298,10 @@ const exampleTraceSteps={
     {n:'生成 FASTA',d:'核对输出记录和下载文件。',k:'out',det:{
       out:'DNA_continuation_100bp.fasta · 1 条 · 100 bp'}}],
   'example-batch-score':[
-    {n:'核对批量输入',d:'读取三个 FASTA 文件的名称和大小，合计 518 MB。',k:'ctx',det:{
+    {n:'核对输入文件',d:'读取三个 FASTA 文件的名称和大小，合计 518 MB。',k:'ctx',det:{
       args:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'}},
     {n:'提交评分任务',d:'为每个文件建立评分条目并加入同一任务。',k:'out',det:{
-      out:'批次条目  3\n状态  运行中'}},
+      out:'条目  3\n状态  运行中'}},
     {n:'返回执行进度',d:'关联任务详情，显示已提交文件的处理状态。',k:'out',det:{
       out:'进度可在对话里的任务卡片或「工作台」查看。'}}],
   'example-completed-fasta':[

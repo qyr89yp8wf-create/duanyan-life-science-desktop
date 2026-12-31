@@ -1,7 +1,10 @@
 function csvCell(s){let v=String(s??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
 function outputBlob(r){
 
-  const data=[['文件 / 条目','输入版本','记录数（条）','检查结果'],...r.entries.filter(e=>e.status==='完成').map(e=>[e.name,e.version,e.records,'通过'])];
+  // 只列有数据的列；失败的条目一起列出来，写明原因。
+  const over=r.entries.filter(e=>['完成','失败','输入有误'].includes(e.status)),has=k=>over.some(e=>e[k]!=null&&e[k]!=='');
+  const cols=[['文件 / 条目',e=>e.name],['输入版本',e=>e.version],['状态',e=>stateName(e.status)],has('score')&&[r.metric||'得分',e=>e.score],has('records')&&['记录数（条）',e=>e.records],has('reason')&&['失败原因',e=>e.reason]].filter(Boolean);
+  const data=[cols.map(c=>c[0]),...over.map(e=>cols.map(c=>c[1](e)))];
   let body='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n'),type='text/csv;charset=utf-8';
   if(r.format==='report'){body='# '+r.name+'\n\n'+reportBody(r)+'\n\n来源运行 '+r.id+'\n'+r.entries.map(e=>e.name+' · '+e.version).join('\n');type='text/markdown;charset=utf-8';}
   if(r.format==='chart'){body=chartBody(r);type='image/svg+xml;charset=utf-8';}
@@ -36,7 +39,7 @@ const actions={
     const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
     if(e.status!=='失败')return;
     const retry=retryRun(r,[e]);
-    if(retry)showRun(retry.id);
+    if(retry){if(S.route==='chat')render();else showRun(retry.id);toast('已重试，执行完成');}
   },
   // 下载集中在一个菜单里：结果文件、整张明细表、没成功的条目。
   batchDownload:id=>{
@@ -60,10 +63,10 @@ const actions={
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
   createBatch:()=>batchWizard(),
   newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
-  retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
-  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
+  retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){if(S.route==='chat')render();else showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
+  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>['等待','运行中'].includes(e.status)).forEach(e=>e.status='已停止');r.state='已停止';r.ended=Date.now();save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
-  start:id=>{getRun(id).state='运行中';save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';save();render();},
+  start:id=>{const r=getRun(id);r.state='运行中';r.started=Date.now();save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';r.ended=Date.now();save();render();},
   moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(batchNow(getRun(id))),output:id=>openOutput(getRun(id)),thread:selectThread,
   refDataset:id=>{const d=dsFind(id)?.d;if(d)addRef({id,name:d.name||d.n||id,version:d.fp||d.at||'v1',catalog:d.st!=='pub'});},
   removeRef:id=>{runState.refs[sid()]=(runState.refs[sid()]||[]).filter(x=>x.id!==id);save();render();},
@@ -77,6 +80,8 @@ function toggleDrawer(open){
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
+  // 连点时，卡片已经换成新状态，第二下会落到换上来的按钮上，所以只认第一下。
+  if(action&&e.detail>1&&action.closest('.task-card footer')){e.preventDefault();e.stopPropagation();return;}
   if(action){e.preventDefault();e.stopPropagation();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
   if(row&&!e.target.closest('button,a,input')){showRun(row.dataset.rwRow);return;}
   // 窄屏上，侧栏里任何会换页的入口点完都收起抽屉，焦点交回正文，不用再点一次空白

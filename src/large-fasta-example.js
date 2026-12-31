@@ -38,7 +38,7 @@ function makeFastaRun(session,name='作物材料抗病效果评分与排序'){
   r.largeFasta=true;r.tool='CENO';return r;
 }
 function fastaResponse(r){
-  return {role:'ai',text:'这三个 FASTA 文件分别为 168、214 和 136 MB。我已把它们放进同一个批量评分任务，开始逐份处理。完成后，三份材料会按模拟得分从高到低排列。你可以在这里看进度，也可以从任务列表打开这个批次。',usedTools:['CENO'],cards:[{t:'reviewRun',run:r.id,id:uid('card')}]};
+  return {role:'ai',text:'这三个 FASTA 文件分别为 168、214 和 136 MB。我已提交评分任务，开始逐份处理。完成后，三份材料会按模拟得分从高到低排列。',usedTools:['CENO'],cards:[{t:'reviewRun',run:r.id,id:uid('card')}]};
 }
 if(!runState.largeFastaExample){
   const s=SESSIONS.find(s=>s.id===fastaSession);
@@ -70,7 +70,7 @@ function fastaProgress(r){
   if(count(r,'完成')===done)return;
   r.entries.slice(0,done).forEach((entry)=>{entry.status='完成';scoreFastaEntry(entry);});
   if(done===3){
-    r.state='已完成';
+    r.state='已完成';r.ended=r.started+135000;
     r.artifact=fastaScoreArtifact(r);
   }
   save();
@@ -97,18 +97,6 @@ if(!runState.completedFastaExample){
   if(group){group.members.splice(group.members.indexOf(fastaSession)+1,0,id);LS.set('chat_groups',chatGroups);}
   runState.completedFastaExample=true;save();keepNow();
 }
-function fastaTask(r,detail=false){
-  fastaProgress(r);
-  const done=count(r,'完成'),ranked=done===3;
-  const entries=ranked?[...r.entries].sort((a,b)=>b.score-a.score):r.entries;
-  return '<section class="rw-run-card fasta-task" data-fasta-task="'+esc(r.id)+'">'+'<header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
-    (ranked?'':'<progress max="3" value="'+done+'" aria-label="已完成文件"></progress>')+hint('已完成 '+done+' / 3 个文件 · 共 518 MB')+
-    table(ranked?['排名','文件','加权总分']:['文件','大小','状态'],entries.map((e,i)=>tr(ranked?[i+1,esc(e.name),'<span class="fasta-score"><meter min="0" max="100" value="'+e.score+'" aria-label="模拟得分"></meter><b>'+e.score+'</b></span>']:[esc(e.name),e.mb+' MB',e.status==='完成'?'完成':i===done?'评分中':'等待'])))+
-    fastaRubricView(entries)+
-    (detail?(r.artifact?btn('下载评分 CSV','download',r.id):''):btn('查看任务','run',r.id,'link'))+'</section>';
-}
-const previousFastaCard=CARD.reviewRun;
-CARD.reviewRun=c=>{const r=getRun(c.run);return r?.largeFasta?fastaTask(r):previousFastaCard(c);};
 setInterval(()=>{
   for(const r of runs().filter(r=>r.largeFasta&&r.started&&r.state==='运行中')){
     const before=count(r,'完成');fastaProgress(r);

@@ -202,8 +202,9 @@ function watchNotify(r){
 function watchRefresh(){
   const typing=document.activeElement?.matches?.('input,textarea,select')&&S.route!=='chat';
   if(document.querySelector('dialog[open]')||typing)return;
-  const view=document.getElementById('view'),box=()=>view.querySelector('.page-scroll')||view,top=box().scrollTop,own=view.scrollTop;
-  render();box().scrollTop=top;view.scrollTop=own;
+  const view=document.getElementById('view'),box=()=>view.querySelector('.page-scroll')||view,top=box().scrollTop,own=view.scrollTop,picking=!!view.querySelector('.task-state-filter[open]');
+  render();if(picking){const d=view.querySelector('.task-state-filter');if(d)d.open=true;} // 正在选状态时不收起下拉
+  box().scrollTop=top;view.scrollTop=own;
 }
 function watchChanged(r){
   const watching=S.route==='runview'&&ui.run===r.id||S.route==='chat'&&S.sid===r.session;
@@ -219,14 +220,6 @@ function watchProgress(r){
   return '<span class="watch-step">第 '+(i+1)+' / '+n+' 步 · '+esc(r.steps[i])+'</span><span class="run-bar" role="progressbar" aria-label="执行进度" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+r.step+'"><i style="width:'+(100*r.step/n).toFixed(0)+'%"></i></span>';
 }
 const watchLive=r=>'<div class="watch-live" data-watch-live="'+esc(r.id)+'">'+watchProgress(r)+'</div>';
-CARD.watchResult=c=>{
-  const r=getRun(c.run);if(!r)return hint('该执行记录已删除。');
-  const running=r.state==='运行中',again=['失败','已停止'].includes(r.state)&&runState.plans[r.plan];
-  return '<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(r.id)+'"><header><strong>'+esc(r.artifact?.file||r.snapshot?.name||r.name)+'</strong>'+tag(r.state)+'</header>'+
-    hint(r.trigger+' · '+stamp(r.at))+(running?watchLive(r):r.watchReport?'':hint(watchLine(r)))+
-    '<footer class="rw-actions">'+(r.watchReport?btn('查看详情','run',r.id,'link')+btn(isLiteraturePlan({...r.snapshot,id:r.plan})?'下载结果':'下载执行记录','download',r.id,'link'):btn('查看详情','run',r.id,'link'))+
-    (running?btn('停止','watchStop',r.id,'link'):again?btn('重新运行','watchAgain',r.id,'link'):'')+'</footer></section>';
-};
 function seedWatch(){
   const session=SESSIONS.find(item=>item.id===watchSession);
   if(runState.removedPlans?.includes(watchId))return;
@@ -243,7 +236,7 @@ function seedWatch(){
   seeded.push(...previous.filter(m=>(m.text?.trim()||m.cards?.length)&&!seeded.some(item=>item.role===m.role&&item.text===m.text)));
   runState.watchSeeded=true;keepNow();save();
 }
-CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(c.run||'')+'"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':hint('该定时任务已删除。');};
+CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(c.run||'')+'"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id)+(c.run?btn('查看结果','taskResult',c.run):'')+'</footer></section>':hint('该定时任务已删除。');};
 seedWatch();
 const watchStartup=Date.now();
 // 旧版本把定时任务的结果也记成对话的新回复，现在按执行记录算，去掉重复的那一份。
@@ -434,7 +427,7 @@ actions.watchThread=id=>{
 };
 // 等用户确认的卡片。以后增加新的确认类型，在这里登记一条，工作台、侧栏和摘要会自动跟上；返回空表示已经确认过。
 const waitingCards={
-  batchPlan:c=>({name:(planLabels[c.method]||'批量任务')+' · '+planRows(c).filter(e=>!e.reason).length+' 项',why:'核对输入后提交'}),
+  batchPlan:c=>({name:(planLabels[c.method]||'任务')+' · '+planRows(c).filter(e=>!e.reason).length+' 项',why:'核对输入后提交'}),
   choosePurpose:()=>({name:'选择处理方式',why:'续写或评分'}),
   teachingConfirm:c=>runs().some(r=>r.confirmation===c.id)?null:{name:teachingCases[c.key]?.name||'核对输入',why:'核对输入后开始'},
   missingProtein:()=>({name:'补充蛋白质输入',why:'填写编号或粘贴序列'}),
@@ -448,7 +441,7 @@ function waitingOf(id){
   for(const c of m.cards||[]){const w=waitingCards[c.t]?.(c);if(w)return w;}
   return null;
 }
-// 批量任务结束后没看过，就是有更新。第一次见到的任务，把当时的状态当作看过，升级后不会冒出一片提醒。
+// 任务结束后没看过，就是有更新。第一次见到的任务，把当时的状态当作看过，升级后不会冒出一片提醒。
 function taskUnread(r){
   const now=getRun(r.id)?.state;
   if(!(r.id in noticeReads)){noticeReads[r.id]=now;keepReads();}
@@ -457,10 +450,10 @@ function taskUnread(r){
 let readsKept=false;
 function keepReads(){if(readsKept)return;readsKept=true;queueMicrotask(()=>{readsKept=false;save();});}
 // 看过一段对话：新回复和它的任务一起算看过；plans 为 false 时不动定时任务的结果。
-function readThread(id,plans=true){
+function readThread(id,plans=true,note=false){
   let seen=!!historyUpdates[id];
   if(seen)setHistoryUpdate(id,false);
-  for(const r of runs())if((liveThread(r.session)?r.session:'')===id&&(r.batch&&!r.parent?taskUnread(r):plans&&watchUnread(r))){markNoticeRead(r);seen=true;}
+  for(const r of runs())if((liveThread(r.session)?r.session:'')===id&&(isTask(r)?taskUnread(r):plans&&watchUnread(r))){markNoticeRead(r);if(note)(runState.taskNews||={})[r.id]=r.state;seen=true;}
   return seen;
 }
 // 失败还没处理的计划：看一眼不算处理，重新跑成功或停用才算。摘要、圆点、排序和按钮都用这一条。
@@ -476,7 +469,7 @@ function planItems(){
   const rank=x=>planNeeds(x)?1:x.fresh?2:x.group==='进行中'?3:x.plan?.enabled?4:5;
   return list.sort((a,b)=>rank(a)-rank(b)||b.at-a.at||(a.plan?.next||Infinity)-(b.plan?.next||Infinity));
 }
-// 每段对话现在的情况：等确认的事、正在回答、新回复、批量任务、定时任务。
+// 每段对话现在的情况：等确认的事、正在回答、新回复、任务、定时任务。
 // 都从对话、运行记录、计划和正在回答的消息里算出来，不另存；工作台、侧栏、删除弹窗用同一份。
 function threadWork(){
   const all=new Map(),live=new Map((window.liveReplies?.()||[]).map(x=>[x.id,x]));
@@ -580,7 +573,7 @@ actions.thread=id=>{
 // 在对话里停到这些任务的卡片上，并标出来。
 function showInThread(mine){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-fasta-task="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
+    const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-task-card="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
     const last=[...document.querySelectorAll('#view .turn-ai')].at(-1); // 对话里没有任务卡片时，落在最后一条回答上
     const card=hit?.closest('.rw-run-card,.rw-output')||(hit?.closest('.turn-ai')||last)?.querySelector('.turn-b')||hit?.closest('.turn-ai')||last;
     if(card){card.scrollIntoView({block:'center'});markSource(card);}
@@ -591,7 +584,7 @@ function showInThread(mine){
 actions.deskTask=id=>{
   const r=getRun(id);if(!r)return;
   if(!liveThread(r.session))return showRun(id);
-  selectThread(r.session);showInThread([id,...related('batch',r.batch).map(x=>x.id)]);
+  selectThread(r.session);showInThread([id,...(r.batch?related('batch',r.batch).map(x=>x.id):[])]);
 };
 // 点定时任务：进它的对话，停在最近一次结果；没有对话的进详情。
 actions.deskPlan=id=>{
@@ -627,15 +620,15 @@ function wbHit(text){
 }
 const wbName=(cls,name,action,id,title=name,go=wbGo)=>'<button type="button" class="rw-btn link '+cls+'" data-rw="'+action+'" data-id="'+attr(id)+'" title="'+attr(title)+'"><span>'+(cls==='wb-name'&&action!=='thread'?esc(name):wbHit(name))+'</span>'+go+'</button>';
 // 任务和对话同名时写处理了多少条，不把同一句话写两遍。
-const nameOf=(s,w)=>s.name.trim()===w.title.trim()?'批量任务 · '+s.r.entries.length+' 条':s.name;
+const nameOf=(s,w)=>s.name.trim()===w.title.trim()?'处理 '+s.r.entries.length+' '+taskFacts(s.r).unit:s.name;
 // 说明回答「现在怎么样了」，只有文字：在跑写数量，跑完写产出，失败写原因，停下写停在哪。
 function taskSayText(r){
-  const total=r.entries.length,done=count(r,'完成'),bad=count(r,'失败')+count(r,'输入有误');
+  const total=r.entries.length,unit=taskFacts(r).unit,done=count(r,'完成'),bad=count(r,'失败')+count(r,'输入有误');
   if(stateGroup(r.state)==='待处理')return failureText(r).replace(/\n/g,'；')||r.need||'没有记录原因';
   if(r.state==='运行中')return done+' / '+total+(bad?'，'+bad+' 条失败':'');
-  if(r.state==='排队中')return total+' 条等待执行';
-  if(r.state==='已停止')return '已停止于 '+done+' / '+total+' 条';
-  return r.artifact?.file||(done===total?total+' 条':done+' / '+total+' 条'); // 文件名只是任务名加后缀时不重复写
+  if(r.state==='排队中')return total+' '+unit+'等待执行';
+  if(r.state==='已停止')return '已停止于 '+done+' / '+total+' '+unit;
+  return r.artifact?.file||(r.virtualCell?outputName(r):done===total?total+' '+unit:done+' / '+total+' '+unit); // 文件名只是任务名加后缀时不重复写
 }
 const deskStage=x=>saySpan((x.total?'第 '+x.step+' / '+x.total+' 步 · ':'')+x.stage);
 // 属于项目的对话用项目图标，和侧栏同一套；没有项目的用对话图标。
@@ -722,7 +715,7 @@ document.addEventListener('scroll',e=>{if(e.target.matches?.('#wb-tasks .wb-list
 // 更新于：任务的状态或进度最后一次变化，或手动刷新的时间。
 function deskStamp(){
   let sign=0;
-  for(const r of runs())if(r.batch||isWatchRun(r))for(const c of r.id+r.state+(r.step||0)+'/'+count(r,'完成')+'/'+count(r,'失败'))sign=(sign*31+c.charCodeAt(0))|0;
+  for(const r of runs())if(isTask(r)||r.batch||isWatchRun(r))for(const c of r.id+r.state+(r.step||0)+'/'+count(r,'完成')+'/'+count(r,'失败'))sign=(sign*31+c.charCodeAt(0))|0;
   for(const x of SESSIONS)for(const c of x.id+(CONV[x.id]?.length||0)+(waitingOf(x.id)?'?':''))sign=(sign*31+c.charCodeAt(0))|0;
   const known=runState.deskSign;
   if(known!==sign||!runState.deskAt){
@@ -776,9 +769,11 @@ window.threadScheduleAction=(id,action)=>{
   if(op==='schedule-now'){if(watchStart(plan,'手动运行')){render();toast('已开始执行，结果将写入此对话');}else toast('该计划正在执行');}
   else actions.watchToggle(key);
 };
+const taskResultOf=r=>{const now=batchNow(r);if(now!==r&&now.teachingMethod)batchProduct(now);return now;};
 function threadFiles(){
   const messages=convOf(),files=[];
-  for(const r of runs().filter(r=>r.session===sid()&&(r.artifact||count(r,'完成')))){
+  // 任务结束后才有结果文件；重试过的按合并后的最新结果给一份。
+  for(const r of runs().filter(r=>r.session===sid()&&!(r.batch&&r.parent)&&!['排队中','运行中','待补充'].includes(r.state)).map(taskResultOf).filter(r=>r.artifact||count(r,'完成'))){
     const index=messages.findIndex(m=>m.cards?.some(c=>c.run===r.id));
     files.push({id:r.id,name:outputName(r),r,index});
   }
@@ -812,7 +807,7 @@ const renderBeforeWatchRead=render;
 function readHere(){
   if(document.hidden)return;
   const r=S.route==='runview'&&getRun(ui.run);let seen=false;
-  if(S.route==='chat')seen=readThread(sid());
+  if(S.route==='chat')seen=readThread(sid(),true,true); // 状态变化另记一份，留给任务图标的角标
   else if(r&&!noticeIsRead(r)){markNoticeRead(r);seen=true;}
   if(seen){save();researchHistoryList();}
 }

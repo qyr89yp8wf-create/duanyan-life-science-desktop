@@ -18,11 +18,6 @@ function virtualOutput(r){
   return '<div class="cell-result" data-output-id="'+esc(r.id)+'">'+virtualSummary()+distributionCard()+
     '<details open class="cell-file"><summary>H5AD 文件概要</summary><p><a href="'+url+'" download>'+virtualFile+'</a><br><small>256 份预测表达谱 × 8 个基因 · 3 个细胞亚型 · '+(predictedTcells.bytes/1024).toFixed(1)+' KB</small></p>'+cellExplorer('predicted')+'</details></div>';
 }
-function virtualCard(r){
-  return '<div class="cell-run"><strong>药物扰动预测</strong>'+tag(r.state)+btn('查看任务','run',r.id,'link')+'</div>'+
-    (r.state==='已完成'?virtualOutput(r):hint('正在生成模拟预测表达矩阵。'));
-}
-CARD.virtualCell=c=>virtualCard(getRun(c.run));
 const previousVirtualDetails=V.runview;
 V.runview=()=>{
   const r=getRun(ui.run);
@@ -79,13 +74,13 @@ agentSend=function(){
   const prompt=(document.querySelector('#ask')?.value||S.ask||'').trim();
   if(!pluginEnabled('vcell')||!(runState.refs[sid()]||[]).some(ref=>ref.id===virtualRef.id)||!/(药物|扰动)/.test(prompt))return previousVirtualSend();
   ensureThread(virtualName);
-  const r=virtualRun(sid(),false);
+  const r=virtualRun(sid(),false);r.started=r.at;
   push({role:'me',text:prompt,virtualInput:true});push(virtualReply(r));
   S.ask='';runState.refs[sid()]=[];runState.drafts[sid()]='';saveDrafts();save();render();
 };
 setInterval(()=>{
   const pending=runs().filter(r=>r.virtualCell&&r.state==='运行中'&&Date.now()-r.at>=2000);
   if(!pending.length)return;
-  for(const r of pending){r.state='已完成';r.entries[0].status='完成';}
+  for(const r of pending){r.state='已完成';r.ended=Date.now();r.entries[0].status='完成';}
   save();render();
 },1000);
