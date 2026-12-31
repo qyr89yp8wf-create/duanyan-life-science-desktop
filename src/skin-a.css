@@ -160,8 +160,6 @@ html[data-mvp-skin] .rw-panel>h2{
 /* ── 8 朱：只在「要你看一眼」的地方 ───────────────────────── */
 html[data-mvp-skin] .bv-flip,html[data-mvp-skin] .sb-limit li b{color:var(--zhu)}
 html[data-mvp-skin] .bv-bar.is-flip .t i{background:var(--zhu)}
-html[data-mvp-skin] .sb-step.is-open .sb-s{color:var(--zhu)}
-html[data-mvp-skin] .sb-step.is-open strong{color:var(--zhu)}
 html[data-mvp-skin] .dv-weak{color:var(--ink-4)}
 
 /* ── 9 我自己那几块：跟上新材质 ───────────────────────────── */
@@ -807,7 +805,6 @@ html[data-mvp-skin] .sb-cell.is-diag{box-shadow:inset 0 0 0 1.5px var(--viz,var(
 /* 图例和直方图跟着板块色走 */
 html[data-mvp-skin] .sb-k1{background:var(--viz,var(--ink-2))}
 html[data-mvp-skin] .sb-b1{fill:var(--viz,var(--ink-2));opacity:.8}
-html[data-mvp-skin] .sb-step.is-open .sb-i{color:var(--viz,var(--ink-2))}
 
 /* 对话卡片里的小表：表头那条墨线是给数据页的整版表准备的，
    放进一张聊天卡里就成了横穿卡片的黑杠。卡片里降一档。 */

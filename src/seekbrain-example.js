@@ -1,9 +1,9 @@
 /* ── 脑机理板块（SeekBrain）的两段示例对话 ───────────────────────
    2026-12-09。这个方向在 v3.6 里只有一个工具名，点进去没有任何内容。
-   这一层补两段完整对话，各自走完「问 → 想 → 调工具 → 出图 → 自检 → 沉淀」。
+   这一层补两段完整对话，各自走完「问 → 想 → 调工具 → 出图 → 沉淀」。
 
    数值出处：
-   · 自检四项、最多 3 轮重试、菜谱值 12.6 分（BrainArena 75.8 → 63.2，
+   · 菜谱值 12.6 分（BrainArena 75.8 → 63.2，
      Wilcoxon P<0.0001）、75.8 / 64.1 / 58.1 三方成绩 —— SeekBrain 论文与框架拆解
    · AASM 评分者间信度：总体一致率 82.6%、κ 0.76；
      分阶段 REM 90.5% / N2 85.2% / W 84.1% / N3 67.4% / N1 63.0% —— AASM 信度项目
@@ -13,26 +13,6 @@
 
 const sbTurnSession='example-seekbrain-turn';
 const sbPsgSession='example-seekbrain-psg';
-
-/* ── 任务树 ───────────────────────────────────────────────────
-   SeekBrain 把一次分析拆成立题、执行、自检、成稿，自检不过就退回重做，
-   最多 3 轮。界面上要能看出现在停在哪一环、退回过几次。 */
-const sbPlanSteps=[
- {n:'立题与计划',d:'把「转向偏好差多少」写成可检验的对照：处理组 vs 对照组，主指标为左转比例',st:'done'},
- {n:'取数',d:'从 NWB 读 60 尾幼鱼、每尾 30 个试次的行为轨迹，按 trial_events.csv 分组',st:'done'},
- {n:'分析执行',d:'逐试次算转向方向，两组比左转比例，做非参数检验',st:'done'},
- {n:'出结论前自检',d:'四项检查全部通过，本次没有退回重做',st:'done'},
- {n:'成稿',d:'结论、图、统计量和代码一起输出',st:'done'},
- {n:'方法沉淀',d:'这条流程已存成菜谱，下次同类问题可直接调用',st:'open'}
-];
-CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'</strong>'+
-  '<span class="grow"></span><span class="t-xs mut2">'+esc(c.note||'')+'</span></div>'+
-  '<div class="kard-b sb-plan">'+sbPlanSteps.map((s,i)=>
-   '<div class="sb-step is-'+s.st+'"><span class="sb-i">'+String(i+1).padStart(2,'0')+'</span>'+
-   '<span class="sb-c"><strong>'+esc(s.n)+'</strong><span>'+esc(s.d)+'</span></span>'+
-   /* 六步里五步都是「已完成」，全一样就不该说——只标例外那一个。 */
-   '<span class="sb-s">'+(s.st==='done'?'':'可沉淀')+'</span></div>').join('')+
-  '<p class="rw-hint">自检不通过会退回「分析执行」重做，最多 3 轮；3 轮之后仍不通过，就带着局限继续，并把局限写进结论。</p></div>';
 
 /* ── 转向角分布 ── */
 function sbHistSvg(){
@@ -84,23 +64,8 @@ CARD.sbStats=()=>'<div class="kard-h"><strong class="t-md">统计结果</strong>
    table(['检验','统计量','P','效应量'],[
     tr(['Mann-Whitney U','<span class="num">U = 231</span>','<b class="num">0.004</b>',"<span class=\"num\">Cliff's δ = 0.41</span>"]),
     tr(['方差齐性 Levene','<span class="num">W = 1.06</span>','<span class="num">0.31</span>','—'])])+
-   hint('单侧还是双侧在代码里写死为双侧。P 值未做多重校正——这次只有一个主假设，自检里记了这一条。')+
+   hint('单侧还是双侧在代码里写死为双侧。P 值未做多重校正——本次只有一个主假设。')+
   '</div></div>';
-
-/* ── 自检四项 ─────────────────────────────────────────────────
-   SeekBrain 在出结论前跑四项检查，不过就退回重做，最多三轮。 */
-const sbChecks=[
- ['数据完整性','60 尾幼鱼的 1,800 个试次全部能对上行为轨迹，无缺帧','通过'],
- ['统计前提','两组方差齐性 Levene P = 0.31，满足非参数检验的使用条件','通过'],
- ['多重比较','只检验一个假设，不需要校正；增加指标时改用 Holm 校正','通过'],
- ['可复现','固定随机种子重跑两次，左转比例差值均为 +0.13','通过']
-];
-CARD.sbCheck=()=>'<div class="kard-h"><strong class="t-md">出结论前的自检</strong>'+
-  '<span class="grow"></span><span class="t-xs mut2">4 项全部通过</span></div>'+
-  '<div class="kard-b sb-check">'+sbChecks.map(([n,d,s])=>
-   '<div class="sb-ck"><span class="sb-dot"></span><span class="sb-c"><strong>'+esc(n)+'</strong>'+
-   '<span>'+esc(d)+'</span></span><span class="sb-s">'+esc(s)+'</span></div>').join('')+
-  '</div>';
 
 /* ── 菜谱卡 ───────────────────────────────────────────────────
    结构照用户那份框架拆解写，字段一个没改。 */
@@ -168,15 +133,13 @@ function sbTurnMessages(){
       {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']],det:{code:'d = heading(onset + 2.0) - heading(onset)        # 刺激后 2 s 的净变化\n# ±15° 是这次设定的判定线，不是通用标准；换一个值，左转比例会变\nturn = np.where(d > 15, "left", np.where(d < -15, "right", None))\nprint((turn != None).sum(), (turn == None).sum())',out:'1729 71',think:'±15° 是这次定的判定线，不是通用标准。换一个值左转比例会变，所以阈值要写在结论旁边。'}},
       {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']],det:{out:'处理组  0.62\n对照组  0.49\n差      +0.13'}},
       {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']],det:{code:'# n 按个体数算，不按试次数：同一尾鱼的多次转向不是独立样本\nu, p = mannwhitneyu(left_ratio[treated], left_ratio[control])\nprint(u, round(p, 3), round(cliffs_delta(treated, control), 2))',out:'231 0.004 0.41'}},
-      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过',det:{out:'数据完整性  通过\n统计前提  通过 · 非参数检验，不假设正态\n多重比较  通过\n可复现  通过'}},
       {k:'out',n:'成稿',ms:90,d:'结论、图、统计量、代码一起给出'}]},
     text:'处理组的左转比例是 0.62，对照组 0.49，高出 0.13（Mann-Whitney U = 231，P = 0.004，Cliff\'s δ = 0.41）。\n\n'+
       '差异来自转向角分布整体右移，不是少数几尾鱼造成的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
-      '样本量按个体数算，每组 30 尾，没有按试次数算，否则同一尾鱼的多次转向会被当成独立样本。四项自检全部通过。',
+      '样本量按个体数算，每组 30 尾，没有按试次数算，否则同一尾鱼的多次转向会被当成独立样本。',
     usedTools:['脑机理分析'],
     cards:[{t:'sbTrack',id:uid('card')},
            {t:'sbStats',id:uid('card')},
-           {t:'sbCheck',id:uid('card')},
            {t:'sbRecipe',id:uid('card')}]}];
 }
 function sbPsgMessages(){
@@ -189,7 +152,6 @@ function sbPsgMessages(){
       {k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,d:'参照取两名评分者一致的那 912 个 epoch；两人本就分歧的 73 个单独留出，不算进一致率',io:[['比对 epoch','912'],['总体一致率','82.6%'],['Cohen κ','0.76']],det:{code:'mask = scorer_a == scorer_b\nprint(round((model[mask] == scorer_a[mask]).mean() * 100, 1))\nprint(round(cohen_kappa_score(model[mask], scorer_a[mask]), 2))',out:'82.6\n0.76'}},
       {k:'calc',n:'按分期拆开算',ms:260,d:'五期各自算一致率，再做行归一化的混淆矩阵',io:[['最低','N1 63.0%'],['最高','REM 90.5%']],det:{out:'W    84.1%\nN1   63.0%\nN2   85.2%\nN3   67.4%\nREM  90.5%'}},
       {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']],det:{out:'人工判 N1 的 epoch，模型判成：\nN1   63%\nN2   21%\nW    11%\nREM   4%\nN3    1%'}},
-      {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限',det:{out:'第 3 项  记一条 · 只有一夜、一个中心，外推范围要写进局限'}},
       {k:'out',n:'成稿',ms:70}]},
     text:'N1 的一致率是 63.0%，在五期里最低。人工评分时，N1 也是分歧最大的一期。\n\n'+
       'N1 的误判很集中：21% 被判成 N2，11% 被判成 W，合起来接近九成。N1 是清醒到浅睡的过渡阶段，和前后两期都相近。\n\n'+
@@ -211,7 +173,11 @@ function sbRestore(){
     if(!SESSIONS.some(s=>s.id===id)){SESSIONS.unshift({id,title:name,at:nowStamp(),example:true});changed=true;}
     if(!(CONV[id]||[]).length){CONV[id]=make();changed=true;}
     // 旧存档里已取消的卡片，去掉。
-    for(const m of CONV[id])if(m.cards?.some(c=>c.t==='sbPlan'||c.t==='sbStage')){m.cards=m.cards.filter(c=>c.t!=='sbPlan'&&c.t!=='sbStage');changed=true;}
+    for(const m of CONV[id])if(m.cards?.some(c=>['sbPlan','sbStage','sbCheck'].includes(c.t))){m.cards=m.cards.filter(c=>!['sbPlan','sbStage','sbCheck'].includes(c.t));changed=true;}
+    for(const m of CONV[id]){
+      if(m.cot?.steps?.some(x=>x.n==='自检四项')){m.cot.steps=m.cot.steps.filter(x=>x.n!=='自检四项');changed=true;}
+      if(m.text?.includes('四项自检全部通过。')){m.text=m.text.replace('四项自检全部通过。','');changed=true;}
+    }
     if(!group.members.includes(id)){group.members.unshift(id);changed=true;}
     MV_DIR[id]='sleep';
   }

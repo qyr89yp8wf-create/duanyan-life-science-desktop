@@ -107,25 +107,9 @@ const BY_ARGS={
   '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'专家')||'专家')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
   '读取已引用的数据':()=>({}),
 };
-// 自检：检查项写在输入里，逐项的结论写在输出里。
-const CHECK={
-  '自检':{'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开':{
-      args:'检查项  改判依据是否逐条可查',
-      out:'改判      32 条 · 每条记下错配位置、覆盖度和重测 Ct\n阳性率    83.6% → 100%\n结论      依据可逐条点开'},
-    '第 4 条命中 TM-score 0.41，低于 0.5，不写进结论':{
-      args:'采信线  TM-score ≥ 0.5',
-      out:'命中      4 条\n写进结论  3 条 · TM-score 0.71 / 0.64 / 0.58\n不采信    3OL6_A · TM-score 0.41'},
-    '列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读':{
-      args:'检查项  参照版本、列名归一化、待人工复核的量',
-      out:'参照版本  ICTV MSL40\n列名归一化  记 1 条 · 与 MSL38 有 3 处不同\n待人工复核  科级及以上 4,439 个'}},
-  '自检四项':{'*':{args:'检查项  数据完整性、统计前提、多重比较、可复现'}},
-};
-const CHECK_CODE='checks = run_checklist(run)\nfor name, ok, note in checks:\n    print(name, "通过" if ok else "记一条", note)';
 window.stepFill=function(x){
   const d=x.det||{},k=x.k,name=stepParts(x)[1];
-  let fill=FILL[name]||BY_ARGS[name]?.(x)||CHECK[name]?.[x.d]||CHECK[name]?.['*']||null;
-  if(k==='exec'&&!fill)fill={};
-  if(k==='exec')fill={code:CHECK_CODE,...fill};
+  let fill=FILL[name]||BY_ARGS[name]?.(x)||null;
   // 没有登记过的步骤（含旧版本存档）：按它自己记下的名字给出调用参数，不补数字。
   if(!fill&&['tool','skill'].includes(k)&&!d.args&&!d.code)fill={args:'专家  '+(stepParts(x)[0]||name)};
   if(!fill)return d;
