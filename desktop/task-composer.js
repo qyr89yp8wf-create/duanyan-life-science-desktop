@@ -1,4 +1,4 @@
-// 定时任务的输入框。能力与对话输入框一致：输入 / 调用技能和专家，输入 @ 引用文件，
+// 定时任务的输入框。能力与对话输入框一致：输入 / 调用技能和工具，输入 @ 引用文件，
 // 添加文件、选择工具、选择项目、选择模型。候选列表、文件引用和工具清单都用对话输入框的那一份，
 // 区别只在选中的内容写进这份任务草稿，不影响当前对话。
 {
@@ -43,7 +43,7 @@ window.mountTaskComposer=(dialog,{tool='',refs=[],session='',onchange=()=>{}}={}
   const on=everyTool.filter(t=>pluginEnabled(t.key)),pick=chart=>on.filter(t=>isChart(t.key)===chart).map(t=>row(t.key,t.key,toolDisplayName(t)));
   const name=state.tool?taskToolName(state.tool):'';
   tools.innerHTML='<span class="rw-picker"><button type="button" class="tc-icon rw-picker-toggle" aria-expanded="false" aria-label="选择工具" title="选择工具">'+toolIcon('tool')+'</button>'+
-   '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+group('专家',pick(false))+group('插件',pick(true))+
+   '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+group('工具',pick(false))+group('插件',pick(true))+
    group('技能',all().filter(enabled).map(s=>row(s.key,s.icon,s.name)))+'</span></span>'+
    (name?'<span class="rw-chosen-tool"><span class="rw-tool-name" title="'+esc(name)+'">'+esc(name)+'</span><button type="button" data-tc="untool" aria-label="移除 '+esc(name)+'" title="移除工具">'+cross+'</button></span>':'');
  }
@@ -61,9 +61,9 @@ window.mountTaskComposer=(dialog,{tool='',refs=[],session='',onchange=()=>{}}={}
   token=atToken(ask);const next=token?atFilter(token.q,token.mode):[];
   if(!next.length)return shut();
   if(next.map(x=>x.k).join()!==list.map(x=>x.k).join())at=0;
-  list=next;panel.setAttribute('aria-label',token.mode==='doc'?'文件和工具':'专家、插件和技能');
+  list=next;panel.setAttribute('aria-label',token.mode==='doc'?'文件和工具':'工具、插件和技能');
   panel.innerHTML=list.map((x,i)=>(x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':'')+
-   '<button class="at-i'+(i===at?' is-on':'')+'" type="button" role="option" id="tc-at-'+i+'" aria-selected="'+(i===at)+'" data-tc="at" data-id="'+i+'">'+x.icon+'<span>'+esc(x.n)+'</span>'+(/^(专家|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>')+'</button>').join('');
+   '<button class="at-i'+(i===at?' is-on':'')+'" type="button" role="option" id="tc-at-'+i+'" aria-selected="'+(i===at)+'" data-tc="at" data-id="'+i+'">'+x.icon+'<span>'+esc(x.n)+'</span>'+(/^(工具|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>')+'</button>').join('');
   if(!panel.matches(':popover-open'))panel.showPopover();
   const c=caretXY(ask,token.start),box=ask.getBoundingClientRect(),line=box.top+c.y,below=innerHeight-line-c.lh-18,above=line-18,under=below>=260||below>=above;
   panel.style.maxHeight=Math.min(360,under?below:above)+'px';

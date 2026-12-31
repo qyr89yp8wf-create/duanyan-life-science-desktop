@@ -17,7 +17,7 @@ function researchHistoryList(){
   const key=x=>{const at=String(x.at||'');if(at.startsWith('今天'))return today+' '+at.slice(2).trim();if(at.startsWith('昨天'))return yd+' '+at.slice(2).trim();if(/^\d{4}-/.test(at))return at;if(/^\d{2}-\d{2}/.test(at))return today.slice(0,5)+at;return at;};
   const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天';return k.slice(5,10);};
   const group=x=>x.pin?'置顶':key(x).startsWith(today)?'今天':key(x).startsWith(yd)?'昨天':'更早';
-  // 等用户处理和正在进行的对话，在时间的位置写状态；悬停仍能看到时间。圆点说明有更新，悬停写明是什么。
+  // 状态图标跟在名称后面，时间单独一列靠右；悬停写明是什么。
   const marks=window.threadMarks?.()||{};
   const sections=[''];
   host.innerHTML=sections.map(g=>{
@@ -26,12 +26,17 @@ function researchHistoryList(){
       const projectName='';
       const title=esc(x.title||'未命名对话');
       const meta='';
-      const current=S.route==='chat'&&S.sid===x.id,{dot='',why=''}=marks[x.id]||{};
-      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''}><span class="history-title">${title}</span></button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><span class="history-mark">${dot?`<span class="history-update-dot" data-mark="${dot}" role="img" aria-label="${esc(why)}" title="${esc(why).replace(/"/g,'&quot;')}"></span>`:''}</span><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
+      const current=S.route==='chat'&&S.sid===x.id,{dot='',kind='',why=''}=marks[x.id]||{};
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''}><span class="history-title">${title}</span>${window.threadPlanned?.(x.id)?'<em class="conv-tag">定时</em>':''}${dot?historyMark(dot,kind,why):''}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后将自动保存于此。</p>`;
   host.scrollTop=scroll;
   bindHistoryRows(host);
+}
+// 四种状态：待确认、执行失败、已更新、正在执行。侧栏的对话和项目行共用。
+function historyMark(dot,kind,why,cls=''){
+  const icon=kind?'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/>'+(kind==='wait'?'<path d="M8 4.900v3.6M8 10.900v.1"/>':'<path d="m5.900 5.900 4.200 4.200m0-4.200-4.200 4.200"/>')+'</svg>':'';
+  return '<span class="history-update-dot'+cls+'" data-mark="'+dot+'"'+(kind?' data-kind="'+kind+'"':'')+' role="img" aria-label="'+esc(why).replace(/"/g,'&quot;')+'" title="'+esc(why).replace(/"/g,'&quot;')+'">'+icon+'</span>';
 }
 function bindHistoryRows(host){
   host.querySelectorAll('[data-history-open]').forEach(b=>b.onclick=()=>{

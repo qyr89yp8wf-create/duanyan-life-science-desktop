@@ -254,17 +254,14 @@ menu=function(anchor){
   if(m){if(anchor.matches('.ctl-dd'))m.style.setProperty('min-width',a.width+'px','important');
    const w=m.offsetWidth,edge=(anchor.closest('.rw-section-head,dialog,.dock-page')||document.body).getBoundingClientRect().right;
    if(a.left+w>edge&&a.right-w>10){m.style.left='auto';m.style.right=document.documentElement.clientWidth-a.right+'px';}else m.style.left=a.left+'px';
-   // 弹窗自带模糊背景时，菜单的坐标从弹窗算起；按实际落点补回差值。
-   const home=anchor.closest('dialog[open]');
-   if(home){
-    const probe=home.appendChild(document.createElement('i'));probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0';
-    const zero=probe.getBoundingClientRect();probe.remove();
-    // 弹窗会裁掉伸出去的部分：下面放不下就往上开，两边都放不下就在空间大的一边滚动。
-    const box=home.getBoundingClientRect(),below=Math.min(box.bottom,innerHeight)-a.bottom-14,above=a.top-Math.max(box.top,0)-14;
-    m.dataset.side=m.offsetHeight>below&&above>below?'top':'bottom';
-    m.style.setProperty('max-height',Math.max(120,m.dataset.side==='top'?above:below)+'px','important');m.style.overflowY='auto';
-    const top=m.dataset.side==='top'?a.top-6-m.offsetHeight:a.bottom+6;
-    m.style.right='auto';m.style.left=(a.left+w>edge&&a.right-w>10?a.right-w:a.left)-zero.left+'px';m.style.top=Math.max(10,top)-zero.top+'px';
+   // 弹窗会裁掉伸出去的部分，菜单放到最上层，坐标从窗口算起；下面放不下就往上开，两边都放不下就在空间大的一边滚动。
+   if(anchor.closest('dialog[open]')){
+    m.popover='manual';m.style.margin='0';m.style.bottom='auto';m.showPopover();
+    const below=innerHeight-a.bottom-16,above=a.top-16,up=m.offsetHeight>below&&above>below;
+    m.dataset.side=up?'top':'bottom';m.style.transformOrigin=up?'50% 100%':'50% 0';
+    m.style.setProperty('max-height',Math.min(360,up?above:below)+'px','important');m.style.overflowY='auto';
+    m.style.right='auto';m.style.left=(a.left+w>edge&&a.right-w>10?a.right-w:a.left)+'px';m.style.top=(up?a.top-6-m.offsetHeight:a.bottom+6)+'px';
+    m.querySelector('[aria-checked=true]')?.scrollIntoView({block:'nearest'});
    }}
  }
 };

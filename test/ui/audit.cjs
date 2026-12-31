@@ -1,5 +1,5 @@
 // 界面排版检查：每个页面 × 多种宽度 × 多份数据（全新、旧版本存档、边界数据）。
-// 用法：node test/ui/audit.cjs [--app=目录] [--data=new,v1.1,edge] [--width=840,1440] [--page=执行记录] [--shots=目录]
+// 用法：node test/ui/audit.cjs [--app=目录] [--data=new,v1.1,edge] [--width=840,1440] [--page=定时任务] [--shots=目录]
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const arg=(k,d)=>(process.argv.find(a=>a.startsWith('--'+k+'='))||'').split('=').slice(1).join('=')||d;
@@ -47,33 +47,33 @@ const runsOf=f=>JSON.parse(localStorage.dy_research_runs_v1).runs.map(r=>({...r,
 // 每个页面怎么到达；返回 false 表示这份数据里没有这一页
 const pages={
  '首页':()=>{newChat();go('chat')},'工作台':()=>go('researchdesk'),'工作台底部':()=>{go('researchdesk');setTimeout(()=>{const s=document.querySelector('#view .page-scroll')||document.getElementById('view');s.scrollTop=1e5},60)},
- '批量任务':()=>{go('tasklist');auditGo('tab','批量任务')},'定时任务':()=>{go('tasklist');auditGo('tab','定时任务')},'执行记录':()=>{go('tasklist');auditGo('tab','执行记录')},
+ '定时任务':()=>go('tasklist'),
  '计划详情':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id)},
  '计划详情-到期长名':()=>{const p=JSON.parse(localStorage.dy_research_runs_v1).plans['PLAN-long'];if(!p)return false;auditGo('watchOpen',p.id)},
  '执行结果':()=>{const r=auditRuns(r=>r.watchReport)[0];if(!r)return false;auditGo('run',r.id)},
  '执行-失败':()=>{const r=auditRuns(r=>r.snapshot&&r.state==='失败')[0];if(!r)return false;auditGo('run',r.id)},'执行-跳过':()=>{const r=auditRuns(r=>r.state==='已跳过')[0];if(!r)return false;auditGo('run',r.id)},
  '旧定时记录':()=>{const r=auditRuns(r=>r.source==='定时执行'&&!r.watchReport&&!r.snapshot)[0];if(!r)return false;auditGo('run',r.id)},
  '批次详情':()=>{const r=auditRuns(r=>r.batch&&r.entries.length>5)[0];if(!r)return false;auditGo('batch',r.batch)},'批量条目':()=>{const r=auditRuns(r=>r.batch&&!r.parent&&r.state==='部分成功')[0];if(!r)return false;auditGo('run',r.id)},
- '资料库':()=>go('data'),'专家':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='专家').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
- ...Object.fromEntries(['protein','darkvirome','vcell','sleep','resist','lit'].map(k=>['专家详情-'+k,new Function("go('shelf');auditGo('expertDetail','"+k+"')")])),
- '工作台-搜索':()=>{go('researchdesk');if(!document.querySelector('[data-desk-query]'))auditGo('deskFind')},'批量任务-更多菜单':()=>{go('tasklist');auditGo('tab','批量任务');const b=document.querySelector('.task-more-btn');if(!b)return false;b.click()},
+ '资料库':()=>go('data'),'工具':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='领域工具').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
+ ...Object.fromEntries(['protein','darkvirome','vcell','sleep','resist','lit'].map(k=>['工具详情-'+k,new Function("go('shelf');auditGo('expertDetail','"+k+"')")])),
+ '工作台-搜索':()=>{go('researchdesk');if(!document.querySelector('[data-desk-query]'))auditGo('deskFind')},
  ...Object.fromEntries(['有更新','进行中','已完成','待处理'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
  ...Object.fromEntries(['volcano','heatmap','embed','box','line','enrich','survival','logo'].map(k=>['插件详情-'+k,new Function("go('tools');auditGo('toolDetail','chart-"+k+"')")])),
  ...Object.fromEntries(['volcano','heatmap','embed','box','line','enrich','survival','logo'].map(k=>['画图-'+k,new Function("newChat();go('chat');runChartSample('chart-"+k+"');return new Promise(r=>{const t=setInterval(()=>{const b=document.querySelector('.chart-shot');if(!b)return;clearInterval(t);b.click();setTimeout(r,300)},100);setTimeout(()=>{clearInterval(t);r(false)},9000)})")])),
  '系统设置':()=>go('settings'),'搜索':()=>{go('chat');gsOpen()},'新建定时任务':()=>{go('tasklist');auditGo('watchEdit','')},
  // 弹窗和菜单
  '项目菜单':()=>{newChat();go('chat');document.querySelector('.desk-strip [data-desk=project]').click()},'模型菜单':()=>{newChat();go('chat');document.querySelector('.ctl-mdl .ctl-dd').click()},'添加文件菜单':()=>{newChat();go('chat');document.querySelector('[data-act=askfile]').click()},'工具菜单':()=>{newChat();go('chat');document.querySelector('.rw-picker-toggle').click()},
- '状态筛选':()=>{go('tasklist');auditGo('tab','执行记录');document.querySelector('.task-state-filter summary').click()},'编辑计划':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id);auditGo('watchEdit',p.id)},'删除计划':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id);auditGo('watchRemove',p.id)},
+ '状态筛选':()=>{go('tasklist');document.querySelector('.task-state-filter summary').click()},'编辑计划':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id);auditGo('watchEdit',p.id)},'删除计划':()=>{const p=Object.values(JSON.parse(localStorage.dy_research_runs_v1).plans)[0];if(!p)return false;auditGo('watchOpen',p.id);auditGo('watchRemove',p.id)},
  '账户页':()=>{go('chat');document.querySelector('#side .acct-b')?.click()},'项目操作菜单':()=>{const b=document.querySelector('#chatGroups [data-group-more],#chatGroups .group-more,#chatGroups [aria-label*=更多]');if(!b)return false;b.click()},
  ...Object.fromEntries(['scanpy-pbmc','weekly-literature','virome-full','virome-raw','seekbrain-psg','seekbrain-turn','virtual-cell-drug','hemoglobin','linker','continuation','batch-score','completed-fasta','seq-continue','seq-read','skill-install'].map(k=>['对话-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s)")])),
  ...Object.fromEntries(['virome-full','seekbrain-turn','virtual-cell-drug','hemoglobin','completed-fasta','seq-continue','seq-read','weekly-literature'].map(k=>['右侧文件-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s);[...document.querySelectorAll('#view .art-open')].at(-1)?.click()")])),
  ...Object.fromEntries(['virome-full','seekbrain-turn','virtual-cell-drug','hemoglobin','completed-fasta','seq-continue','seq-read','weekly-literature'].map(k=>['右侧过程-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s);document.querySelector('.cot-t')?.click();document.querySelectorAll('.cot-r')[1]?.click()")]))
 };
 // 先确认真的到了这一页再检查，否则查的是别的页面，等于没查
-const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'执行明细与结果','资料库':'我的文件','专家':'搜索专家或领域','专家详情':'适用工作','工作台-':'待处理','插件':'搜索图表或数据类型','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'截止日期','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','右侧文件':'@预览','右侧过程':'@预览','画图-':'重新选择列'};
+const arrived={'首页':'今天想研究','工作台':'工作台','定时任务':'新建定时任务','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'执行明细与结果','资料库':'我的文件','工具':'搜索工具或领域','工具详情':'适用工作','工作台-':'待处理','插件':'搜索图表或数据类型','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'截止日期','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已到期','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','右侧文件':'@预览','右侧过程':'@预览','画图-':'重新选择列'};
 const mark=name=>arrived[Object.keys(arrived).filter(k=>name.startsWith(k)).sort((a,b)=>b.length-a.length)[0]]??'';
 // 数据驱动的页面全查；内容固定的只在新数据上查
-const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技能|连接器|系统设置|对话-|右侧|画图|新建)/;
+const fixed=/^(工具|模型菜单|工具菜单|添加文件|账户|插件|技能|连接器|系统设置|对话-|右侧|画图|新建)/;
 (async()=>{
  const browser=await chromium.launch({channel:'chrome'}),bad=[];let count=0;
  const jobs=[];for(const d of datas)for(const w of widths)jobs.push([d,w]);

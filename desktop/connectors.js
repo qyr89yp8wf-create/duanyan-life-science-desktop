@@ -20,19 +20,19 @@ function connectorList(){
    const local=x.type==='stdio';
    return '<li class="skill-row" data-connector="'+quoted(x.id)+'"><span class="skill-icon">'+toolIcon(local?'lit':'database')+'</span>'+
     '<div class="skill-label"><strong>'+esc(x.name)+'</strong><p>'+esc(local?'STDIO · '+x.command:'Streamable HTTP · '+x.url)+'</p></div>'+
-    '<div class="skill-actions"><button class="rw-btn link" data-service="edit">查看详情</button>'+
+    '<div class="skill-actions"><button class="rw-btn link" data-service="detail">查看详情</button>'+
     '<button type="button" data-service="toggle" class="skill-switch" role="switch" aria-checked="'+x.enabled+'" aria-label="'+quoted((x.enabled?'停用':'启用')+x.name)+'"></button></div></li>';
  }).join('');
  return '<section class="skill-section"><header><h2>我的连接器</h2><span>'+list.length+'</span></header>'+
  (rows?'<ul>'+rows+'</ul>':'<div class="skill-empty">'+(connectorQuery?'暂无匹配的连接器':'暂无连接器')+'</div>')+'</section>';
 }
 function connectorPage(){
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-connector-query value="'+quoted(connectorQuery)+'" placeholder="搜索连接器名称或地址" aria-label="搜索连接器"></div></div></div><div class="shelf-list" id="connector-list">'+connectorList()+'</div>');
+ return page('<header class="rw-head skill-head"><h1>工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-connector-query value="'+quoted(connectorQuery)+'" placeholder="搜索连接器名称或地址" aria-label="搜索连接器"></div></div></div><div class="shelf-list" id="connector-list">'+connectorList()+'</div>');
 }
 function refreshConnectors(list){
  if(list)LS.set(connectorKey,list);
  const host=document.getElementById('connector-list');
- if(host)host.innerHTML=connectorList();
+ if(host)host.innerHTML=connectorList();else if(S.route==='connectordetail')render();
 }
 document.addEventListener('input',e=>{
  if(e.target.matches('[data-connector-query]')){connectorQuery=e.target.value;refreshConnectors()}
@@ -43,10 +43,38 @@ document.addEventListener('click',e=>{
 
  const id=target.closest('[data-connector]').dataset.connector,list=connectors(),item=list.find(x=>x.id===id);
  if(!item)return;
- if(target.dataset.service!=='toggle')return connectorDialog(item);
+ if(target.dataset.service!=='toggle'){leaveShelf();currentConnector=id;sessionStorage.setItem('connector-detail-key',id);return go('connectordetail');}
  item.enabled=!item.enabled;refreshConnectors(list);
  document.querySelector('#connector-list [data-connector="'+CSS.escape(id)+'"] [role=switch]')?.focus({preventScroll:true});
 });
+// 连接器详情：和领域工具同一个结构。环境变量和请求头可能含密钥，只列名称。
+let currentConnector=sessionStorage.getItem('connector-detail-key')||'';
+const connectorOf=()=>connectors().find(x=>x.id===currentConnector);
+actions.connectorEdit=()=>connectorDialog(connectorOf());
+actions.connectorRemove=async()=>{
+ const item=connectorOf();if(!item)return;
+ if(!await showDialog('卸载「'+item.name+'」？','<p>卸载后将删除此连接器的配置。</p>',true))return;
+ LS.set(connectorKey,connectors().filter(x=>x.id!==item.id));actions.toolShelfBack();toast('已卸载「'+item.name+'」。');
+};
+actions.connectorToggle=()=>{
+ const list=connectors(),item=list.find(x=>x.id===currentConnector);if(!item)return;
+ item.enabled=!item.enabled;LS.set(connectorKey,list);render();document.querySelector('#view .detail-actions .skill-switch')?.focus({preventScroll:true});
+};
+V.connectordetail=()=>{
+ const x=connectorOf();
+ if(!x)return page('<article class="td-sheet">'+detailHeader(backToShelf(),'连接器详情','')+hint('未找到该连接器，可能已被卸载。')+'</article>');
+ const local=x.type==='stdio',kind=local?'STDIO':'Streamable HTTP';
+ const rows=(local?['args','env','pass']:['headers']).map(key=>{
+  const list=x[key]||[],secret=['env','headers'].includes(key);
+  return '<h2>'+parameterKinds[key][0]+'</h2>'+(list.length?'<ul>'+list.map(v=>'<li><code>'+esc(Array.isArray(v)?v[0]:v)+'</code>'+(secret?'　值已设置':'')+'</li>').join('')+'</ul>':'<p>未设置</p>');
+ }).join('');
+ return page('<article class="td-sheet">'+detailHeader(backToShelf(),x.name,'连接器 · '+kind,
+  btn('编辑','connectorEdit')+btn('卸载','connectorRemove','','danger')+
+  '<button type="button" class="skill-switch" role="switch" aria-checked="'+!!x.enabled+'" data-rw="connectorToggle" aria-label="'+quoted((x.enabled?'停用':'启用')+x.name)+'" data-tooltip="'+(x.enabled?'停用':'启用')+'"></button>','','<span class="td-icon">'+toolIcon(local?'lit':'database')+'</span>')+
+  (x.enabled?'':'<p class="td-off" role="status">该连接器已停用。</p>')+
+  detailCards(local?'本机 MCP 服务，通过启动命令连接。':'远程 MCP 服务，通过服务地址连接。',local?[['启动命令',x.command],['工作目录',x.cwd||'未设置']]:[['服务地址',x.url]],'',rows)+'</article>');
+};
+NAV_PARENT.connectordetail='shelf';NAVNAME.connectordetail='连接器详情';NAV_ROUTE.connectordetail=1;
 const parameterKinds={
  args:['参数','添加参数','参数值'],env:['环境变量','添加环境变量','变量名','值'],
  pass:['环境变量传递','添加变量','变量名'],headers:['请求头','添加请求头','名称','值']
@@ -66,11 +94,10 @@ function connectorDialog(item){
  '<label>服务器类型<select data-dressed="1" name="type" class="input" disabled><option value="http">Streamable HTTP</option><option value="stdio" '+(type==='stdio'?'selected':'')+'>STDIO</option></select></label></div>'+
  '<fieldset data-transport="http">'+input('url','服务地址','https://example.com/mcp',true)+group('headers')+'</fieldset>'+
  '<fieldset data-transport="stdio">'+input('command','启动命令','输入可执行文件名称或路径',true)+group('args')+group('env')+group('pass')+input('cwd','工作目录','~/code')+'</fieldset></form>';
- showDialog(item.name+' · MCP',html,false,d=>{
+ showDialog('编辑「'+item.name+'」',html,false,d=>{
    const form=d.querySelector('form'),fields=form.elements;
    d.classList.add('connector-dialog');
-   d.insertAdjacentHTML('beforeend','<footer>'+(item?'<button type="button" class="rw-btn" data-uninstall>'+trashIcon+'卸载</button>':'')+
-     '<button class="rw-btn" data-close>取消</button><button class="rw-btn primary" form="connector-form">保存</button></footer>');
+   d.insertAdjacentHTML('beforeend','<footer>'+'<button class="rw-btn" data-close>取消</button><button class="rw-btn primary" form="connector-form">保存</button></footer>');
    function change(){
      for(const section of form.querySelectorAll('fieldset'))section.hidden=section.disabled=section.dataset.transport!==fields.type.value;
    }
@@ -80,11 +107,6 @@ function connectorDialog(item){
      if(b.hasAttribute('data-remove'))b.parentNode.remove();
      else if(b.hasAttribute('data-add')){
        b.insertAdjacentHTML('beforebegin',paramRow(b.parentNode.dataset.params));b.previousElementSibling.firstElementChild.focus();
-     }
-   };
-   if(item)d.querySelector('[data-uninstall]').onclick=async()=>{
-     if(await showDialog('卸载「'+item.name+'」？','<p>卸载后将删除此连接器的配置。</p>',true)){
-       d.close();refreshConnectors(connectors().filter(x=>x.id!==item.id));
      }
    };
    function invalid(el,msg){
@@ -121,7 +143,7 @@ function connectorDialog(item){
          record[key].push(values.length===1?values[0]:values);
        }
      }
-     d.close();connectorQuery='';document.querySelector('[data-connector-query]').value='';
+     d.close();connectorQuery='';const find=document.querySelector('[data-connector-query]');if(find)find.value='';
      refreshConnectors(list.map(x=>x.id===item.id?record:x));
    };
  });

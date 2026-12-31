@@ -256,13 +256,13 @@ window.tryQuestions=text=>{
  return (quickTopics.find(([label])=>label===name)?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0])).slice(0,3);
 };
 function quickResearch(){
- // 虚拟细胞和文献专家各有一个完整示例，没有对应照片，用一行文字。
+ // 虚拟细胞和文献工具各有一个完整示例，没有对应照片，用一行文字。
  const own=window.startExpert,solo=own?.thread===sid()&&['vcell','lit'].includes(own.key)&&pluginEnabled(own.key)?own.key:'';
  if(solo)return '<div class="quick-research is-plain" role="group" aria-label="示例问题"><div class="quick-bar"><span>示例问题</span></div><button type="button" class="quick-line" data-rw="startPrompt" data-id="'+solo+'" aria-pressed="'+(S.ask===promptFor(solo)[1])+'"><b>'+esc(promptFor(solo)[0])+'</b><span>'+esc(promptFor(solo)[1])+'</span></button></div>';
  const topic=startTopic();
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
  const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
- if(!ids.length)return '<div class="quick-none"><p>'+(topic?'该领域的专家已停用，暂无示例问题。':'专家均已停用，暂无可用的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理专家</button></div>';
+ if(!ids.length)return '<div class="quick-none"><p>'+(topic?'该领域的工具已停用，暂无示例问题。':'工具均已停用，暂无可用的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理工具</button></div>';
  const start=quickPage%Math.ceil(ids.length/3)*3,batch=ids.slice(start,start+3);
  // 最后一批不满 3 个时，用前面照片不重复的问题补齐。
  for(const id of ids)if(batch.length<3&&!batch.some(k=>cardPhoto[k]===cardPhoto[id]))batch.push(id);
@@ -287,7 +287,7 @@ function placeFields(){
 }
 new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
 new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
-// 示例问题和推荐跟着领域走：先看项目，没有选项目时用所选专家的领域。
+// 示例问题和推荐跟着领域走：先看项目，没有选项目时用所选工具的领域。
 function startTopic(){
  const name=currentGroup()?.name||'',from=window.startExpert;
  return quickTopics.find(([,match])=>match.test(name))||(!name&&from?.thread===sid()?quickTopics.find(topic=>topic[2].some(id=>id.split('/')[0]===from.key)):undefined);

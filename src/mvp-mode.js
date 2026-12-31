@@ -18,9 +18,9 @@ document.documentElement.setAttribute('data-mvp-skin','graphite');
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[['researchdesk','工作台','M3 3h8v8H3zM14 3h7v5h-7zM14 11h7v10h-7zM3 14h8v7H3z','工作台'],pick('chat','新建对话'),['tasklist','任务管理',MV_IC.batch,'任务管理']].filter(Boolean);
-  NAVNAME.tasklist='任务管理';NAV_ROUTE.tasklist=1;
-  const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
+  const A=[['researchdesk','工作台','M3 3h8v8H3zM14 3h7v5h-7zM14 11h7v10h-7zM3 14h8v7H3z','工作台'],pick('chat','新建对话'),['tasklist','定时任务','M12 3.5a8.5 8.5 0 1 0 0 17a8.500 8.5 0 0 0 0-17zM12 7.5V12l3 2','定时任务']].filter(Boolean);
+  NAVNAME.tasklist='定时任务';NAV_ROUTE.tasklist=1;
+  const C=[pick('data'),pick('shelf','工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   
@@ -30,11 +30,11 @@ document.documentElement.setAttribute('data-mvp-skin','graphite');
   /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
      MVP 里它是独立入口，解掉这个父子关系。 */
   delete NAV_PARENT.schedules;delete NAV_PARENT.schedulenew;
-  NAV_PARENT.batchdetail='tasklist';
+  NAV_PARENT.batchdetail='researchdesk';
   
 }
 
-/* 当前选中的专家；选择器由 scene-tools.js 提供。 */
+/* 当前选中的工具；选择器由 scene-tools.js 提供。 */
 let MV_EXPERT=null;
 let mvExpertSel=()=>'';
 researchAgentTag=function(){return mvExpertSel()};

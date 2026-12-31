@@ -103,7 +103,7 @@ function skinSplitPickers(root){
 
 /* ── 8 侧栏：入口不跟着历史滚 ────────────────────────────────
    #side 本身不滚，滚的是中间那个 flex:1 的容器——可是四个入口
-   （新建对话 / 批量任务 / 数据库 / 专家工具）和对话历史都在它里面，
+   （新建对话 / 批量任务 / 数据库 / 工具）和对话历史都在它里面，
    所以历史一滚，入口跟着滚走了。
 
    历史是会长到一千多像素的，入口永远只有那四个。把入口挪到滚动区外面，
@@ -184,7 +184,7 @@ V.data=()=>page(title('资料库')+'<h2 class="my-files-title">我的文件</h2>
 if(typeof sessDel==='function'){
   sessDel=function(x){
     const subs=window.threadTasks?.(x.id)||[],plans=subs.filter(s=>s.plan).length,running=subs.filter(s=>s.group==='进行中').length;
-    const kept=subs.length?'关联的 '+subs.length+' 个任务将保留，可在任务管理中查看'+(plans?'；其中 '+plans+' 个定时任务仍将按时执行':'')+(running?'；进行中的任务不会中断':'')+'。':'';
+    const kept=subs.length?'关联的 '+subs.length+' 个任务将保留，可在工作台中查看'+(plans?'；其中 '+plans+' 个定时任务仍将按时执行':'')+(running?'；进行中的任务不会中断':'')+'。':'';
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，该对话将从列表中移除，且无法恢复。'+

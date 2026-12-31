@@ -1,10 +1,10 @@
 const sceneTools=[
-  {key:'protein',expert:'蛋白质专家',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
-  {key:'darkvirome',expert:'暗病毒专家',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'从测序样本中发现病毒序列，交付基因组、蛋白注释和 RdRp 位点。'},
-  {key:'vcell',expert:'虚拟细胞专家',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
-  {key:'resist',expert:'基因测序专家',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
-  {key:'sleep',expert:'脑机理专家',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
-  {key:'lit',expert:'文献专家',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
+  {key:'protein',expert:'蛋白质工具',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
+  {key:'darkvirome',expert:'暗病毒工具',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'从测序样本中发现病毒序列，交付基因组、蛋白注释和 RdRp 位点。'},
+  {key:'vcell',expert:'虚拟细胞工具',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
+  {key:'resist',expert:'基因测序工具',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
+  {key:'sleep',expert:'脑机理工具',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
+  {key:'lit',expert:'文献工具',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
 ];
 // 插件：把表格画成科研图。需要的列、计算和绘制在 desktop/charts.js。
 const chartTools=[
@@ -22,7 +22,7 @@ const everyTool=[...sceneTools,...chartTools];
 const isChart=key=>String(key).startsWith('chart-');
 const disabledPlugins=new Set(LS.get('disabled_plugins',[]));
 const pluginEnabled=key=>!disabledPlugins.has(key);
-// 专家、插件、技能共用的启用开关。
+// 工具、插件、技能共用的启用开关。
 function availabilitySwitch(key,name,on,plugin=false){
   const label=on?'停用':'启用',safe=v=>esc(v).replace(/"/g,'&quot;');
   const attrs=plugin?'data-rw="togglePlugin" data-id="'+safe(key)+'"':'data-sk="toggle" data-key="'+safe(key)+'"';
@@ -35,7 +35,9 @@ function pluginAction(key,style){
 S.useTools=(S.useTools||[]).filter(name=>!['数据库检索','外部数据库检索','虚拟细胞评测','证据链检索','eviden','Evidence Search'].includes(name));
 function resolveSceneTool(value){
   if(typeof value==='object'&&value?.zh)return value;
-  return everyTool.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value);
+  // 旧记录里的「蛋白质专家」和现在的「蛋白质工具」是同一个。
+  const named=typeof value==='string'?value.replace(/专家$/,'工具'):value;
+  return everyTool.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value||t.expert&&t.expert===named);
 }
 function toolDisplayName(value){
   const t=resolveSceneTool(value);
@@ -301,7 +303,7 @@ const exampleTraceSteps={
     {n:'提交评分任务',d:'为每个文件建立评分条目并加入同一任务。',k:'out',det:{
       out:'批次条目  3\n状态  运行中'}},
     {n:'返回执行进度',d:'关联任务详情，显示已提交文件的处理状态。',k:'out',det:{
-      out:'进度可在对话里的任务卡片或「任务管理」查看。'}}],
+      out:'进度可在对话里的任务卡片或「工作台」查看。'}}],
   'example-completed-fasta':[
     {n:'读取任务产物',d:'核对三个文件的完成状态和评分记录。',k:'ctx',det:{
       out:'作物材料_A.fasta  完成\n作物材料_B.fasta  完成\n作物材料_C.fasta  完成'}},
@@ -352,8 +354,8 @@ window.exampleProcess=function(message,thread){
   let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
   const model=steps.find(s=>s.det&&!s.det.code&&['calc','exec','tool'].includes(s.k))||steps.find((s,i)=>i&&s.det);
   if(calls.length&&model){
-    const line=(calls.some(c=>c.k==='tool')?'专家  ':'技能  ')+calls.map(c=>c.n).join('、');
-    records=steps.map(s=>s===model&&!/^(插件|专家|技能)  /.test(s.det.args||'')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
+    const line=(calls.some(c=>c.k==='tool')?'工具  ':'技能  ')+calls.map(c=>c.n).join('、');
+    records=steps.map(s=>s===model&&!/^(插件|工具|专家|技能)  /.test(s.det.args||'')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
   }
   if(example&&steps.length===0&&exampleTraceSteps[example.id]){
     records=[...calls,...exampleTraceSteps[example.id].map(stepOf)];

@@ -8,7 +8,7 @@ const isShell=code=>/^\s*(pip|npm|cd|ls|cat|grep|python3?|bash)\s/.test(code);
 // 「NexoMiner · 聚类定种」里前半是工具名，只取动作；前半是中文的两段都是动作。
 const stepParts=x=>{const [head,...rest]=String(x.n).split(' · ');return rest.length&&/^[\x20-\x7e]+$/.test(head)?[head,rest.join(' ')]:['',[head,...rest].join('，')]};
 const stepName=x=>['tool','skill'].includes(x.k)&&!x.det&&!x.d?'调用 '+x.n:stepParts(x)[1];
-const stepText=text=>String(text??'').replace(/\n+$/,'').replace(/^插件 {2,}(.+)$/gm,(all,n)=>{const t=resolveSceneTool(n);return t&&!isChart(t.key)?'专家  '+toolDisplayName(t):all;}).replace(/^(状态 {2,})(\S+)$/gm,(all,head,s)=>head+({部分成功:'部分失败',运行中:'进行中'}[s]||s));
+const stepText=text=>String(text??'').replace(/\n+$/,'').replace(/^(插件|专家|工具) {2,}(.+)$/gm,(all,k,n)=>{const t=window.stepToolName?.(n);return t?'工具  '+t:k==='专家'?'工具  '+n:all;}).replace(/^(状态 {2,})(\S+)$/gm,(all,head,s)=>head+({部分成功:'部分失败',运行中:'进行中'}[s]||s));
 // 动作后面带上它处理的文件，最多两个；动作里已经写了就不重复。没有文件的，露出脚本里真正干活的第一行。
 // 补齐示例脚本后再读，行上写的和点开看到的是同一份。
 const stepDet=x=>window.stepFill?window.stepFill(x):(x.det||{});

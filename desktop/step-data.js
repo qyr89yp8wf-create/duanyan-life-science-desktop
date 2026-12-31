@@ -32,7 +32,7 @@ const FILL={
   '序列比不出来，换结构这条路':{think:'这条 vOTU 有预测模型可用，平均 pLDDT 81.4，够做结构比对。两端是低置信区，拿它们去撞库只会撞出噪声，所以只取中间的高置信核心区。'},
   '取结构预测模型':{code:'model = load_pdb("vOTU_00417_rdrp_model.pdb")\nplddt = [r.b_factor for r in model["A"]]\nprint(len(plddt), round(mean(plddt), 1))'},
   '先看置信度能不能用':{code:'core = longest_run([i for i, v in enumerate(plddt, 1) if v >= 85])\nprint(core[0], core[-1], round(mean(plddt[core[0] - 1:core[-1]]), 1))'},
-  '结构比对，比 PDB 与 AFDB 代表集':{args:'专家  暗病毒专家\n查询  核心区 残基 201–468\n比对库  PDB 代表集、AFDB 代表集\n采信线  TM-score ≥ 0.5',
+  '结构比对，比 PDB 与 AFDB 代表集':{args:'工具  暗病毒工具\n查询  核心区 残基 201–468\n比对库  PDB 代表集、AFDB 代表集\n采信线  TM-score ≥ 0.5',
     code:'hits = tmalign(core_pdb, ["PDB_rep", "AFDB_rep"])\nprint(hits[["pdb", "family", "tm", "rmsd"]].head(4).to_string(index=False))'},
   '定保守基序':{args:'查找范围  核心区 残基 201–468\n基序      RdRp motif A / B / C',
     code:'for name, pattern in MOTIFS.items():\n    m = re.search(pattern, core_seq)\n    print(name, m.start() + 201, m.end() + 200, m.group())'},
@@ -92,9 +92,9 @@ const FILL={
   /* ---- 批量任务 ---- */
   '核对批量输入':{code:'for f in files:\n    print(f.name, f"{f.stat().st_size / 1024 ** 2:.0f} MB")\nprint("合计", f"{total / 1024 ** 2:.0f} MB")',
     out:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'},
-  '提交评分任务':{code:'batch = submit([f.name for f in files], tool="基因测序专家")\nprint(batch.id, len(batch.entries), batch.state)'},
-  '返回执行进度':{args:'批次  3 个条目\n入口  对话里的任务卡片、任务管理',
-    code:'print("进度可在对话里的任务卡片或「任务管理」查看。")'},
+  '提交评分任务':{code:'batch = submit([f.name for f in files], tool="基因测序工具")\nprint(batch.id, len(batch.entries), batch.state)'},
+  '返回执行进度':{args:'批次  3 个条目\n入口  对话里的任务卡片、工作台',
+    code:'print("进度可在对话里的任务卡片或「工作台」查看。")'},
   '读取任务产物':{args:'批次  3 个条目\n产物  每个条目的评分记录',
     code:'for e in batch.entries:\n    print(e.name, e.status)'},
   '生成结果排名':{args:'来源  3 个条目的评分记录\n排序  总分降序',
@@ -104,7 +104,7 @@ const FILL={
 const lineOf=(text,key)=>(String(text||'').split('\n').find(l=>l.startsWith(key))||'').split(/ {2,}/)[1]||'';
 const BY_ARGS={
   '读取输入清单':x=>{const n=lineOf(x.det?.args,'条数');return {code:'items = read_snapshot("本地输入快照")\nprint(len(items), len(set(items)))',out:n?n+' '+n:''};},
-  '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'专家')||'专家')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
+  '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'工具')||lineOf(x.det?.args,'专家').replace(/专家$/,'工具')||'工具')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
   '读取已引用的数据':()=>({}),
 };
 // 模型调用工具前的思考。示例只补有判断的步骤，纯读写的步骤没有这一段。
@@ -151,7 +151,7 @@ window.stepFill=function(x){
   const name=stepParts(x)[1],k=x.k,d=x.det?.think||!THINK[name]?x.det||{}:{...x.det,think:THINK[name]};
   let fill=FILL[name]||BY_ARGS[name]?.(x)||null;
   // 没有登记过的步骤（含旧版本存档）：按它自己记下的名字给出调用参数，不补数字。
-  if(!fill&&['tool','skill'].includes(k)&&!d.args&&!d.code)fill={args:'专家  '+(stepParts(x)[0]||name)};
+  if(!fill&&['tool','skill'].includes(k)&&!d.args&&!d.code)fill={args:'工具  '+(stepParts(x)[0]||name)};
   if(!fill)return d;
   const out={...d};
   for(const key of ['args','code','out','think'])if(fill[key]&&!out[key])out[key]=fill[key];

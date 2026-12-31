@@ -108,6 +108,8 @@ const stepsOf={
   {n:'校验碱基',d:'只含 A、C、G、T。',k:'check',det:{code:'print(set(seq) <= set("ACGT"))',out:'True'}},
   {n:'计算整体评分',d:'第 2–840 位取平均。',k:'calc',det:{out:'参与位数  839\n整体评分  -1.4002 nats/base'}}]
 };
+// 执行过程在外层作用域，步骤里的工具名从这里取。
+window.stepToolName=name=>{const t=resolveSceneTool(name);return t&&!isChart(t.key)?toolDisplayName(t):'';};
 const exampleReplies=[
  ['protein',startPrompts.protein[1],()=>proteinReply('hemoglobin')],
  ['resist',startPrompts.resist[1],()=>{
@@ -164,13 +166,23 @@ for(const [id,tool,project,title,ask,scope,call] of [
  if(!old){
   const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
   SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
-  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「任务管理」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
+  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
-    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「任务管理」里查看。'}}]}];
+    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「工作台」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
   if(group&&!group.members.includes(thread))group.members.push(thread);
  }
  r.session=thread;
+}
+// 待确认和执行失败的示例各一段，只补一次。
+if(!runState.stateExamples){
+ runState.stateExamples=true;
+ const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
+ put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对本批输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
+ const at=Date.now()-54e5,entries=['PRM-01','PRM-02','PRM-03','PRM-04'].map(name=>({name,version:'v1',status:'失败',reason:'打分服务响应超时',records:null}));
+ const r=record({id:'RUN-promoter',name:'启动子候选评分',source:'批量执行',batch:'b6',session:'example-task-failed',state:'失败',at,scope:'启动子候选清单 v1，4 条',entries});
+ Object.assign(r,{started:at,ended:at+31e3});noticeReads[r.id]='失败';
+ put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交 4 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交批量任务',d:'候选评分，共 4 条。',k:'out',det:{out:'批次  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);

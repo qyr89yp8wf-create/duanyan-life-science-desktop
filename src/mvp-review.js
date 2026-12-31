@@ -4,7 +4,7 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls">'+dockTools()+'</div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong>'+(window.threadPlanned?.(sid())?'<em class="conv-tag">定时</em>':'')+'<div class="thread-controls">'+dockTools()+'</div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -25,7 +25,7 @@ composer=function(){
     controls.prepend(details);
     for(const e of [...controls.querySelectorAll(':scope > .ctl-sel')])details.lastElementChild.append(e);
   }
-  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能和专家，输入 @ 引用文件';
+  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能和工具，输入 @ 引用文件';
   ta.insertAdjacentHTML('beforebegin','<div class="rw-refs">'+referenceChips()+'</div>');
   return t.innerHTML;
 };
@@ -147,7 +147,7 @@ const noticeReads=runState.noticeReads||=Object.fromEntries(
 function noticeIsRead(r){return noticeReads[r.id]===r.state;}
 function markNoticeRead(r){noticeReads[r.id]=r.state;}
 V.runview=runDetail;V.tasklist=taskPage;V.batchdetail=batchPage;
-NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
+NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
 atPick=function(i){
   const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return;

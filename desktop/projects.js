@@ -133,8 +133,9 @@ function paintChatGroups(){
     const list=g.members.filter(id=>rows.has(id)&&marks[id]?.dot).map(id=>marks[id].dot);
     const dot=list.includes('need')?'need':list.includes('new')?'new':list[0]||'';
     if(!dot)return '';
-    const why=list.length+' 段对话'+({need:'待处理',new:'有更新',live:'正在执行'})[dot];
-    return '<span class="history-update-dot project-dot" data-mark="'+dot+'" role="img" aria-label="'+why+'" title="'+why+'"></span>';
+    const kind=dot==='need'?g.members.some(id=>marks[id]?.kind==='wait')?'wait':'fail':'',n=list.filter(x=>x===dot).length;
+    const why=n+' 段对话'+({wait:'待处理',fail:'任务执行失败'}[kind]||{new:'有更新',live:'正在执行'}[dot]);
+    return historyMark(dot,kind,why,' project-dot');
   };
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));

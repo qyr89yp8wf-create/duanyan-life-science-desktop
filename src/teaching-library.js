@@ -104,7 +104,7 @@ function advanceTeaching(r){
 }
 function teachingBatchDialog(method='protein',initial='',thread=sid()){
   const available=key=>pluginEnabled(['extend','score'].includes(key)?'resist':'protein');
-  if(!available(method))return toast('对应的专家已停用，可在「专家工具」中重新启用。');
+  if(!available(method))return toast('对应的工具已停用，可在「工具」中重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
   const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
@@ -198,7 +198,7 @@ outputPreview=function(r,compact){
     table(['样本','输入快照','结果'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status)])))+
     (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq?.length??'—',e.seq?.length?e.seq.length-1:'—',e.score??'—'])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
     '<footer>'+btn('下载已完成的结果','download',r.id)+btn('下载问题清单','issues',r.id)+
-    (r.entries.some(e=>e.status==='失败')?btn('仅重试失败项','sampleRetry',r.id):'')+'</footer></section>';
+    (r.entries.some(e=>e.status==='失败')?btn('重试失败条目','sampleRetry',r.id):'')+'</footer></section>';
 };
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
@@ -315,7 +315,7 @@ for(const r of [...runs()]){
 const startWithRun=actions.teachingStart;
 actions.teachingStart=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
-  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的专家已停用，可在「专家工具」中重新启用。');
+  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的工具已停用，可在「工具」中重新启用。');
   if(!['pastedProtein','hemoglobin'].includes(c?.key))return startWithRun(id);
   if(c.answered)return;
   c.answered=true;push(proteinReply(c.key));save();render();
@@ -559,7 +559,7 @@ replyBody=m=>{
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');
     const parts=['本批共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
     if(invalid){const e=r.entries.find(e=>e.status==='输入有误');parts.push(e.name+' '+e.reason+'，已跳过。');}
-    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可仅重试失败项。');
+    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可重试失败条目。');
     if(r.teachingMethod==='extend'&&done)parts.push('每条已完成的序列均新增 8 个碱基，下载的 FASTA 保留原编号。');
     return esc(parts.join(''));
   }
