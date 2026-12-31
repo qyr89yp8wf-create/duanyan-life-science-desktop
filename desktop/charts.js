@@ -115,11 +115,6 @@ function chartView(card,box){
   box.querySelector('.chart-plot').innerHTML=plotSvg(card,{title:chartTitle(card)});keepSoon();render();
  };
 }
-const thumbs=new Map();
-window.chartThumb=kind=>{
- if(!thumbs.has(kind)){const spec=chartKinds[kind],table=readTable('',spec.sample()),card={kind,data:buildChart(kind,table,matchColumns(kind,table)).data,opts:{}};thumbs.set(kind,plotSvg(card,{notes:false}).replace(/ data-tip="[^"]*"/g,'').replace(/ width="\d+" height="\d+" font/,' font'));}
- return thumbs.get(kind);
-};
 // 指针停在数据点上时显示数值。
 const plotTip=document.createElement('div');plotTip.className='plot-tip';plotTip.hidden=true;document.body.append(plotTip);
 document.addEventListener('pointermove',event=>{

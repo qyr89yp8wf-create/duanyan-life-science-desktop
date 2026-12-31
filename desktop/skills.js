@@ -98,8 +98,7 @@ function pluginBody(){
  const list=chartTools.filter(t=>[t.zh,t.en,t.group,t.summary,t.needs].join(' ').toLowerCase().includes(q));
  return list.length?'<ul class="chart-grid">'+list.map(t=>{
   const on=pluginEnabled(t.key);
-  return '<li class="chart-card'+(on?'':' is-off')+'" data-rw="toolDetail" data-id="'+t.key+'"><div class="chart-thumb" aria-hidden="true">'+window.chartThumb(t.key)+'</div>'+
-   '<header><strong>'+esc(t.zh)+'</strong><small>'+esc(t.group)+'</small>'+availabilitySwitch(t.key,t.zh,on,true)+'</header>'+
+  return '<li class="chart-card'+(on?'':' is-off')+'" data-rw="toolDetail" data-id="'+t.key+'"><header><strong>'+esc(t.zh)+'</strong><small>'+esc(t.group)+'</small>'+availabilitySwitch(t.key,t.zh,on,true)+'</header>'+
    '<p>'+esc(t.summary)+'</p><p class="chart-needs"><span>需要</span>'+esc(t.needs)+'</p>'+
    '<footer>'+btn('查看详情','toolDetail',t.key,'link')+pluginAction(t.key,'')+'</footer></li>';
  }).join('')+'</ul>':'<div class="skill-empty" data-tool-empty>暂无匹配的插件</div>';

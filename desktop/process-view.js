@@ -188,7 +188,7 @@ function paintStepPage(page,step,q){
  const same=page._key===step.key;page._stamp=stampOne;page._query=q;page._key=step.key;
  const x=step.x,tool=x.k==='tool'&&stepParts(x)[0]||(stepDet(x).code?isShell(stepDet(x).code)?'Shell':'Python':''),state=step.now?'进行中':x.st==='err'?'失败':x.st==='skip'?'已跳过':'已完成';
  const cards=stepCards(step),took=spanOf(+x.ms||+x.dur||0),scroll=page.scrollTop;
- page.innerHTML='<header class="step-head"><div><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></div></header>'+
+ page.innerHTML='<header class="step-head"><div><h2 title="'+esc(stepName(x))+'">'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></div></header>'+
   (x.d?'<p class="step-say">'+esc(x.d)+'</p>':'')+(stepDet(x).think?'<section class="step-think"><h3>思考</h3><p>'+esc(stepDet(x).think)+'</p></section>':'')+
   cards.map((c,i)=>'<section class="io-card" data-io="'+i+'"><header><h3>'+c.side+'</h3>'+(c.label?'<span>'+esc(c.label)+'</span>':'')+'<div>'+(c.raw?'<button type="button" class="io-raw" data-io-raw aria-pressed="false">原文</button>':'')+'</div></header><div class="io-body">'+(c.wait?'<p class="io-wait">'+c.wait+'</p>':c.html)+'</div></section>').join('')+
   (cards.length||x.d||stepDet(x).think?'':'<p class="step-say is-none">此步骤未记录输入和输出</p>');

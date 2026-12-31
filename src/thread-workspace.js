@@ -54,9 +54,9 @@ function createThreadDock(){
   const list=(name,label,html)=>'<section class="dock-list" data-list="'+name+'" aria-label="'+label+'列表">'+html+'</section>';
   el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" tabindex="0"></div>'+
     '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+
-    '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
-    '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button><button type="button" class="dock-all" data-artifact-all hidden>'+artifactDown+'<span>全部下载</span></button>'+
-    '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div></div>'+
+    '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label><button type="button" class="dock-ic dock-all" data-artifact-all aria-label="全部下载" title="全部下载" hidden>'+artifactDown+'</button></div>'+
+    '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button>'+
+    '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div>'+
     list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div>'+pane('steps','执行过程')+pane('files','产出文件')+'</div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
@@ -206,6 +206,8 @@ function paintDockSum(el){
   el.querySelector('.dock-find').hidden=!all;
   el.querySelector('.dock-count').textContent=some?'找到 '+dockItems(d.list).length+unit:'共 '+all+unit;
   el.querySelector('.dock-all').hidden=!files||all<2||some;
+  // 数量平时写在顶部名称旁边；搜索或有失败步骤时才多出这一行。
+  el.querySelector('.dock-sum').hidden=!all||!some&&el.querySelector('.dock-failed').hidden;
 }
 function searchDock(text,typing){
   threadDock.query=text;
@@ -289,7 +291,7 @@ function paintThreadDock(){
   if(visible){
     sizeThreadDock(d.width);
     el.classList.toggle('no-list',!shown.list);el.classList.toggle('no-view',!shown.view);
-    el.querySelector('.dock-bar strong').textContent=full?SESSIONS.find(s=>s.id===S.sid)?.title||'':'';
+    {const kind=shown.list?d.list:d.tab,n=all[kind];el.querySelector('.dock-bar strong').innerHTML=(full?'<b>'+esc(SESSIONS.find(s=>s.id===S.sid)?.title||'')+'</b>':'')+'<span>'+(kind==='steps'?'执行过程':'产出文件')+(n?'<i>'+n+(kind==='steps'?' 步':' 个')+'</i>':'')+'</span>';}
     el.querySelectorAll('.dock-body').forEach(b=>{b.hidden=!shown.view||b.dataset.pane!==d.tab;});
     el.querySelectorAll('.dock-list').forEach(b=>{b.hidden=b.dataset.list!==d.list;});
     const input=el.querySelector('.dock-find input');if(input.value!==d.query)input.value=d.query;

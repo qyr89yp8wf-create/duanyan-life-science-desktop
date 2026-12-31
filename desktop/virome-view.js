@@ -232,7 +232,8 @@ function vmFiles(run,name){
   return {id:key,name:title+(many?'_'+items.length+'张.zip':'.png'),d:{kind:'图片',view:box=>vmPicture(box,key),text:()=>items.map(d=>vmFigName(k,d)).join('\n'),...(many?{make:async()=>{const list=[];for(const d of items)list.push([vmPngName(k,d),new Uint8Array(await (await vmPng(c,k,d)).arrayBuffer())]);return zipBlob(list)}}:{png:one,make:one})}}};
  const p=c.preparation,ready=p&&{id:run+':preparation',name:'preparation_manifest.json',d:{kind:'预处理结果',make:()=>JSON.stringify({sample:c.sample,statistics:Object.fromEntries(p.values),outputs:p.files.map(([file,label,bytes])=>({file,label,bytes}))},null,2)+'\n',
   view:box=>{box.innerHTML='<div class="vm-view">'+vmSection('统计',vmKv(c,p.values.map(([k,v])=>[k,vmFmt(v)])))+vmSection('产出',vmKv(c,p.files.map(([file,label,bytes])=>[label,file+' · '+vmBytes(bytes)])))+'</div>'}}};
- const files=[table('genomes'),table('contigs'),table('rdrps'),figure('export'),ready,table('discovery'),figure('discovery'),table('assembly'),table('segmentDemo'),figure('assembly'),table('annotation'),figure('annotation'),table('labeling'),table('rdrpLabels')].filter(Boolean);
+ // 图排在数据表前面，打开分栏先看到图。
+ const files=[figure('discovery'),figure('assembly'),figure('export'),figure('annotation'),table('genomes'),table('contigs'),table('rdrps'),ready,table('discovery'),table('assembly'),table('segmentDemo'),table('annotation'),table('labeling'),table('rdrpLabels')].filter(Boolean);
  vmFileCache.set(run,files);return files;
 }
 const vmBytes=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':(n/1e6).toFixed(1)+' MB';
