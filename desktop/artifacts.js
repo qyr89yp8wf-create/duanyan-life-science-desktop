@@ -213,7 +213,7 @@ async function artifactDownload(card){
   if(card.file?.r)return window.threadWorkspaceDownload(card.file);
   const blob=await artifactBlob(card);
   dlLog(card.name,blob);saveBlob(blob,card.name);
- }catch{toast('没有下载成功，请重试')}
+ }catch{toast('下载失败，请重试')}
 }
 async function artifactDownloadAll(cards,button){
  button.disabled=true;
@@ -222,7 +222,7 @@ async function artifactDownloadAll(cards,button){
   for(const card of cards)entries.push([card.name,new Uint8Array(await (await artifactBlob(card)).arrayBuffer())]);
   const title=(SESSIONS.find(s=>s.id===S.sid)?.title||'对话').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
   saveBlob(zipBlob(entries),title+'_产出文件.zip');
- }catch{toast('没有打包成功，请逐个下载')}
+ }catch{toast('打包失败，请逐个下载')}
  button.disabled=false;
 }
 

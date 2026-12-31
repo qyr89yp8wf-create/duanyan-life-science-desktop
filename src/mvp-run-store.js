@@ -35,7 +35,7 @@ ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.sou
 if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
 if(!Array.isArray(ui.statuses))ui.statuses=['异常待处理','异常任务'].includes(ui.status)?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
 // 筛选词跟着界面一起换过，旧的选择对应过来。
-ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'待处理','需处理':'待处理','失败':ui.tab==='批量任务'?'待处理':'失败'})[s]||s))];
+ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'待处理','需处理':'待处理','失败':ui.tab==='批量任务'?'待处理':'失败'})[s]||s))].slice(0,1); // 状态筛选是单选，旧存档里多选的只留第一个
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
@@ -51,9 +51,9 @@ const save = () => {
     const kept=(body.runs||[]).slice(-200);
     if(kept.length<(body.runs||[]).length&&LS.set('research_runs_v1',{...body,runs:kept})){
       runState.runs=kept;
-      if(!save.trimmed){save.trimmed=true;toast('存储快满了，只保留了最近 200 条执行记录');}
+      if(!save.trimmed){save.trimmed=true;toast('存储空间即将用尽，仅保留最近 200 条执行记录');}
     }else if(!save.warned){
-      save.warned=true;toast('这台机器的存储空间不够，新的任务记录可能保存不下来');
+      save.warned=true;toast('本机存储空间不足，新的任务记录可能无法保存');
     }
   }
   LS.set('review_active',active);keepSoon();
@@ -195,7 +195,7 @@ window.restoreNewDraft=function restoreNewDraft(withRefs){
   if(typeof d.bind==='string'&&d.bind&&DB.projects.some(x=>x.id===d.bind))S.bind=d.bind;
   if(!withRefs)return;
   const lost=(Array.isArray(d.refs)?d.refs.length:0)-refs.length;
-  if(lost||d.files)setTimeout(()=>toast(d.files?'本地选的文件需要重新添加':'有 '+lost+' 个引用的文件已被删除'),600);
+  if(lost||d.files)setTimeout(()=>toast(d.files?'本地选择的文件需重新添加':'有 '+lost+' 个引用的文件已被删除'),600);
 }
 // 一条消息最多引用多少个文件。所有入口共用这个数，要改只改这里。
 const REF_LIMIT=10;
@@ -218,7 +218,7 @@ window.dropDeadRefs=function dropDeadRefs(){
   return n;
 };
 const refRoom=()=>Math.max(0,REF_LIMIT-liveRefs().length);
-const refsLeft=n=>'最多引用 '+REF_LIMIT+' 个文件，有 '+n+' 个没有添加';
+const refsLeft=n=>'最多引用 '+REF_LIMIT+' 个文件，有 '+n+' 个未添加';
 function putRefs(list){
   liveRefs();const refs=runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
   const taken=fresh.slice(0,refRoom());
@@ -228,8 +228,8 @@ function putRefs(list){
 // 选择文件时的计数：已选数 / 这次还能选的数。
 function refPickText(n,room){
   const held=REF_LIMIT-room;
-  if(!room)return (n?'已选 '+n+' 个，':'')+'对话里已有 '+held+' 个文件，不能再引用';
-  return '已选 '+n+'/'+room+(held>0?'，对话里另有 '+held+' 个':n>room?'，最多引用 '+room+' 个':'');
+  if(!room)return (n?'已选 '+n+' 个，':'')+'对话中已有 '+held+' 个文件，无法继续引用';
+  return '已选 '+n+'/'+room+(held>0?'，对话中另有 '+held+' 个':n>room?'，最多引用 '+room+' 个':'');
 }
 function addRef(ref,thread){
   if(thread)selectThread(thread);
@@ -239,7 +239,7 @@ function addRef(ref,thread){
 function referenceOutput(r){
   if(!liveThread(r.session)){
     newChat();r.session=sid();ensureThread(r.name);
-    convOf().push({role:'ai',text:'这份汇总来自以下运行。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
+    convOf().push({role:'ai',text:'该汇总来自以下运行。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
   }
   addRef({id:outputId(r),name:outputName(r),version:'v1',run:r.id},r.session);
 }

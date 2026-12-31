@@ -1743,13 +1743,13 @@ const DB={
     {k:'SCP',n:'VenusFactory',cap:'func',d:'生命科学',u:'模型服务',s:'蛋白质科研全流程工具，突变与功能预测',
      i:'序列',o:'突变效应评分',kw:['突变','功能预测','零样本','深度突变扫描']},
     {k:'SCP',n:'Protenix',cap:'str',d:'生命科学',u:'模型服务',s:'结构预测，Apache 2.0，权重可商用',i:'序列 / 复合物定义',o:'结构 + 置信度',kw:['折叠','结构预测','复合物','ipTM','PAE'],
-     no:'预测结构不要当实验结构用。设计出来的序列要先过「自洽回折校验」——用另一个模型回折一遍看自洽 RMSD，这个产品里专门配了那把尺子。'},
+     no:'预测结构不可替代实验结构。设计序列须先通过「自洽回折校验」：用另一个模型回折并查看自洽 RMSD，本产品已内置该校验。'},
     {k:'SKILL',n:'UniProt 取序',cap:'seq',d:'生命科学',u:'数据库',s:'输入登录号，回带序列、注释与已知结构',i:'登录号',o:'序列 + 注释',kw:['取序列','注释','登录号']},
     {k:'SKILL',n:'PDB 取结构',cap:'str',d:'生命科学',u:'数据库',s:'按编号拉取实验结构，解析链与残基数',i:'PDB 编号',o:'结构文件',kw:['晶体结构','实验结构','取结构']},
     {k:'SKILL',n:'可开发性描述符',cap:'func',d:'生命科学',u:'计算工具',s:'净电荷、疏水斑块面积、理论 pI、聚集倾向',i:'序列',o:'描述符数值',kw:['可开发性','聚集','溶解度','净电荷','疏水'],
-     no:'输出是算出来的，不是实测。课题规格书里「可开发性 ≥ 0.6」这条按 FIELD.kind 标成「只有预测值」，别拿它当达标证据。'},
+     no:'输出为计算值，非实测值。课题规格书中「可开发性 ≥ 0.6」按 FIELD.kind 标记为「仅有预测值」，不可作为达标证据。'},
     {k:'SKILL',n:'自洽回折校验',cap:'des',d:'生命科学',u:'计算工具',s:'用与设计不同的模型回折，输出自洽 RMSD',i:'设计序列',o:'自洽 RMSD',kw:['回折','自验证','RMSD','幻觉'],
-     no:'它只回答「这条序列折不折得回设计的样子」，输出就只有一个自洽 RMSD。会不会结合、结合多紧，它一个字都没说。'},
+     no:'仅回答该序列能否回折为设计构象，输出只有自洽 RMSD，不涉及是否结合与结合强度。'},
     {k:'SKILL',n:'委托单生成器',cap:'wet',appr:1,d:'生命科学',u:'湿实验操作',s:'生成实验任务单，提交到自主实验网络',i:'变体清单',o:'订单与批次号',kw:['送检','下单','比价','外包','委托单']},
     {k:'SKILL',n:'回流解析器',cap:'wet',d:'生命科学',u:'湿实验操作',s:'解析实验节点返回的结果，写回对应变体',i:'实验结果文件',o:'写回变体库',kw:['回流','实测','导入结果']},
     {k:'SKILL',n:'孔板排布器',cap:'wet',d:'生命科学',u:'湿实验操作',s:'生成 96/192/384 孔板排布，含对照',i:'变体清单',o:'板位图',kw:['孔板','排板','对照','板位']},
@@ -1818,7 +1818,7 @@ try{if(typeof rejudgeReplay==='function')rejudgeReplay()}catch(e){}
 const PRJ=()=>{
   const p=DB.projects.find(x=>x.id===S.pid)||DB.projects[0];
   if(p&&(!p.rounds||!p.rounds.length))
-    p.rounds=[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'还没有开始',ctrl:0,failed:0}];
+    p.rounds=[{i:1,state:'open',v:0,r:0,mb:'—',ma:'—',note:'尚未开始',ctrl:0,failed:0}];
   return p;
 };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1831,13 +1831,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
    「结构」这一类同时覆盖取回与预测：取回是查库，预测是算，二者产出同一种东西。 */
 const CAPS=[
  {id:'seq', sn:'序列解读', n:'蛋白质序列解读', go:'intake', hue:'dry',
-  d:"M4 12h3l2-5 3 10 3-8 2 3h3", s:'解析序列，看保守性',
+  d:"M4 12h3l2-5 3 10 3-8 2 3h3", s:'解析序列与保守性',
   art:'seq'},
  {id:'func', sn:'功能预测',n:'蛋白质功能预测', go:'config', hue:'dry',
   d:"M4 18V8m5 10V5m5 13v-7m5 7V9", s:'ΔΔG 与可开发性',
   art:'bars'},
  {id:'str', sn:'结构', n:'蛋白质结构',     go:'viewer', hue:'dry',
-  d:"M12 3.5 20 8v8l-8 4.5L4 16V8zM12 12l8-4.5M12 12v8.5M12 12 4 7.5", s:'取回或算一个结构',
+  d:"M12 3.5 20 8v8l-8 4.5L4 16V8zM12 12l8-4.5M12 12v8.5M12 12 4 7.5", s:'取回或计算结构',
   art:'cube'},
  {id:'des', sn:'设计', n:'蛋白质设计',     go:'loop', hue:'dry',
   d:"M14.5 4.5 19.5 9.5 9 20H4v-5z", s:'按容量生成候选',
@@ -2058,7 +2058,7 @@ const SESSIONS=[
    本产品原有的三个项目正好落在三类上，字段集本来就不同，
    所以这里选的类型直接决定默认测定字段。 */
 const PTYPES=[
- {k:'general',n:'通用',       f:['dTm'],        s:'先不限定，之后在项目里改',
+ {k:'general',n:'通用',       f:['dTm'],        s:'暂不限定，可在项目中修改',
   i:'<path d="M5 9c0-2 3-3 5-1.4s5 2.4 7 .4M5 15.6c0-2 3-3 5-1.4s5 2.4 7 .4"/>'},
  {k:'ab',     n:'抗体 / 纳米抗体',f:['dTm','kd'], s:'亲和力与热稳定并重',
   i:'<path d="M12 20.8v-6.3M12 14.5 7.4 7.2M12 14.5l4.6-7.3M7.4 7.2 5.8 4.4M16.6 7.2l1.6-2.8"/>'},
@@ -2103,20 +2103,20 @@ const DOMAINS=[
  {k:'nucleic',n:'核酸',ready:0,unit:'碱基',mol:['dna','rna'],loop:'highthroughput',by:'agent',
   caps:{library:'序列检索',models:'调控强度预测',design:'元件生成',wet:'MPRA 验证'},
   have:['A/C/G/T 与 A/C/G/U 的校验规则（已有）',
-        '基座模型不缺：端砚 SCP 目录里已有基因序列分析（CENO）模型（基因组基础模型，变异效应预测与序列生成）'],
+        '基座模型已具备：端砚 SCP 目录中已有基因序列分析（CENO）模型（基因组基础模型，变异效应预测与序列生成）'],
   miss:['执行主体不同：节点里跑的是 Agent（宏观调控 / 设计 / 执行 / 分析），不是一段一个工具。'
-        +'节点模型已经能声明这件事，但产品里还没有接入任何 Agent',
+        +'节点模型已可声明该能力，但产品尚未接入任何 Agent',
         '闭环形状不同：一轮生成数十万条、MPRA 一次全测，不是小批量逐条送检',
         '回流对象不同：产出的是「序列-表达量」数据对，不是带测定值的变体',
         '重训语义不同：要微调基座模型权重（SFT / 主动学习），不是重训下游打分器',
-        '湿实验链路没有：寡核苷酸池合成 → 载体构建 → 细胞递送 → 测序，和送检服务商不是一回事']},
+        '湿实验链路缺失：寡核苷酸池合成 → 载体构建 → 细胞递送 → 测序，与送检服务商不同']},
  {k:'smallmol',n:'小分子',ready:0,unit:'重原子',mol:['smiles','ccd'],loop:'curated',
   caps:{library:'子结构检索',models:'构象与对接',design:'分子生成',wet:'实验验证'},
   have:['SMILES 与 PDB 化学组分编号的校验规则（已有）'],
-  miss:['「序列」这个概念不适用：检索要从序列比对换成子结构与相似性检索',
-        '流程节点未定义：生成 → 对接 → 合成可行性，和蛋白的三段不是一回事',
-        '可测字段未登记：IC50、logP、合成步数没定',
-        '没有接入数据源：PubChem / ChEMBL 都未接入']}];
+  miss:['「序列」概念不适用：检索要从序列比对换成子结构与相似性检索',
+        '流程节点未定义：生成 → 对接 → 合成可行性，与蛋白的三段流程不同',
+        '可测字段未登记：IC50、logP、合成步数均未定义',
+        '数据源未接入：PubChem / ChEMBL 均未接入']}];
 function domOf(p){const x=p||PRJ();return DOMAINS.find(d=>d.k===(x&&x.dom))||DOMAINS[0]}
 
 /* ---- 左栏只剩三件事 ----
@@ -2156,12 +2156,12 @@ const NAV=[
        需求方说提点靠专业 skills/tools 而不是领域智能体；NexoMiner 那份材料里
        能力也全部来自工具（NexoMiner、Viracle、ViraHinter、ViraForge + AF3、Boltz-2）。
        能力的来源不该排在「资源」里当第三梯队。 */
-    ['shelf','科研工具',"M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM16.5 13.5v6M13.5 16.5h6",'市场里的工具，以及我自己的工具'],
+    ['shelf','科研工具',"M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM16.5 13.5v6M13.5 16.5h6",'工具市场与我创建的工具'],
   ]],
   ['B','实验',[
     ['lab','实验管理',"M9.5 3.5v5.6L4.7 17.6A2.2 2.2 0 0 0 6.6 21h10.8a2.2 2.2 0 0 0 1.9-3.4L14.5 9.1V3.5M8 3.5h8M7.3 14.5h9.4",'查看实验环节进度、异常与结论，并管理设备']]],
   ['C','资源',[
-    ['data','数据库',"M5 7c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",'市场里的数据库，以及我自己的数据库']]],
+    ['data','数据库',"M5 7c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",'数据库市场与我创建的数据库']]],
 ];
 
 /* 主导航只建一次。原先每次 render 都把按钮连同里面的 SVG 删了重建，
@@ -2340,8 +2340,8 @@ function sessRename(x){
 function sessDel(x){
   modal('删除对话',`<div class="col" style="gap:var(--s3)">
     <strong class="t-md">${esc(x.title)}</strong>
-    <p class="t-md mut" style="margin:0">删除后这条对话不再出现在列表里，且无法恢复。
-      由它发起的任务与结果不受影响，仍留在所属项目里。</p></div>`,'删除',()=>{
+    <p class="t-md mut" style="margin:0">删除后该对话将从列表中移除，且无法恢复。
+      由它发起的任务与结果不受影响，仍保留在所属项目中。</p></div>`,'删除',()=>{
     const i=SESSIONS.indexOf(x);if(i>=0)SESSIONS.splice(i,1);
     if(S.sid===x.id)S.sid=null;
     setTimeout(render,0);toast('已删除');
@@ -2376,7 +2376,7 @@ function paintBanner(){
   el.className='row';el.setAttribute('role','status');
   el.innerHTML=`<i class="px" style="background:var(--wet)"></i>
     <span class="t-md">正在以 <strong>${esc(m.n)}</strong>（${esc(m.r)}）的身份查看。
-      ${['view','edit','send','exp'].filter(k=>!m[k]).map(k=>PERM_LABEL[k==='view'?'view':k]).join('、')||'无'}受限的动作会被拦下。</span>
+      ${['view','edit','send','exp'].filter(k=>!m[k]).map(k=>PERM_LABEL[k==='view'?'view':k]).join('、')||'无'}受限的操作将被拦截。</span>
     <span class="grow"></span>
     <button class="btn btn-gh" type="button" data-act="asself">回到本人</button>`;
 }
@@ -2391,7 +2391,7 @@ function bindCopy(){
     const t=COPYSRC[b.dataset.copy];if(t==null)return;
     navigator.clipboard.writeText(t)
       .then(()=>toast(`已复制 ${t.length} 个字符`))
-      .catch(()=>toast('复制被拒绝，请手动选中'));
+      .catch(()=>toast('复制失败，请手动选中后复制'));
   });
 }
 function toast(m){
@@ -2449,6 +2449,8 @@ function menu(anchor,html,onPick,again){
   if(top+b.height>innerHeight-10)top=Math.max(10,r.top-b.height-6);
   if(left+b.width>innerWidth-10)left=Math.max(10,innerWidth-b.width-10);
   m.style.transformOrigin=Math.min(b.width,Math.max(0,r.left+r.width/2-left))+'px '+(top<r.top?'bottom':'top');
+  /* 菜单落在触发钮的哪一侧：贴着触发钮画的菜单（项目页签下面那张）要知道自己是往下开的。 */
+  m.dataset.side=top<r.top?'top':'bottom';
   m.style.top=top+'px';m.style.left=left+'px';m.style.visibility='';
   m.querySelectorAll('[data-pick]').forEach(b2=>{b2.setAttribute('role','menuitemradio');
     b2.onclick=()=>{const v=b2.dataset.pick;closeMenu();onPick(v)}});
@@ -2507,7 +2509,7 @@ function dressSelects(root){
     const wrap=sel.closest('.ctl-sel');
     if(wrap)wrap.classList.add('dressed');
     const lab=sel.getAttribute('aria-label')
-      ||((sel.labels&&sel.labels[0])?sel.labels[0].textContent.trim():'');
+      ||((sel.labels&&sel.labels[0])?[...sel.labels[0].childNodes].filter(n=>n!==sel&&!n.contains?.(sel)).map(n=>n.textContent).join('').trim():'');
     const btn=document.createElement('button');
     btn.type='button';btn.className='ctl-dd'+(wrap?'':' as-input');
     btn.setAttribute('aria-haspopup','menu');
@@ -2656,7 +2658,7 @@ FLD.file=(c,f)=>f.v
      <span class="fbox-r"><span class="fbox-t">
        <span class="fbox-n">${esc(f.v)}</span>
        ${f.hint?`<span class="fbox-m">${esc(f.hint)}</span>`:''}</span></span>
-     <button class="icx" type="button" data-kfx="${c.id}|${f.k}" aria-label="移掉 ${esc(f.v)}" title="移掉这个文件">
+     <button class="icx" type="button" data-kfx="${c.id}|${f.k}" aria-label="移掉 ${esc(f.v)}" title="移除此文件">
        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
          stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
          ><path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5"/></svg></button></div>`
@@ -2669,7 +2671,7 @@ FLD.file=(c,f)=>f.v
          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
            stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
            ><path d="M12 15V3M12 3 8 7M12 3l4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
-       <span class="drop-t">把文件拖到这里，或点击选择${f.accept?`（${esc(f.accept.replace(/,/g,' / '))}）`:''}</span>
+       <span class="drop-t">将文件拖至此处，或点击选择${f.accept?`（${esc(f.accept.replace(/,/g,' / '))}）`:''}</span>
        ${f.ph?`<span class="drop-s">${esc(f.ph)}</span>`:''}
        <input type="file" hidden data-kfile="${c.id}|${f.k}"${f.accept?` accept="${esc(f.accept)}"`:''}></label>`;
 
@@ -2772,7 +2774,7 @@ function atPanel(){
   const isDoc=AT.mode==='doc';
   return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'专家、插件和技能'}">
     ${AT.list.map((x,i)=>`${x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':''}<button class="at-i${i===AT.i?' is-on':''}" type="button" role="option" aria-selected="${i===AT.i}" data-ati="${i}">
-      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span><small>${esc(x.kind)}</small></button>`).join('')}
+      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${/^(专家|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>'}</button>`).join('')}
   </div>`;
 }
 /* 插入符在输入框里的像素位置：拿一个和输入框同字体、同宽、同内边距的影子 div，
@@ -2970,8 +2972,8 @@ function convDocs(){return DOCS().filter(d=>d.sid===S.sid)}
 /* 产出物的内容到点下载那一刻才算，和任务产物同一套规矩。
    没有 make 的条目就是没内容可下，按钮要置灰，不能点了弹一句话。 */
 function docDl(rec){
-  if(!rec||typeof rec.make!=='function'){toast('这一条只有登记，没有可下的内容');return}
-  let body;try{body=rec.make()}catch(e){toast('内容算不出来：'+(e&&e.message||'未知'));return}
+  if(!rec||typeof rec.make!=='function'){toast('该条目仅有登记记录，无可下载内容');return}
+  let body;try{body=rec.make()}catch(e){toast('内容生成失败：'+(e&&e.message||'未知'));return}
   dl(rec.name,body,rec.mime||'text/plain').then(r=>toast(
     r==='saved'?rec.name+' 已保存':r==='declined'?'已取消':'下载失败'));
 }
@@ -2989,7 +2991,7 @@ function outBar(inline){
     ${inline?'':'<span class="grow"></span>'}
     <button class="outbar-b" type="button" data-act="outtoggle" ${L.length?'':'disabled'}
       aria-expanded="${L.length&&S.outOpen?'true':'false'}"
-      title="${L.length?'这段对话产出的文件':'这段对话还没有产出文件'}">
+      title="${L.length?'这段对话产出的文件':'这段对话暂无产出文件'}">
       <svg width="14" height="14" style="width:0.875rem;height:0.875rem" viewBox="0 0 24 24"
         fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6"
         stroke-linecap="round" stroke-linejoin="round">
@@ -3175,7 +3177,7 @@ function askModel(txt){
   MC.chat([{role:'system',content:SYS_BASE+'\n用中文，三到六句，不要列表，不要复述问题，不要客套话。'},
     {role:'user',content:txt}],{max:520,temp:0.1}).then(res=>{
     convOf().pop();
-    say(String(res.text||'').trim()||'模型没有返回内容，可以换个说法再试。');
+    say(String(res.text||'').trim()||'模型未返回内容，请调整表述后重试。');
   }).catch(e=>{
     convOf().pop();
     const em=say(modelErr(e)),raw=String(e&&e.message||e);
@@ -3215,11 +3217,11 @@ function docBody(d){
   const ext=kbExt(d.name);
   if(typeof d.make!=='function')
     return `<div class="col" style="gap:4px">
-      <strong class="t-md">这一条只有登记，没有内容</strong>
-      <span class="t-sm mut">它是上一个会话留下的记录。重新跑一次那一步，内容就会回来。</span></div>`;
+      <strong class="t-md">该条目仅有登记记录，无内容</strong>
+      <span class="t-sm mut">该条目为上一个会话留下的记录。重新执行对应步骤后可恢复内容。</span></div>`;
   let t=null,err=null;
   try{t=String(d.make())}catch(e){err=e&&e.message||'未知'}
-  return err?`<span class="t-sm mut">内容算不出来：${esc(err)}</span>`
+  return err?`<span class="t-sm mut">内容生成失败：${esc(err)}</span>`
     :(ext==='csv'||ext==='tsv')?kbTable(t,ext)
     :`<pre class="kbpre">${esc(t.slice(0,20000))}</pre>`;
 }
@@ -3237,12 +3239,12 @@ function fileBox(o){
   if(open&&typeof o.make==='function'){
     try{const t=String(o.make());
       size=fmtBytes(new Blob([t]).size)+'　'+t.split('\n').length+' 行';
-    }catch(e){size='内容算不出来'}
+    }catch(e){size='内容生成失败'}
   }
   const meta=[o.label,o.note].filter(Boolean).join(' · ');
   const dlBtn=(cls)=>`<button class="${cls}" type="button" ${o.dl}
     aria-label="下载 ${esc(o.name)}" title="下载"
-    ${typeof o.make==='function'?'':'disabled title="这一条只有登记，没有可下的内容"'}>
+    ${typeof o.make==='function'?'':'disabled title="该条目仅有登记记录，无可下载内容"'}>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"
       stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
       ><path d="M12 4.5v11M7.5 11.5 12 16l4.5-4.5M5 19.5h14"/></svg></button>`;
@@ -3556,10 +3558,10 @@ const IN={tab:0, parsed:null, batch:null, sel:new Set(), confirmed:false, origin
 /* 目录里补的这一批都是这个领域里真实存在的工具、数据服务和模型，但执行体没接，
    所以统一标「未接入」、拨不动；它们只出现在这一页，不参与任何流程节点的选择。 */
 const SHELF_MORE=(()=>{
-  const sk=(n,cap,u,s,i,o)=>({k:'SKILL',n:n,cap:cap,d:'生命科学',u:u,s:s,i:i,o:o,kw:[],ok:0,why:'执行体还没接'});
-  const sc=(n,cap,u,s,i,o)=>({k:'SCP',n:n,cap:cap,d:'生命科学',u:u,s:s,i:i,o:o,kw:[],ok:0,why:'执行体还没接'});
+  const sk=(n,cap,u,s,i,o)=>({k:'SKILL',n:n,cap:cap,d:'生命科学',u:u,s:s,i:i,o:o,kw:[],ok:0,why:'执行体尚未接入'});
+  const sc=(n,cap,u,s,i,o)=>({k:'SCP',n:n,cap:cap,d:'生命科学',u:u,s:s,i:i,o:o,kw:[],ok:0,why:'执行体尚未接入'});
   const md=(n,cap,org,s,i,o)=>({k:'MODEL',n:n,cap:cap,d:'生命科学',u:'模型',s:s,i:i,o:o,kw:[org],
-    org:org,lic:'许可未核实',cut:'未核实',size:'未核实',ok:0,why:'权重还没接'});
+    org:org,lic:'许可未核实',cut:'未核实',size:'未核实',ok:0,why:'权重尚未接入'});
   return [
    sk('BLAST+','seq','计算工具','局部比对，在序列库里找同源','序列','命中表'),
    sk('MMseqs2','seq','计算工具','大规模序列检索与聚类','序列 / 序列库','命中表 / 聚类'),
@@ -3644,7 +3646,7 @@ function fixRound(){
 const PLDDT_BANDS=[[90,'#0053D6','Very high','>90','可用于精细分析'],
   [70,'#65CBF3','High','90–70','骨架可信'],
   [50,'#FFDB13','Low','70–50','谨慎使用'],
-  [0,'#FF7D45','Very low','<50','常为无序区，不要当真实构象']];
+  [0,'#FF7D45','Very low','<50','常为无序区，不可视为真实构象']];
 const plddtColor=v=>{for(const b of PLDDT_BANDS)if(v>b[0])return b[1];return PLDDT_BANDS[3][1]};
 const HILITE='#D81B9A';   /* 高亮用品红，刻意避开 pLDDT 四色 */
 
@@ -3672,8 +3674,8 @@ function molRender(){
   if(!host||!VW.struct)return;
   if(!window.$3Dmol){host.innerHTML=
     `<div class="col" style="height:100%;align-items:center;justify-content:center;gap:var(--s2);text-align:center;padding:var(--s5)">
-      <strong class="t-md">结构查看器没能加载</strong>
-      <span class="t-sm mut">3Dmol.js 来自 cdnjs，当前网络取不到。序列、置信度与 PAE 不受影响。</span></div>`;
+      <strong class="t-md">结构查看器加载失败</strong>
+      <span class="t-sm mut">3Dmol.js 来自 cdnjs，当前网络无法获取。序列、置信度与 PAE 不受影响。</span></div>`;
     return}
   host.innerHTML='';
   const bg=getComputedStyle(document.body).getPropertyValue('--surface-2').trim()||'#ffffff';
@@ -3918,7 +3920,7 @@ function kbTable(t,ext){
   return `<div class="tbl-wrap is-prev"><table><caption class="vh">${esc('文件预览')}</caption>
     <thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
     <tbody>${body.map(r=>`<tr>${r.map(c=>`<td class="t-sm">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-  </table></div>${t.split(/\r?\n/).length>41?'<span class="t-xs mut2">只显示前 40 行</span>':''}`;
+  </table></div>${t.split(/\r?\n/).length>41?'<span class="t-xs mut2">仅显示前 40 行</span>':''}`;
 }
 
 // n=0 表示跟着模式走
@@ -4097,7 +4099,7 @@ const MC={
     const h={'Content-Type':'application/json'};
     if(direct){
       const k=MC.key(c.sid,c.name);
-      if(!k){log('skip',null,'还没填 API Key，一次请求都没发出去');throw new Error('NOKEY')}
+      if(!k){log('skip',null,'尚未填写 API Key，未发出请求');throw new Error('NOKEY')}
       h['Authorization']='Bearer '+k;      // 只在这一次请求的头里出现，别处一律不碰
     }
     /* 直连打这条凭证自己的 BASE URL，不再写死 DeepSeek。
@@ -4109,8 +4111,8 @@ const MC={
       body:JSON.stringify(reqBody),
       signal:ac?ac.signal:undefined
     }).catch(e=>{if(tmr)clearTimeout(tmr);
-      if(timedOut){log('err',null,'等了 '+tms+' 毫秒没回来，掐了');throw new Error('TIMEOUT:'+tms)}
-      log('err',null,'请求没送出去：'+e.message);throw new Error('NET:'+e.message)});
+      if(timedOut){log('err',null,'等待 '+tms+' 毫秒未响应，已中止');throw new Error('TIMEOUT:'+tms)}
+      log('err',null,'请求发送失败：'+e.message);throw new Error('NET:'+e.message)});
     if(tmr)clearTimeout(tmr);
     if(!res.ok){const t=await res.text().catch(()=>'');
       log('err',null,'HTTP '+res.status);
@@ -4178,7 +4180,7 @@ V.set=()=>{
     <div class="row wrap" style="align-items:flex-end">
       <div class="col grow" style="gap:6px">
         <h1>模型服务接入</h1>
-        <p class="mut t-md" style="margin:0">自由提问暂未开放。这里添加的配置只保存在本机，暂时不用于对话。</p>
+        <p class="mut t-md" style="margin:0">自由提问暂未开放。此处添加的配置仅保存在本机，暂不用于对话。</p>
       </div>
       <button class="btn btn-pri" type="button" data-act="msnew">接入外部大模型</button>
     </div>
@@ -4198,7 +4200,7 @@ V.set=()=>{
         </tr></thead>
         <tbody>${list.map(row).join('')||
           `<tr><td colspan="6"><div class="empty">没有匹配的模型系列。
-            <button class="lnk" type="button" data-act="msqclr">看全部</button></div></td></tr>`}</tbody>
+            <button class="lnk" type="button" data-act="msqclr">查看全部</button></div></td></tr>`}</tbody>
       </table>
     </div>
   </div>
@@ -4244,7 +4246,7 @@ function msCred(exist){
       let url;
       try{url=new URL(address)}catch(e){return invalid('mcb','请填写完整的 HTTP 或 HTTPS 接口地址。')}
       if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.search||url.hash)
-        return invalid('mcb','请填写 HTTP 或 HTTPS 接口地址，去掉账号、查询参数和片段。');
+        return invalid('mcb','请填写 HTTP 或 HTTPS 接口地址，并移除账号、查询参数和片段。');
       const base=url.href.replace(/\/+$/,'').replace(/\/chat\/completions$/,'');
       const addressChanged=exist&&base!==exist.base.replace(/\/+$/,'');
       if(addressChanged&&!key)return invalid('mck','接口地址已更改，请填写该接口的 API Key。');
@@ -4397,10 +4399,10 @@ window.addEventListener('storage',e=>{
   if(!el){el=document.createElement('div');el.id='syncbar';el.className='row';
     el.setAttribute('role','status');document.getElementById('view').before(el)}
   el.innerHTML=`<i class="px" style="background:var(--err)"></i>
-    <span class="t-md">另一个标签页改了<strong>${name}</strong>。本页还是旧值，两边会对同一批数据给出不同结论。</span>
+    <span class="t-md">另一个标签页已修改<strong>${name}</strong>。本页仍为旧值，两个页面将对同一批数据给出不同结论。</span>
     <span class="grow"></span>
     <button class="btn" type="button" onclick="location.reload()">用新值刷新本页</button>
-    <button class="btn btn-gh" type="button" onclick="this.closest('#syncbar').remove()">先不管</button>`;
+    <button class="btn btn-gh" type="button" onclick="this.closest('#syncbar').remove()">暂不处理</button>`;
 });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);
   if(!h)return;
@@ -4418,7 +4420,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);
   if(mv&&V[mv]){go(h);return}
   /* 真认不出来的锚点：回落到对话并把地址栏纠正过来。
      停在上一次的路由上会让地址栏和页面说两套话，分享出去的链接也打不开同一个地方。 */
-  toast('链接里的页面不存在，已回到工作台');go('workbench')});
+  toast('链接指向的页面不存在，已返回工作台');go('workbench')});
 
 /* 滑动范围：标题、返回、筛选器不跟着内容滚。
    每页的头部结构不一样，但规则是一条——从页面开头起，到 h1 所在的块为止，
@@ -4651,7 +4653,7 @@ function render(){
   q('[data-act]',b=>{b.onclick=()=>act(b.dataset.act,b);
     /* 没权限的动作当场禁掉，而不是让人点下去再被拦——点得下去就等于界面在骗人。 */
     if(!canAct(b.dataset.act)&&b.tagName==='BUTTON'){b.disabled=true;
-      b.title=`以「${meRole().r}」的身份没有${PERM_LABEL[ACT_PERM[b.dataset.act]]}权限`}});
+      b.title=`以「${meRole().r}」身份无${PERM_LABEL[ACT_PERM[b.dataset.act]]}权限`}});
   /* M6 / M7 交互 */
   /* 改的是本轮计划里的重复数：孔板容量、可检出效应、报价三处会一起跟着变。 */
   /* M3 交互 */
@@ -4704,7 +4706,7 @@ function render(){
 function act(a,el){
   
   if(!canAct(a)){const k=ACT_PERM[a];
-    toast(`以「${meRole().r}」的身份没有${PERM_LABEL[k]}权限，这个动作被拦下了`);return}
+    toast(`以「${meRole().r}」身份无${PERM_LABEL[k]}权限，操作已被拦截`);return}
   /* 只留真正会走到这里的动作。被上游 if 处理掉的动作如果还在这里留一条提示，
      改了上游就会出现两套说法，而没人知道哪条是真的。 */
   const M={invite:'邀请链接已复制',topup:'已跳转充值'};
@@ -4723,7 +4725,7 @@ function act(a,el){
   if(a==='outtoggle'){S.outOpen=!S.outOpen;render();return}
   if(a==='capclear'){S.capPick=null;S.ask='';render();return}
   if(a==='askfile'){
-    const html='<button class="menu-i is-go" type="button" data-go="__up"><span class="ck"></span><span><span class="nm">上传文件</span><span class="sb">从这台电脑选</span></span></button>'
+    const html='<button class="menu-i is-go" type="button" data-go="__up"><span class="ck"></span><span><span class="nm">上传文件</span><span class="sb">从本机选择</span></span></button>'
       +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+('从数据库引用')+'</span><span class="sb">'+('个人收藏、任务结果和导入文件')+'</span></span></button>';
     menu(el,html,v=>{
       if(v==='__up'){const f=document.getElementById('askfile');if(f)f.click();return}
@@ -4735,9 +4737,9 @@ function act(a,el){
   if(a==='msnew'){msCred(null);return}
   if(a==='msedit'){const x=msFind(el.dataset.msedit);if(x&&!x.builtin)msCred(x);return}
   if(a==='msdel'){const x=msFind(el.dataset.msdel);if(!x)return;
-    modal('删掉「'+x.label+'」？',
-      `<p class="t-md">连它的密钥一起从这台机器上删掉，不能恢复。
-       ${(x.models||[]).length?'底下的 '+(x.models||[]).length+' 个模型也跟着没。':''}</p>`,
+    modal('删除「'+x.label+'」？',
+      `<p class="t-md">其密钥将一并从本机删除，且无法恢复。
+       ${(x.models||[]).length?'其下的 '+(x.models||[]).length+' 个模型将一并删除。':''}</p>`,
       '删除',()=>{msDel(x.id);render();toast('已删除，密钥已从本机清除')});
     return}
   if(a==='goback'){const L=S.back||[];let r=L.pop();
@@ -4749,7 +4751,7 @@ function act(a,el){
   /* 原先这里是第二条送检路径：自己一套条数、周期、费用、对照数，而且不过准入闸门。
      两个入口两套算法，等于前门装了闸、后门敞着。
      现在结果页只负责「选」，规格、报价、闸门校验、下单都在送检页一处完成。 */
-  if(a==='asself'){S.as=0;LS.set('as',0);toast('已回到本人身份');render();return}
+  if(a==='asself'){S.as=0;LS.set('as',0);toast('已恢复本人身份');render();return}
   toast(M[a]||'已执行');
 }
 /* #view 之外的控件（侧栏、顶栏）render 时绑不到——q() 的作用域是 view。
@@ -4857,7 +4859,7 @@ function keepNow(){
       if(j.length>KEEP.maxLen)continue;
       localStorage.setItem('dy_keep',j);KEEP.fail=0;return}catch(e){}
   }
-  if(!KEEP.fail){KEEP.fail=1;toast('这台机器的存储空间不够，刷新后新建的项目和对话不会保留')}
+  if(!KEEP.fail){KEEP.fail=1;toast('本机存储空间不足，刷新后新建的项目和对话将无法保留')}
 }
 function keepSoon(){if(!KEEP.on||!KEEP.ready||KEEP.t)return;KEEP.t=setTimeout(keepNow,400)}
 function keepLoad(){
@@ -4904,7 +4906,6 @@ keepLoad();
 /* @include mvp-run-views.js */
 /* @include scene-tools.js */
 /* @include mvp-review.js */
-/* @include conversation-preview.js */
 /* @include mvp-review-actions.js */
 /* @include hemoglobin-views.js */
 /* @include teaching-library.js */

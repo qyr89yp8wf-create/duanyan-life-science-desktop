@@ -31,7 +31,7 @@ replace(blockEnd+threadHead,modules('seq-data','seq-structure','seq-view','data-
 replace('<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>','<div class="turn turn-ai${m._live?" is-playing":""}" data-i="${i}"><span class="turn-g" aria-hidden="true"></span>');
 replace("!m._live&&m.text?replyToolbar(m,i):''","!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''");
 replace('aria-label="上传文件" title="上传文件"','aria-label="添加文件或引用" title="添加文件或引用"');
-replace('上传文件</span><span class="sb">从这台电脑选','添加本地文件</span><span class="sb">从这台电脑选');
+replace('上传文件</span><span class="sb">从本机选择','添加本地文件</span><span class="sb">从本机选择');
 replace('data-go="__mat"','data-go="__project"><span class="ck"></span><span><span class="nm">从本地项目引用</span><span class="sb">浏览当前项目关联的文件夹</span></span></button><button class="menu-i is-go" type="button" data-go="__mat"');
 replace("if(v==='__up'){","if(v==='__project'){window.localProjects();return}if(v==='__up'){");
 replace("个人收藏、任务结果和导入文件","产出文件和上传文件");
@@ -65,7 +65,7 @@ replace('/* PROJECT_SYMBOLS */{}',JSON.stringify(projectIcons));
 replace('/* CONNECTOR_TRASH */',glyphs.svg('trash',16));
 replace('/* CONNECTOR_PLUS */',glyphs.svg('plus',16));
 
-if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.6</span>　Desktop');
+if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.7</span>　Desktop');
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
 for(const f of ['desktop.css','workspace.css','home.css'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));

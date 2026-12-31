@@ -35,7 +35,7 @@ const hasOutput=r=>!!(r.artifact||r.virtualCell||count(r,'完成'));
 function rowActions(r,detail){
   const running=stateGroup(r.state)==='进行中',ok=!running&&hasOutput(r);
   return '<div class="batch-row-actions">'+(ok?btn('下载结果','download',r.id,'link'):
-    '<span class="is-off" tabindex="0" role="button" aria-disabled="true" data-tooltip="'+(running?'执行完成后可以下载':'这次没有产出结果')+'">下载结果</span>')+btn('查看详情',...detail,'link')+'</div>';
+    '<span class="is-off" tabindex="0" role="button" aria-disabled="true" data-tooltip="'+(running?'执行完成后可下载':'本次未产出结果')+'">下载结果</span>')+btn('查看详情',...detail,'link')+'</div>';
 }
 const hint=t=>'<p class="rw-hint">'+esc(t)+'</p>';
 const title=(t,sub='',action='')=>'<header class="rw-head"><div><h1>'+esc(t)+'</h1>'+ (sub?hint(sub):'')+'</div>'+action+'</header>';
@@ -80,10 +80,10 @@ function runSummary(r){
   return count(r,'完成')+' 份完成 · '+count(r,'失败')+' 份失败'+(count(r,'输入有误')?' · '+count(r,'输入有误')+' 份输入有误':'')+(count(r,'等待')?' · '+count(r,'等待')+' 份等待':'');
 }
 function runCard(r){
-  if(!r)return hint('这次运行的本地记录暂不可用。');
+  if(!r)return hint('本次运行的本地记录暂不可用。');
   if(r.artifact)return outputPreview(r)+btn('查看运行','run',r.id);
   return '<section class="rw-run-card"><small>运行记录</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
-    hint(r.state==='待补充'?(r.need||'还需要一份输入文件或示例文件清单。'):runSummary(r))+
+    hint(r.state==='待补充'?(r.need||'仍需补充一份输入文件或示例文件清单。'):runSummary(r))+
     btn('查看运行','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
 }
 CARD.reviewRun=c=>runCard(getRun(c.run));
@@ -147,9 +147,9 @@ function taskActs(r){
   const group=stateGroup(r.state),[label,action]=taskMain(r);
   const running=group==='进行中';
   return rowActs(r.id,r.name,btn(label,action,r.batch,'link task-main'),[
-    !running&&hasOutput(r)?btn('下载结果','download',r.id,'link'):menuOff('下载结果',running?'执行完成后可以下载':'没有产出结果'),
+    !running&&hasOutput(r)?btn('下载结果','download',r.id,'link'):menuOff('下载结果',running?'执行完成后可下载':'未产出结果'),
     label==='查看详情'?'':btn('查看详情','batch',r.batch,'link'),
-    liveThread(r.session)?btn('打开来源对话','thread',r.session,'link'):menuOff('打开来源对话',r.session?'对话已删除':'不是从对话提交的')]);
+    liveThread(r.session)?btn('打开来源对话','thread',r.session,'link'):menuOff('打开来源对话',r.session?'对话已删除':'非对话提交')]);
 }
 const threadTitleOf=id=>SESSIONS.find(s=>s.id===id)?.title||'';
 const taskTimeCell=t=>t?'<span class="task-time" data-tooltip="'+stamp(t)+'">'+shortTime(t)+'</span>':'';
@@ -169,13 +169,13 @@ function taskContent(){
   // 任务很多时先列 50 条，其余点开再看
   const limit=ui.recordLimit||50;
   if(batches.length)return batchTaskTable(batches.slice(0,limit))+(batches.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,batches.length-limit)+' 条，共 '+batches.length+' 条','watchMore','','link')+'</div>':'');
-  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
+  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话中提交多个文件后，任务将显示在此处。'))+'</div>';
 }
-const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
+const statusLabel=list=>list[0]||'全部状态';
 function taskPage(){
   const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','待处理','已停止'];
   const selected=ui.statuses;
-  const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
+  const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div role="radiogroup" aria-label="状态">'+['全部状态',...states].map((v,i)=>'<label><input type="radio" name="task-state" data-task-state="'+(i?v:'')+'" '+((i?selected[0]===v:!selected.length)?'checked':'')+'><span class="ck">'+CK+'</span><span class="nm">'+v+'</span></label>').join('')+'</div></details>';
   return page(title('任务管理')+
     '<nav class="rw-tabs">'+['批量任务','定时任务','执行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
     '<div class="rw-filters"><input type="search" data-rw-query placeholder="'+(ui.tab==='执行记录'?'搜索计划名称或时间':'搜索名称或编号')+'" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
@@ -184,7 +184,7 @@ function taskPage(){
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
-  if(!r)return page(btn('返回任务管理','list')+hint('找不到该批次。'));
+  if(!r)return page(btn('返回任务管理','list')+hint('未找到该批次。'));
   return page(detailHeader(btn('← 返回任务管理','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 function runBackLabel(){
@@ -234,7 +234,7 @@ function batchRunDetail(r){
     '<div class="rw-section-head"><h2>逐条执行明细</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select></div>'+
     '<div data-sample-rows>'+itemRows(r)+'</div><div class="rw-section-head"><h2 id="task-output">结果与下载</h2>'+
     btn('下载执行明细 CSV','entryCsv',r.id)+(failed?btn('下载失败清单','failedCsv',r.id):'')+'</div>'+
-    (r.largeFasta?fastaTask(r,true):done?outputPreview(r):hint('条目完成后可在这里查看结果。'))+
+    (r.largeFasta?fastaTask(r,true):done?outputPreview(r):hint('条目完成后可在此处查看结果。'))+
     ('<h2>执行记录</h2>'+runTable(history)));
 }
 function itemRows(r){

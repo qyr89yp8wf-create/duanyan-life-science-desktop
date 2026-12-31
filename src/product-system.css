@@ -144,10 +144,6 @@ html body table .row-action-menu :is(button,a):hover {background:var(--surface-2
 .dock-code header strong {font:var(--type-caption);color:var(--ink-2)}
 :is(#view,#threadDock) .dock-code pre {margin:0;padding:12px;max-height:55vh;overflow:auto;white-space:pre;tab-size:2;font:13px/1.65 var(--mono);background:transparent;color:var(--ink)}
 :is(#view,#threadDock) .dock-code pre code {font:inherit;white-space:inherit;color:inherit;background:transparent;padding:0;border:0}
-html body #conversation-preview {color:var(--tooltip-text);background:var(--tooltip-bg);border-color:var(--tooltip-border);border-radius:var(--action-radius);box-shadow:none}
-html body #conversation-preview h2 {color:inherit}
-html body #conversation-preview :is(dt,footer,.preview-empty) {color:var(--tooltip-muted)}
-html body #conversation-preview footer {border-color:var(--tooltip-border)}
 
 /* Shared action variants. New commands use data-button="primary|secondary|text|icon|danger".
    Legacy component classes map to the same tokens. Navigation and switches retain their selection states. */

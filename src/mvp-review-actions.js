@@ -57,7 +57,7 @@ const actions={
   taskFix:id=>{actions.batch(id);const r=batchNow(getRun(ui.run)),bad=['失败','输入有误'].find(s=>r&&count(r,s));if(bad){ui.items=bad;remember();render();}},
   taskResult:id=>{actions.batch(id);requestAnimationFrame(()=>document.getElementById('task-output')?.scrollIntoView({block:'start'}));},
   retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
-  stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已经完成的结果与失败记录会保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
+  stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
   start:id=>{getRun(id).state='运行中';save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';save();render();},
   moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(batchNow(getRun(id))),output:id=>openOutput(getRun(id)),thread:selectThread,
@@ -193,11 +193,14 @@ seedReview();
 document.addEventListener('change',e=>{
   if(e.target.matches('[data-watch-unread]')){ui.unreadOnly=e.target.checked;remember();render();return;}
   const box=e.target.closest('[data-task-state]');if(!box)return;
-  const filter=box.closest('details'),checks=[...filter.querySelectorAll('input')];
-  ui.statuses=box.dataset.taskState?checks.filter(c=>c.checked&&c.dataset.taskState).map(c=>c.dataset.taskState):[];
-  checks.forEach(c=>c.checked=c.dataset.taskState?ui.statuses.includes(c.dataset.taskState):!ui.statuses.length);
+  // 状态是单选：选了哪个就只看哪个，「全部状态」是不筛。
+  const filter=box.closest('details');
+  ui.statuses=box.dataset.taskState?[box.dataset.taskState]:[];
   filter.querySelector('summary').textContent=statusLabel(ui.statuses);
   remember();document.getElementById('rw-task-body').innerHTML=taskContent();
 });
-document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(d&&!d.contains(e.target))d.open=false;});
+// 用鼠标点了一项就收起（点的是已选中那项也收）；键盘用方向键换选项时不收，按回车或空格才收。
+const closeStateFilter=d=>{d.open=false;d.querySelector('summary').focus();};
+document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(!d)return;if(!d.contains(e.target))d.open=false;else if(e.target.closest('label')&&e.target.tagName!=='INPUT')setTimeout(()=>closeStateFilter(d));});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.task-state-filter[open] input')){e.preventDefault();closeStateFilter(e.target.closest('details'));}});
 document.addEventListener('keydown',e=>{const d=e.key==='Escape'&&document.querySelector('.task-state-filter[open]');if(d){d.open=false;d.querySelector('summary').focus();}});

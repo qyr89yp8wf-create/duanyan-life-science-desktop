@@ -73,7 +73,7 @@ function ceMaterialsMenu(){
     list.innerHTML=matches.filter(r=>category==='全部'||category===r.category).map(r=>{
       const added=existing.has(r.ref.id),disabled=added||r.unavailable;
       return '<label class="ref-result"><input type="checkbox" data-index="'+rows.indexOf(r)+'" '+(added||selected.has(r.ref.id)?'checked ':'')+(disabled?'disabled data-fixed':'')+'><span><b>'+esc(r.ref.name)+'</b><small>'+esc(r.detail)+'</small></span><em>'+esc(added?'已引用':r.unavailable?'待获取':r.category)+'</em></label>';
-    }).join('')||'<p class="ref-empty">'+(query?'没有匹配的名称，试试其他关键词。':'该分类暂无记录。')+'</p>';
+    }).join('')||'<p class="ref-empty">'+(query?'未找到匹配的名称，请更换关键词。':'该分类暂无记录。')+'</p>';
     list.scrollTop=0;updateCount();
   }
   nav.onclick=e=>{const b=e.target.closest('[data-category]');if(b){category=categories[+b.dataset.category];paint();nav.querySelector('[aria-pressed=true]').focus();}};

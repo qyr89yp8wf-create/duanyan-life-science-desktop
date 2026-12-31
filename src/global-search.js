@@ -29,7 +29,7 @@ function gsPaint(){
  GS.rows=gsSearch(GS.q);
  if(GS.i>=GS.rows.length)GS.i=Math.max(0,GS.rows.length-1);
  if(!GS.rows.length){
-  list.innerHTML='<div class="gs-empty"><p>没有找到「'+esc(GS.q.trim())+'」</p><button type="button" class="gs-ask" data-gs-ask>在科研对话里问「'+esc(GS.q.trim().slice(0,20))+'」</button></div>';
+  list.innerHTML='<div class="gs-empty"><p>未找到「'+esc(GS.q.trim())+'」</p><button type="button" class="gs-ask" data-gs-ask>在科研对话中提问「'+esc(GS.q.trim().slice(0,20))+'」</button></div>';
   list.querySelector('[data-gs-ask]').onclick=()=>{const text=GS.q.trim();gsClose();go('chat');setTimeout(()=>{const a=document.getElementById('ask');if(a){a.value=text;a.focus();a.dispatchEvent(new Event('input',{bubbles:true}))}},60)};
   d.querySelector('.gs-input').setAttribute('aria-activedescendant','');
   return;
@@ -49,7 +49,7 @@ function gsPaint(){
 function gsPick(i){
  const r=GS.rows[i];if(!r)return;
  gsRemember(r);gsClose();
- try{r.open()}catch(e){toast('打不开这一项，它可能已经被删除')}
+ try{r.open()}catch(e){toast('无法打开该项，可能已被删除')}
  /* 打开后把焦点交给目标页的标题，读屏和键盘都从新页面开始 */
  setTimeout(()=>{if(document.querySelector('dialog[open]'))return;const h=document.querySelector('#view h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},80);
 }

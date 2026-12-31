@@ -9,12 +9,12 @@ const sceneTools=[
 // 插件：把表格画成科研图。需要的列、计算和绘制在 desktop/charts.js。
 const chartTools=[
   {key:'chart-volcano',zh:'火山图',en:'Volcano plot',group:'差异分析',match:/火山图|volcano/i,summary:'按倍数变化和显著性标出上调、下调基因。',needs:'基因名、log2FC、p 值或校正 p 值',returns:'上调和下调基因数、最显著的基因'},
-  {key:'chart-heatmap',zh:'表达热图',en:'Heatmap',group:'表达矩阵',match:/热图|heat ?map/i,summary:'比较多个样本的表达高低，相似的基因排在一起。',needs:'一列基因名，两列以上样本数值',returns:'按行标准化和聚类后的表达矩阵'},
+  {key:'chart-heatmap',zh:'表达热图',en:'Heatmap',group:'表达矩阵',match:/热图|heat ?map/i,summary:'比较多个样本的表达水平，相似的基因相邻排列。',needs:'一列基因名，两列以上样本数值',returns:'按行标准化和聚类后的表达矩阵'},
   {key:'chart-embed',zh:'降维散点图',en:'UMAP / t-SNE / PCA',group:'单细胞',match:/降维|散点图|umap|t-?sne|\bpca\b/i,summary:'按已有的二维坐标展示细胞分群。',needs:'横坐标、纵坐标，分群可选',returns:'各分群的细胞数和位置'},
-  {key:'chart-box',zh:'箱线图',en:'Box / violin plot',group:'分组比较',match:/箱线图|箱形图|小提琴图|box ?plot|violin/i,summary:'比较各组数值的分布，可以切换成小提琴图。',needs:'一列分组、一列数值；或每列一组数值',returns:'各组的样本数、中位数和四分位数'},
-  {key:'chart-line',zh:'折线图',en:'Line plot',group:'时间与剂量',match:/折线图|时间曲线|剂量曲线|line ?(?:plot|chart)/i,summary:'展示指标随时间或剂量的变化，重复测量取均值并画误差线。',needs:'横坐标、数值，分组可选',returns:'各组在每个点的均值和误差'},
-  {key:'chart-enrich',zh:'富集气泡图',en:'Enrichment dot plot',group:'功能富集',match:/富集|气泡图|bubble|dot ?plot/i,summary:'展示 GO、KEGG 等富集结果里最显著的通路。',needs:'通路名、p 值、基因数，基因比例可选',returns:'按显著性排序的通路'},
-  {key:'chart-survival',zh:'生存曲线',en:'Kaplan–Meier curve',group:'临床随访',match:/生存曲线|生存分析|kaplan|\bkm\b/i,summary:'估计各组的生存率，并做 log-rank 检验。',needs:'随访时间、结局（1 为发生，0 为删失），分组可选',returns:'中位生存时间、检验结果和风险人数'},
+  {key:'chart-box',zh:'箱线图',en:'Box / violin plot',group:'分组比较',match:/箱线图|箱形图|小提琴图|box ?plot|violin/i,summary:'比较各组数值的分布，可切换为小提琴图。',needs:'一列分组、一列数值；或每列一组数值',returns:'各组的样本数、中位数和四分位数'},
+  {key:'chart-line',zh:'折线图',en:'Line plot',group:'时间与剂量',match:/折线图|时间曲线|剂量曲线|line ?(?:plot|chart)/i,summary:'展示指标随时间或剂量的变化，重复测量取均值并绘制误差线。',needs:'横坐标、数值，分组可选',returns:'各组在每个点的均值和误差'},
+  {key:'chart-enrich',zh:'富集气泡图',en:'Enrichment dot plot',group:'功能富集',match:/富集|气泡图|bubble|dot ?plot/i,summary:'展示 GO、KEGG 等富集结果中最显著的通路。',needs:'通路名、p 值、基因数，基因比例可选',returns:'按显著性排序的通路'},
+  {key:'chart-survival',zh:'生存曲线',en:'Kaplan–Meier curve',group:'临床随访',match:/生存曲线|生存分析|kaplan|\bkm\b/i,summary:'估计各组的生存率，并进行 log-rank 检验。',needs:'随访时间、结局（1 为发生，0 为删失），分组可选',returns:'中位生存时间、检验结果和风险人数'},
   {key:'chart-logo',zh:'序列标识图',en:'Sequence logo',group:'序列保守性',match:/序列标识|标识图|motif|logo/i,summary:'展示一组等长序列在每个位置的保守程度。',needs:'FASTA，或一列等长的 DNA、RNA、蛋白质序列',returns:'每个位置的碱基或氨基酸比例'}
 ];
 for(const t of chartTools)t.name=t.zh;
@@ -47,7 +47,7 @@ const toolTaxonomy={
   protein:{
     group:'生物工程',category:'8. 生物工程与生物制造',path:['蛋白质与酶工程'],
     cross:['1. 分子与细胞生物学 → 生物化学与结构生物学'],
-    reason:'同一工具覆盖功能解读、按需求设计和已有蛋白改造，整体归入蛋白质工程。单独看功能解读，也涉及生物化学与结构生物学。'
+    reason:'同一工具覆盖功能解读、按需求设计和已有蛋白改造，整体归入蛋白质工程。仅就功能解读而言，也涉及生物化学与结构生物学。'
   },
   sleep:{
     group:'神经与行为科学',category:'3. 生理学、神经科学与行为',path:['神经科学'],label:'脑机理（SeekBrain）',

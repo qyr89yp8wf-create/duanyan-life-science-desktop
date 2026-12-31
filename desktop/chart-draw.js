@@ -121,7 +121,7 @@ const chartKinds={
   {k:'lfc',label:'log2FC',type:'num',need:true,match:/log2?.?_?(fc|fold)|^lfc$|avg_log|倍数/i,names:'log2FC、log2FoldChange、avg_log2FC',note:'以 2 为底的倍数变化'},
   {k:'p',label:'p 值',type:'num',need:true,match:/p.?adj|adj.*p|fdr|q.?val|padj|校正/i,second:/^p$|p.?val|^p值$|显著/i,names:'padj、FDR、p_val_adj、pvalue',note:'0 到 1 之间；同时有校正 p 值时优先用校正后的'}],
  opts:[{k:'fc',label:'倍数阈值',list:[['0.5','|log2FC| ≥ 0.5'],['1','|log2FC| ≥ 1'],['1.5','|log2FC| ≥ 1.5'],['2','|log2FC| ≥ 2']],def:'1'},{k:'p',label:'p 值阈值',list:[['0.05','p < 0.05'],['0.01','p < 0.01'],['0.001','p < 0.001']],def:'0.05'},{k:'top',label:'标注基因',list:[['0','不标注'],['5','前 5 个'],['10','前 10 个'],['20','前 20 个']],def:'10'}],
- method:['上调：log2FC 不小于倍数阈值，且 p 值小于 p 阈值；下调方向相反。','标注的基因按 p 值从小到大选取。','p 值为 0 时，按表里最小的非零 p 值再除以 10 画出，图下会注明。'],
+ method:['上调：log2FC 不小于倍数阈值，且 p 值小于 p 阈值；下调方向相反。','标注的基因按 p 值从小到大选取。','p 值为 0 时，按表中最小的非零 p 值除以 10 绘制，并在图下注明。'],
  build(get,rows,cols){
   const pts=[];let bad=0,zero=0,min=Infinity;
   for(const r of rows){const x=numeric(get(r,'lfc')),p=numeric(get(r,'p'));if(!Number.isFinite(x)||!(p>=0&&p<=1)){bad++;continue;}if(p===0)zero++;else min=Math.min(min,p);pts.push([String(get(r,'name')),x,p]);}
@@ -151,18 +151,18 @@ const chartKinds={
     taken.push(box);b+=label(px+dx,pz+dy,a[0],{size:11.5,at});break;
    }
   }
-  return {w:W,h:H,body:b,notes:d.cut?['为了显示清楚，不显著的点抽样画出，少画了 '+thousands(d.cut)+' 个；计数按全部基因计算']:[]};
+  return {w:W,h:H,body:b,notes:d.cut?['为保证显示清晰，不显著的点经抽样绘制，省略 '+thousands(d.cut)+' 个；计数按全部基因计算']:[]};
  },
  table(d,o){const s=this.split(d,o),kind=new Map([...s.up.map(a=>[a,'上调']),...s.down.map(a=>[a,'下调'])]);return [['基因','log2FC','p 值','分类'],...[...d.pts].sort((a,b)=>b[2]-a[2]).map(a=>[a[0],a[1],a[3],kind.get(a)||'不显著'])];},
  sample(){const r=seqRandom(11),g=()=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.28318*r()),named=['CXCL10','ISG15','IFIT1','STAT1','IRF7','MX1','OAS1','GBP1','MKI67','TOP2A','CCNB1','CDK1','MYC','TYMS'];
   return ['gene,log2FoldChange,padj',...Array.from({length:900},(_,i)=>{const hit=i<named.length||r()<.13,dir=i<8?1:i<named.length?-1:r()<.55?1:-1,x=hit?dir*(1+Math.abs(g())*1.1+(i<named.length?1.1:0)):g()*.45,p=Math.min(1,10**-(Math.abs(x)*(hit?3.2:.7)*(.35+r())+(i<named.length?5:0)));return (named[i]||'GENE'+String(i).padStart(4,'0'))+','+x.toFixed(4)+','+p.toExponential(3);})].join('\n');}
 },
 'chart-heatmap':{
- overview:'一行一个基因，一列一个样本，颜色表示表达高低。默认先按行标准化，再把变化相似的基因排在一起。',
+ overview:'一行一个基因，一列一个样本，颜色表示表达高低。默认按行标准化后，将变化相似的基因相邻排列。',
  accept:'CSV、TSV、TXT',job:'标准化并聚类',
  fields:[{k:'name',label:'基因名',type:'text',need:true,match:/^(gene|symbol|gene.?(name|symbol|id)|id|name|feature|基因(名|名称)?|)$/i,loose:true,names:'gene、symbol、基因名',note:'每行一个基因'},
   {k:'values',label:'样本数值',type:'many',need:true,names:'其余的数值列',note:'两列以上，每列一个样本'}],
- opts:[{k:'scale',label:'数值',list:[['row','按行标准化'],['raw','原始数值']],def:'row'},{k:'order',label:'基因顺序',list:[['cluster','相似的放在一起'],['file','按文件顺序']],def:'cluster'}],
+ opts:[{k:'scale',label:'数值',list:[['row','按行标准化'],['raw','原始数值']],def:'row'},{k:'order',label:'基因顺序',list:[['cluster','相似基因相邻排列'],['file','按文件顺序']],def:'cluster'}],
  method:['按行标准化：每个数值减去该基因的均值，再除以标准差。','聚类：基因之间的欧氏距离，平均连接法。','超过 60 个基因时，取方差最大的 60 个；超过 30 个样本时，取前 30 个。'],
  build(get,rows,cols,names){
   const use=names.values.slice(0,30),all=rows.map(r=>[String(get(r,'name')),use.map(c=>{const v=numeric(r[c.i]);return Number.isFinite(v)?+v.toPrecision(5):null;})]).filter(r=>r[1].filter(v=>v!=null).length>1);
@@ -180,29 +180,29 @@ const chartKinds={
   list.forEach((r,j)=>{b+=label(x-7,y+ch*(j+.5)+3.8,clip(r[0],left-10,11),{size:Math.min(11,ch-1),at:'end'});r[1].forEach((v,i)=>{b+='<rect x="'+fix(x+cw*i,2)+'" y="'+fix(y+ch*j,2)+'" width="'+fix(cw-.8,2)+'" height="'+fix(ch-.8,2)+'" fill="'+hue(v)+'"'+(v==null?' stroke="'+plotInk.none+'" stroke-width=".6"':'')+tip(r[0]+' · '+d.cols[i]+'\n'+(r[2][i]==null?'缺失':'数值 '+sci(r[2][i])+(z?'\n标准化后 '+fix(v,2):'')))+'/>';});});
   const bx=x+w+18,bh=Math.min(150,h),n=30;for(let i=0;i<n;i++)b+='<rect x="'+fix(bx)+'" y="'+fix(y+bh*i/n,2)+'" width="12" height="'+fix(bh/n+.5,2)+'" fill="'+ramp(z?twoWay:oneWay,1-i/(n-1))+'"/>';
   b+=label(bx+17,y+9,fix(hi,1),{size:11,at:'start',fill:plotInk.soft})+label(bx+17,y+bh,fix(lo,1),{size:11,at:'start',fill:plotInk.soft})+(z?label(bx+17,y+bh/2+4,'0',{size:11,at:'start',fill:plotInk.soft}):'')+label(bx-2,y+bh+18,z?'标准化值':'数值',{size:11,at:'start',fill:plotInk.soft});
-  return {w:W,h:Math.max(y+h,y+bh+22)+16,body:b,notes:[...(d.wide>d.cols.length?['共 '+d.wide+' 个样本，画了前 '+d.cols.length+' 个']:[])]};
+  return {w:W,h:Math.max(y+h,y+bh+22)+16,body:b,notes:[...(d.wide>d.cols.length?['共 '+d.wide+' 个样本，仅绘制前 '+d.cols.length+' 个']:[])]};
  },
  table(d,o){return [['基因',...d.cols],...this.shown(d,o).map(r=>[r[0],...r[1].map(v=>v==null?'':+v.toPrecision(5))])];},
  sample(){const r=seqRandom(23),genes=['ISG15','IFIT1','MX1','STAT1','OAS1','CXCL10','IRF7','GBP1','MKI67','TOP2A','CCNB1','CDK1','TYMS','PCNA','ACTB','GAPDH','IL7R','CCR7'];return ['gene,对照_1,对照_2,对照_3,处理_1,处理_2,处理_3',...genes.map((g,i)=>[g,...Array.from({length:6},(_,c)=>(6+i%4+(i<8?(c>2?2.6:0):i<14?(c>2?-2.2:0):0)+(r()-.5)*1.1).toFixed(2))].join(','))].join('\n');}
 },
 'chart-embed':{
- overview:'每个点是一个细胞或样本，位置来自表里已有的 UMAP、t-SNE 或 PCA 坐标。这个插件只负责画图，不重新计算降维。',
+ overview:'每个点是一个细胞或样本，位置来自表里已有的 UMAP、t-SNE 或 PCA 坐标。本插件仅负责绘图，不重新计算降维。',
  accept:'CSV、TSV、TXT',job:'统计各分群',
  fields:[{k:'x',label:'横坐标',type:'num',need:true,match:/(umap|tsne|t.sne|pc|dim|pca)[ _.-]?1$|^x$|横坐标/i,names:'UMAP_1、tSNE_1、PC1、x',note:'降维后的第一维'},
   {k:'y',label:'纵坐标',type:'num',need:true,match:/(umap|tsne|t.sne|pc|dim|pca)[ _.-]?2$|^y$|纵坐标/i,names:'UMAP_2、tSNE_2、PC2、y',note:'降维后的第二维'},
-  {k:'group',label:'分群',type:'any',match:/cluster|cell.?type|label|group|louvain|leiden|condition|分群|分组|类型/i,names:'cluster、cell_type、leiden',note:'没有时所有点用同一种颜色'}],
+  {k:'group',label:'分群',type:'any',match:/cluster|cell.?type|label|group|louvain|leiden|condition|分群|分组|类型/i,names:'cluster、cell_type、leiden',note:'未提供时所有点使用同一种颜色'}],
  opts:[{k:'tag',label:'分群名称',list:[['plot','写在图上'],['side','放在图例']],def:'plot'},{k:'size',label:'点大小',list:[['1.6','小'],['2.4','中'],['3.4','大']],def:'2.4'}],
- method:['直接使用表里的坐标，不重新降维。','分群名称放在这一群坐标的中位数位置。','细胞数最多的 7 群各用一种颜色，其余用灰色，靠名称区分。'],
+ method:['直接使用表里的坐标，不重新降维。','分群名称置于该群坐标的中位数位置。','细胞数最多的 7 群各用一种颜色，其余用灰色，以名称区分。'],
  build(get,rows,cols){
   const pts=[];for(const r of rows){const x=numeric(get(r,'x')),y=numeric(get(r,'y'));if(Number.isFinite(x)&&Number.isFinite(y))pts.push([+x.toPrecision(5),+y.toPrecision(5),cols.group?String(get(r,'group')).trim()||'未标注':'']);}
   if(pts.length<3)return {error:'「'+cols.x+'」「'+cols.y+'」里可用的坐标不足 3 个'};
   const by=new Map();for(const p of pts)by.has(p[2])?by.get(p[2]).push(p):by.set(p[2],[p]);
-  if(by.size>40)return {error:'「'+cols.group+'」有 '+by.size+' 种取值，不像分群，请换一列'};
+  if(by.size>40)return {error:'「'+cols.group+'」有 '+by.size+' 种取值，不符合分群特征，请更换列'};
   const groups=[...by].map(([name,list])=>({name,n:list.length,x:quantile(list.map(p=>p[0]).sort((a,b)=>a-b),.5),y:quantile(list.map(p=>p[1]).sort((a,b)=>a-b),.5)})).sort((a,b)=>b.n-a.n);
   const at=new Map(groups.map((g,i)=>[g.name,i])),kept=thin(pts,5000);
   return {data:{pts:kept.map(p=>[p[0],p[1],at.get(p[2])]),groups,n:pts.length,xl:cols.x,yl:cols.y},skipped:rows.length-pts.length,notes:[]};
  },
- say:d=>{const g=d.groups;return g.length<2?'画出 '+thousands(d.n)+' 个点，表里没有选分群列，所有点用同一种颜色。':thousands(d.n)+' 个细胞分成 '+g.length+' 群，最大的是「'+g[0].name+'」，有 '+thousands(g[0].n)+' 个，占 '+fix(g[0].n/d.n*100,1)+'%。';},
+ say:d=>{const g=d.groups;return g.length<2?'画出 '+thousands(d.n)+' 个点，未选择分群列，所有点使用同一种颜色。':thousands(d.n)+' 个细胞分成 '+g.length+' 群，最大的是「'+g[0].name+'」，有 '+thousands(g[0].n)+' 个，占 '+fix(g[0].n/d.n*100,1)+'%。';},
  facts:d=>[['细胞',d.n],['分群',d.groups.length],...d.groups.slice(0,8).map(g=>[g.name||'全部',g.n])],
  draw(d,o){
   const many=d.groups.length>1,side=many&&o.tag==='side',W=plotWide,x=24,y=20,h=380,w=side?W-x-176:W-x-24,X=d.pts.map(p=>p[0]),Y=d.pts.map(p=>p[1]),range=a=>[a.reduce((m,v)=>Math.min(m,v)),a.reduce((m,v)=>Math.max(m,v))],[x0,x1]=range(X),[y0,y1]=range(Y),pad=.05;
@@ -217,7 +217,7 @@ const chartKinds={
  sample(){const r=seqRandom(31),g=()=>Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.28318*r()),sets=[['CD4 T 细胞',-5,3,1.3,.9,230],['CD8 T 细胞',-3.2,-1.2,1,.8,150],['B 细胞',5.5,4.6,.9,.8,110],['NK 细胞',-6.8,-3.8,.8,.7,80],['单核细胞',4.6,-3.8,1.3,1,170],['树突状细胞',1.6,-5.8,.7,.6,50]];return ['UMAP_1,UMAP_2,cell_type',...sets.flatMap(([n,x,y,a,b,k])=>Array.from({length:k},()=>(x+g()*a).toFixed(3)+','+(y+g()*b).toFixed(3)+','+n))].join('\n');}
 },
 'chart-box':{
- overview:'每组画出中位数、四分位数和须线，也可以切换成小提琴图看分布形状。样本不多时会把每个数据点都画出来。',
+ overview:'每组绘制中位数、四分位数和须线，可切换为小提琴图查看分布形状。样本较少时绘制全部数据点。',
  accept:'CSV、TSV、TXT',job:'计算各组分布',
  fields:[{k:'group',label:'分组',type:'text',match:/group|condition|treat|type|class|genotype|分组|组别|处理|类型/i,loose:true,names:'group、condition、分组',note:'没有分组列时，每个数值列作为一组'},
   {k:'value',label:'数值',type:'num',need:true,match:/value|expr|score|level|count|测量|数值|表达|评分|浓度/i,loose:true,names:'value、expression、score、数值',note:'要比较的指标'}],
@@ -228,10 +228,10 @@ const chartKinds={
   if(cols.group)for(const r of rows){const v=numeric(get(r,'value')),g=String(get(r,'group')).trim();if(!Number.isFinite(v)||blank(g)){bad++;continue;}by.has(g)?by.get(g).push(v):by.set(g,[v]);}
   else for(const c of names.wide.length>1?names.wide:[{i:names.at.value,name:cols.value}]){const list=rows.map(r=>numeric(r[c.i])).filter(Number.isFinite);bad+=rows.length-list.length;if(list.length)by.set(c.name,list);}
   if(!by.size)return {error:'「'+cols.value+'」里没有数字'};
-  if(by.size>16)return {error:(cols.group?'「'+cols.group+'」有 '+by.size+' 组':'有 '+by.size+' 个数值列')+'，一张图最多画 16 组，请换一列或先筛选'};
+  if(by.size>16)return {error:(cols.group?'「'+cols.group+'」有 '+by.size+' 组':'有 '+by.size+' 个数值列')+'，一张图最多绘制 16 组，请更换列或先筛选数据'};
   return {data:{yl:cols.group||names.wide.length<2?cols.value:'数值',groups:[...by].map(([name,v])=>{v.sort((a,b)=>a-b);const q1=quantile(v,.25),q3=quantile(v,.75),i=(q3-q1)*1.5;return {name,n:v.length,q:[v.find(a=>a>=q1-i),q1,quantile(v,.5),q3,v.findLast(a=>a<=q3+i)].map(a=>+a.toPrecision(5)),mean:+average(v).toPrecision(5),sd:+spread(v).toPrecision(5),v:thin(v,v.length>400?200:400).map(a=>+a.toPrecision(5)),lo:v[0],hi:v.at(-1)};})},skipped:bad,notes:[]};
  },
- say:d=>{const g=[...d.groups].sort((a,b)=>b.q[2]-a.q[2]);return g.length<2?'共 '+g[0].n+' 个数值，中位数 '+sci(g[0].q[2])+'，四分位范围 '+sci(g[0].q[1])+' 到 '+sci(g[0].q[3])+'。':g.length+' 组里，「'+g[0].name+'」的中位数最高，为 '+sci(g[0].q[2])+'（n = '+g[0].n+'）；「'+g.at(-1).name+'」最低，为 '+sci(g.at(-1).q[2])+'（n = '+g.at(-1).n+'）。这张图只描述分布，没有做组间检验。';},
+ say:d=>{const g=[...d.groups].sort((a,b)=>b.q[2]-a.q[2]);return g.length<2?'共 '+g[0].n+' 个数值，中位数 '+sci(g[0].q[2])+'，四分位范围 '+sci(g[0].q[1])+' 到 '+sci(g[0].q[3])+'。':g.length+' 组里，「'+g[0].name+'」的中位数最高，为 '+sci(g[0].q[2])+'（n = '+g[0].n+'）；「'+g.at(-1).name+'」最低，为 '+sci(g.at(-1).q[2])+'（n = '+g.at(-1).n+'）。本图仅描述分布，未做组间检验。';},
  facts:d=>d.groups.map(g=>[g.name,'n = '+g.n+'，中位数 '+sci(g.q[2])]),
  draw(d,o){
   const W=plotWide,H=400,x=70,y=20,w=W-x-20,k=d.groups.length,tilt=d.groups.some(g=>widthOf(g.name)>w/k-8),h=H-y-(tilt?86:52),lo=Math.min(...d.groups.map(g=>g.lo)),hi=Math.max(...d.groups.map(g=>g.hi)),gap=(hi-lo||1)*.07,ys=v=>y+h-(v-lo+gap)/((hi-lo||1)+2*gap)*h,cx=i=>x+w*(i+.5)/k,bw=Math.min(76,w/k*.56);
@@ -261,16 +261,16 @@ const chartKinds={
  accept:'CSV、TSV、TXT',job:'计算均值和误差',
  fields:[{k:'x',label:'横坐标',type:'num',need:true,match:/time|hour|day|week|dose|conc|时间|小时|天|剂量|浓度|^x$/i,names:'time、day、dose、时间、剂量',note:'时间、剂量等连续数值'},
   {k:'y',label:'数值',type:'num',need:true,match:/value|expr|score|level|viab|volume|^od|^y$|数值|表达|活力|体积/i,loose:true,names:'value、viability、数值',note:'要展示的指标'},
-  {k:'group',label:'分组',type:'any',match:/group|condition|treat|series|strain|genotype|分组|组别|处理/i,names:'group、treatment、分组',note:'没有时画一条线'}],
+  {k:'group',label:'分组',type:'any',match:/group|condition|treat|series|strain|genotype|分组|组别|处理/i,names:'group、treatment、分组',note:'未提供时绘制一条线'}],
  opts:[{k:'err',label:'误差线',list:[['sem','标准误'],['sd','标准差'],['none','不显示']],def:'sem'},{k:'scale',label:'横轴',list:[['linear','线性'],['log','对数']],def:'linear'}],
- method:['每组在同一横坐标上的重复测量取算术平均。','标准误 = 标准差 ÷ 样本数的平方根；只有一次测量时不画误差线。','横坐标都大于 0 时才能切换成对数。'],
+ method:['每组在同一横坐标上的重复测量取算术平均。','标准误 = 标准差 ÷ 样本数的平方根；只有一次测量时不画误差线。','横坐标均大于 0 时方可切换为对数。'],
  build(get,rows,cols){
   const by=new Map();let bad=0;
   for(const r of rows){const x=numeric(get(r,'x')),v=numeric(get(r,'y')),g=cols.group?String(get(r,'group')).trim()||'未标注':cols.y;if(!Number.isFinite(x)||!Number.isFinite(v)){bad++;continue;}const m=by.get(g)||new Map();by.set(g,m);m.has(x)?m.get(x).push(v):m.set(x,[v]);}
   if(!by.size)return {error:'「'+cols.x+'」「'+cols.y+'」里没有成对的数字'};
-  if(by.size>12)return {error:'「'+cols.group+'」有 '+by.size+' 组，一张图最多画 12 条线，请换一列'};
+  if(by.size>12)return {error:'「'+cols.group+'」有 '+by.size+' 组，一张图最多绘制 12 条线，请更换列'};
   const lines=[...by].map(([name,m])=>({name,pts:[...m].sort((a,b)=>a[0]-b[0]).map(([x,v])=>[x,+average(v).toPrecision(5),+spread(v).toPrecision(5),v.length])}));
-  if(Math.max(...lines.map(l=>l.pts.length))<2)return {error:'「'+cols.x+'」只有一个取值，画不成线'};
+  if(Math.max(...lines.map(l=>l.pts.length))<2)return {error:'「'+cols.x+'」只有一个取值，无法绘制折线'};
   return {data:{xl:cols.x,yl:cols.y,lines},skipped:bad,notes:[]};
  },
  say:d=>{const end=d.lines.map(l=>({name:l.name,p:l.pts.at(-1)})).sort((a,b)=>b.p[1]-a.p[1]);return '画出 '+d.lines.length+' 条线，每条最多 '+Math.max(...d.lines.map(l=>l.pts.length))+' 个点。'+(end.length>1?'在各自最后一个点上，「'+end[0].name+'」的均值最高，为 '+sci(end[0].p[1])+'；「'+end.at(-1).name+'」最低，为 '+sci(end.at(-1).p[1])+'。':'最后一个点的均值是 '+sci(end[0].p[1])+'。');},
@@ -281,7 +281,7 @@ const chartKinds={
   const xt=log?(()=>{const t=[];for(let e=Math.floor(x0);e<=Math.ceil(x1);e++)for(const m of x1-x0<1.5?[1,2,5]:[1]){const v=+(m*10**e).toPrecision(3);if(Math.log10(v)>=x0-1e-9&&Math.log10(v)<=x1+1e-9)t.push(v);}return t.length>1?t:[...new Set(all.map(p=>p[0]))].slice(0,8);})():plotTicks(x0,x1,7);
   let b=(rows?legendRow(d.lines.map((l,i)=>[l.name,hueOf(i),'line']),x,18,W-10).out:'')+axes({x,y,w,h,xs,ys,xt,yt:plotTicks(lo,z+gap,5),xl:d.xl,yl:d.yl});
   d.lines.forEach((l,i)=>{const c=hueOf(i);b+='<path d="M'+l.pts.map(p=>fix(xs(p[0]))+' '+fix(ys(p[1]))).join('L')+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round"/>';for(const p of l.pts){const e=err(p),px=xs(p[0]);if(e)b+=stroke(px,ys(p[1]-e),px,ys(p[1]+e),c,1.3)+stroke(px-4,ys(p[1]-e),px+4,ys(p[1]-e),c,1.3)+stroke(px-4,ys(p[1]+e),px+4,ys(p[1]+e),c,1.3);b+='<circle cx="'+fix(px)+'" cy="'+fix(ys(p[1]))+'" r="4" fill="'+c+'" stroke="#fff" stroke-width="1.2"'+tip(l.name+'\n'+d.xl+' '+p[0]+'\n均值 '+sci(p[1])+(e?' ± '+sci(e):'')+'\nn = '+p[3])+'/>';}});
-  return {w:W,h:H,body:b,notes:[...(o.scale==='log'&&!log?['横坐标里有 0 或负数，不能用对数，仍按线性显示']:[]),...(o.err!=='none'&&all.some(p=>p[3]>1)?['误差线为'+(o.err==='sd'?'标准差':'标准误')]:[])]};
+  return {w:W,h:H,body:b,notes:[...(o.scale==='log'&&!log?['横坐标含 0 或负数，无法使用对数，仍按线性显示']:[]),...(o.err!=='none'&&all.some(p=>p[3]>1)?['误差线为'+(o.err==='sd'?'标准差':'标准误')]:[])]};
  },
  table:d=>[['分组',d.xl,'均值','标准差','标准误','样本数'],...d.lines.flatMap(l=>l.pts.map(p=>[l.name,p[0],p[1],p[2],+(p[2]/Math.sqrt(p[3])).toPrecision(4),p[3]]))],
  sample(){const r=seqRandom(53);return ['time_h,viability,group',...[['对照',0],['5 μM',.022],['20 μM',.05]].flatMap(([n,k])=>[0,12,24,36,48,72].flatMap(t=>[1,2,3,4].map(()=>t+','+(100*Math.exp(-k*t)+(r()-.5)*9).toFixed(2)+','+n)))].join('\n');}
@@ -292,14 +292,14 @@ const chartKinds={
  fields:[{k:'term',label:'通路名',type:'text',need:true,match:/term|description|pathway|name|通路|条目|功能/i,loose:true,names:'Term、Description、Pathway、通路',note:'GO、KEGG 等条目名'},
   {k:'p',label:'p 值',type:'num',need:true,match:/p.?adj|adj.*p|fdr|q.?val|校正/i,second:/^p$|p.?val|^p值$/i,names:'p.adjust、FDR、pvalue',note:'0 到 1 之间；优先用校正后的'},
   {k:'count',label:'基因数',type:'ratio',need:true,match:/^count$|overlap|hits|gene.?(num|count)|基因数|命中/i,names:'Count、Overlap、基因数',note:'命中的基因个数；写成 12/200 时同时算出基因比例'},
-  {k:'ratio',label:'基因比例',type:'ratio',match:/gene.?ratio|^ratio|rich|比例|富集倍数/i,names:'GeneRatio、RichFactor',note:'可以写成 12/345；没有时横轴用基因数'}],
+  {k:'ratio',label:'基因比例',type:'ratio',match:/gene.?ratio|^ratio|rich|比例|富集倍数/i,names:'GeneRatio、RichFactor',note:'可写成 12/345；未提供时横轴使用基因数'}],
  opts:[{k:'top',label:'显示通路',list:[['10','前 10 条'],['15','前 15 条'],['20','前 20 条']],def:'15'}],
- method:['按 p 值从小到大取前 N 条，再按横轴数值排序。','GeneRatio 写成分数时先换算成小数。','只负责画图，不重新做富集分析。'],
+ method:['按 p 值从小到大取前 N 条，再按横轴数值排序。','GeneRatio 写成分数时先换算成小数。','仅负责绘图，不重新进行富集分析。'],
  build(get,rows,cols){
   const part=v=>{const m=String(v).trim().match(/^(\d+)\s*\/\s*(\d+)$/);return m?m[1]/m[2]:numeric(v);},list=[];
   const both=!cols.ratio&&rows.some(r=>/^\d+\s*\/\s*\d+$/.test(String(get(r,'count')).trim()));
   for(const r of rows){const p=numeric(get(r,'p')),n=numeric(String(get(r,'count')).split('/')[0]),x=cols.ratio?part(get(r,'ratio')):both?part(get(r,'count')):n;if(p>=0&&p<=1&&n>0&&Number.isFinite(x)&&!blank(get(r,'term')))list.push([String(get(r,'term')).trim(),+x.toPrecision(4),n,+p.toPrecision(4)]);}
-  if(!list.length)return {error:'没有同时带有效 p 值和基因数的通路'};
+  if(!list.length)return {error:'没有同时具备有效 p 值和基因数的通路'};
   list.sort((a,b)=>a[3]-b[3]);const min=list.find(r=>r[3]>0)?.[3]||1e-300;
   return {data:{xl:cols.ratio||(both?cols.count:'基因数'),rows:list.slice(0,20),n:list.length,floor:min/10,adj:/adj|fdr|q|校正/i.test(cols.p)},skipped:rows.length-list.length,notes:[]};
  },
@@ -321,8 +321,8 @@ const chartKinds={
  overview:'按随访时间和结局估计每组的生存率。竖线是删失，下方列出各时间点仍在随访的人数，两组以上时给出 log-rank 检验。',
  accept:'CSV、TSV、TXT',job:'估计生存率并检验',
  fields:[{k:'time',label:'随访时间',type:'num',need:true,match:/time|days?$|months?$|^os$|^pfs$|follow|时间|随访|生存期/i,names:'time、days、OS、时间',note:'从入组到结局或末次随访，不能为负'},
-  {k:'event',label:'结局',type:'any',need:true,match:/status|event|dead|death|censor|vital|结局|状态|死亡/i,names:'status、event、结局',note:'1 为发生、0 为删失；也认 dead / alive、是 / 否，或 2 / 1'},
-  {k:'group',label:'分组',type:'any',match:/group|arm|treat|risk|stage|strata|sex|分组|组别|治疗|风险/i,names:'group、arm、分组',note:'没有时画一条总体曲线'}],
+  {k:'event',label:'结局',type:'any',need:true,match:/status|event|dead|death|censor|vital|结局|状态|死亡/i,names:'status、event、结局',note:'1 为发生、0 为删失；也支持 dead / alive、是 / 否，或 2 / 1'},
+  {k:'group',label:'分组',type:'any',match:/group|arm|treat|risk|stage|strata|sex|分组|组别|治疗|风险/i,names:'group、arm、分组',note:'未提供时绘制一条总体曲线'}],
  opts:[{k:'ci',label:'95% 置信区间',list:[['on','显示'],['off','不显示']],def:'on'},{k:'mark',label:'删失标记',list:[['on','显示'],['off','不显示']],def:'on'}],
  method:['生存率用 Kaplan–Meier 法估计，置信区间用 log-log 变换。','组间差异用 log-rank 检验，自由度为组数减 1。','结局取值为 1 和 2 时，按 2 为发生处理。'],
  build(get,rows,cols){
@@ -330,8 +330,8 @@ const chartKinds={
   const read=v=>{const s=v.toLowerCase();if(blank(v))return null;if(two)return +v===2;if(/^(1|1\.0|true|yes|y|dead|deceased|death|event|died|死亡|是|发生|复发)$/.test(s))return true;if(/^(0|0\.0|false|no|n|alive|living|censored|censor|存活|否|删失|未发生)$/.test(s))return false;return undefined;};
   const by=new Map(),odd=new Set();let bad=0;
   rows.forEach((r,i)=>{const t=numeric(get(r,'time')),e=read(raw[i]),g=cols.group?String(get(r,'group')).trim()||'未标注':'全部';if(e===undefined)odd.add(raw[i]);if(!(t>=0)||e==null){bad++;return;}by.has(g)?by.get(g).push([t,e]):by.set(g,[[t,e]]);});
-  if(!by.size)return {error:odd.size?'「'+cols.event+'」里的「'+[...odd].slice(0,3).join('、')+'」不能判断是否发生':'「'+cols.time+'」里没有可用的时间'};
-  if(by.size>7)return {error:'「'+cols.group+'」有 '+by.size+' 组，一张图最多画 7 条曲线，请换一列'};
+  if(!by.size)return {error:odd.size?'「'+cols.event+'」里的「'+[...odd].slice(0,3).join('、')+'」无法判断是否发生':'「'+cols.time+'」里没有可用的时间'};
+  if(by.size>7)return {error:'「'+cols.group+'」有 '+by.size+' 组，一张图最多绘制 7 条曲线，请更换列'};
   const list=[...by],test=list.length>1?logRank(list.map(g=>g[1])):null,end=Math.max(...list.flatMap(g=>g[1].map(r=>r[0]))),at=plotTicks(0,end,5).filter(t=>t<=end);
   return {data:{xl:cols.time,at,end,test:test&&{chi:+test.chi.toPrecision(5),df:test.df,p:+test.p.toPrecision(4)},groups:list.map(([name,r])=>({name,...survivalOf(r),risk:at.map(t=>r.filter(v=>v[0]>=t).length)}))},skipped:bad,notes:[...(two?['结局按 1 为删失、2 为发生处理']:[]),...(odd.size?['「'+[...odd].slice(0,3).join('、')+'」无法判断是否发生，已跳过']:[])]};
  },
@@ -355,7 +355,7 @@ const chartKinds={
  sample(){const r=seqRandom(67);return ['time,status,group',...[['标准治疗',.052],['联合治疗',.024]].flatMap(([n,k])=>Array.from({length:60},()=>{const t=-Math.log(r()||1e-9)/k,c=Math.min(36,14+r()*40);return Math.min(t,c).toFixed(1)+','+(t<=c?1:0)+','+n;}))].join('\n');}
 },
 'chart-logo':{
- overview:'字母越高，这个位置越保守。适合展示转录因子结合位点、剪接位点、蛋白质模体等已经对齐的短序列。',
+ overview:'字母越高，该位置越保守。适合展示转录因子结合位点、剪接位点、蛋白质模体等已经对齐的短序列。',
  accept:'FASTA、CSV、TSV、TXT',job:'计算每个位置的信息量',
  fields:[{k:'seq',label:'序列',type:'seq',need:true,match:/^seq|sequence|motif|peptide|序列/i,loose:true,names:'sequence、seq、序列；FASTA 直接读取',note:'已经对齐、长度相同；缺口写成 -'}],
  opts:[{k:'unit',label:'字母高度',list:[['bits','信息量'],['freq','出现频率']],def:'bits'}],
@@ -374,7 +374,7 @@ const chartKinds={
  },
  bits(d,[n,c]){const s=d.kind==='protein'?20:4;if(!n)return 0;const H=-c.reduce((a,[,k])=>a+k/n*Math.log2(k/n),0);return Math.max(0,Math.log2(s)-H-(s-1)/(2*Math.LN2*n));},
  say(d){const b=d.pos.map(p=>this.bits(d,p)),i=b.indexOf(Math.max(...b)),[n,c]=d.pos[i],top=c.at(-1);
-  if(!b[i])return d.n+' 条序列，每条 '+d.len+' 位。序列太少，校正后每个位置的信息量都是 0，'+(d.n<20?'可以看出现频率，或者增加序列。':'说明各位置没有明显偏好。');
+  if(!b[i])return d.n+' 条序列，每条 '+d.len+' 位。序列过少，校正后每个位置的信息量均为 0，'+(d.n<20?'可查看出现频率，或增加序列。':'说明各位置没有明显偏好。');
   return d.n+' 条'+({dna:' DNA ',rna:' RNA ',protein:'蛋白质'}[d.kind])+'序列，每条 '+d.len+' 位。最保守的是第 '+(i+1)+' 位，'+fix(top[1]/n*100,0)+'% 是 '+top[0]+'，信息量为 '+fix(b[i],2)+' bits。';},
  facts:d=>[['序列',d.n+' 条'],['长度',d.len+' 位'],['类型',{dna:'DNA',rna:'RNA',protein:'蛋白质'}[d.kind]]],
  draw(d,o){
@@ -392,7 +392,7 @@ const chartKinds={
     if(cw>16||no%5===0||no===1)b+=label(x+cw*(i+.5),y+rh+18,no,{size:11.5,fill:plotInk.soft});
    });
   }
-  return {w:W,h:20+rows*(rh+gap)-gap+44,body:b+label(x+Math.min(w,cw*Math.min(L,per))/2,20+rows*(rh+gap)-gap+38,'位置',{size:13}),notes:d.len>L?['共 '+d.len+' 位，画了前 '+L+' 位']:[]};
+  return {w:W,h:20+rows*(rh+gap)-gap+44,body:b+label(x+Math.min(w,cw*Math.min(L,per))/2,20+rows*(rh+gap)-gap+38,'位置',{size:13}),notes:d.len>L?['共 '+d.len+' 位，仅绘制前 '+L+' 位']:[]};
  },
  table(d){const set=[...residues[d.kind]];return [['位置',...set,'信息量 (bits)'],...d.pos.map((p,i)=>[i+1,...set.map(s=>p[0]?+((p[1].find(c=>c[0]===s)?.[1]||0)/p[0]).toFixed(4):''),+this.bits(d,p).toFixed(4)])];},
  sample(){const r=seqRandom(71),m=[[.3,.2,.3,.2],[.1,.1,.1,.7],[.02,.02,.94,.02],[.95,.01,.02,.02],[.02,.45,.5,.03],[.02,.02,.02,.94],[.02,.94,.02,.02],[.94,.02,.02,.02],[.15,.3,.25,.3],[.25,.25,.2,.3]];return Array.from({length:48},(_,i)=>'>site_'+(i+1)+'\n'+m.map(p=>{let v=r(),k=0;while(k<3&&(v-=p[k])>0)k++;return 'ACGT'[k];}).join('')).join('\n');}
@@ -403,7 +403,7 @@ const plotDefaults=kind=>Object.fromEntries(chartKinds[kind].opts.map(o=>[o.k,o.
 const plotOptions=(kind,opts={})=>Object.fromEntries(chartKinds[kind].opts.map(o=>[o.k,o.list.some(v=>v[0]===opts[o.k])?opts[o.k]:o.def]));
 // 完整的 SVG：白底、图下的说明都画在图里，单独打开或放进论文时不会丢。
 function plotSvg(card,{notes=true,title=''}={}){
- const spec=chartKinds[card.kind],{w,h,body,notes:own}=spec.draw(card.data,plotOptions(card.kind,card.opts)),lines=notes?[...(card.sample?['示例数据，由程序生成，只用来演示图的样子']:[]),...own,...(card.notes||[])]:[];
+ const spec=chartKinds[card.kind],{w,h,body,notes:own}=spec.draw(card.data,plotOptions(card.kind,card.opts)),lines=notes?[...(card.sample?['示例数据，由程序生成，仅用于演示图表样式']:[]),...own,...(card.notes||[])]:[];
  const H=Math.ceil(h+(lines.length?lines.length*17+12:0));
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+H+'" width="'+w+'" height="'+H+'" font-family="'+plotFont+'"'+(title?' role="img" aria-label="'+plain(title).replace(/"/g,'&quot;')+'"':'')+'><rect width="'+w+'" height="'+H+'" fill="#FFFFFF"/>'+body+lines.map((t,i)=>label(24,h+18+i*17,clip(t,w-48,11.5),{size:11.5,at:'start',fill:plotInk.soft})).join('')+'</svg>';
 }

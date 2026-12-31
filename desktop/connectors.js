@@ -20,7 +20,7 @@ function connectorList(){
    const local=x.type==='stdio';
    return '<li class="skill-row" data-connector="'+quoted(x.id)+'"><span class="skill-icon">'+toolIcon(local?'lit':'database')+'</span>'+
     '<div class="skill-label"><strong>'+esc(x.name)+'</strong><p>'+esc(local?'STDIO · '+x.command:'Streamable HTTP · '+x.url)+'</p></div>'+
-    '<div class="skill-actions"><button class="rw-btn link" data-service="edit">详情</button>'+
+    '<div class="skill-actions"><button class="rw-btn link" data-service="edit">查看详情</button>'+
     '<button type="button" data-service="toggle" class="skill-switch" role="switch" aria-checked="'+x.enabled+'" aria-label="'+quoted((x.enabled?'停用':'启用')+x.name)+'"></button></div></li>';
  }).join('');
  return '<section class="skill-section"><header><h2>我的连接器</h2><span>'+list.length+'</span></header>'+

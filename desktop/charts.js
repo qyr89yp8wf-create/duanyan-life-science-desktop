@@ -64,14 +64,14 @@ function newChart(kind,ref,table,at){
 const chartTitle=card=>chartTool(card.kind).zh+'：'+card.file;
 function chartSay(card){
  const spec=chartKinds[card.kind];
- return spec.say(card.data,plotOptions(card.kind,card.opts))+(card.skipped?'有 '+card.skipped+' 行缺少数值或格式不对，没有画出。':'');
+ return spec.say(card.data,plotOptions(card.kind,card.opts))+(card.skipped?'有 '+card.skipped+' 行缺少数值或格式有误，未绘制。':'');
 }
 const chartJob=card=>{const spec=chartKinds[card.kind],opts=plotOptions(card.kind,card.opts);return {args:spec.opts.map(o=>o.label+'  '+o.list.find(v=>v[0]===opts[o.k])[1]).join('\n'),out:[...spec.facts(card.data,opts).map(p=>p.join('  ')),...(card.skipped?['跳过的行  '+card.skipped]:[])].join('\n')};};
 function chartSteps(card,table){
  const spec=chartKinds[card.kind],name=chartTool(card.kind).zh;
  return [
   {n:'读取文件',k:'ctx',det:{args:'文件  '+card.file,out:'行数  '+table.rows.length+'\n列数  '+table.cols.length+'\n列名  '+table.cols.slice(0,12).map(c=>c.name).join('、')+(table.cols.length>12?' 等':'')}},
-  {n:'对应列',k:'check',det:{out:spec.fields.map(f=>f.label+'  '+(f.type==='many'?wideColumns(table,Object.fromEntries(Object.entries(card.cols).map(([k,n])=>[k,table.cols.find(c=>c.name===n).i]))).length+' 列':card.cols[f.k]||(f.k==='value'&&!card.cols.group?'每个数值列一组':'没有使用'))).join('\n')}},
+  {n:'对应列',k:'check',det:{out:spec.fields.map(f=>f.label+'  '+(f.type==='many'?wideColumns(table,Object.fromEntries(Object.entries(card.cols).map(([k,n])=>[k,table.cols.find(c=>c.name===n).i]))).length+' 列':card.cols[f.k]||(f.k==='value'&&!card.cols.group?'每个数值列一组':'未使用'))).join('\n')}},
   {n:spec.job,k:'calc',det:chartJob(card)},
   {n:'绘制'+name,k:'out',det:{args:'插件  '+name,out:[card.base+'.png',card.base+'.svg',card.base+'_绘图数据.csv'].join('\n')}}
  ];
@@ -134,13 +134,13 @@ document.addEventListener('scroll',()=>{plotTip.hidden=true;},true);
 
 /* ---- 对话 ---- */
 async function readChartFile(ref){
- if(!ref.local)return {reason:'不是你添加的文件，不能直接用来画图'};
- if(!/\.(csv|tsv|txt|fasta|fa|fna|faa)$/i.test(ref.name))return {reason:'支持 CSV、TSV、TXT 和 FASTA，不支持这种格式'};
+ if(!ref.local)return {reason:'非你添加的文件，无法直接用于绘图'};
+ if(!/\.(csv|tsv|txt|fasta|fa|fna|faa)$/i.test(ref.name))return {reason:'仅支持 CSV、TSV、TXT 和 FASTA 格式'};
  try{
   const blob=await window.desktopUploads.get(ref.id);if(!blob)throw 0;
   if(blob.size>chartFileMost)return {reason:'超过 5 MB'};
   const table=readTable(ref.name,await blob.text());
-  if(!table?.rows.length)return {reason:'文件里没有数据'};
+  if(!table?.rows.length)return {reason:'文件中没有数据'};
   return {table};
  }catch{return {reason:'文件读取失败，请重新添加'};}
 }
@@ -157,20 +157,20 @@ async function drawFiles(text,kind,refs){
   if(!table){bad.push(ref.name+'：'+reason);continue;}
   const type=kind||guessChart(table);
   if(sid()!==thread&&!CONV[thread]?.length)return;
-  if(!type){if(ask)bad.push(ref.name+'：没有能直接对应的图表，请单独发送');else ask={ref,table,kind:'',at:{},why:'这份表格没有能直接对应的图表。'};continue;}
+  if(!type){if(ask)bad.push(ref.name+'：无可直接对应的图表，请单独发送');else ask={ref,table,kind:'',at:{},why:'该表格无可直接对应的图表。'};continue;}
   const at=matchColumns(type,table),miss=lacking(type,table,at),made=miss.length?null:newChart(type,ref,table,at);
   if(made?.card){
    // 同一次里两份同名文件也不重名
    while(cards.some(c=>c.base===made.card.base))made.card.base+='_2';
    cards.push(made.card);steps.push(...chartSteps(made.card,table));good.push([made.card,chartSay(made.card)]);continue;
   }
-  const why=miss.length?'没有找到可以当作'+miss.map(f=>'「'+f.label+'」').join('')+'的列。':made.error+'。';
+  const why=miss.length?'未找到可作为'+miss.map(f=>'「'+f.label+'」').join('')+'的列。':made.error+'。';
   if(made?.stop)bad.push(ref.name+'：'+made.error);
   else if(ask)bad.push(ref.name+'：'+why.replace(/。$/,'')+'，请单独发送');else ask={ref,table,kind:type,at,why};
  }
  if(!CONV[thread]?.length)return;
  const parts=good.map(([c,say])=>(refs.length>1?c.file+'\n':'')+say);
- if(bad.length)parts.push((good.length||ask?'有 '+bad.length+' 个文件没有画出：\n':'没有画出图：\n')+bad.join('。\n')+'。');
+ if(bad.length)parts.push((good.length||ask?'有 '+bad.length+' 个文件未绘制：\n':'未绘制图表：\n')+bad.join('。\n')+'。');
  if(ask)parts.push((refs.length>1?ask.ref.name+'：':'')+ask.why+'请选择后继续。');
  const reply={role:'ai',text:parts.join('\n\n'),cards:[...cards,...(ask?[columnAsk(ask.kind,ask.ref,ask.table,ask.at,ask.why)]:[])],...(steps.length?{steps}:{})};
  deliverReply(thread,reply);
@@ -200,9 +200,9 @@ agentSend=function(){
  if(!picked&&!named&&!plainDraw||S.askFiles?.length)return sendOther.apply(this,arguments);
  finishNow();
  const tool=picked||named,kind=tool?.key||'';
- if(tool&&!pluginEnabled(kind)){acceptMessage(text);push({role:'ai',text:'「'+tool.zh+'」插件已停用，启用后才能画图。',chartOff:kind});save();render();return;}
+ if(tool&&!pluginEnabled(kind)){acceptMessage(text);push({role:'ai',text:'「'+tool.zh+'」插件已停用，请启用后再绘图。',chartOff:kind});save();render();return;}
  if(!refs.length){
-  acceptMessage(text);push({role:'ai',text:'画'+tool.zh+'需要一份表格，包含：'+tool.needs+'。支持 '+chartKinds[kind].accept+'。',needFile:true,chart:kind});
+  acceptMessage(text);push({role:'ai',text:'绘制'+tool.zh+'需要一份表格，包含：'+tool.needs+'。支持 '+chartKinds[kind].accept+'。',needFile:true,chart:kind});
   S.useTools=[tool.name];save();render();return;
  }
  drawFiles(text,kind,[...refs]);
@@ -217,10 +217,10 @@ function columnForm(c){
  const ready=spec&&!lacking(c.kind,askTable(c),used).length,wide=spec&&boxWide(c.kind,askTable(c),used);
  return '<h3>选择绘图用的列</h3><p class="rw-hint">'+esc(c.file)+'</p><div class="chart-pick"><label><span>图表类型</span><select data-chart-kind>'+(spec?'':'<option value="" selected>请选择</option>')+kinds.map(t=>'<option value="'+t.key+'"'+(t.key===c.kind?' selected':'')+'>'+t.zh+'</option>').join('')+'</select></label>'+
   (spec?spec.fields.map(f=>{
-   if(f.type==='many'){const n=wideColumns(askTable(c),used).length;return '<div><span>'+f.label+'</span><p>'+(n?'其余 '+n+' 个数值列':'没有其余的数值列')+'</p></div>';}
+   if(f.type==='many'){const n=wideColumns(askTable(c),used).length;return '<div><span>'+f.label+'</span><p>'+(n?'其余 '+n+' 个数值列':'无其余数值列')+'</p></div>';}
    if(wide&&f.k==='value')return '<div><span>'+f.label+'</span><p>'+c.cols.filter(v=>v.num).length+' 个数值列，每列一组</p></div>';
-   const list=c.cols.filter(v=>fits(f,v)),none=f.need?'请选择':c.kind==='chart-box'?'没有，每个数值列一组':'不使用';
-   return '<label><span>'+f.label+(f.need?'':'（可选）')+'</span><select data-chart-field="'+f.k+'"><option value="">'+none+'</option>'+list.map(v=>'<option value="'+v.i+'"'+(used[f.k]===v.i?' selected':'')+'>'+esc(v.name)+(v.eg?'（'+esc(v.eg.length>24?v.eg.slice(0,24)+'…':v.eg)+'）':'')+'</option>').join('')+'</select>'+(f.type==='num'&&used[f.k]===undefined&&c.cols.some(v=>dated(v.eg)&&f.k==='x')?'<small>日期不能直接当横坐标，请先换算成第几天</small>':list.length?'':'<small>表里没有合适的列：'+esc(f.note)+'</small>')+'</label>';
+   const list=c.cols.filter(v=>fits(f,v)),none=f.need?'请选择':c.kind==='chart-box'?'无，每个数值列一组':'不使用';
+   return '<label><span>'+f.label+(f.need?'':'（可选）')+'</span><select data-chart-field="'+f.k+'"><option value="">'+none+'</option>'+list.map(v=>'<option value="'+v.i+'"'+(used[f.k]===v.i?' selected':'')+'>'+esc(v.name)+(v.eg?'（'+esc(v.eg.length>24?v.eg.slice(0,24)+'…':v.eg)+'）':'')+'</option>').join('')+'</select>'+(f.type==='num'&&used[f.k]===undefined&&c.cols.some(v=>dated(v.eg)&&f.k==='x')?'<small>日期不能直接用作横坐标，请先换算为天数</small>':list.length?'':'<small>表中没有合适的列：'+esc(f.note)+'</small>')+'</label>';
   }).join(''):'')+'</div>'+(c.why?'<p class="chart-why" role="alert">'+esc(c.why)+'</p>':'')+'<div class="card-actions"><button type="button" class="rw-btn primary" data-chart-draw="'+c.id+'"'+(ready?'':' disabled')+'>开始绘制</button></div>';
 }
 CARD.chartColumns=c=>c.done?hint('已按选择的列绘制'+chartTool(c.kind).zh):'<section class="rw-run-card chart-ask" data-ask="'+c.id+'">'+columnForm(c)+'</section>';
@@ -249,7 +249,7 @@ document.addEventListener('click',async event=>{
   if(!pluginEnabled(c.kind)){stay('「'+chartTool(c.kind).zh+'」插件已停用，请先启用');return;}
   c.busy=true;start.disabled=true;
   const ref={id:c.ref,name:c.file,source:c.source,local:true},{table,reason}=await readChartFile(ref);delete c.busy;start.disabled=false;
-  if(!table){stay(reason==='文件读取失败，请重新添加'?'原文件已经删除，请重新添加后再画':reason);return;}
+  if(!table){stay(reason==='文件读取失败，请重新添加'?'原文件已删除，请重新添加后再绘制':reason);return;}
   const made=newChart(c.kind,ref,table,c.at);
   if(made.error){stay(made.error);return;}
   delete c.why;c.done=true;
@@ -257,17 +257,17 @@ document.addEventListener('click',async event=>{
  }
  if(again){
   const card=chartCards().find(c=>c.id===again.dataset.chartCols),last=convOf().at(-1);if(!card)return;
-  if(last?.cards?.some(c=>c.t==='chartColumns'&&!c.done)||last?._live){toast(last._live?'请等这条回答结束':'对话里已经有一张没有完成的选择');return;}
+  if(last?.cards?.some(c=>c.t==='chartColumns'&&!c.done)||last?._live){toast(last._live?'请等待当前回答结束':'对话中已有一项未完成的列选择');return;}
   again.disabled=true;const ref={id:card.ref,name:card.file,source:card.sample?'sample:'+card.file:'',local:true},{table}=await readChartFile(ref);again.disabled=false;
-  if(!table){toast('原文件已经删除，不能重新选择列');return;}
+  if(!table){toast('原文件已删除，无法重新选择列');return;}
   const at=Object.fromEntries(Object.entries(card.cols).map(([k,n])=>[k,table.cols.find(c=>c.name===n)?.i]).filter(p=>p[1]!==undefined));
-  push({role:'ai',text:'请重新选择列。原来的图会保留。',cards:[columnAsk(card.kind,ref,table,at,'')]});save();keepNow();render();scrollEnd();
+  push({role:'ai',text:'请重新选择列。原图表将保留。',cards:[columnAsk(card.kind,ref,table,at,'')]});save();keepNow();render();scrollEnd();
  }
 });
 // 产出文件里的表格可以直接带回输入框画图。
 window.chartFromFile=card=>{
  if(!/^(csv|tsv)$/.test(artifactExt(card.name))||card.file?.d?.chart||!chartTools.some(t=>pluginEnabled(t.key)))return null;
- const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-volcano')+'<span>绘制图表</span>';button.title='把这份表格带到输入框';
+ const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-volcano')+'<span>绘制图表</span>';button.title='将此表格添加到输入框';
  button.onclick=async()=>{
   const thread=sid(),refs=runState.refs[thread]||=[];
   if(!refs.some(r=>r.source==='output:'+card.name)){

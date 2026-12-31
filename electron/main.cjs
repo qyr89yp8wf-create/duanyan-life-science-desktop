@@ -151,9 +151,9 @@ async function openWindow(){
   if(testing){await require('../test/check-window.cjs')(win,testing);app.exit(0)}
 }
 function reason(err){
-  if(err instanceof SyntaxError)return '本机的项目列表文件损坏，无法读取。';
-  if(/^E(ACCES|PERM|ROFS)$/.test(err.code))return '没有读写数据文件夹的权限，请检查后重试。';
-  return '界面没有载入成功，请重试。仍然不行时，重新安装可以解决，原来的对话会保留。';
+  if(err instanceof SyntaxError)return '项目列表文件已损坏，无法读取。';
+  if(/^E(ACCES|PERM|ROFS)$/.test(err.code))return '缺少数据文件夹的读写权限，请检查权限设置后重试。';
+  return '界面加载失败，请重试。如仍无法启动，请重新安装应用，已有对话将保留。';
 }
 if(!app.requestSingleInstanceLock())app.quit();
 else{

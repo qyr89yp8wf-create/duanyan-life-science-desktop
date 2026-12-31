@@ -231,7 +231,7 @@ function paintFiles(el,visible){
   pickRow(list,'.dock-row',b=>b.dataset.row===d.active,list.firstElementChild.offsetHeight);
   const previousKey=page.dataset.content,scroll=page.scrollTop;
   page.dataset.content=d.session+'/'+d.active+(card?'':'/none');
-  if(!card){page.innerHTML='<div class="dock-empty">'+(q&&!fileHits.done?'<p>正在搜索文件内容</p>':q?'<p>产出文件里没有「'+esc(d.query.trim())+'」</p>'+otherHits('steps'):'<p>这段对话还没有产出文件</p>')+'</div>';paintHits();return;}
+  if(!card){page.innerHTML='<div class="dock-empty">'+(q&&!fileHits.done?'<p>正在搜索文件内容</p>':q?'<p>产出文件中未找到「'+esc(d.query.trim())+'」</p>'+otherHits('steps'):'<p>当前对话暂无产出文件</p>')+'</div>';paintHits();return;}
   // 同一份文件已经打开时原样保留：对话刷新、输入搜索词都不该打断翻页、选区和焦点。
   const same=previousKey===page.dataset.content,source=card.node||card.file?.d?.pages?.()||card.file?.id;
   if(same&&page._source===source&&page.querySelector('.dock-file-head')&&(!card.node||page.contains(card.node))){

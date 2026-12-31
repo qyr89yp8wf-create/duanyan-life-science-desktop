@@ -59,7 +59,7 @@ footer{position:absolute;left:clamp(64px,11.5vw,240px);bottom:6vh;display:flex;g
  const $=s=>document.querySelector(s),box=$('#launch'),logo=$('.launch-logo'),state=$('.launch-state'),wait=ms=>new Promise(r=>setTimeout(r,ms));
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  // 三步对应三件真实的事，主进程做到哪一步才会走到哪一步；形态跟着步骤变。
- const STEPS=[{form:'cell',to:30,say:'正在读取本机数据'},{form:'divide',to:68,say:'正在载入界面'},{form:'helix',to:94,say:'正在准备工作区'}];
+ const STEPS=[{form:'cell',to:30,say:'正在读取本地数据'},{form:'divide',to:68,say:'正在加载界面'},{form:'helix',to:94,say:'正在准备工作区'}];
  // least：首次安装和升级后每一步至少停留这么久，看得清在做什么；平时打开不多等。
  const MODES={first:{least:1700},update:{least:1700},daily:{least:0}};
  let field=null,mode=MODES.first,shown=-1,asked=-1,since=0,value=0,goal=0,pace=.6,timer=0,settle=null,last=0;
@@ -92,12 +92,12 @@ footer{position:absolute;left:clamp(64px,11.5vw,240px);bottom:6vh;display:flex;g
    launch.step(0);
   },
   step(n){asked=Math.max(asked,n);advance();},
-  fail(why){clearTimeout(timer);settle=null;$('.fail h1').textContent='没能打开端砚';$('.fail p').textContent=why;state.classList.add('is-fail');$('.fail button').focus();},
+  fail(why){clearTimeout(timer);settle=null;$('.fail h1').textContent='启动失败';$('.fail p').textContent=why;state.classList.add('is-fail');$('.fail button').focus();},
   // to：主界面里 logo 图形的位置，以及接着显示的是登录页还是首页。
   async finish(to){
    launch.step(STEPS.length-1);
    await new Promise(done=>{settle=done;advance();});
-   pace=.09;goal=100;$('.bar').setAttribute('aria-valuenow',100);$('.now span').textContent='准备好了';if(mode.least)ring();
+   pace=.09;goal=100;$('.bar').setAttribute('aria-valuenow',100);$('.now span').textContent='准备完成';if(mode.least)ring();
    await wait(mode.least?620:140);
    state.classList.add('is-done');
    if(to?.scene&&to.scene!=='login')field.show(to.scene);

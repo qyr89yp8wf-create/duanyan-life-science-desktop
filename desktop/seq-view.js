@@ -111,15 +111,15 @@ class SeqView extends HTMLElement{
   const tabs=(name,items)=>'<div class="seg '+name+'" role="group">'+items.map(([v,t])=>'<button type="button" data-'+name+'="'+v+'">'+t+'</button>').join('')+'</div>';
   this.attachShadow({mode:'open'}).innerHTML='<style>'+seqViewCSS+'</style><section class="card" aria-label="'+k.title+'"><div class="top"><h3>'+k.title+'</h3><span class="sample">示例数据</span>'
    +(k.cands?tabs('cand',[[0,'候选 1'],[1,'候选 2'],[2,'候选 3']]):'')+'</div>'+(k.head?.()||'')
-   +'<div class="bar"><div class="where"><span aria-live="polite"></span><button class="btn" type="button" data-copy title="复制这一段序列">'+seqGlyph(seqGlyphs.copy)+'复制</button>'+(k.home?'<button type="button" class="btn home" data-go="'+k.home[0]+'">'+k.home[1]+'</button>':'')+'</div><div class="ctl">'+tabs('span',[...seqSpans.map(n=>[n,n]),['all','全部']])
+   +'<div class="bar"><div class="where"><span aria-live="polite"></span><button class="btn" type="button" data-copy title="复制此段序列">'+seqGlyph(seqGlyphs.copy)+'复制</button>'+(k.home?'<button type="button" class="btn home" data-go="'+k.home[0]+'">'+k.home[1]+'</button>':'')+'</div><div class="ctl">'+tabs('span',[...seqSpans.map(n=>[n,n]),['all','全部']])
    +'<div class="pager"><button class="ico" type="button" data-page="-1" aria-label="上一段" title="上一段">'+seqGlyph(seqGlyphs.prev)+'</button><button class="ico" type="button" data-page="1" aria-label="下一段" title="下一段">'+seqGlyph(seqGlyphs.next)+'</button></div>'
    +'<form novalidate><input inputmode="numeric" aria-label="跳到第几位" placeholder="第几位" autocomplete="off"><button>定位</button></form></div></div>'
-   +'<div class="cap"><b></b><span>拖动方框移动，拖两端改范围</span></div><div class="nav"></div>'
-   +(k.chart?'<div class="tabs" role="tablist" aria-label="指标"><button type="button" role="tab" data-tab="nll"><span>逐位负对数似然</span><small>越高，越没料到这一位</small></button><button type="button" role="tab" data-tab="info"><span>逐位信息量</span><small>越高，预测越集中</small></button></div><div class="cap"><span>点一列看详情</span><ul class="key" aria-label="图例"></ul></div>':'')
-   +(k.chart?'':'<div class="cap"><b>碱基序列</b>'+(kind==='seqScore'?'<ul class="key" aria-label="图例"></ul>':'')+'<span>点一位看详情</span></div>')+'<div class="plot main" tabindex="0" role="group" aria-label="序列，左右方向键移动选中的位置"><div class="art"></div><div class="tip"></div></div>'
+   +'<div class="cap"><b></b><span>拖动方框移动，拖动两端调整范围</span></div><div class="nav"></div>'
+   +(k.chart?'<div class="tabs" role="tablist" aria-label="指标"><button type="button" role="tab" data-tab="nll"><span>逐位负对数似然</span><small>越高，该位越难预测</small></button><button type="button" role="tab" data-tab="info"><span>逐位信息量</span><small>越高，预测越集中</small></button></div><div class="cap"><span>点击任一列查看详情</span><ul class="key" aria-label="图例"></ul></div>':'')
+   +(k.chart?'':'<div class="cap"><b>碱基序列</b>'+(kind==='seqScore'?'<ul class="key" aria-label="图例"></ul>':'')+'<span>点击任一位查看详情</span></div>')+'<div class="plot main" tabindex="0" role="group" aria-label="序列，左右方向键移动选中的位置"><div class="art"></div><div class="tip"></div></div>'
    +'<div class="read" aria-live="polite"></div>'+(k.chart?'<div class="peaks"></div>':'')
    +(kind==='seqScore'||k.chart?'':'<div class="foot'+(k.cands&&!k.protein?'':' long')+'"><ul class="key"></ul></div>')
-   +(k.protein?'<div class="fold"><section><h4>预测结构 <small class="mean"></small></h4><seq-structure></seq-structure></section><section><h4>每个氨基酸的 pLDDT <small>点一根柱子定位</small></h4><div class="plot conf"><div class="art"></div><div class="tip"></div></div><div class="spot"></div></section></div>':'')+'</section>';
+   +(k.protein?'<div class="fold"><section><h4>预测结构 <small class="mean"></small></h4><seq-structure></seq-structure></section><section><h4>每个氨基酸的 pLDDT <small>点击柱子定位</small></h4><div class="plot conf"><div class="art"></div><div class="tip"></div></div><div class="spot"></div></section></div>':'')+'</section>';
   if(k.protein){this.model=this.$('seq-structure');this.model.linked=true;this.model.addEventListener('pick',e=>this.pickAmino(e.detail))}
   this.load();this.listen();
   let last=0;this.watch=new ResizeObserver(([e])=>{const w=Math.round(e.contentRect.width);if(w&&w!==last){last=w;this.paint()}});
@@ -373,7 +373,7 @@ class SeqView extends HTMLElement{
   art+=[1,50,100,N].map(n=>'<text class="'+(n===1?'':n===N?'e':'m')+'" x="'+(n===1?G:n===N?width:G+(n-.5)*w)+'" y="'+(H+18)+'">'+n+'</text>').join('');
   plot.querySelector('.art').innerHTML='<svg class="g" height="'+(H+22)+'" role="img" aria-label="143 个氨基酸的 pLDDT 柱状图">'+art+'</svg>';
   const v=now&&this.fold.plddt[now.n-1];
-  this.$('.spot').innerHTML='<dl><div><dt>选中</dt><dd>'+(now?now.aa+now.n+' '+seqAmino[now.aa][0]+'（'+seqAmino[now.aa][1]+'）':'这一位不翻译')+'</dd></div><div><dt>pLDDT</dt><dd>'+(now?v.toFixed(1)+' '+seqLevels[seqLevel(v)][1]:'—')+'</dd></div><div><dt>密码子</dt><dd>'+(now?now.codon+'，第 '+now.start+'–'+now.end+' 位':'—')+'</dd></div></dl>';
+  this.$('.spot').innerHTML='<dl><div><dt>选中</dt><dd>'+(now?now.aa+now.n+' '+seqAmino[now.aa][0]+'（'+seqAmino[now.aa][1]+'）':'此位不翻译')+'</dd></div><div><dt>pLDDT</dt><dd>'+(now?v.toFixed(1)+' '+seqLevels[seqLevel(v)][1]:'—')+'</dd></div><div><dt>密码子</dt><dd>'+(now?now.codon+'，第 '+now.start+'–'+now.end+' 位':'—')+'</dd></div></dl>';
  }
 }
 customElements.define('seq-view',SeqView);

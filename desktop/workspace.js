@@ -137,7 +137,7 @@ actions.startPrompt=id=>{
  fillPrompt(id);
  if(!own)return;
  // 自己写的内容被卡片换掉时，留一个撤销。
- toast('已换成示例问题');
+ toast('已替换为示例问题');
  // 普通提示 2.8 秒就消失，来不及点撤销；换成停留 7 秒的一条。
  const brief=document.querySelector('.toast');
  if(!brief)return;
@@ -247,7 +247,7 @@ const quickTopics=[
 const quickMix=['protein','darkvirome','resist/read','sleep','protein/continue','darkvirome/struct','resist/variant','sleep/more','protein/design','darkvirome/more','sleep/n1','resist/score'];
 const topicName=id=>quickTopics.find(topic=>topic[2].includes(id))[0];
 // 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
-window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
+window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片仅用于说明研究方向，并非分析结果；已裁切和调色。</p><ul>'+
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 // 没有模型时，回答里给三个能直接运行的示例：先看项目，再看问题里的词，都对不上就混着给。
 window.tryQuestions=text=>{
@@ -262,7 +262,7 @@ function quickResearch(){
  const topic=startTopic();
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
  const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
- if(!ids.length)return '<div class="quick-none"><p>'+(topic?'这个领域的专家已停用，暂时没有示例问题。':'专家都停用了，这里没有可以试的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理专家</button></div>';
+ if(!ids.length)return '<div class="quick-none"><p>'+(topic?'该领域的专家已停用，暂无示例问题。':'专家均已停用，暂无可用的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理专家</button></div>';
  const start=quickPage%Math.ceil(ids.length/3)*3,batch=ids.slice(start,start+3);
  // 最后一批不满 3 个时，用前面照片不重复的问题补齐。
  for(const id of ids)if(batch.length<3&&!batch.some(k=>cardPhoto[k]===cardPhoto[id]))batch.push(id);
@@ -313,7 +313,7 @@ window.decorateFileMenu=()=>{
   const item=document.querySelector('#menu [data-go="'+key+'"]');
   if(!item)continue;
   item.querySelector('.ck').innerHTML=icon;
-  if(key==='__project'&&currentGroup()&&!currentGroup().root)item.querySelector('.sb').textContent='先为当前项目选择本地文件夹';
+  if(key==='__project'&&currentGroup()&&!currentGroup().root)item.querySelector('.sb').textContent='请先为当前项目选择本地文件夹';
  }
 };
 const previousNav=paintNav;

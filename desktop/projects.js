@@ -18,7 +18,7 @@ function seedSidebarGroups(){
     if(!members.length)continue;
     const existing=chatGroups.find(g=>g.name===name);
     if(existing)existing.members.push(...members);
-    else chatGroups.push({id:crypto.randomUUID(),name,members,folded:true,pinned:false});
+    else chatGroups.push({id:crypto.randomUUID(),name,members,folded:true});
   }
   LS.set('chat_groups',chatGroups);
   LS.set('chat_groups_seeded_v1',true);
@@ -76,18 +76,16 @@ function chooseChatGroup(session){
 }
 
 function groupOptions(button,g){
-  const actions=[...(g.root?[[ 'files','浏览文件夹' ]]:[]),['pin',g.pinned?'取消置顶':'置顶'],['edit','编辑项目'],['remove','移除项目']];
-  const icons={pin:'M8 3h8l-1 6 3 4H6l3-4z M12 13v8',edit:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',remove:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13'};
+  const actions=[...(g.root?[[ 'files','浏览文件夹' ]]:[]),['edit','编辑项目'],['remove','移除项目']];
+  const icons={edit:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',remove:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13'};
   menu(button,actions.map(([key,label])=>'<button type="button" class="menu-i group-menu-item'+(key==='remove'?' is-danger':'')+'" data-pick="'+key+'">'+(key==='files'?projectIcon('文件夹'):mvSvg(icons[key],16))+'<span class="nm">'+label+'</span></button>').join(''),action=>{
     if(action==='files')return window.deskProjects.files(g);
     if(action==='edit')return window.deskProjects.edit(g);
     if(action==='remove'){
-      return modal('移除项目','<p>「'+esc(g.name)+'」中的对话会移到侧栏的「对话」，磁盘文件不会删除。</p>','移除',()=>{
+      return modal('移除项目','<p>「'+esc(g.name)+'」中的对话将移至侧栏的「对话」，磁盘文件不会删除。</p>','移除',()=>{
         window.deskProjects.remove(g);
       });
     }
-    if(action==='pin')g.pinned=!g.pinned;
-    
     saveChatGroups();
   });
 }
@@ -110,8 +108,10 @@ function paintChatGroups(){
     if(!pinnedIds.has(id))continue;
     pinned.append(row.cloneNode(true));
   }
+  // 没有置顶对话时，标题也不显示。
+  pinned.hidden=!pinned.querySelector('.history-item');
   bindHistoryRows(pinned);
-  const sorted=[...chatGroups].sort((a,b)=>Number(b.pinned)-Number(a.pinned));
+  const sorted=chatGroups;
   const allFolded=()=>sorted.length>0 && sorted.every(g=>g.folded);
   host.innerHTML='<div class="group-bar"><span class="lbl">本地项目</span><button type="button" data-add-group title="新建项目" aria-label="新建项目">＋</button>'+
     (sorted.length?'<button type="button" data-fold-groups></button>':'')+'</div>';
@@ -131,13 +131,13 @@ function paintChatGroups(){
     const list=g.members.filter(id=>rows.has(id)&&marks[id]?.dot).map(id=>marks[id].dot);
     const dot=list.includes('need')?'need':list.includes('new')?'new':list[0]||'';
     if(!dot)return '';
-    const why=list.length+' 段对话'+({need:'要你处理',new:'有更新',live:'正在执行'})[dot];
+    const why=list.length+' 段对话'+({need:'待处理',new:'有更新',live:'正在执行'})[dot];
     return '<span class="history-update-dot project-dot" data-mark="'+dot+'" role="img" aria-label="'+why+'" title="'+why+'"></span>';
   };
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
     const count=g.members.filter(id=>rows.has(id)).length;
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'+projectMark(g)+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>'+projectMark(g)+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话">＋</button><button type="button" data-group-menu title="项目操作" aria-label="项目操作">···</button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');

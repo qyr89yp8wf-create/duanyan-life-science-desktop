@@ -6,7 +6,7 @@ const toolDetailContent={
     overview:'基因序列分析支持续写、特征提取、序列评分和变异评分。批量处理材料时，可按文件查看分项得分及汇总排名。',
   },
   darkvirome:{
-    overview:'用于阅读和复核已有样本报告。围绕一条候选记录，可以查看报告列出的注释、证据来源和不确定项，也可以比较不同批次的记录。',
+    overview:'用于阅读和复核已有样本报告。围绕一条候选记录，可查看报告列出的注释、证据来源和不确定项，也可比较不同批次的记录。',
   },
   vcell:{
     overview:'查看细胞扰动预测结果，比较处理前后的表达分布。',
@@ -170,32 +170,32 @@ window.hiCode=function(text,lang){
 // 插件的介绍：需要哪些列、可以调什么、产出什么。和绘图时用的是同一份定义。
 function chartReadme(t){
   const spec=window.chartSpec(t.key);
-  return ['## 表格需要哪些列','','| 列 | 是否必需 | 能自动识别的列名 | 说明 |','| --- | --- | --- | --- |',
+  return ['## 表格所需的列','','| 列 | 是否必需 | 可自动识别的列名 | 说明 |','| --- | --- | --- | --- |',
     ...spec.fields.map(f=>'| '+[f.label,f.need?'必需':'可选',f.names,f.note].join(' | ')+' |'),'',
-    '列名对不上时，会在对话里请你选择。支持 '+spec.accept+'，单个文件不超过 5 MB。','',
-    '## 绘制后可以调整','',...spec.opts.map(o=>'- '+o.label+'：'+o.list.map(v=>v[1]).join('、')),'',
-    '## 产出文件','','- PNG：适合放进文档和幻灯片。','- SVG：矢量图，可以在 Illustrator、Inkscape 里继续编辑。','- 绘图数据 CSV：图里用到的数值。','',
+    '列名无法匹配时，将在对话中请你选择。支持 '+spec.accept+'，单个文件不超过 5 MB。','',
+    '## 绘制后可调整的选项','',...spec.opts.map(o=>'- '+o.label+'：'+o.list.map(v=>v[1]).join('、')),'',
+    '## 产出文件','','- PNG：适用于文档和幻灯片。','- SVG：矢量图，可在 Illustrator、Inkscape 中继续编辑。','- 绘图数据 CSV：图中使用的数值。','',
     '## 计算方法','',...spec.method.map(m=>'- '+m)].join('\n');
 }
 // 领域专家：每位对应一个研究领域，对话时调用该领域的工具。
 const domainExperts=[
   {key:'protein',zh:'蛋白质专家',domain:'蛋白质',summary:'解读蛋白质功能，按用途和长度设计候选序列，比较改造方案。',
-   overview:'面向蛋白质功能与工程问题。先确认你手上的编号、序列和约束条件，再决定是解读功能、设计候选，还是在已有蛋白上改造。',
+   overview:'面向蛋白质功能与工程问题。确认已有的编号、序列和约束条件后，选择解读功能、设计候选或改造已有蛋白。',
    duties:['说明结论对应的条目、位点和编号依据','设计候选时逐条核对长度与组成','区分「序列符合要求」和「功能已验证」'],needs:'蛋白质编号、氨基酸序列或 FASTA 文件，以及用途、长度等约束'},
   {key:'darkvirome',zh:'暗病毒专家',domain:'暗病毒',summary:'核对样本报告，追溯候选病毒的注释来源，标出证据缺口。',
-   overview:'面向宏病毒组里尚未归类的序列。按样本阅读报告，查清每个分类标签来自参考注释还是模型预测，再给出需要复核的条目。',
-   duties:['登记报告时列出重复项和缺失字段','对照不同版本，保留原报告位置','把模型预测和参考注释分开写'],needs:'样本清单、研究报告或候选序列记录'},
-  {key:'sleep',zh:'脑机理专家',domain:'脑机理',summary:'对齐神经活动和行为记录，按个体汇总统计，附上原始片段。',
-   overview:'面向神经活动与行为的关系。先确认实验对象、时间基准和对照条件，再做分组比较，结果关联到原始记录。',
-   duties:['按个体汇总，不把试次数当成样本量','统一时间轴，列出被排除的事件','写明结论适用的条件和局限'],needs:'试次表、神经活动记录或脑电记录，以及分组条件'},
-  {key:'vcell',zh:'虚拟细胞专家',domain:'虚拟细胞',summary:'预测药物等扰动后的表达变化，和对照样本比较分布。',
-   overview:'面向细胞扰动响应。先确认对照样本、处理条件和细胞类型，再预测处理后的表达，并与对照比较。',
-   duties:['写明预测用的对照样本和处理条件','按细胞类型分别比较，不只看总体平均','区分模型预测和实测结果'],needs:'未处理细胞的 H5AD 文件，以及药物或基因扰动条件'},
+   overview:'面向宏病毒组中尚未归类的序列。按样本阅读报告，核实每个分类标签来自参考注释还是模型预测，并列出需要复核的条目。',
+   duties:['登记报告时列出重复项和缺失字段','对照不同版本，保留原报告位置','分别标注模型预测和参考注释'],needs:'样本清单、研究报告或候选序列记录'},
+  {key:'sleep',zh:'脑机理专家',domain:'脑机理',summary:'对齐神经活动和行为记录，按个体汇总统计，并附原始片段。',
+   overview:'面向神经活动与行为的关系。确认实验对象、时间基准和对照条件后进行分组比较，结果关联到原始记录。',
+   duties:['按个体汇总，不将试次数视为样本量','统一时间轴，列出被排除的事件','写明结论适用的条件和局限'],needs:'试次表、神经活动记录或脑电记录，以及分组条件'},
+  {key:'vcell',zh:'虚拟细胞专家',domain:'虚拟细胞',summary:'预测药物等扰动后的表达变化，并与对照样本比较分布。',
+   overview:'面向细胞扰动响应。确认对照样本、处理条件和细胞类型后，预测处理后的表达，并与对照比较。',
+   duties:['写明预测所用的对照样本和处理条件','按细胞类型分别比较，不仅比较总体平均','区分模型预测和实测结果'],needs:'未处理细胞的 H5AD 文件，以及药物或基因扰动条件'},
   {key:'lit',zh:'文献专家',domain:'文献',summary:'按研究问题查找论文，比较数据和方法，标明出处。',
-   overview:'面向文献调研。先确认研究问题和纳入条件，再按研究对象、数据来源和方法整理论文，每条结论都能找到原文位置。',
-   duties:['说明每篇论文入选的理由','比较方法时写明所用数据和指标','结论附上原文出处'],needs:'研究问题、纳入条件，或要比较的几篇论文'},
-  {key:'resist',zh:'基因测序专家',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量给材料排序。',
-   overview:'面向 DNA 序列分析。可以续写片段、逐位评分、比较变异前后的分数，也可以批量处理多份 FASTA 并按分项得分排序。',
+   overview:'面向文献调研。确认研究问题和纳入条件后，按研究对象、数据来源和方法整理论文，每条结论均可追溯至原文位置。',
+   duties:['说明每篇论文入选的理由','比较方法时写明所用数据和指标','结论附原文出处'],needs:'研究问题、纳入条件，或要比较的几篇论文'},
+  {key:'resist',zh:'基因测序专家',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量为材料排序。',
+   overview:'面向 DNA 序列分析。可续写片段、逐位评分、比较变异前后的分数，也可批量处理多份 FASTA 并按分项得分排序。',
    duties:['核对位点编号与参考碱基','说明分数的计算范围和单位','区分模型分数和表型结论'],needs:'DNA 片段或 FASTA 文件，以及要比较的位点或评分细则'}
 ];
 // 页面和工具菜单里的专家按同一个顺序排。
@@ -203,11 +203,11 @@ domainExperts.sort((a,b)=>sceneTools.findIndex(t=>t.key===a.key)-sceneTools.find
 const expertTool=x=>sceneTools.find(t=>t.key===x.key);
 function expertReadme(x){
   const scenes=detailScenarios[x.key]||[],questions=pluginQuestions[x.key]||[];
-  return ['## 可以交给它的工作','','| 工作 | 可以这样问 | 需要你提供 | 你会得到 |','| --- | --- | --- | --- |',
+  return ['## 适用工作','','| 工作 | 提问示例 | 所需输入 | 产出内容 |','| --- | --- | --- | --- |',
     ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'',
-    '## 分析时会做到','',...x.duties.map(d=>'- '+d),'',
-    '## 使用说明','','- 点「开始对话」会新开一段对话；已有的对话里，在输入框的工具菜单中选择这位专家。',
-    '- 产出的文件在对话右侧查看和下载。','- 结果中的数值以本次输入为准，示例数据会在界面上标明。'].join('\n');
+    '## 分析准则','',...x.duties.map(d=>'- '+d),'',
+    '## 使用说明','','- 点击「开始对话」将新建一段对话；在已有对话中，可从输入框的工具菜单选择该专家。',
+    '- 产出文件可在对话右侧查看和下载。','- 结果中的数值以本次输入为准，示例数据将在界面上标明。'].join('\n');
 }
 function readmeHtml(md){
   if(!window.markdownit)return '<pre>'+esc(md)+'</pre>';
@@ -239,19 +239,19 @@ actions.expertDetail=key=>{leaveShelf();currentExpert=key;sessionStorage.setItem
 actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();window.startExpert={thread:sid(),key};chooseSceneTool(key);};
 let currentExpert=sessionStorage.getItem('expert-detail-key')||'protein';
 const expertStart=(x,style)=>pluginEnabled(x.key)?btn('开始对话','expertChat',x.key,style):btn('开始对话','expertChat',x.key,style).replace('<button ','<button disabled ');
-const availableText=(key,name)=>pluginEnabled(key)?'':'<p class="td-off" role="status">'+name+'已停用。启用后才能在对话里选用，已有的对话不受影响。</p>';
+const availableText=(key,name)=>pluginEnabled(key)?'':'<p class="td-off" role="status">'+name+'已停用。启用后方可在对话中选用，已有对话不受影响。</p>';
 V.expertdetail=()=>{
   const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x),d=toolDetailContent[x.key]||{},more=d.overview||'';
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),x.zh,'领域专家 · '+(toolTaxonomy[x.key]?.group||'文献调研'),
-    availabilitySwitch(x.key,x.zh,pluginEnabled(x.key),true)+expertStart(x,'primary'),'','<span class="td-icon">'+toolIcon(x.key)+'</span>')+availableText(x.key,'这位专家')+
-    detailCards(x.overview+more,[['需要你提供',x.needs],['分析工具',t.zh+(/^[\x20-\x7e]+$/.test(t.name)?'（'+t.name+'）':'')],...(d.facts?[d.facts]:[])],expertReadme(x))+'</article>');
+    availabilitySwitch(x.key,x.zh,pluginEnabled(x.key),true)+expertStart(x,'primary'),'','<span class="td-icon">'+toolIcon(x.key)+'</span>')+availableText(x.key,'该专家')+
+    detailCards(x.overview+more,[['所需输入',x.needs],['分析工具',t.zh+(/^[\x20-\x7e]+$/.test(t.name)?'（'+t.name+'）':'')],...(d.facts?[d.facts]:[])],expertReadme(x))+'</article>');
 };
 NAV_PARENT.expertdetail='shelf';NAVNAME.expertdetail='专家详情';NAV_ROUTE.expertdetail=1;
 V.tooldetail=()=>{
   const t=chartTools.find(tool=>tool.key===currentDetailTool)||chartTools[0],spec=window.chartSpec(t.key);
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,t.en+' · '+t.group,
-    availabilitySwitch(t.key,t.zh,pluginEnabled(t.key),true)+btn('用示例数据试一次','sampleChart',t.key).replace('<button ',pluginEnabled(t.key)?'<button ':'<button disabled ')+pluginAction(t.key,'primary'),'',
-    '<span class="td-icon">'+toolIcon(t.key)+'</span>')+availableText(t.key,'这个插件')+
+    availabilitySwitch(t.key,t.zh,pluginEnabled(t.key),true)+btn('使用示例数据试运行','sampleChart',t.key).replace('<button ',pluginEnabled(t.key)?'<button ':'<button disabled ')+pluginAction(t.key,'primary'),'',
+    '<span class="td-icon">'+toolIcon(t.key)+'</span>')+availableText(t.key,'该插件')+
     detailCards(spec.overview,[['需要的列',t.needs],['返回',t.returns]],chartReadme(t))+'</article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='插件详情';NAV_ROUTE.tooldetail=1;

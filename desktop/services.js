@@ -36,11 +36,11 @@
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.6.6</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.6.7</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
-     main.innerHTML=head+'<h1 class="login-slogan">探索生命科学新知</h1><button class="primary">'+shield+'去网页端登录'+arrow+'</button><p class="login-legal">登录即表示你已阅读并同意'+legalLinks+'</p>';
+     main.innerHTML=head+'<h1 class="login-slogan">探索生命科学新知</h1><button class="primary">'+shield+'前往网页端登录'+arrow+'</button><p class="login-legal">登录即表示你已阅读并同意'+legalLinks+'</p>';
      main.querySelector('button').onclick=authorize;
      main.focus({preventScroll:true});
    }
@@ -48,14 +48,14 @@
    const openSite=()=>window.desktopAPI?.request?window.desktopAPI.request('login','','',''):window.open(loginPage,'_blank','noopener');
    function authorize(){
      openSite();
-     main.innerHTML=head+'<h1 class="login-auth">在浏览器中完成登录</h1><p class="login-tip">登录页已在浏览器打开。授权后会自动回到这里，没有跳转时点「我已完成授权」。</p><button class="primary">我已完成授权'+arrow+'</button><div class="login-links"><button class="login-back" data-reopen>重新打开登录页</button><button class="login-back" data-back>返回</button></div>';
+     main.innerHTML=head+'<h1 class="login-auth">在浏览器中完成登录</h1><p class="login-tip">登录页已在浏览器中打开。授权后将自动返回此处；如未跳转，请点击「我已完成授权」。</p><button class="primary">我已完成授权'+arrow+'</button><div class="login-links"><button class="login-back" data-reopen>重新打开登录页</button><button class="login-back" data-back>返回</button></div>';
      main.querySelector('.primary').onclick=confirm;
      main.querySelector('[data-reopen]').onclick=openSite;
      main.querySelector('[data-back]').onclick=start;
      main.querySelector('.primary').focus();
    }
    function confirm(){
-     main.innerHTML=head+'<h1 class="login-auth">确认登录</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">进入端砚'+arrow+'</button><div class="login-links"><button class="login-back">换一个账号</button></div>';
+     main.innerHTML=head+'<h1 class="login-auth">确认登录</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">进入端砚'+arrow+'</button><div class="login-links"><button class="login-back">切换账号</button></div>';
      main.querySelector('.primary').onclick=()=>{
        LS.set(authKey,true);dialog.close();dialog.remove();
        go(wanted&&wanted!=='login'&&typeof V[wanted]==='function'?wanted:'chat');

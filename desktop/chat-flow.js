@@ -142,7 +142,7 @@ const nameThread=ensureThread;
 ensureThread=function(title){return nameThread(naming?threadTitle(naming):title);};
 
 // 没有模型时的回答：说清楚不能做什么，给出马上能运行的示例。
-const plainText='自由提问暂未开放。下面这些研究示例带有完整数据，点一下就会运行。';
+const plainText='自由提问暂未开放。以下研究示例带有完整数据，点击即可运行。';
 window.plainReply=text=>{
  const own=mActive();
  if(own.sid!=='proxy'&&window.DUANYAN_CONFIG?.directModel)return false;
@@ -186,24 +186,24 @@ async function checkUploads(text,refs){
  const entries=[];
  for(const ref of refs){
   const e={name:ref.name,version:'v1',status:'输入有误',records:null};entries.push(e);
-  if(!/\.(csv|tsv|txt)$/i.test(ref.name)){e.reason='只能检查 CSV、TSV 和 TXT';continue;}
+  if(!/\.(csv|tsv|txt)$/i.test(ref.name)){e.reason='仅支持检查 CSV、TSV 和 TXT';continue;}
   try{
    const blob=await window.desktopUploads.get(ref.id);
    if(!blob)throw 0;
    if(blob.size>mostBytes){e.reason='超过 5 MB，无法检查';continue;}
    const body=await blob.text(),line=body.slice(0,body.indexOf('\n')+1||undefined);
    const rows=parseSeparated(body,line.includes('\t')?'\t':line.includes(';')&&!line.includes(',')?';':',');
-   if(!rows.length){e.reason='文件是空的';continue;}
+   if(!rows.length){e.reason='文件为空';continue;}
    e.facts=tableFacts(rows);e.status='完成';e.records=e.facts.rows;
   }catch{e.reason='文件读取失败，请重新添加';}
  }
  if(!CONV[thread]?.length)return;
  const good=entries.filter(e=>e.facts),bad=entries.filter(e=>!e.facts);
  const describe=e=>{const f=e.facts,issues=[f.missing&&'缺失值 '+f.missing+' 处',f.repeat&&'重复 '+f.repeat+' 行',f.uneven&&'列数不一致 '+f.uneven+' 行'].filter(Boolean);
-  return e.name+'\n'+f.rows+' 行，'+f.cols+' 列。'+(summary?(f.columns.length?f.columns.slice(0,6).map(c=>c.name+'：平均 '+c.mean+'，范围 '+c.min+' 到 '+c.max).join('；')+'。':'没有数值列。'):issues.length?issues.join('，')+'。':'没有发现缺失、重复或列数不一致。');};
- const parts=[...(more?['暂不支持用上传的文件生成报告，已先完成质量检查。']:[]),...(charts?['画图请单独发一句，比如「画一张箱线图」。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n没有检查：'+e.reason+'。')];
+  return e.name+'\n'+f.rows+' 行，'+f.cols+' 列。'+(summary?(f.columns.length?f.columns.slice(0,6).map(c=>c.name+'：平均 '+c.mean+'，范围 '+c.min+' 到 '+c.max).join('；')+'。':'无数值列。'):issues.length?issues.join('，')+'。':'未发现缺失、重复或列数不一致。');};
+ const parts=[...(more?['暂不支持用上传的文件生成报告，已先完成质量检查。']:[]),...(charts?['绘图请单独发送，例如「画一张箱线图」。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n未检查：'+e.reason+'。')];
  const reply={role:'ai',text:parts.join('\n\n'),cards:[],steps:[
-  '读取文件|'+entries.length+' 个，读到 '+good.length+' 个。',
+  '读取文件|'+entries.length+' 个，已读取 '+good.length+' 个。',
   ...(good.length?[summary?'统计数值列|有效值个数、最小值、最大值、平均值。':'逐行检查|缺失值、重复行、列数是否一致。']:[])]};
  if(good.length){
   const table=summary?[['文件','列','有效值','最小值','最大值','平均值'],...good.flatMap(e=>e.facts.columns.map(c=>[e.name,c.name,c.n,c.min,c.max,c.mean]))]:
@@ -237,7 +237,7 @@ agentSend=function(){
  if(bare&&onFiles){
   acceptMessage(text);
   // 说的是文件，就请他添加文件；说的不是文件，按自由提问处理。
-  if(needsFile.test(text)){push({role:'ai',text:'需要先添加文件，才能检查或汇总。支持 CSV、TSV 和 TXT。',needFile:true});save();render();}
+  if(needsFile.test(text)){push({role:'ai',text:'检查或汇总前需添加文件。支持 CSV、TSV 和 TXT。',needFile:true});save();render();}
   else window.plainReply(text);
  }
  else result=sendRouted.apply(this,arguments);
@@ -279,7 +279,7 @@ document.addEventListener('click',event=>{
  if(edit){
   const m=convOf()[+edit.dataset.userEdit],box=document.getElementById('ask');if(!m||!box)return;
   const text=m.asked||m.text;
-  if(box.value.trim()&&box.value!==text){toast('输入框里还有没发出的内容，请先发送或清空');box.focus();return;}
+  if(box.value.trim()&&box.value!==text){toast('输入框中有未发送的内容，请先发送或清空');box.focus();return;}
   if(m.refs?.length){runState.refs[sid()]=[...m.refs];save();}
   setDraft(text);render();
   const now=document.getElementById('ask');now.value=text;now.dispatchEvent(new Event('input',{bubbles:true}));now.focus();now.setSelectionRange(text.length,text.length);
@@ -308,7 +308,7 @@ replyToolbar=function(m,index){
  // 还在等用户填内容或做选择，没有回答可以评价。
  if(m.cards?.some(c=>['batchPlan','choosePurpose','teachingConfirm','missingProtein','chartColumns'].includes(c.t)&&!c.done))return '';
  if(m.chartOff)return last?'<div class="card-actions"><button type="button" class="rw-btn primary" data-rw="toolDetail" data-id="'+m.chartOff+'">查看插件</button></div>':'';
- if(m.needFile)return last?'<div class="card-actions"><button type="button" class="rw-btn primary" data-need="add">添加文件</button><button type="button" class="rw-btn" data-need="sample">用示例文件试一次</button></div>':'';
+ if(m.needFile)return last?'<div class="card-actions"><button type="button" class="rw-btn primary" data-need="add">添加文件</button><button type="button" class="rw-btn" data-need="sample">使用示例文件</button></div>':'';
  if(m.tryIds)return last?'<div class="try-list" role="group" aria-label="可以运行的示例">'+m.tryIds.map(id=>'<button type="button" data-try="'+id+'"><span>'+esc(promptFor(id)[0])+'</span>'+glyph('go')+'</button>').join('')+'</div>':'';
  const redo=last&&convOf()[index-1]?.again;
  if(m.stopped)return '<div class="reply-stopped"><span>已停止</span>'+(redo?'<button type="button" data-again="'+index+'">'+glyph('again')+'重新生成</button>':'')+'</div>';

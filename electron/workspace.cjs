@@ -37,7 +37,7 @@ async function manage(win,action,id,text){
   for(const d of await fs.readdir(root,{withFileTypes:true})){
    if(!d.isDirectory()||!valid(d.name))continue;
    const dir=path.join(root,d.name);
-   try{items.push({id:d.name,head:(await read(dir)).slice(0,2048),stamp:String((await fs.stat(path.join(dir,'SKILL.md'))).mtimeMs)})}catch(e){invalid.push({id:d.name,reason:e.code==='ENOENT'?'没有 SKILL.md':e.code?'无法读取':e.message})}
+   try{items.push({id:d.name,head:(await read(dir)).slice(0,2048),stamp:String((await fs.stat(path.join(dir,'SKILL.md'))).mtimeMs)})}catch(e){invalid.push({id:d.name,reason:e.code==='ENOENT'?'缺少 SKILL.md':e.code?'无法读取':e.message})}
   }
   return {root,items,invalid};
  }

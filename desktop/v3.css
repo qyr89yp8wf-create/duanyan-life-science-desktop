@@ -614,11 +614,17 @@ dialog:not(#desktop-login) .wc-controls label{border-radius:var(--v3-radius-fiel
 #view#view .watch-report{padding:28px 32px;border:0;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);}
 #view#view .watch-report section+section{margin-top:24px;padding-top:24px;}
 #view#view .watch-report p{max-width:72ch;margin-top:8px;}
-/* 状态筛选的菜单：勾选框要看得见 */
+/* 状态筛选的菜单：单选，和别的下拉菜单一样，选中的那行前面打勾 */
 #view#view .task-state-filter>div{margin-top:6px;padding:6px;border:0;border-radius:var(--v3-radius-inner);background:var(--v3-ink-0);box-shadow:var(--v3-shadow-raised,0 12px 32px #0b1a2e24);}
 #view#view .task-state-filter label{height:34px;padding:0 10px;border-radius:var(--v3-radius-small);}
 #view#view .task-state-filter label:hover{background:var(--v3-bg-hover);}
-#view#view .task-state-filter label input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:15px;height:15px;margin:0;background:none;border-radius:4px;}
+#view#view .task-state-filter label{position:relative;gap:8px;}
+#view#view .task-state-filter label input[type=radio]{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;opacity:0;pointer-events:none;appearance:none;-webkit-appearance:none;}
+#view#view .task-state-filter label .ck{display:grid;place-items:center;flex:none;width:16px;height:16px;color:var(--v3-ink-900);visibility:hidden;}
+#view#view .task-state-filter label:has(input:checked){background:var(--v3-bg-selected);}
+#view#view .task-state-filter label:has(input:checked) .ck{visibility:visible;}
+#view#view .task-state-filter label:has(input:checked) .nm{font-weight:600;}
+#view#view .task-state-filter label:has(input:focus-visible){outline:2px solid var(--v3-border-focus);outline-offset:-2px;}
 /* 没有结果时给一块完整的空白，不只留一行小字 */
 #view#view .is-empty-result{display:grid;justify-items:center;gap:12px;padding:56px 24px;border-radius:var(--v3-radius-panel);background:var(--v3-glass);box-shadow:var(--v3-shadow-glass);}
 #view#view .is-empty-result .rw-hint{margin:0;font-size:14px;color:var(--v3-text-secondary);}
@@ -994,8 +1000,20 @@ html body #app #threadDock#threadDock .dock-row:focus-visible{outline:2px solid 
 #threadDock#threadDock .dock-name{grid-column:2/4;}
 #threadDock#threadDock .dock-row :is(.dock-type,time){color:var(--v3-text-tertiary);font-size:12px;line-height:18px;}
 }
+/* 左右排时搜索框归左边那一列：和列表同宽，预览从页签下面直接开始。命中次数和「只看失败」放在框下面一行 */
+@container dock (min-width:680px){
+#threadDock#threadDock .dock-find{--find-h:52px;position:relative;z-index:1;flex-wrap:wrap;align-content:center;gap:4px 8px;width:248px;height:var(--find-h);margin-bottom:calc(0px - var(--find-h));padding:0 14px;border-bottom:1px solid var(--v3-border-subtle);border-right:1px solid var(--v3-border-subtle);}
+#threadDock#threadDock .dock-find label{flex:1 0 100%;max-width:none;}
+#threadDock#threadDock .dock-find:has(~.dock-body.is-empty:not([hidden])){border-color:transparent;}
+#threadDock#threadDock .dock-find:has(>:is(.dock-nav,.dock-failed):not([hidden])){--find-h:88px;}
+#threadDock#threadDock .dock-find .dock-failed{height:28px;padding:0 10px;}
+#threadDock#threadDock .dock-find .dock-nav span{min-width:0;}
+#threadDock#threadDock .dock-body>.dock-list{margin-top:52px;}
+#threadDock#threadDock .dock-find:has(>:is(.dock-nav,.dock-failed):not([hidden]))~.dock-body>.dock-list{margin-top:88px;}
+}
 @container dock (min-width:900px){
 #threadDock#threadDock .dock-body:not(.is-empty,[hidden]){grid-template-columns:280px minmax(0,1fr);}
+#threadDock#threadDock .dock-find{width:280px;}
 }
 /* 执行过程的步骤列表，按提问分组，组名停在顶上 */
 #threadDock#threadDock .step-group>ol{margin:0;padding:4px 0;list-style:none;}
@@ -1628,6 +1646,19 @@ html body #app #view#view .ask-b>.desk-strip button[data-desk=project]:focus-vis
 html body #app #view#view .ask-b>.desk-strip button[data-desk=project].is-empty{color:var(--v3-text-tertiary);font-weight:400;}
 html body #app #view#view .ask-b>.desk-strip button[data-desk=project][aria-expanded=true]:not(.is-empty)>svg:last-child{transform:rotate(180deg);}
 @media(prefers-reduced-motion:reduce){html body #app #view#view .ask-b>.desk-strip{transition:none;}}
+/* 项目菜单：独立浮层，和页签左对齐、留出间距；每行是项目图标、名称，已选的在行尾打勾 */
+html body #menu:has([data-go=newProject]):not(#a#a){width:232px;min-width:0;max-width:calc(100vw - 20px);box-sizing:border-box;padding:6px;}
+html body #menu:has([data-go=newProject]):not(#a#a) .menu-i{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:34px;padding:6px 10px;border-radius:8px;font:400 13px/20px var(--sans);}
+html body #menu:has([data-go=newProject]):not(#a#a) .menu-i:focus-visible{outline:2px solid var(--v3-border-focus);outline-offset:-2px;box-shadow:none;}
+html body #menu:has([data-go=newProject]):not(#a#a) .menu-i:not(#a) .nm{font-weight:400;}
+html body #menu:has([data-go=newProject]):not(#a#a) .menu-i[aria-checked=true]:not(#a) .nm{font-weight:500;}
+html body #menu:has([data-go=newProject]):not(#a#a) .ck{display:grid;place-items:center;width:16px;height:16px;}
+html body #menu:has([data-go=newProject]):not(#a#a) .ck svg{width:16px;height:16px;}
+html body #menu:has([data-go=newProject]):not(#a#a) .project-check{display:grid;color:var(--v3-ink-700);}
+html body #menu:has([data-go=newProject]):not(#a#a) .desk-options{max-height:min(289px,40vh);margin:0 0 6px;padding:0 0 6px;overflow:hidden auto;border-bottom:1px solid var(--v3-border-subtle,#14294a14);}
+html body #menu:has([data-go=newProject]):not(#a#a) [data-go] .ck{color:var(--v3-text-tertiary);}
+/* 菜单打开时输入框收回描边，菜单旁边不再穿过一条深色线 */
+html body #app #view#view .start-compose:has([data-desk=project][aria-expanded=true]){--tab-gap:1px;--tab-drop:1px;box-shadow:var(--v3-shadow-composer);}
 /* 工作台 */
 
 /* 任务表格：工作台和任务管理共用 */
@@ -1968,3 +1999,58 @@ html body #app #view#view #rw-tool-choices:popover-open{display:block;overflow-y
 #view#view#view .wb .wb-rest{padding-left:44px;}
 #view#view#view .wb .wb-list .wb-more.is-end{margin-left:12px;}
 }
+
+/* ---------- 布局归位：控件贴着它所属的内容，不悬在两块之间 ---------- */
+/* 数据库：页签在左，搜索框和「添加文件」一起靠右 */
+#view#view#view .file-controls .file-search{margin-left:auto;}
+/* 未读数跟在名称后面，开关和链接仍在最右 */
+#view#view#view .rd-card-head .rd-title{flex:0 1 auto;}
+#view#view#view .rd-heading h2{flex:0 1 auto;}
+#view#view#view .rd-heading>.rw-btn{margin-left:auto;}
+#view#view .rd-unread{flex:none;font-size:12px;padding-inline:8px;white-space:nowrap;}
+/* 任务卡片里的表格与卡片内容同宽 */
+#view#view .rw-run-card.fasta-task .rw-table{width:100%;box-sizing:border-box;}
+/* 明细标题行：搜索框和下拉框同高同形 */
+#view#view#view .rw-page .rw-section-head :is(input,select,.ctl-dd){height:36px;min-height:36px;border-radius:var(--v3-radius-full);}
+/* 图表选项：标签在上、控件在下，左边对齐 */
+:is(#threadDock#threadDock,#view#view) .cell-comparison .cell-controls{align-items:flex-start;}
+:is(#threadDock#threadDock,#view#view) .cell-comparison .cell-controls label{flex-direction:column;align-items:flex-start;gap:4px;}
+/* 折叠箭头与任务概览里的一致 */
+:is(#threadDock#threadDock,#view#view) .cell-distribution-table summary{display:inline-flex;align-items:center;gap:6px;list-style:none;}
+:is(#threadDock#threadDock,#view#view) .cell-distribution-table summary::-webkit-details-marker{display:none;}
+:is(#threadDock#threadDock,#view#view) .cell-distribution-table summary::before{content:"";flex:none;width:6px;height:6px;margin:0 3px 0 1px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .16s ease-out;}
+:is(#threadDock#threadDock,#view#view) .cell-distribution-table[open]>summary::before{transform:translateY(-2px) rotate(45deg);}
+/* 数据库表格：类别和格式不折行；窗口中等宽时把富余宽度分给来源列 */
+#view#view#view [data-dataset-body] :is(th,td):is(:nth-child(3),:nth-child(4)){white-space:nowrap;}
+@media(min-width:1101px) and (max-width:1180px){
+#view#view#view [data-dataset-body] tr>:nth-child(3){width:84px;}
+#view#view#view [data-dataset-body] tr>:nth-child(4){width:72px;}
+#view#view#view [data-dataset-body] tr>:is(:nth-child(5),:nth-child(6)){width:92px;}
+#view#view#view [data-dataset-body] table :is(th,td):nth-child(2){width:auto;max-width:none;}
+}
+/* 完成数写在前、进度圆环在后，各行的数字和状态上下对齐 */
+#view#view .task-progress{gap:8px;min-width:96px;}
+#view#view .task-progress>.task-num{order:-1;min-width:0;}
+/* 指标卡：名称折行时数值仍在同一条线上 */
+:is(#threadDock#threadDock,#view#view) .cell-finding dl>div{display:flex;flex-direction:column;justify-content:space-between;}
+/* 分栏上下排时，搜索框左右边距相等 */
+#threadDock#threadDock .dock-find{padding-right:20px;}
+#threadDock#threadDock .dock-find label{max-width:none;}
+@container dock (min-width:680px){#threadDock#threadDock .dock-find{padding-right:14px;}}
+/* 项目名后的箭头按 12px 占位，不挤名称 */
+html body #app #side#side #chatGroups#chatGroups .group-name>.project-fold{flex:0 0 12px;width:12px;height:12px;}
+/* 编辑定时任务：四个时间设置排成两列，宽度一致 */
+dialog:not(#desktop-login) .wc-when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:end;}
+dialog:not(#desktop-login) .wc-when .rw-field{min-width:0;margin:0;}
+dialog:not(#desktop-login) .wc-when .rw-field[hidden]{display:none;}
+dialog:not(#desktop-login) .wc-when .rw-field>:is(.ctl-dd,.ui-temporal-trigger,input){width:100%;max-width:none;height:40px;box-sizing:border-box;background:var(--v3-ink-0);}
+@media(max-width:520px){dialog:not(#desktop-login) .wc-when{grid-template-columns:minmax(0,1fr);}}
+/* 空态说明折行时两行长短接近，不留下单个字 */
+#view#view#view :is(.wb-empty,.is-empty-result) .rw-hint{text-wrap:balance;}
+/* 定时任务卡片的时间信息排成一行，放不下再换行 */
+#view#view#view .rd-plan .rd-times{display:flex;flex-wrap:wrap;gap:10px 20px;}
+/* 对话行的「···」隐藏时就停在显示时的位置，悬停只改透明度 */
+html body #app #side#side .history-item:not(:hover):not(:focus-within) .history-more{right:6px;}
+/* 项目操作菜单：「移除项目」上方的分隔线是直线，不跟着按钮圆角弯 */
+html body #menu:not(#a#a) .group-menu-item.is-danger{position:relative;margin-top:9px;border-top:0;}
+html body #menu:not(#a#a) .group-menu-item.is-danger::before{content:"";position:absolute;left:0;right:0;top:-5px;height:1px;background:var(--v3-border-subtle,#14294a14);}

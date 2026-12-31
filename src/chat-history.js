@@ -29,7 +29,7 @@ function researchHistoryList(){
       const current=S.route==='chat'&&S.sid===x.id,{dot='',why=''}=marks[x.id]||{};
       return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''}><span class="history-title">${title}</span></button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><span class="history-mark">${dot?`<span class="history-update-dot" data-mark="${dot}" role="img" aria-label="${esc(why)}" title="${esc(why).replace(/"/g,'&quot;')}"></span>`:''}</span><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作">···</button></div>`;
     }).join(''):'';
-  }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
+  }).join('')||`<p class="history-empty">暂无历史对话，发送问题后将自动保存于此。</p>`;
   host.scrollTop=scroll;
   bindHistoryRows(host);
 }
@@ -109,7 +109,7 @@ function paintHistorySearch(dialog){
     .slice().sort((a,b)=>(!!b.pin-!!a.pin)||String(b.at||'').localeCompare(String(a.at||'')));
   dialog.querySelector('.history-search-count').textContent=term?`找到 ${rows.length} 条对话`:`全部 ${rows.length} 条对话`;
   const results=dialog.querySelector('.history-search-results');results.scrollTop=0;
-  results.innerHTML=rows.map(x=>`<button type="button" class="history-search-result" data-history-result="${esc(x.id)}"><span class="history-title">${esc(x.title||'未命名对话')}</span><span class="history-meta">${esc(project(x))} · ${esc(x.at||'')}${x.arch?' · 已归档':''}${x.pin?' · 置顶':''}</span></button>`).join('')||`<p class="history-empty">${term?'没有找到匹配的对话，试试其他关键词。':'暂无历史对话。'}</p>`;
+  results.innerHTML=rows.map(x=>`<button type="button" class="history-search-result" data-history-result="${esc(x.id)}"><span class="history-title">${esc(x.title||'未命名对话')}</span><span class="history-meta">${esc(project(x))} · ${esc(x.at||'')}${x.arch?' · 已归档':''}${x.pin?' · 置顶':''}</span></button>`).join('')||`<p class="history-empty">${term?'未找到匹配的对话，请更换关键词。':'暂无历史对话。'}</p>`;
   results.querySelectorAll('[data-history-result]').forEach(b=>b.onclick=()=>{const x=SESSIONS.find(x=>x.id===b.dataset.historyResult);if(!x)return;dialog.close();openSession(x)});
 }
 

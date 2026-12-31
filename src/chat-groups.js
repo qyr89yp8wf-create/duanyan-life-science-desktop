@@ -18,7 +18,7 @@ function seedSidebarGroups(){
     if(!members.length)continue;
     const existing=chatGroups.find(g=>g.name===name);
     if(existing)existing.members.push(...members);
-    else chatGroups.push({id:crypto.randomUUID(),name,members,folded:true,pinned:false});
+    else chatGroups.push({id:crypto.randomUUID(),name,members,folded:true});
   }
   LS.set('chat_groups',chatGroups);
   LS.set('chat_groups_seeded_v1',true);
@@ -61,7 +61,7 @@ function editChatGroup(group=null,session=null){
       const color=document.querySelector('#dlg [name="groupColor"]:checked').value;
       if(group)Object.assign(group,{name,icon,color});
       else{
-        const created={id:crypto.randomUUID(),name,icon,color,members:[],folded:false,pinned:false};
+        const created={id:crypto.randomUUID(),name,icon,color,members:[],folded:false};
         chatGroups.push(created);
         if(session)assignChatGroup(session.id,created);
       }
@@ -80,7 +80,7 @@ function chooseChatGroup(session){
 }
 
 function groupOptions(button,g){
-  const actions=[['pin',g.pinned?'取消置顶':'置顶'],['open','打开分组'],['edit','编辑分组'],['remove','移除分组']];
+  const actions=[['open','打开分组'],['edit','编辑分组'],['remove','移除分组']];
   const icons={pin:'M8 3h8l-1 6 3 4H6l3-4z M12 13v8',open:'M3 7V5h6l2 2h9v3 M3 10h18l-3 9H3z',edit:'M4 16l-1 5 5-1L20 8l-4-4z M14 6l4 4',remove:'M4 7h16 M9 7V4h6v3 M7 7l1 13h8l1-13'};
   menu(button,actions.map(([key,label])=>'<button type="button" class="menu-i group-menu-item'+(key==='remove'?' is-danger':'')+'" data-pick="'+key+'">'+mvSvg(icons[key],16)+'<span class="nm">'+label+'</span></button>').join(''),action=>{
     if(action==='edit')return editChatGroup(g);
@@ -90,7 +90,6 @@ function groupOptions(button,g){
         saveChatGroups();
       });
     }
-    if(action==='pin')g.pinned=!g.pinned;
     if(action==='open')g.folded=false;
     saveChatGroups();
   });
@@ -115,7 +114,7 @@ function paintChatGroups(){
     pinned.append(row.cloneNode(true));
   }
   bindHistoryRows(pinned);
-  const sorted=[...chatGroups].sort((a,b)=>Number(b.pinned)-Number(a.pinned));
+  const sorted=chatGroups;
   const expand=sorted.length>0 && sorted.every(g=>g.folded);
   const foldLabel=expand?'展开所有分组':'折叠所有分组';
   host.innerHTML='<div class="group-bar"><span class="lbl">分组</span><button type="button" data-add-group title="新建分组" aria-label="新建分组">＋</button>'+
@@ -125,7 +124,7 @@ function paintChatGroups(){
   if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
     const section=document.createElement('section');
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" title="'+esc(g.name)+'"><span aria-hidden="true">'+(g.folded?'▸':'▾')+'</span> '+esc(g.name)+(g.pinned?' · 置顶':'')+'</button><button type="button" data-group-chat title="组内新建对话" aria-label="组内新建对话">＋</button><button type="button" data-group-menu title="分组操作" aria-label="分组操作">···</button></div>';
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" title="'+esc(g.name)+'"><span aria-hidden="true">'+(g.folded?'▸':'▾')+'</span> '+esc(g.name)+'</button><button type="button" data-group-chat title="组内新建对话" aria-label="组内新建对话">＋</button><button type="button" data-group-menu title="分组操作" aria-label="分组操作">···</button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('afterend','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+mvSvg(groupIconPaths[g.icon],16)+'</span>');

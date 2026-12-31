@@ -14,7 +14,7 @@ function edge(){
  const old=(name,state,n,entries,more)=>v.runs.push({id:'RUN-old'+n,name,source:'定时执行',session:'',plan:'sc-'+n,batch:'',parent:'',entries,state,at:now-(16+n)*D,scope:'示例输入',...more});
  old('候选序列评分','失败',1,items(0,2));old('每日文献追踪','已完成',2,items(4,0));old('研究进展汇总','已完成',3,[]);old('每日文献追踪','失败',4,[]);old(L,'已完成',5,items(2,1),{scope:undefined});
  const mk=o=>v.runs.unshift({id:'RUN-n'+v.runs.length,name:p.name,source:'定时执行',session:p.session,plan:p.id,entries:[],scope:p.scope,snapshot:{name:p.name,scope:p.scope,content:p.content},steps:['a','b'],step:2,trigger:'定时触发',...o});
- mk({state:'失败',at:now-36e5,ended:now-359e4,reason:'应用在执行过程中关闭'});mk({state:'已跳过',at:now-2*D,due:now-9*D,missed:3,reason:'只补跑最近一次',steps:[]});mk({state:'已停止',at:now-3*D,ended:now-3*D+5e3,reason:'用户停止了这次执行'});
+ mk({state:'失败',at:now-36e5,ended:now-359e4,reason:'应用在执行过程中关闭'});mk({state:'已跳过',at:now-2*D,due:now-9*D,missed:3,reason:'只补跑最近一次',steps:[]});mk({state:'已停止',at:now-3*D,ended:now-3*D+5e3,reason:'用户已停止本次执行'});
  mk({state:'已完成',at:now-4*D,due:now-4*D-72e5,ended:now-4*D+4e3,trigger:'补跑',fresh:true,summary:'补充发现 1 条',watchReport:[['本周概览','补跑的一期。']],artifact:{file:L+'_2026-12-20.md',body:'a'}});
  v.plans['PLAN-long']={...p,id:'PLAN-long',name:L,session:'',enabled:false,until:'2026-01-01',scope:L+L};v.plans['PLAN-x']={...p,id:'PLAN-x',name:'每日检查',period:'daily',session:'',scope:'短'};
  for(let i=0;i<12;i++)v.runs.push({id:'RUN-b9'+i,name:i%3?'批量评分 '+i:L+i,source:'批量执行',batch:'b9'+i,plan:'',session:i%2?'gone':'',parent:'',entries:items(i%4,1+i%2),state:i%4?'部分成功':'失败',at:now-i*D/3,scope:'边界数据'});
@@ -70,7 +70,7 @@ const pages={
  ...Object.fromEntries(['nexominer-mine','seekbrain-turn','virtual-cell-drug','hemoglobin','completed-fasta','seq-continue','seq-read','weekly-literature'].map(k=>['右侧过程-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s);document.querySelector('.cot-t')?.click();document.querySelectorAll('.cot-r')[1]?.click()")]))
 };
 // 先确认真的到了这一页再检查，否则查的是别的页面，等于没查
-const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'逐条执行明细','数据库':'我的文件','专家':'搜索专家或领域','专家详情':'可以交给它的工作','工作台-':'待处理','插件':'搜索图表或数据类型','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'确定','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','右侧文件':'产出文件','右侧过程':'执行过程','画图-':'重新选择列'};
+const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'逐条执行明细','数据库':'我的文件','专家':'搜索专家或领域','专家详情':'适用工作','工作台-':'待处理','插件':'搜索图表或数据类型','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'确定','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','右侧文件':'产出文件','右侧过程':'执行过程','画图-':'重新选择列'};
 const mark=name=>arrived[Object.keys(arrived).filter(k=>name.startsWith(k)).sort((a,b)=>b.length-a.length)[0]]??'';
 // 数据驱动的页面全查；内容固定的只在新数据上查
 const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技能|连接器|系统设置|对话-|右侧|画图|新建)/;

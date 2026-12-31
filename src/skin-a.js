@@ -184,11 +184,11 @@ V.data=()=>page(title('数据库')+'<h2 class="my-files-title">我的文件</h2>
 if(typeof sessDel==='function'){
   sessDel=function(x){
     const subs=window.threadTasks?.(x.id)||[],plans=subs.filter(s=>s.plan).length,running=subs.filter(s=>s.group==='进行中').length;
-    const kept=subs.length?'它的 '+subs.length+' 个任务会保留，可以在任务管理里查看'+(plans?'；其中 '+plans+' 个定时任务仍会按时执行':'')+(running?'；正在进行的不会中断':'')+'。':'';
+    const kept=subs.length?'关联的 '+subs.length+' 个任务将保留，可在任务管理中查看'+(plans?'；其中 '+plans+' 个定时任务仍将按时执行':'')+(running?'；进行中的任务不会中断':'')+'。':'';
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
-      '</strong>」后，这条对话不再出现在列表里，且无法恢复。'+
-      '对话里生成的文件会一起从数据库移除。'+kept+'</p>','删除',()=>{
+      '</strong>」后，该对话将从列表中移除，且无法恢复。'+
+      '对话中生成的文件将一并从数据库移除。'+kept+'</p>','删除',()=>{
       forgetThread(x.id);
       setTimeout(render,0);toast('已删除');
     });

@@ -32,7 +32,7 @@ async function call(action,id='',rel='',text=''){
   if(error)throw Error(error);
   return value;
  }
- if(!native)return Promise.reject(Error('请用 Duanyan.exe 打开桌面版。'));
+ if(!native)return Promise.reject(Error('此功能需在桌面客户端中使用。'));
  const key=crypto.randomUUID();
  return new Promise((resolve,reject)=>{pending.set(key,{resolve,reject});native.postMessage({action,key,id,rel,text})});
 }
@@ -56,13 +56,18 @@ async function showWorkspace(){
  if(!root)throw Error('请先在常规设置中选择本地数据存储位置。');
  return openDir({root,name:'本地文件夹',defaultSpace:true});
 }
+function projectMark(g){
+ const own=Object.hasOwn(groupIconPaths,g.icon);
+ return '<span class="ck"'+(own?' style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'"':'')+'>'+(own?projectIcon(g.icon):window.projectSymbol?.(g.name)||projectIcon('文件夹'))+'</span>';
+}
 function projectMenu(anchor){
  const active=currentGroup(),items=chatGroups;
- const row=(g,n)=>'<button type="button" class="menu-i" data-pick="'+n+'" aria-checked="'+(g===active)+'"><span class="ck">'+(g===active?CK:'')+'</span><span class="nm">'+esc(g.name)+'</span></button>';
- // 没选项目时标签上已经写着「选择项目」，菜单里不再重复。
- const head=active?'<div class="project-menu-title">选择项目</div>':'';
- const foot='<button type="button" class="menu-i" data-go="newProject"><span class="ck">＋</span>新建项目</button>'+(active?'<button type="button" class="menu-i" data-go="editProject"><span class="ck">'+ic('folder')+'</span>编辑当前项目</button><button type="button" class="menu-i" data-go="noProject"><span class="ck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></span>不使用项目</button>':'');
- menu(anchor,head+(items.length?'<div class="desk-options">'+items.map(row).join('')+'</div>':'')+foot,id=>{
+ // 图标和颜色跟侧边栏的项目行一致；已选的项目在行尾打勾。
+ const row=(g,n)=>'<button type="button" class="menu-i" data-pick="'+n+'" aria-checked="'+(g===active)+'" title="'+esc(g.name)+'">'+projectMark(g)+'<span class="nm">'+esc(g.name)+'</span>'+(g===active?'<span class="project-check">'+CK+'</span>':'')+'</button>';
+ const line=d=>'<span class="ck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg></span>';
+ const go=(id,d,label)=>'<button type="button" class="menu-i" data-go="'+id+'">'+line(d)+'<span class="nm">'+label+'</span></button>';
+ const foot=go('newProject','M12 5v14M5 12h14','新建项目')+(active?go('editProject','M4 16l-1 5 5-1L20 8l-4-4zM14 6l4 4','编辑当前项目')+go('noProject','M7 7l10 10M17 7 7 17','不使用项目'):'');
+ menu(anchor,(items.length?'<div class="desk-options">'+items.map(row).join('')+'</div>':'')+foot,id=>{
   if(id==='editProject')return editProject(active);
   const draft=document.getElementById('ask')?.value;
   if(draft!==undefined&&draft!==S.ask)setDraft(draft);
@@ -73,13 +78,17 @@ function projectMenu(anchor){
   }
   document.getElementById('ask')?.focus();
  });
+ // 项目多时列表自己滚动，打开就能看到已选的那个。
+ const list=document.querySelector('#menu .desk-options'),on=list?.querySelector('[aria-checked=true]');
+ if(on&&list.contains(document.activeElement))on.focus({preventScroll:true}); // 用键盘打开时，从已选的项目开始
+ if(on)list.scrollTop=on.offsetTop-list.offsetTop-(list.clientHeight-on.offsetHeight)/2;
 }
 function updateStorage(){
  const path=document.querySelector('[data-storage-path]');
  if(!path)return;
  path.title=path.textContent=workspace?.storage||(native?'正在读取…':'请在桌面客户端中查看');
  const note=document.querySelector('[data-storage-note]');
- note.textContent=workspace?.restart?'重启后，缓存也将保存到新位置。':'没有选择项目时，文件保存到此位置的「默认项目」文件夹；缓存也在此位置。';
+ note.textContent=workspace?.restart?'重启后，缓存也将保存到新位置。':'未选择项目时，文件保存到此位置的「默认项目」文件夹；缓存也在此位置。';
  document.querySelector('[data-desk=storage]').disabled=!native;
 }
 window.showStorage=()=>{
@@ -129,7 +138,7 @@ function makeGroup(root){
 async function pickRoot(){
  const id=await call('choose');if(!id)return null;
  const root=(await call('projects')).find(r=>r.id===id);
- if(!root)throw Error('找不到所选文件夹，请重新选择。');
+ if(!root)throw Error('未找到所选文件夹，请重新选择。');
  return root;
 }
 function editProject(group=null,session=null,initial=null){
@@ -173,7 +182,7 @@ function editProject(group=null,session=null,initial=null){
   try{
    const chosen=await pickRoot();if(!chosen)return;
    const existing=chatGroups.find(g=>g!==group&&g.root?.id===chosen.id);
-   if(existing){error.textContent='这个文件夹已在「'+existing.name+'」中使用，请选择其他文件夹。';return}
+   if(existing){error.textContent='该文件夹已在「'+existing.name+'」中使用，请选择其他文件夹。';return}
    if(!d.open){if(chosen.id!==oldRoot?.id)await call('forget',chosen.id);return}
    temp.add(chosen.id);root=chosen;
    if(automatic)input.value=chosen.name.slice(0,40);
@@ -187,8 +196,8 @@ function editProject(group=null,session=null,initial=null){
  q('form').onsubmit=e=>{
   e.preventDefault();if(submit.disabled)return;
   const name=input.value.trim();
-  if(chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请换一个名称。';input.focus();return}
-  const target=group||{id:crypto.randomUUID(),members:[],folded:false,pinned:false};
+  if(chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请更换名称。';input.focus();return}
+  const target=group||{id:crypto.randomUUID(),members:[],folded:false};
   Object.assign(target,{name,root});
   if(!group||oldIcon!==value('groupIcon')||oldColor!==value('groupColor')){
    target.icon=value('groupIcon');target.color=value('groupColor');
@@ -223,12 +232,36 @@ window.deskProjects={
   }catch(e){problem(e)}
  }
 };
+const baseMenu=menu;
+menu=function(anchor){
+ baseMenu(...arguments);
+ // 下拉框的菜单至少和控件一样宽；比控件宽时，靠右的控件改为右边对齐，不伸出所在的卡片。
+ if(anchor.matches?.('.ctl-dd.as-input')){
+  const m=document.getElementById('menu'),a=anchor.getBoundingClientRect();
+  if(m){m.style.setProperty('min-width',a.width+'px','important');
+   const w=m.offsetWidth,edge=(anchor.closest('.rw-section-head,dialog,.dock-page')||document.body).getBoundingClientRect().right;
+   if(a.left+w>edge&&a.right-w>10){m.style.left='auto';m.style.right=document.documentElement.clientWidth-a.right+'px';}else m.style.left=a.left+'px';
+   // 弹窗自带模糊背景时，菜单的坐标从弹窗算起；按实际落点补回差值。
+   const home=anchor.closest('dialog[open]');
+   if(home){
+    const probe=home.appendChild(document.createElement('i'));probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0';
+    const zero=probe.getBoundingClientRect();probe.remove();
+    const top=m.dataset.side==='top'?a.top-6-m.offsetHeight:a.bottom+6;
+    m.style.right='auto';m.style.left=(a.left+w>edge&&a.right-w>10?a.right-w:a.left)-zero.left+'px';m.style.top=Math.max(10,top)-zero.top+'px';
+   }}
+ }
+};
+// 选了项目以后，页签上的图标换成这个项目的图标，和菜单、侧边栏一致。
+function projectTab(g){
+ const html=button('project',g?.name||'选择项目','folder',g?'':'is-empty');
+ return g?html.replace(/<svg[\s\S]*?<\/svg>/,()=>projectMark(g).replace(/^<span[^>]*>|<\/span>$/g,'')):html;
+}
 const baseComposer=composer;
 // 项目只在新建对话时选。对话开始后不再放项目标签，所属项目看顶部，换项目用侧栏菜单。
 composer=function(){
  const markup=baseComposer(...arguments);
  if(S.route!=='chat'||convOf().length)return markup;
- return markup+'<div class="desk-strip">'+button('project',currentGroup()?.name||'选择项目','folder',currentGroup()?'':'is-empty')+'</div>';
+ return markup+'<div class="desk-strip">'+projectTab(currentGroup())+'</div>';
 };
 function refresh(){
  const ask=document.querySelector('#ask');
@@ -245,7 +278,7 @@ function pathKey(row){return row.key??join(row.name)}
 function paint(){
  const standalone=files.length>0;
  const title=standalone?'本地文件':project?.name||'项目文件';
- const path=standalone?'这些文件只读取内容，原件不会被改动或移动':listing?.path||project?.root?.path||'打开一个文件夹作为研究项目';
+ const path=standalone?'仅读取文件内容，不改动或移动原件':listing?.path||project?.root?.path||'打开一个文件夹作为研究项目';
  dialog.innerHTML='<header><div>'+ic('folder')+'<strong>'+esc(title)+'</strong></div>'+button('close','关闭','close','icon')+'</header>'+
  '<div class="desk-error" role="alert"></div><div class="desk-path" title="'+esc(path)+'">'+(!standalone&&dir?button('up','上一级','back','icon'):'')+'<span>'+esc(path)+'</span>'+(!standalone&&project?button('refresh','刷新','refresh','icon')+button('show',native?.mac?'在 Finder 中显示':'在资源管理器中打开','open','icon'):'')+'</div>'+
  '<div class="desk-layout">'+
@@ -276,7 +309,7 @@ function pickRoom(){
 }
 function countSelection(){
  const room=pickRoom(),full=selected.size>=room;
- dialog.querySelector('.desk-count').textContent=selected.size||!room?refPickText(selected.size,room)+(room?' · 引用后在本机保存一份副本':''):'勾选文件，或点文件名查看内容';
+ dialog.querySelector('.desk-count').textContent=selected.size||!room?refPickText(selected.size,room)+(room?' · 引用后在本机保存一份副本':''):'勾选文件，或点击文件名查看内容';
  const submit=dialog.querySelector('[data-desk=attach]');submit.disabled=!selected.size||selected.size>room;
  submit.textContent=toNewChat()?'引用到新项目对话':'引用到对话';
  for(const box of dialog.querySelectorAll('[data-select]'))box.disabled=full&&!box.checked;
@@ -284,7 +317,7 @@ function countSelection(){
 function showPreview(){
  const el=dialog.querySelector('.desk-preview'),p=preview;
  el.innerHTML='<h3>文件预览</h3>'+(p?'<strong>'+esc(p.name)+'</strong><p>'+size(p.size)+' '+esc(p.date||'')+'</p>'+
- (p.body==null?'<p>'+(p.size?'这个格式看不了内容，引用后仍可使用。':'空文件。')+'</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
+ (p.body==null?'<p>'+(p.size?'该格式不支持预览，引用后仍可使用。':'空文件。')+'</p>':'<p>'+(p.limited?'仅预览前 32 KB':'UTF-8 文本')+'</p><pre>'+esc(p.body||'空文件')+'</pre>')+
  button('toggle',selected.has(p.key)?'取消选择':'选择此文件','',selected.has(p.key)?'desk-choice':'desk-choice primary').replace('<button',!selected.has(p.key)&&selected.size>=pickRoom()?'<button disabled':'<button'):'<p>点击文件名查看内容。文本最多预览 32 KB。</p>');
 }
 async function openDir(next,rel=''){
@@ -317,7 +350,7 @@ function importFiles(input){
  preview=null;dir='';listing={rows:files};
  const added=files.slice(offset),room=Math.max(0,pickRoom()-selected.size);
  added.slice(0,room).forEach(r=>selected.set(r.key,r));paint();
- if(added.length>room)problem(Error('最多引用 '+REF_LIMIT+' 个文件，有 '+(added.length-room)+' 个没有勾选。'));
+ if(added.length>room)problem(Error('最多引用 '+REF_LIMIT+' 个文件，有 '+(added.length-room)+' 个未勾选。'));
  inspect(offset).catch(problem);
 }
 // 在对话页选好、粘贴或拖进来的文件直接挂到输入框，不再弹窗确认一遍。
@@ -416,7 +449,7 @@ async function perform(action,anchor){
  if(a==='update'){
   const status=anchor.closest('section').querySelector('[data-update-status]');
   status.hidden=false;status.textContent='正在检查更新…';anchor.disabled=true;
-  const failure=native?'暂时无法检查更新，请稍后重试。':'检查更新需要桌面客户端，网页版看不到新版本。';
+  const failure=native?'暂时无法检查更新，请稍后重试。':'检查更新需使用桌面客户端，网页版无法获取新版本。';
   try{
    const result=await call('checkUpdate');
    status.textContent=({available:'发现新版本 '+result.version,current:'已是最新版本',unconfigured:'尚未配置更新源'})[result.status]||failure;

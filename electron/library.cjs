@@ -26,7 +26,7 @@ async function resolveInside(root,rel){
       (process.platform==='win32'&&/[. ]$/.test(part)))throw Error('无效的项目路径');
     current=path.join(current,part);
     const info=await fs.lstat(current);
-    if(info.isSymbolicLink())throw Error('不能打开目录链接');
+    if(info.isSymbolicLink())throw Error('不支持打开目录链接');
   }
   if(!within(base,await fs.realpath(current)))throw Error('超出项目目录');
   return current;

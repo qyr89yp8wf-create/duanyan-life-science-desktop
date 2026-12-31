@@ -45,11 +45,13 @@
     const el=path.find(node=>node.matches(controls))||path.find(node=>node===anchor||node.matches('[data-tooltip],[title]:not([title=""])')||(node instanceof SVGElement&&node.querySelector(':scope > title')));
     if(!el){close();return}
     // The table overflow menu already opens on hover. Keep its accessible name.
-    if(el.matches('#side[data-collapsed="0"] .nav[data-navid],#chatGroups .group-name,.row-action-more')){close();return}
+    // 侧栏的项目行和对话行平时不弹提示，只有名称被截断时显示全名。
+    const name=el.matches('#side :is(.group-name,[data-history-open])')&&el.querySelector('.project-label,.history-title'),cut=name&&name.scrollWidth>name.clientWidth;
+    if(el.matches('#side[data-collapsed="0"] .nav[data-navid],.row-action-more')||name&&!cut){close();return}
     if(anchor!==el)close();
     const same=anchor===el;
     anchor=el;
-    const label=el.dataset.tooltip||titles.get(el)||el.getAttribute('title')||describe(el);
+    const label=(cut&&name.textContent)||el.dataset.tooltip||titles.get(el)||el.getAttribute('title')||describe(el);
     let graphicLabel='';
     for(const n of path){
       if(n.getAttribute('title')){titles.set(n,n.getAttribute('title'));n.setAttribute('title','')}
@@ -57,9 +59,7 @@
       if(svgTitle?.textContent){graphicLabel||=svgTitle.textContent;svgTitles.set(svgTitle,svgTitle.textContent);svgTitle.textContent=''}
       if(n===el)break;
     }
-    if(same||el.matches(controls)&&hasLabel(el)&&!el.matches('.acct-b[data-tooltip],.is-off'))return;
-    // History rows already expose a structured tooltip with the conversation metadata.
-    if(el.matches('#mvSidebarHistory [data-history-open]'))return;
+    if(same||!cut&&el.matches(controls)&&hasLabel(el)&&!el.matches('.acct-b[data-tooltip],.is-off'))return;
     const message=el.matches(controls)?label||graphicLabel:el.dataset.tooltip||titles.get(el)||graphicLabel||label;
     if(el.closest('#rw-tool-choices') && ![...el.querySelectorAll('span')].some(n=>n.scrollWidth>n.clientWidth))return;
     if(!message || (el.closest('.row-action-menu') && message===el.innerText.trim()))return;

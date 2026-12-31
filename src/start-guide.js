@@ -10,7 +10,7 @@ const startPrompts={
   vcell:['预测 T 细胞扰动','用 T_cells_control.h5ad 预测药物 A1 扰动后的表达变化，比较 CD4 记忆 T 细胞的 IL7R 表达。'],
   sleep:['比较睡眠阶段','请根据已有的神经活动记录，比较不同睡眠阶段的统计结果。'],
 
-  lit:['检索相关文献','帮我查找虚拟细胞扰动预测的相关文献，列出研究问题、数据和出处。'],
+  lit:['检索相关文献','请查找虚拟细胞扰动预测的相关文献，列出研究问题、数据和出处。'],
 };
 const moreStartPrompts={
   protein:['解读蛋白质序列','请解释这段蛋白质序列的功能，并说明判断依据。'],
@@ -23,13 +23,13 @@ const moreStartPrompts={
 };
 // 只在首页卡片里出现的示例问题，结果在 data-flow.js。
 const extraPrompts={
-  'protein/continue':['续写序列并看结构','请用 hbb-seed-300nt.fasta 续写 3 条序列，每条新增 180 个碱基，并展示翻译后的氨基酸和三维结构。'],
+  'protein/continue':['续写序列并查看结构','请用 hbb-seed-300nt.fasta 续写 3 条序列，每条新增 180 个碱基，并展示翻译后的氨基酸和三维结构。'],
   'protein/design':['设计钙结合微蛋白','设计一个全新的、热稳定性显著的微蛋白，在 70°C、pH 6.0–8.0 的条件下可逆地结合钙离子。'],
-  'darkvirome/struct':['查找蛋白功能线索','vOTU_00417 的蛋白序列找不到同源，请用结构比对查找功能线索。'],
-  'sleep/n1':['分析 N1 分期误差','这一夜的睡眠自动分期里，N1 的一致率为什么偏低？请列出混淆矩阵。'],
-  'resist/read':['逐位解读基因序列','请逐位解读 gene_fragment_840bp.fasta 里的基因序列。'],
-  'resist/variant':['比较单碱基替换','请比较 reference_dna_444nt.fasta 第 6 位 G 改成 A 前后，整条序列的评分变化。'],
-  'resist/score':['给 DNA 片段评分','请给 gene_fragment_840bp.fasta 打分，只看总分。']
+  'darkvirome/struct':['查找蛋白功能线索','vOTU_00417 的蛋白序列未找到同源，请用结构比对查找功能线索。'],
+  'sleep/n1':['分析 N1 分期误差','该夜睡眠自动分期中，N1 的一致率为何偏低？请列出混淆矩阵。'],
+  'resist/read':['逐位解读基因序列','请逐位解读 gene_fragment_840bp.fasta 中的基因序列。'],
+  'resist/variant':['比较单碱基替换','请比较 reference_dna_444nt.fasta 第 6 位 G 替换为 A 前后，整条序列的评分变化。'],
+  'resist/score':['为 DNA 片段评分','请为 gene_fragment_840bp.fasta 评分，仅需总分。']
 };
 const promptFor=id=>extraPrompts[id]||(id.includes('/')?moreStartPrompts:startPrompts)[id.split('/')[0]];
 let startScene=0;

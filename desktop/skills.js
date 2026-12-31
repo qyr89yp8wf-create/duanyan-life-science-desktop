@@ -52,7 +52,7 @@ const tabs=()=>'<nav class="db-tabs is-flat skill-tabs" aria-label="专家工具
 const action=(cmd,label,s,cls='link')=>'<button type="button" class="rw-btn '+cls+'" data-sk="'+cmd+'" data-key="'+quoted(s?.key||'')+'">'+label+'</button>';
 function skillRow(s){
  return '<li class="skill-row" data-kind="'+(s.id?'local':'system')+'"><span class="skill-icon">'+toolIcon(s.icon)+'</span><div class="skill-label"><strong>'+esc(s.name)+'</strong><p>'+esc(s.summary)+'</p></div>'+
- '<div class="skill-actions">'+action('detail','详情',s)+(s.id?action('open','打开',s)+action('remove','卸载',s,'link danger'):'')+
+ '<div class="skill-actions">'+action('detail','查看详情',s)+(s.id?action('open','打开',s)+action('remove','卸载',s,'link danger'):'')+
  availabilitySwitch(s.key,s.name,enabled(s))+'</div></li>';
 }
 // 技能不分来源，放在一个列表里。自己放进目录的排前面，可以打开和卸载。
@@ -62,7 +62,7 @@ function skillBody(){
   action('directory',ic('folder')+'技能目录',null,'skill-folder')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
  (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(query?'暂无匹配的技能':'暂无技能')+'</div>')+
  (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
- '<p class="skill-note">把含有 SKILL.md 的文件夹放进技能目录，点「更新」后自动检查并安装。</p></section>';
+ '<p class="skill-note">将含有 SKILL.md 的文件夹放入技能目录，点击「更新」后自动检查并安装。</p></section>';
 }
 // 专家：按领域分的子 Agent，能力、启用开关都在这里；点开看能交给它什么，或直接开始对话。
 let expertQuery='';
@@ -109,7 +109,7 @@ V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
  if(tab==='experts')return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索专家或领域" aria-label="搜索专家"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+(plugins?'':'<p class="rw-hint skill-local-note">放进目录的本地技能要用桌面客户端管理，网页里只能查看。</p>')+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+(plugins?'':'<p class="rw-hint skill-local-note">技能目录中的本地技能需在桌面客户端管理，网页端仅可查看。</p>')+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');
@@ -194,7 +194,7 @@ function showDialog(title,body,confirm=false,setup=null){
 }
 async function removeSkill(s){
  const before=root;
- if(!s?.id)throw Error('这个技能随端砚提供，不能卸载，可以停用。');
+ if(!s?.id)throw Error('该技能为端砚内置，无法卸载，可停用。');
  const ok=await showDialog('卸载「'+s.name+'」？','<p>将技能移至 Skills 目录下的 .removed 文件夹，已有对话不受影响。</p><code>'+esc(shortPath(s))+'</code>',true);
  if(!ok)return '已取消卸载。';
  if(!get(s.key)||before!==root)throw Error('技能目录已变更，请重试。');
@@ -215,7 +215,7 @@ async function operate(button){
    const counts=[local.filter(s=>!previous.has(s.key)).length,local.filter(s=>previous.has(s.key)&&previous.get(s.key)!==s.stamp).length,[...previous.keys()].filter(k=>!get(k)).length];
    const changes=counts.map((n,i)=>n?['安装','更新','移除'][i]+' '+n+' 个':'').filter(Boolean);
    const failed=invalid.map(x=>'「'+x.id+'」'+x.reason).join('；');
-   toast(error||[changes.length?'已'+changes.join('，'):failed?'':'技能都是最新的',failed?'没有安装：'+failed:''].filter(Boolean).join('。'));
+   toast(error||[changes.length?'已'+changes.join('，'):failed?'':'技能均为最新版本',failed?'未安装：'+failed:''].filter(Boolean).join('。'));
   }finally{button.disabled=false;button.removeAttribute('aria-busy')}
   return;
  }
@@ -370,7 +370,7 @@ agentSend=function(){
  if(!text||(!cmd&&!key))return baseSend(...arguments);
  const thread=sid(),refs=runState.refs[thread]||[];
  // 带着附件也照常发送，回复里说明附件没有读取。
- const unread=refs.length||S.askFiles?.length?'附件没有读取：技能目前只处理文字。\n\n':'';
+ const unread=refs.length||S.askFiles?.length?'附件未读取：技能目前仅处理文字。\n\n':'';
  acceptMessage(text);S.useTools=[];S.askFiles=[];
  const reply={role:'ai',at:nowStamp(),text:cmd?'正在核对本地技能…':'正在使用「'+(s?.name||'技能')+'」…'};
  if(!cmd&&s){reply.usedTools=[s.name];reply.usedSkills=[s.name]}

@@ -155,7 +155,7 @@ agentSend=function(){
 // 安装版没有连接模型服务，照实说明，不让人反复检查网络。
 const describeModelError=modelErr;
 modelErr=function(error){
- return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂时不能回答这个问题。':describeModelError(error);
+ return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂无法回答此问题。':describeModelError(error);
 };
 
 // 示例批量任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。

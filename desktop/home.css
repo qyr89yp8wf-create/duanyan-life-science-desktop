@@ -281,9 +281,6 @@ html[data-mvp-skin] body #app #side #mvSidebarHistory #chatGroups>.group-bar [da
 html[data-mvp-skin] body #app #side #mvSidebarHistory #chatGroups>.group-bar:hover [data-add-group],
 html[data-mvp-skin] body #app #side #mvSidebarHistory #chatGroups>.group-bar [data-add-group]:focus-visible{opacity:1!important}
 @media(hover:none){html[data-mvp-skin] body #app #side #mvSidebarHistory #chatGroups>.group-bar [data-add-group]{opacity:1!important}}
-html body #conversation-preview dl.project-summary{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
-html body #conversation-preview .project-summary :is(dd,dt){margin:0;display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
-html body #conversation-preview .project-summary dd{user-select:text;color:inherit}
 html body #project-editor .v2-appearance .group-choices:first-child{
   padding:26px 0 0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;justify-items:center;min-width:0;
 }

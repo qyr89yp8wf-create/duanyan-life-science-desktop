@@ -80,7 +80,7 @@ if(!runState.miniProteinGroup){
     for(const r of [...runs()])if(r.session===id&&['RUN-EXAMPLE-linker','RUN-EXAMPLE-interpretation'].includes(r.id))r.session='';
     const members=['example-pasted-protein','example-hemoglobin',id];
     let group=chatGroups.find(g=>g.name==='蛋白质序列研究');
-    if(!group){group={id:uid('group'),name:'蛋白质序列研究',members:[],pinned:false};chatGroups.unshift(group);}
+    if(!group){group={id:uid('group'),name:'蛋白质序列研究',members:[]};chatGroups.unshift(group);}
     for(const g of chatGroups)g.members=g.members.filter(k=>!members.includes(k));
     group.members.unshift(...members);group.folded=false;
     LS.set('chat_groups',chatGroups);runState.miniProteinGroup=true;save();keepNow();

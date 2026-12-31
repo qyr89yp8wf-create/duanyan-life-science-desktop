@@ -71,7 +71,7 @@ const teachingCases={
   continuation:{id:'CEN-201',name:'DNA 续写示例',scope:'ACGTTCAGGTCA · 1 条 · 输入 12 bp，新增 8 bp',file:'CEN-201.fasta',body:'>CEN-201\nACGTTCAGGTCATACGGTAC'}
 };
 function teachingConfirm(key,parent=''){
-  push({role:'ai',text:'请核对输入，然后开始分析。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
+  push({role:'ai',text:'请核对输入后开始分析。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
 }
 CARD.teachingConfirm=c=>{
   const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);
@@ -86,11 +86,11 @@ agentSend=function(){
   if(/差在哪|差异|比较两次|区别/.test(text)&&(/两次|运行|汇总/.test(text)||refs.some(x=>x.run))){
     const ref=refs.find(x=>x.run),current=getRun(ref?.run)||runs().find(r=>r.session===sid());
     const base=current?.parent?getRun(current.parent):current,child=base&&runs().find(x=>x.parent===base.id);
-    acceptMessage(text);push({role:'ai',text:child?'原运行 '+base.id+' 共检查 '+base.entries.length+' 项，完成 '+count(base,'完成')+' 项。重试 '+child.id+' 仅处理原先失败的 '+child.entries.length+' 项，完成 '+count(child,'完成')+' 项。两份表分别保存，成功项未重复处理。':'请先引用一份已有重试记录的汇总表，再比较两次运行。',cards:child?[{t:'reviewRun',id:uid('card'),run:child.id}]:[]});save();render();return;
+    acceptMessage(text);push({role:'ai',text:child?'原运行 '+base.id+' 共检查 '+base.entries.length+' 项，完成 '+count(base,'完成')+' 项。重试 '+child.id+' 仅处理原先失败的 '+child.entries.length+' 项，完成 '+count(child,'完成')+' 项。两份表分别保存，成功项未重复处理。':'比较两次运行前，请先引用一份已有重试记录的汇总表。',cards:child?[{t:'reviewRun',id:uid('card'),run:child.id}]:[]});save();render();return;
   }
   if(/多少|几份|几项/.test(text)&&refs.some(x=>x.run)){
     const r=getRun(refs.find(x=>x.run).run);acceptMessage(text);
-    push({role:'ai',text:r?('这次运行有 '+r.entries.length+' 项输入，'+runSummary(r)+'。汇总包含 '+count(r,'完成')+' 项。'):'该运行的本地记录暂不可用。'});save();render();return;
+    push({role:'ai',text:r?('本次运行共 '+r.entries.length+' 项输入，'+runSummary(r)+'。汇总包含 '+count(r,'完成')+' 项。'):'该运行的本地记录暂不可用。'});save();render();return;
   }
   if(/批量|检查|质量|汇总|比较.*矩阵|生成报告|生成图表|画图/.test(text)){
     if(/批量/.test(text)){planBatch(text,/序列|蛋白|肽/.test(text)&&pluginEnabled('protein')?'protein':'quality');return;}
@@ -100,14 +100,16 @@ agentSend=function(){
     if(/比较.*矩阵/.test(text)&&ready.length<2){r.state='待补充';r.need='需要两份矩阵文件，目前已引用 '+ready.length+' 份。';}
     push({role:'ai',text:r.need|| (ready.length?'已引用文件。':'请选择输入文件。'),cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});save();render();return;
   }
-  if(refs.length){acceptMessage(text);push({role:'ai',text:'已引用 '+refs.map(x=>x.name).join('、')+'。'+(refs.some(x=>x.catalog)?'当前引用的是公共目录快照，可查看来源和版本。':'可以查看汇总、检查文件质量，或比较两次运行结果。')});save();render();return;}
+  if(refs.length){acceptMessage(text);push({role:'ai',text:'已引用 '+refs.map(x=>x.name).join('、')+'。'+(refs.some(x=>x.catalog)?'当前引用的是公共目录快照，可查看来源和版本。':'可查看汇总、检查文件质量，或比较两次运行结果。')});save();render();return;}
   setDraft('');const t=document.getElementById('ask');if(t)t.value=text;S.ask=text;originalSend();
 };
 function formDialog(name,html,submit,callback){
   const d=document.createElement('dialog');d.className='rw-dialog';d.innerHTML='<form><h2>'+esc(name)+'</h2><div class="rw-dialog-body">'+html+'</div>'+
     '<div class="rw-dialog-actions"><button type="button" class="rw-btn" data-cancel>取消</button><button class="rw-btn primary">'+esc(submit)+'</button></div></form>';
   const opener=document.activeElement;document.body.append(d);d.querySelector('[data-cancel]').onclick=()=>d.close();
-  d.onclose=()=>{d.remove();if(opener?.isConnected)opener.focus();};d.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));d.close();callback(values);};d.showModal();return d;
+  d.onclose=()=>{d.remove();if(opener?.isConnected)opener.focus();};d.querySelector('form').onsubmit=e=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));d.close();callback(values);};d.showModal();
+  // 焦点放在第一个可填写的控件上；不指定时浏览器会选中滚动区，出现一圈焦点线。
+  d.querySelector('.rw-dialog-body :is(input,textarea,select):not([type=hidden],[hidden])')?.focus({preventScroll:true});return d;
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');

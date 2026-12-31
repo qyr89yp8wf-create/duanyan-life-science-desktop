@@ -68,7 +68,7 @@ function stepGroups(){
   const id=turn.querySelector('.cot>.cot-t')?.dataset.id,shown=cotShown.get(id);if(!shown?.steps.length)return;
   const list=convOf(),at=Number(turn.dataset.i),ask=list.slice(0,at).findLast(m=>m.role==='me')?.text||'',live=window.liveCot?.(id);
   const steps=live?shown.steps.slice(0,live.at+1):shown.steps;
-  groups.push({id,ti,live,ask:ask.split('\n引用：')[0].replace(/\s+/g,' ').trim()||'这一轮回答',steps:steps.map((x,i)=>({x,i,key:id+':'+i,ti,now:!!live&&!live.writing&&i===live.at}))});
+  groups.push({id,ti,live,ask:ask.split('\n引用：')[0].replace(/\s+/g,' ').trim()||'本轮回答',steps:steps.map((x,i)=>({x,i,key:id+':'+i,ti,now:!!live&&!live.writing&&i===live.at}))});
  });
  return groups;
 }
@@ -130,8 +130,8 @@ function stepCards(s){
  if(d.code){const code=stepText(d.code),sh=isShell(code);add('输入',sh?'Shell':'Python',code,codeView(code,sh?'sh':'py'));}
  if(d.diff){const diff=stepText(d.diff);add('输入',(d.path?d.path.split('/').pop()+' ':'')+'改动',diff,diffView(diff));}
  if(s.now)return cards.concat({side:'输出',wait:'执行中'});
- if(x.st==='skip')return cards.concat({side:'输出',wait:'这一步已跳过，没有输出'});
- if(x.st==='err'){const text=stepText(d.err)||'执行失败，没有返回错误信息';add('输出','错误',text,preView(esc(text),text.split('\n').length,' is-err'));if(!d.out)return cards;}
+ if(x.st==='skip')return cards.concat({side:'输出',wait:'此步骤已跳过，无输出'});
+ if(x.st==='err'){const text=stepText(d.err)||'执行失败，未返回错误信息';add('输出','错误',text,preView(esc(text),text.split('\n').length,' is-err'));if(!d.out)return cards;}
  const out=stepText(d.out),known=new Set(out.split('\n').map(l=>cellSplit(l.trim())[0]));
  // 摘要里的数字原始输出里已经有了，就只列一遍。
  const pairs=(x.io||[]).filter(p=>Array.isArray(p)&&p[1]&&!known.has(p[0]));
@@ -180,7 +180,7 @@ function paintSteps(){
   if(focus)list.querySelector('[data-step="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
  }
  pickRow(list,'.step-row',b=>b.dataset.step===step?.key,0);
- if(!step){page._stamp='';page.innerHTML='<div class="dock-empty">'+(q?'<p>执行过程里没有「'+esc(d.query.trim())+'」</p>'+otherHits('files'):all.length?'':'<p>这段对话没有执行过程</p>')+'</div>';paintHits();return;}
+ if(!step){page._stamp='';page.innerHTML='<div class="dock-empty">'+(q?'<p>执行过程中未找到「'+esc(d.query.trim())+'」</p>'+otherHits('files'):all.length?'':'<p>此对话没有执行过程</p>')+'</div>';paintHits();return;}
  const stampOne=JSON.stringify([step.key,step.now,step.x,d.cards.map(c=>c.key)]);
  if(page._stamp===stampOne){if(page._query!==q){page._query=q;paintHits(true);}return;}
  const same=page._key===step.key;page._stamp=stampOne;page._query=q;page._key=step.key;
@@ -189,7 +189,7 @@ function paintSteps(){
  page.innerHTML='<header class="step-head"><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></header>'+
   (x.d?'<p class="step-say">'+esc(x.d)+'</p>':'')+(stepDet(x).think?'<section class="step-think"><h3>思考</h3><p>'+esc(stepDet(x).think)+'</p></section>':'')+
   cards.map((c,i)=>'<section class="io-card" data-io="'+i+'"><header><h3>'+c.side+'</h3>'+(c.label?'<span>'+esc(c.label)+'</span>':'')+'<div>'+(c.raw?'<button type="button" class="io-raw" data-io-raw aria-pressed="false">原文</button>':'')+'</div></header><div class="io-body">'+(c.wait?'<p class="io-wait">'+c.wait+'</p>':c.html)+'</div></section>').join('')+
-  (cards.length||x.d||stepDet(x).think?'':'<p class="step-say is-none">这一步没有记录输入和输出</p>');
+  (cards.length||x.d||stepDet(x).think?'':'<p class="step-say is-none">此步骤未记录输入和输出</p>');
  cards.forEach((c,i)=>{
   if(c.wait||c.nocopy)return;
   const box=page.querySelector('[data-io="'+i+'"]'),bar=box.querySelector('header>div'),main=box.querySelector('.io-body'),raw=bar.querySelector('[data-io-raw]');
@@ -236,7 +236,7 @@ function hitLine(text,q,title){
  }
  return '';
 }
-const otherHits=tab=>{const n=Number(document.querySelector('#threadDock [data-tab='+tab+'] .num')?.textContent)||0;return n?'<button type="button" class="dock-link" data-tab-go="'+tab+'">'+(tab==='files'?'产出文件':'执行过程')+'里有 '+n+' 处</button>':'';};
+const otherHits=tab=>{const n=Number(document.querySelector('#threadDock [data-tab='+tab+'] .num')?.textContent)||0;return n?'<button type="button" class="dock-link" data-tab-go="'+tab+'">'+(tab==='files'?'产出文件':'执行过程')+'中有 '+n+' 处</button>':'';};
 // 正文里的命中用浏览器的高亮接口标出来，不改动内容本身。
 let hitList=[],hitAt=0;
 function paintHits(jump){
@@ -310,7 +310,7 @@ function dockCopy(label,get,shown){
    clearTimeout(slow);say.textContent='已复制';copy.classList.add('is-done');timer=setTimeout(()=>{say.textContent='复制';copy.classList.remove('is-done');},1600);
   }catch{
    clearTimeout(slow);say.textContent='复制';
-   if(get.png)toast('图片没有复制成功，可以改用下载');
+   if(get.png)toast('图片复制失败，可改用下载');
    else{const selection=getSelection(),range=document.createRange();range.selectNodeContents(shown());selection.removeAllRanges();selection.addRange(range);toast('已选中，可按 Ctrl+C 或 ⌘C 复制');}
   }
   copy.disabled=false;

@@ -58,7 +58,7 @@ if(!runState.geneSequenceGroup){
     const index=chatGroups.findIndex(g=>g.name==='基因序列分析');
     const group=index>=0?chatGroups.splice(index,1)[0]:{id:uid('group'),name:'基因序列分析',members:[]};
     for(const g of [...chatGroups,group])g.members=g.members.filter(id=>!members.includes(id));
-    group.members.unshift(...members);group.folded=false;group.pinned=protein?.pinned||false;
+    group.members.unshift(...members);group.folded=false;
     chatGroups.splice(protein?chatGroups.indexOf(protein)+1:chatGroups.length,0,group);
     LS.set('chat_groups',chatGroups);runState.geneSequenceGroup=true;save();
   }

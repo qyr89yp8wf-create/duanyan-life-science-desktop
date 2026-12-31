@@ -104,7 +104,7 @@ function advanceTeaching(r){
 }
 function teachingBatchDialog(method='protein',initial='',thread=sid()){
   const available=key=>pluginEnabled(['extend','score'].includes(key)?'resist':'protein');
-  if(!available(method))return toast('对应的专家已停用，可以在「专家工具」里重新启用。');
+  if(!available(method))return toast('对应的专家已停用，可在「专家工具」中重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
   const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
@@ -136,7 +136,7 @@ function planBatch(text,method,records='',fromCard=false){
   if(!records&&method==='quality')records=files.join('\n');
   const given=!!records;
   if(fromCard)push({role:'me',text});else{acceptMessage(text);S.askFiles=[];}
-  push({role:'ai',text:given?'请核对这一批的输入，提交后在这里查看进度。':'没有收到输入清单，先填了示例。可以换成你的数据，或直接提交。',
+  push({role:'ai',text:given?'请核对本批输入，提交后可在此处查看进度。':'未收到输入清单，已填入示例。可替换为你的数据，或直接提交。',
     cards:[{t:'batchPlan',id:uid('plan'),method,records:records||planSample(method)}]});
   save();keepNow();render();
 }
@@ -315,7 +315,7 @@ for(const r of [...runs()]){
 const startWithRun=actions.teachingStart;
 actions.teachingStart=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
-  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的专家已停用，可以在「专家工具」里重新启用。');
+  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的专家已停用，可在「专家工具」中重新启用。');
   if(!['pastedProtein','hemoglobin'].includes(c?.key))return startWithRun(id);
   if(c.answered)return;
   c.answered=true;push(proteinReply(c.key));save();render();
@@ -442,7 +442,7 @@ agentSend=function(){
     if(snapshot?.startsWith('>')){planBatch(text,/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
   }
   if(/^https?:\/\//i.test(text)&&!text.includes('P69905')&&!text.includes('J00153')){
-    acceptMessage(text);push({role:'ai',text:'暂不支持读取这个链接。可以直接粘贴 FASTA 序列，或输入编号 P69905。'});save();render();return;
+    acceptMessage(text);push({role:'ai',text:'暂不支持读取此链接。可直接粘贴 FASTA 序列，或输入编号 P69905。'});save();render();return;
   }
   if(/J00153/i.test(text)){
     acceptMessage(text);push({role:'ai',text:'已识别 NCBI 核酸条目 J00153。可保存来源链接；分析输入请使用具体窗口文件。',cards:[{t:'ncbiSource'}]});save();render();return;
@@ -557,10 +557,10 @@ replyBody=m=>{
   const a=r.artifact;
   if(r.teachingMethod){
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');
-    const parts=['这批有 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
+    const parts=['本批共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
     if(invalid){const e=r.entries.find(e=>e.status==='输入有误');parts.push(e.name+' '+e.reason+'，已跳过。');}
-    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未能完成，可以只重试失败项。');
-    if(r.teachingMethod==='extend'&&done)parts.push('每条完成的序列都增加了 8 个碱基，下载的 FASTA 会保留原编号。');
+    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可仅重试失败项。');
+    if(r.teachingMethod==='extend'&&done)parts.push('每条已完成的序列均新增 8 个碱基，下载的 FASTA 保留原编号。');
     return esc(parts.join(''));
   }
   if(a.file===teachingCases.pastedProtein.file)return a.body.split('\n\n').map(line=>esc(line).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')).join('<br><br>');
