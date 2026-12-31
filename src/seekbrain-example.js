@@ -34,32 +34,7 @@ CARD.sbPlan=c=>'<div class="kard-h"><strong>'+esc(c.title||'这次怎么跑')+'<
    '<span class="sb-s">'+(s.st==='done'?'':'可沉淀')+'</span></div>').join('')+
   '<p class="rw-hint">自检不通过会退回「分析执行」重做，最多 3 轮；3 轮之后仍不通过，就带着局限继续，并把局限写进结论。</p></div>';
 
-/* ── 行为轨迹对照 ─────────────────────────────────────────────
-   两组各画一条代表轨迹，右边是转向角分布。
-   轨迹是示例数据，所以不标绝对坐标，只标视场框。 */
-function sbTrackSvg(seed,bias){
-  const rnd=bvRand(seed),W=300,H=228,pts=[];
-  let x=150,y=106,a=0;
-  for(let i=0;i<220;i++){
-    a+=(rnd()-0.5+bias)*0.8;x+=Math.cos(a)*2.9;y+=Math.sin(a)*2.9;
-    if(x<16||x>W-16){a=Math.PI-a;x=Math.max(16,Math.min(W-16,x))}
-    if(y<16||y>H-32){a=-a;y=Math.max(16,Math.min(H-32,y))}
-    pts.push(x.toFixed(1)+','+y.toFixed(1));
-  }
-  /* 比例尺：场地按 60 mm 培养皿算，画面上 284 单位 = 60 mm，
-     所以 10 mm 是 47.3 单位。没有比例尺的轨迹图只能看个形状，
-     看不出鱼游了多远——这是行为学图最常被挑的一条。 */
-  const last=pts[pts.length-1].split(',');
-  const sb=(W-16-8)/6;
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一尾鱼的游动轨迹，场地 60 mm">'+
-    '<rect class="bv-field" x="8" y="8" width="'+(W-16)+'" height="'+(H-40)+'"/>'+
-    '<polyline class="bv-path" points="'+pts.join(' ')+'"/>'+
-    '<circle class="bv-start" cx="150" cy="106" r="3.5"><title>起点</title></circle>'+
-    '<circle class="bv-end" cx="'+last[0]+'" cy="'+last[1]+'" r="3"><title>终点</title></circle>'+
-    '<g class="bv-scale"><line x1="'+(W-8-sb)+'" y1="'+(H-18)+'" x2="'+(W-8)+'" y2="'+(H-18)+'"/>'+
-    '<text x="'+(W-8-sb/2)+'" y="'+(H-6)+'" text-anchor="middle">10 mm</text></g>'+
-    '<text class="bv-unit" x="8" y="'+(H-6)+'">起点 ○　终点 ●</text></svg>';
-}
+/* ── 转向角分布 ── */
 function sbHistSvg(){
   const bins=[['\u2039-90',4,9],['-90~-45',7,14],['-45~0',12,21],['0~45',26,19],['45~90',31,16],['\u203a90',20,21]];
   const W=320,H=212,pad=30,base=H-44,top=18,bw=(W-pad-12)/bins.length,max=35;
@@ -83,12 +58,10 @@ function sbHistSvg(){
     '<text class="bv-unit" x="'+(pad-6)+'" y="'+(top-4)+'" text-anchor="end">%</text>'+
     '<text class="bv-unit" x="'+((pad+W-12)/2)+'" y="'+(H-4)+'" text-anchor="middle">转向角（度）</text></svg>';
 }
-CARD.sbTrack=()=>'<div class="kard-h"><strong class="t-md">行为轨迹与转向角分布</strong>'+
+CARD.sbTrack=()=>'<div class="kard-h"><strong class="t-md">转向角分布</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">示例数据</span></div>'+
   '<div class="kard-b sb-track">'+
-  '<div><span class="sb-cap">处理组 · 代表个体</span>'+sbTrackSvg(21,0.07)+'</div>'+
-  '<div><span class="sb-cap">对照组 · 代表个体</span>'+sbTrackSvg(42,-0.005)+'</div>'+
-  '<div><span class="sb-cap">转向角分布　<i class="sb-k1"></i>处理　<i class="sb-k2"></i>对照</span>'+sbHistSvg()+'</div>'+
+  '<div><span class="sb-cap"><i class="sb-k1"></i>处理组　<i class="sb-k2"></i>对照组</span>'+sbHistSvg()+'</div>'+
   '</div>';
 
 /* ── 代码 + 图 + 统计三联 ─────────────────────────────────────
@@ -170,18 +143,7 @@ CARD.sbConfusion=()=>{
     '<span class="grow"></span><span class="t-xs mut2">行＝人工　列＝模型　单位 %</span></div>'+
     '<div class="kard-b"><div class="sb-mx"><table>'+head+body+'</table></div>'+
     hint('对角线是判对的比例。N1 有 63% 判对，21% 判成 N2，11% 判成 W。')+
-    hint('矩阵里的格子是按上面那组分阶段一致率构造的示例数据；有来源的是边缘的分期一致率，不是逐格的混淆去向。')+
-    '</div>';
-};
-CARD.sbStage=()=>{
-  const rows=[['REM',90.5],['N2',85.2],['W',84.1],['N3',67.4],['N1',63.0]];
-  return '<div class="kard-h"><strong class="t-md">分阶段一致率</strong>'+
-    '<span class="grow"></span><span class="t-xs mut2">对照：AASM 评分者间信度</span></div>'+
-    '<div class="kard-b"><div class="bv-bars">'+rows.map(([n,v])=>
-     '<div class="bv-bar"><span class="n">'+n+'</span><span class="t"><i style="width:'+v+'%"></i>'+
-     '<em class="sb-ref" style="left:82.6%"></em></span><span class="v num">'+v.toFixed(1)+'%</span>'+
-     '<span class="p">'+(v>=82.6?'达线':'低于总体线')+'</span></div>').join('')+'</div>'+
-    hint('竖线是总体一致率 82.6%（κ 0.76）。N1 和 N3 明显低于这条线。')+
+    hint('矩阵里的格子是按各分期的一致率构造的示例数据。')+
     '</div>';
 };
 CARD.sbLimit=()=>'<div class="kard-h"><strong class="t-md">结论与局限</strong></div>'+
@@ -234,7 +196,6 @@ function sbPsgMessages(){
       '总体一致率 82.6%、κ 0.76，和 AASM 评分者间信度持平。只看总数会看不到 N1（63.0%）和 N3（67.4%）偏低，所以要分阶段报告。',
     usedTools:['脑机理分析'],
     cards:[{t:'sbConfusion',id:uid('card')},
-           {t:'sbStage',id:uid('card')},
            {t:'sbLimit',id:uid('card')}]}];
 }
 
@@ -249,8 +210,8 @@ function sbRestore(){
   for(const [id,name,make] of seeds){
     if(!SESSIONS.some(s=>s.id===id)){SESSIONS.unshift({id,title:name,at:nowStamp(),example:true});changed=true;}
     if(!(CONV[id]||[]).length){CONV[id]=make();changed=true;}
-    // 旧版在回答里又列了一遍步骤，和执行过程重复，去掉。
-    for(const m of CONV[id])if(m.cards?.some(c=>c.t==='sbPlan')){m.cards=m.cards.filter(c=>c.t!=='sbPlan');changed=true;}
+    // 旧存档里已取消的卡片，去掉。
+    for(const m of CONV[id])if(m.cards?.some(c=>c.t==='sbPlan'||c.t==='sbStage')){m.cards=m.cards.filter(c=>c.t!=='sbPlan'&&c.t!=='sbStage');changed=true;}
     if(!group.members.includes(id)){group.members.unshift(id);changed=true;}
     MV_DIR[id]='sleep';
   }

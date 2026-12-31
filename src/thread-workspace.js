@@ -405,7 +405,7 @@ function collectThreadCards(root,files){
     for(const card of candidates){
       if(!card.dataset.kind && card.parentElement.closest('figure,table,svg,[data-kind]'))continue;
       const kind=card.dataset.kind||'inlineFigure';
-      const matched=kind==='inlineFigure'||card.matches('[data-kind^=dv],[data-kind=sbTrack],[data-kind=sbStats],[data-kind=sbStage],[data-kind=sbConfusion]')||!!dockKindLabels[kind]||card.querySelector('figure,svg[role=img],svg[role=group],canvas,table,hemoglobin-views,.bv-bars,.cell-scatter');
+      const matched=kind==='inlineFigure'||card.matches('[data-kind^=dv],[data-kind=sbTrack],[data-kind=sbStats],[data-kind=sbConfusion]')||!!dockKindLabels[kind]||card.querySelector('figure,svg[role=img],svg[role=group],canvas,table,hemoglobin-views,.bv-bars,.cell-scatter');
       if(!matched||kind==='cot'||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
       let node=card;
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
@@ -425,12 +425,6 @@ function collectThreadCards(root,files){
         const panels=parts.map(section=>{
           const panel=document.createElement('div');panel.className='mini-fig';
           panel.append(section);add(panel,section.querySelector('h3').textContent,'miniPanel');return panel;
-        });
-        node.replaceWith(...panels);
-      }else if(kind==='sbTrack'){
-        const panels=[...node.querySelectorAll('.sb-track > div')].map((part,i)=>{
-          const panel=document.createElement('section');panel.className='kard';
-          panel.append(part);add(panel,['处理组轨迹','对照组轨迹','转向角分布'][i]);return panel;
         });
         node.replaceWith(...panels);
       }else if(kind==='virtualCell'&&node.querySelector('.cell-file')){
