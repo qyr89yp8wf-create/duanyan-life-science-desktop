@@ -39,7 +39,7 @@ function paintReply(m){
  if(box){box.hidden=!writing;m._size=clipText(box,m._shown||0);}
  // 右侧开着执行过程时，步数变了才跟着更新。
  const seen=m._at+'/'+writing;
- if(m._seen!==seen){m._seen=seen;if(threadDock.open&&threadDock.tab==='steps')paintSteps();}
+ if(m._seen!==seen){m._seen=seen;if(threadDock.open)paintThreadDock();}
 }
 function tickReply(m){
  if(!m._live){inFlight.delete(m);return;}
@@ -299,7 +299,7 @@ const icons={
  go:'<path d="m9 6 6 6-6 6"/>',
  again:'<path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
- file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z M14 3v4h4"/>'
+ file:'<path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/>'
 };
 const glyph=name=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>';
 const plainToolbar=replyToolbar;
@@ -357,12 +357,14 @@ window.openPlace=()=>{
 // Esc 先清空搜索，再收起右侧面板；焦点回到对话里打开它的那一行。菜单、弹窗、选词面板开着时，Esc 先归它们。
 document.addEventListener('keydown',event=>{
  if(!threadDock.open||S.route!=='chat'||event.isComposing)return;
- if((event.metaKey||event.ctrlKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='f'&&!document.querySelector('dialog[open]')){event.preventDefault();const box=document.querySelector('.dock-find input');box.focus();box.select();return;}
+ if((event.metaKey||event.ctrlKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='f'&&!document.querySelector('dialog[open]')){event.preventDefault();if(!dockShown().list){threadDock.list=threadDock.list||threadDock.tab;threadDock.front='list';paintThreadDock();}const box=document.querySelector('.dock-find input');box.focus();box.select();return;}
  if(event.key!=='Escape'||event.defaultPrevented)return;
  if(AT.open||document.querySelector('dialog[open],#menu:not([hidden]),:popover-open'))return;
  if(event.target.closest?.('.dock-find')&&threadDock.query)return searchDock('');
- if(threadDock.full){threadDock.full=false;paintThreadDock();return;} // 放大时先回到分栏
- closeDock();
+ if(threadDock.full)return fullDock(false); // 放大时先回到分栏
+ // 先关预览，再关清单。
+ if(dockShown().view)return shutView();
+ toggleList(threadDock.list);dockButton('.dock-fold')?.focus({preventScroll:true});
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};

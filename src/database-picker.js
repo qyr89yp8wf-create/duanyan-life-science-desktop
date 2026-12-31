@@ -50,11 +50,12 @@ function databaseReferenceRows(){
 window.ceMaterialsMenu=ceMaterialsMenu;
 function ceMaterialsMenu(){
   const rows=databaseReferenceRows().map(r=>r.category==='我上传的'?r:{...r,category:'产出文件'}),categories=['全部','产出文件','我上传的'];
-  const existing=new Set((runState.refs[sid()]||[]).map(r=>r.id)),selected=new Map();
+  const existing=new Set(heldRefs().map(r=>r.id)),selected=new Map();
   let category='全部';
-  const dialog=formDialog('从数据库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>','引用到对话',()=>{
+  const dialog=formDialog('从资料库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>',refTarget?'引用到任务':'引用到对话',()=>{
     if(!selected.size)return;
     putRefs([...selected.values()]);
+    if(refTarget)return refTarget.focus();
     save();go('chat');document.querySelector('#ask')?.focus();
   });
   dialog.classList.add('database-picker');

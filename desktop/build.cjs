@@ -19,9 +19,9 @@ replace('<script src="./site-config.js"></script>','<script>window.DUANYAN_CONFI
 const sample=JSON.parse(read('desktop/scanpy-example.json'));
 if(sample.points.length!==sample.shape[0]||require('node:crypto').createHash('sha256').update(fs.readFileSync('assets/examples/'+sample.file)).digest('hex')!==sample.sha256)throw Error('Scanpy example data mismatch');
 const scanExample=read('desktop/scanpy-example.js').replace('/* SCANPY_DATA */null',()=>JSON.stringify(sample));
-const skills=read('desktop/skills.js').replace('/* CONNECTORS */',()=>read('desktop/connectors.js')).replace('/* SCANPY_EXAMPLE */',()=>scanExample);
+const skills=read('desktop/skills.js').replace('/* TASK_COMPOSER */',()=>read('desktop/task-composer.js')).replace('/* CONNECTORS */',()=>read('desktop/connectors.js')).replace('/* SCANPY_EXAMPLE */',()=>scanExample);
 const homeImages=Object.fromEntries(fs.readdirSync('assets/home').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),'data:image/jpeg;base64,'+fs.readFileSync('assets/home/'+f,'base64')]));
-replace('/* DESKTOP_MODULES */',read('desktop/page-frame.js')+'\n'+read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js').replace('/* HOME_IMAGES */{}',()=>JSON.stringify(homeImages))+'\n');
+replace('/* DESKTOP_MODULES */',read('desktop/page-frame.js')+'\n'+read('desktop/cell-field.js')+'\n'+read('desktop/services.js')+'\n'+read('desktop/local.js').replace('/* DESKTOP_SKILLS */',()=>skills)+'\n'+read('desktop/workspace.js').replace('/* HOME_IMAGES */{}',()=>JSON.stringify(homeImages))+'\n'+read('desktop/project-sort.js')+'\n');
 const threadHead='/* Shared, non-modal output workspace for research conversations. */';
 const modules=(...names)=>names.map(name=>read('desktop/'+name+'.js')).join('\n')+'\n';
 // 序列组件放在 MVP 作用域里，那里才有示例会话和血红蛋白坐标；文件卡片两边都要用，放在外面。
@@ -65,7 +65,7 @@ replace('/* PROJECT_SYMBOLS */{}',JSON.stringify(projectIcons));
 replace('/* CONNECTOR_TRASH */',glyphs.svg('trash',16));
 replace('/* CONNECTOR_PLUS */',glyphs.svg('plus',16));
 
-if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.7</span>　Desktop');
+if(!process.argv.includes('--webview'))src=src.replace('2.0.7</span>　Windows x64','1.6.8</span>　Desktop');
 fs.writeFileSync('dist/www/index.html',glyphs.compile(src));
 for(const f of ['desktop.css','workspace.css','home.css'])fs.copyFileSync('desktop/'+f,'dist/www/'+f);
 fs.appendFileSync('dist/www/home.css','\n'+read('desktop/details.css')+'\n'+glyphs.writeStyles()+'\n'+read('desktop/files.css')+'\n'+read('desktop/skills.css')+'\n'+read('desktop/services.css'));

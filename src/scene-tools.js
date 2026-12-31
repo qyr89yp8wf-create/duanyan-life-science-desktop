@@ -83,7 +83,9 @@ const toolPaths={
   model:'<path d="m12 3 8 4.5v9l-8 4.5-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
   'chart-volcano':'<path d="M4 4v16h16"/><path d="M12 16.5v.1M10.5 14v.1m3.2.4v.1M8 9.5v.1M7.5 6v.1m8.8 3.4v.1M17.5 6v.1"/>',
   'chart-heatmap':'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
-  'chart-embed':'<g fill="currentColor" stroke="none"><circle cx="7" cy="5.5" r="1.55"/><circle cx="4.5" cy="9.5" r="1.55"/><circle cx="9.5" cy="9.5" r="1.55"/><circle cx="17" cy="8" r="1.55"/><circle cx="20" cy="11.5" r="1.55"/><circle cx="15.5" cy="12" r="1.55"/><circle cx="9" cy="16.5" r="1.55"/><circle cx="13" cy="18.5" r="1.55"/><circle cx="8" cy="20.5" r="1.55"/></g>',
+  'chart-embed':'<g fill="currentColor" stroke="none"><circle cx="7" cy="5.5" r="2.05"/><circle cx="4.5" cy="9.5" r="2.05"/><circle cx="9.5" cy="9.5" r="2.05"/><circle cx="17" cy="8" r="2.05"/><circle cx="20" cy="11.5" r="2.05"/><circle cx="15.5" cy="12" r="2.05"/><circle cx="9" cy="16.5" r="2.05"/><circle cx="13" cy="18.5" r="2.05"/><circle cx="8" cy="20.5" r="2.05"/></g>',
+  'chart-any':'<path d="M4 4v16h16M8.5 16v-4M13 16V8M17.5 16v-6"/>',
+  'skill-unique':'<path d="M4 6h16M4 12h7M4 18h7M15 13l5 5M20 13l-5 5"/>',
   'skill-check':'<path d="m4 6.5 1.6 1.6L8.5 5M4 13l1.6 1.6 2.9-3.1M12 7h8M12 13.5h8M12 19.5h8M4.5 19.5h3"/>',
   'skill-table':'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M10 10v9"/>',
   'skill-any':'<path d="M12 3.5 19.5 7.5v9L12 20.5 4.5 16.5v-9z"/><path d="m9 12 2 2 4-4"/>',
@@ -310,8 +312,8 @@ const exampleTraceSteps={
       out:'1  材料 B  91\n2  材料 A  82\n3  材料 C  76\n第一名领先第二名 9 分',
       think:'分值来自模拟评分，实际抗病效果要靠表型数据确认，结论里要留这句。'}}],
   'example-virtual-cell-drug':[
-    {n:'读取对照数据',d:'从数据库引用的 H5AD 读取表达矩阵和细胞亚型。',k:'ctx',det:{
-      args:'输入  T_cells_control.h5ad · 数据库 · v1',
+    {n:'读取对照数据',d:'从资料库引用的 H5AD 读取表达矩阵和细胞亚型。',k:'ctx',det:{
+      args:'输入  T_cells_control.h5ad · 资料库 · v1',
       code:'adata = read_h5ad("T_cells_control.h5ad")\nprint(adata.shape)\nprint(adata.obs["cell_type"].value_counts().to_dict())',
       out:"(256, 8)\n{'CD4 memory': 100, 'CD4 naive': 88, 'CD8 effector': 68}"}},
     {n:'执行扰动预测',d:'将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。',k:'calc',det:{

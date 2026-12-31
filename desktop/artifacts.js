@@ -17,7 +17,7 @@ const artifactDown='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" 
 // 对话里只留一行入口，文件清单和预览都在右侧面板。
 function artifactEntry(cards){
  return '<button type="button" class="art-open" data-artifact="'+esc(cards[0].key)+'" data-turn="'+cards[0].turn+'" aria-expanded="false" aria-controls="threadDock">'+
-  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5"/></svg>'+
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/></svg>'+
   '<span>产出 '+cards.length+' 个文件</span><svg class="art-go" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
 }
 
@@ -216,14 +216,14 @@ async function artifactDownload(card){
  }catch{toast('下载失败，请重试')}
 }
 async function artifactDownloadAll(cards,button){
- button.disabled=true;
+ const title=(SESSIONS.find(s=>s.id===S.sid)?.title||'对话').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40),say=button.querySelector('span');
+ button.disabled=true;say.textContent='正在打包';
  try{
   const entries=[];
   for(const card of cards)entries.push([card.name,new Uint8Array(await (await artifactBlob(card)).arrayBuffer())]);
-  const title=(SESSIONS.find(s=>s.id===S.sid)?.title||'对话').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
   saveBlob(zipBlob(entries),title+'_产出文件.zip');
  }catch{toast('打包失败，请逐个下载')}
- button.disabled=false;
+ button.disabled=false;say.textContent='全部下载';
 }
 
 /* ---- 同一份结果的其他格式 ---- */

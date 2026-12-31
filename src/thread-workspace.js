@@ -1,45 +1,63 @@
 /* Shared, non-modal output workspace for research conversations. */
 const threadDock={
-  session:null, files:[], cards:[], active:'', picked:false, open:false, width:Number(LS.get('thread_dock_width',0))||0,
-  tab:'', step:'', stepPicked:false, query:'', failed:false, full:false
+  session:null, files:[], cards:[], active:'', picked:false, width:Number(LS.get('thread_dock_width',0))||0,
+  // 三个互不牵连的开关：list 列出哪一份清单（steps、files 或空），view 预览开没开，full 预览是否占满内容区。
+  // tab 是预览里放的是步骤还是文件，可以和清单不同；front 是放不下两栏时排在前面的那一栏；last 用来「展开分栏」时恢复。
+  list:'', view:false, full:false, tab:'files', front:'view', last:null,
+  step:'', stepPicked:false, query:'', failed:false,
+  get open(){return !!this.list||this.view;}
 };
+const dockListWidth=300,dockPairWidth=600;
 // 右侧是对话旁边真正的一栏，不盖在对话上面。窗口窄到放不下两栏时，它占满内容区，收起后回到对话。
 const dockNarrow=()=>innerWidth<680;
 function dockBounds(){
   // 860 以下侧栏是抽屉，不占宽度。
   const available=innerWidth-(innerWidth>860?document.getElementById('side').getBoundingClientRect().right:0);
-  const max=Math.max(320,available-Math.min(420,available*.48));
-  // 够宽时留给右侧多一些，列表和内容才并排；窄的时候对话不能被挤没。
-  return {min:Math.min(360,max),max,defaultWidth:Math.min(max,Math.max(368,available*(available>=1120?.58:.5)))};
+  const max=Math.max(320,available-Math.min(380,available*.48));
+  return {available,min:Math.min(360,max),max,defaultWidth:Math.min(max,Math.max(368,available*(available>=1120?.56:.5)))};
+}
+// 清单和预览能不能并排：放大时看整个内容区，否则看对话让得出多少。
+const dockPair=()=>{const {available,max}=dockBounds();return !dockNarrow()&&(threadDock.full?available:max)>=dockPairWidth;};
+// 这一刻真正显示的是哪几栏。放不下两栏时只显示后打开的那一栏，关掉它就露出另一栏。
+function dockShown(){
+  const d=threadDock,both=d.list&&d.view&&!dockPair();
+  return {list:!!d.list&&!(both&&d.front==='view'),view:d.view&&!(both&&d.front==='list')};
 }
 function sizeThreadDock(width){
-  const {min,max,defaultWidth}=dockBounds(),w=Math.round(Math.max(min,Math.min(max,width||defaultWidth)));
+  const {min,max,defaultWidth}=dockBounds(),shown=dockShown(),low=shown.list&&shown.view?dockPairWidth:min;
+  const w=shown.view?Math.round(Math.max(low,Math.min(max,width||defaultWidth))):Math.min(dockListWidth,max);
   const dock=document.getElementById('threadDock');
   dock.style.setProperty('--dock-size',w+'px');
-  const grip=dock.querySelector('[role=separator]');
-  for(const [key,value] of Object.entries({min,max,now:w}))grip.setAttribute('aria-value'+key,Math.round(value));
+  const grip=dock.querySelector('[role=separator]');grip.hidden=!shown.view;
+  for(const [key,value] of Object.entries({min:low,max,now:w}))grip.setAttribute('aria-value'+key,Math.round(value));
   return w;
 }
 const dockGlyph=(path,size=18)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const dockGlyphs={
   full:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
   unfull:'<path d="M20 10h-6V4M4 14h6v6M14 10l6.5-6.5M10 14l-6.5 6.5"/>',
-  fold:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7 9.5l2.5 2.5L7 14.5"/>',
-  find:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',clear:'<path d="m7 7 10 10M17 7 7 17"/>',
+  panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/>',
+  panelOn:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7 9.5l2.5 2.5L7 14.5"/>',
+  find:'<path d="M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7"/>',clear:'<path d="m7 7 10 10M17 7 7 17"/>',
+  steps:'<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M6 8.2v7.6M12 6h8M12 18h8"/>',
+  files:'<path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/>',
+  prev:'<path d="m15 6-6 6 6 6"/>',next:'<path d="m9 6 6 6-6 6"/>',
   up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>'
 };
+// 右上角的三个按钮：两份清单各一个，再点一次关闭；最右边收起或展开整个分栏。对话标题行和分栏顶上用同一组，位置不变。
+const dockTools=()=>[['steps','执行过程'],['files','产出文件']].map(([k,name])=>'<button type="button" class="dock-tool" data-tab="'+k+'" aria-pressed="false">'+dockGlyph(dockGlyphs[k])+'</button>').join('')+
+  '<button type="button" class="dock-ic dock-fold" data-thread-ui="files" aria-expanded="false">'+dockGlyph(dockGlyphs.panel)+'</button>';
 function createThreadDock(){
   const el=document.createElement('aside');
   el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','执行过程和产出文件');
-  const pane=(name,label,list)=>'<div class="dock-body" data-pane="'+name+'" role="tabpanel" aria-label="'+label+'"><section class="dock-list" aria-label="'+label+'列表">'+list+'</section><section class="dock-page" aria-label="'+label+'内容" tabindex="0"></section></div>';
+  const pane=(name,label)=>'<div class="dock-body" data-pane="'+name+'"><section class="dock-page" aria-label="'+label+'预览" tabindex="0"></section></div>';
+  const list=(name,label,html)=>'<section class="dock-list" data-list="'+name+'" aria-label="'+label+'列表">'+html+'</section>';
   el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" tabindex="0"></div>'+
-    '<header class="dock-bar"><div class="dock-tabs" role="tablist" aria-label="分栏内容"><button type="button" role="tab" data-tab="steps">执行过程<span class="num"></span></button><button type="button" role="tab" data-tab="files">产出文件<span class="num"></span></button></div>'+
-    '<button type="button" class="dock-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button>'+
-    '<button type="button" class="dock-ic dock-full"></button><button type="button" class="dock-ic dock-close" title="收起分栏" aria-label="收起分栏">'+dockGlyph(dockGlyphs.fold)+'</button></header>'+
-    '<div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索执行过程和产出文件"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
-    '<button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button>'+
-    '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div>'+
-    pane('steps','执行过程','')+pane('files','产出文件','<div class="dock-cols" aria-hidden="true"><span>名称</span><span>类型</span><span>产出时间</span></div><ul></ul>');
+    '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+pane('steps','执行过程')+pane('files','产出文件')+
+    '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
+    '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button><button type="button" class="dock-all" data-artifact-all hidden>'+artifactDown+'<span>全部下载</span></button>'+
+    '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div></div>'+
+    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div></div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -62,7 +80,6 @@ function createThreadDock(){
   el.addEventListener('keydown',e=>{
     const row=e.target.closest('.dock-row,.step-row');
     if(e.target.matches('.dock-find input')&&e.key==='Enter'&&!e.isComposing){e.preventDefault();return stepHit(e.shiftKey?-1:1);}
-    if(e.target.matches('[role=tab][data-tab]')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();showDockTab(threadDock.tab==='steps'?'files':'steps');el.querySelector('[data-tab='+threadDock.tab+']').focus();return;}
     if(!row||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
     e.preventDefault();
     const rows=[...row.closest('.dock-list').querySelectorAll('.dock-row,.step-row')],i=rows.indexOf(row);
@@ -73,39 +90,109 @@ function createThreadDock(){
   input.oninput=()=>searchDock(input.value,true);
   el.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.matches('.dock-close'))return closeDock();
-    if(b.matches('.dock-full')){threadDock.full=!threadDock.full;return paintThreadDock();}
-    if(b.dataset.tab||b.dataset.tabGo)return showDockTab(b.dataset.tab||b.dataset.tabGo);
+    if(b.matches('.dock-shut'))return shutView();
+    if(b.matches('.dock-full'))return fullDock(!threadDock.full);
+    if(b.dataset.turnPage)return turnDock(Number(b.dataset.turnPage));
+    if(b.dataset.tabGo){threadDock.list=b.dataset.tabGo;threadDock.failed=false;return paintThreadDock();}
     if(b.matches('.dock-clear')){searchDock('');return input.focus();}
     if(b.matches('[data-clear-find]')){searchDock('');return input.focus();}
     if(b.matches('.dock-failed')){threadDock.failed=!threadDock.failed;return paintThreadDock();}
     if(b.dataset.hit)return stepHit(Number(b.dataset.hit));
-    if(b.matches('.step-row')){threadDock.step=b.dataset.step;threadDock.stepPicked=true;paintThreadDock();return revealStep(b.dataset.step);}
-    if(b.matches('.dock-row')){if(threadDock.active!==b.dataset.row){threadDock.active=b.dataset.row;threadDock.picked=true;paintThreadDock();}return;}
+    if(b.matches('.step-row')){showInDock('steps',b.dataset.step);return revealStep(b.dataset.step);}
+    if(b.matches('.dock-row')){return showInDock('files',b.dataset.row);}
     if(b.matches('.dock-get')){const one=threadDock.cards.find(c=>c.key===b.dataset.get);if(one)artifactDownload(one);return;}
     if(b.dataset.ioFile)return openThreadWorkspace(b.dataset.ioFile);
     if(b.matches('[data-io-all]')){b.closest('.is-fold').classList.remove('is-fold');}
   });
-  window.addEventListener('resize',()=>{if(threadDock.open){if(dockNarrow()&&threadDock.full)threadDock.full=false;paintThreadDock();}});
+  window.addEventListener('resize',()=>{if(threadDock.open)paintThreadDock();});
   return el;
 }
-// 打开右侧分栏。给了文件就选中它；什么都没给就回到上次看的那一页，第一次打开时有文件看文件，没有就看过程。
+// 预览一项内容：只开预览，清单是开是关维持原样。
+function showInDock(kind,key){
+  const d=threadDock;d.tab=kind;d.view=true;d.front='view';
+  if(kind==='steps'){d.step=key;d.stepPicked=true;}else{d.active=key;d.picked=true;}
+  paintThreadDock();
+}
+// 给了文件就预览它；没给就恢复上次收起前的样子，第一次打开时列出清单。
 function openThreadWorkspace(key){
   const d=threadDock;
   if(d.cards.some(c=>c.key===key)){
-    d.active=key;d.picked=true;d.tab='files';
-    if(d.query&&!foldText(d.cards.find(c=>c.key===key).name).includes(foldText(d.query)))d.query='';
+    // 正在搜索时点了没命中的文件：以点的为准，清空搜索。
+    if(d.list==='files'&&d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
+    return showInDock('files',key);
   }
-  d.tab||=d.cards.length||!stepGroups().length?'files':'steps';
-  d.open=true;paintThreadDock();
+  if(!d.open)Object.assign(d,d.last||{list:d.cards.length||!stepGroups().length?'files':'steps',view:false});
+  paintThreadDock();
 }
-function showDockTab(tab){threadDock.tab=tab;paintThreadDock();}
-function closeDock(){
+// 两份清单的按钮：没开就打开，开着的是另一份就切换，再点一次关闭。
+function toggleList(kind){
+  const d=threadDock,on=dockShown().list&&d.list===kind;
+  if(on)clearList();else{if(d.list!==kind)d.failed=false;d.list=kind;d.front='list';}
+  if(!d.open)d.last=null;
+  paintThreadDock();
+}
+// 清单关掉后，搜索和筛选一并清空，不留看不见的条件。
+function clearList(){Object.assign(threadDock,{list:'',query:'',failed:false});}
+// 关掉预览，焦点回到打开它的地方。
+function shutView(){
   const d=threadDock,from=d.tab==='steps'?'.cot-r[data-step="'+CSS.escape(d.step)+'"]':'.art-open[data-turn="'+d.cards.find(c=>c.key===d.active)?.turn+'"]';
-  // 收起后对话变宽，正在看的那一行留在原来的高度。
-  holdPlace(from,()=>{d.open=false;d.full=false;paintThreadDock();});
-  const back=view.querySelector(from),shown=back&&back.checkVisibility({visibilityProperty:true});
-  (shown?back:view.querySelector('[data-thread-ui=files]')||document.getElementById('ask'))?.focus({preventScroll:true});
+  const row=d.tab==='steps'?'[data-step="'+CSS.escape(d.step)+'"]':'[data-row="'+CSS.escape(d.active)+'"]';
+  holdPlace(from,()=>{d.view=false;d.full=false;if(!d.open)d.last=null;paintThreadDock();});
+  const seen=e=>e&&e.checkVisibility({visibilityProperty:true})&&e;
+  (seen(document.querySelector('#threadDock .dock-side '+row))||seen(view.querySelector(from))||dockButton('.dock-fold'))?.focus({preventScroll:true});
+}
+// 整个收起，记住当时开着哪几栏。
+function closeDock(){
+  const d=threadDock,from='.turn';
+  d.last={list:d.list,view:d.view,front:d.front};
+  holdPlace(from,()=>{clearList();d.view=false;d.full=false;paintThreadDock();});
+  dockButton('.dock-fold')?.focus({preventScroll:true});
+}
+const dockButton=selector=>[...document.querySelectorAll('.thread-controls '+selector+',#threadDock .dock-bar '+selector)].find(b=>b.checkVisibility());
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.dock-tool,.dock-fold');if(!b)return;
+  const pick=b.matches('.dock-fold')?'.dock-fold':'.dock-tool[data-tab='+b.dataset.tab+']';
+  if(b.dataset.tab)toggleList(b.dataset.tab);else if(threadDock.open)closeDock();else openThreadWorkspace();
+  dockButton(pick)?.focus({preventScroll:true});
+});
+// 放大：对话让开，预览占满内容区。清单不受影响，仍由右上角的按钮开关。
+function fullDock(on){threadDock.full=on;paintThreadDock();document.querySelector('#threadDock .dock-body:not([hidden]) .dock-full')?.focus({preventScroll:true});}
+// 一份清单里现在有哪几项：开着这份清单时按搜索和筛选后的结果，否则是全部。
+function dockItems(kind){
+  const d=threadDock;
+  if(kind==='files'){const all=d.cards.slice().sort((a,b)=>b.turn-a.turn);return d.list===kind&&d.query?matchFiles(all):all;}
+  const all=stepGroups().flatMap(g=>g.steps),q=d.list===kind?foldText(d.query):'';
+  return all.filter(s=>(d.list!==kind||!d.failed||s.x.st==='err')&&(!q||foldText(stepWords(s)).includes(q)));
+}
+const dockAt=(kind,items)=>items.findIndex(x=>x.key===(kind==='steps'?threadDock.step:threadDock.active));
+function turnDock(dir){
+  const kind=threadDock.tab,items=dockItems(kind),next=items[dockAt(kind,items)+dir];if(!next)return;
+  showInDock(kind,next.key);if(kind==='steps')revealStep(next.key);
+  const body=document.querySelector('#threadDock .dock-body:not([hidden])'),same=body.querySelector('[data-turn-page="'+dir+'"]');
+  (same&&!same.disabled?same:body.querySelector('[data-turn-page]:not(:disabled)'))?.focus({preventScroll:true});
+}
+// 预览标题行右端的按钮，两个页签共用。
+function dockViewTools(){
+  const box=document.createElement('div');box.className='dock-view';
+  box.innerHTML='<div class="dock-turn" role="group" aria-label="切换预览内容"><button type="button" class="dock-ic" data-turn-page="-1"></button><span></span><button type="button" class="dock-ic" data-turn-page="1"></button></div><button type="button" class="dock-ic dock-full"></button><button type="button" class="dock-ic dock-shut" title="关闭预览" aria-label="关闭预览">'+dockGlyph(dockGlyphs.clear)+'</button>';
+  return box;
+}
+function paintViewTools(){
+  const d=threadDock,box=document.querySelector('#threadDock .dock-body:not([hidden]) .dock-view');if(!box)return;
+  const big=box.querySelector('.dock-full'),label=d.full?'退出放大':'放大预览',what=d.tab==='steps'?'步骤':'文件';
+  if(big.title!==label){big.title=label;big.setAttribute('aria-label',label);big.innerHTML=dockGlyph(d.full?dockGlyphs.unfull:dockGlyphs.full);}
+  const rows=dockItems(d.tab),i=dockAt(d.tab,rows),turn=box.querySelector('.dock-turn');
+  // 清单就在旁边时直接点清单，不重复放翻页。
+  turn.hidden=rows.length<2||dockShown().list&&d.list===d.tab;
+  turn.querySelector('span').textContent=(i+1)+' / '+rows.length;
+  turn.querySelectorAll('button').forEach(b=>{const dir=Number(b.dataset.turnPage),text=(dir<0?'上一个':'下一个')+what;b.disabled=!rows[i+dir];if(b.title!==text){b.title=text;b.setAttribute('aria-label',text);b.innerHTML=dockGlyph(dir<0?dockGlyphs.prev:dockGlyphs.next);}});
+}
+// 列表上方的一行：左边是数量，右边是对整份列表的操作。两个页签高度一致，搜索时不增减行。
+function paintDockSum(el){
+  const d=threadDock,files=d.list==='files',all=files?d.cards.length:stepGroups().flatMap(g=>g.steps).length,unit=files?' 个文件':' 步',some=!!foldText(d.query)||d.failed;
+  el.querySelector('.dock-find').hidden=!all;
+  el.querySelector('.dock-count').textContent=some?'找到 '+dockItems(d.list).length+unit:'共 '+all+unit;
+  el.querySelector('.dock-all').hidden=!files||all<2||some;
 }
 function searchDock(text,typing){
   threadDock.query=text;
@@ -124,15 +211,15 @@ function toggleArtifact(key){
   const d=threadDock,card=d.cards.find(c=>c.key===key);
   if(!card)return;
   holdPlace('.reply-files [data-artifact="'+CSS.escape(key)+'"]',()=>{
-    if(d.open&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.open=false;d.full=false;paintThreadDock();}
+    if(dockShown().view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.view=false;d.full=false;paintThreadDock();}
     else openThreadWorkspace(key);
   });
 }
 function dockDownloadButton(card){
   const button=document.createElement('button');
-  button.type='button';button.className='btn';button.textContent='下载';
-  button.dataset.tooltip='下载 '+card.name;
-  button.onclick=()=>artifactDownload(card);
+  button.type='button';button.className='dock-copy dock-down';button.innerHTML=artifactDown+'<span>下载</span>';
+  button.title='下载 '+card.name;button.setAttribute('aria-label',button.title);
+  button.onclick=async()=>{button.disabled=true;await artifactDownload(card);button.disabled=false;};
   return button;
 }
 // 回复里的代码和序列不铺在对话里：每一段变成一份文件，在右侧面板查看和复制。
@@ -172,23 +259,32 @@ function pickRow(list,rows,match,head){
 }
 function paintThreadDock(){
   const d=threadDock,el=document.getElementById('threadDock')||(d.open?createThreadDock():null);
-  if(!el)return;
-  const visible=d.open&&S.route==='chat',full=visible&&d.full&&!dockNarrow();
-  d.tab||='files';
+  const all={steps:stepGroups().flatMap(g=>g.steps).length,files:d.cards.length};
+  if(d.view&&!all[d.tab]){d.view=false;d.full=false;}
+  const visible=d.open&&S.route==='chat',shown=dockShown(),full=visible&&d.full&&shown.view;
   document.body.classList.toggle('thread-split',visible);document.body.classList.toggle('thread-full',full);
+  document.querySelectorAll('.dock-tool').forEach(b=>{
+    const k=b.dataset.tab,on=visible&&shown.list&&d.list===k,name=k==='steps'?'执行过程':'产出文件';
+    b.setAttribute('aria-pressed',String(on));b.title=name+(all[k]?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
+  });
+  document.querySelectorAll('.dock-fold').forEach(b=>{
+    const label=visible?'收起分栏':'展开分栏';if(b.title===label)return;
+    b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-expanded',String(visible));b.innerHTML=dockGlyph(visible?dockGlyphs.panelOn:dockGlyphs.panel);
+  });
+  if(!el)return;
   el.hidden=!visible;
-  view.querySelector('[data-thread-ui=files]')?.setAttribute('aria-expanded',String(visible));
   if(visible){
     sizeThreadDock(d.width);
-    el.querySelectorAll('[role=tab][data-tab]').forEach(b=>{const on=b.dataset.tab===d.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
-    el.querySelectorAll('.dock-body').forEach(b=>{b.hidden=b.dataset.pane!==d.tab;});
-    const big=el.querySelector('.dock-full'),label=full?'恢复分栏':'放大';
-    if(big.title!==label){big.title=label;big.setAttribute('aria-label',label);big.innerHTML=dockGlyph(full?dockGlyphs.unfull:dockGlyphs.full);}
+    el.classList.toggle('no-list',!shown.list);el.classList.toggle('no-view',!shown.view);
+    el.querySelector('.dock-bar strong').textContent=full?SESSIONS.find(s=>s.id===S.sid)?.title||'':'';
+    el.querySelectorAll('.dock-body').forEach(b=>{b.hidden=!shown.view||b.dataset.pane!==d.tab;});
+    el.querySelectorAll('.dock-list').forEach(b=>{b.hidden=b.dataset.list!==d.list;});
     const input=el.querySelector('.dock-find input');if(input.value!==d.query)input.value=d.query;
-    input.placeholder=d.tab==='steps'?'搜索步骤、脚本或输出':'搜索文件名或内容';
+    input.placeholder=d.list==='steps'?'搜索步骤、脚本或输出':'搜索文件名或内容';input.setAttribute('aria-label',input.placeholder);
     el.querySelector('.dock-clear').hidden=!d.query;
   }
   paintFiles(el,visible);paintSteps();
+  if(visible){if(shown.list)paintDockSum(el);paintViewTools();}
 }
 // 搜索词对应的文件。正文要读文件，先按名称列出来，读完再补上。
 const fileHits={query:'',lines:new Map(),done:true};
@@ -207,19 +303,21 @@ function matchFiles(rows){
   return rows.filter(c=>fileHits.lines.has(c.key)||foldText(c.name+cardType(c)).includes(q));
 }
 function paintFiles(el,visible){
-  const d=threadDock,all=d.cards.slice().sort((a,b)=>b.turn-a.turn),rows=matchFiles(all),q=foldText(d.query);
+  const d=threadDock,all=d.cards.slice().sort((a,b)=>b.turn-a.turn),q=d.list==='files'?foldText(d.query):'',rows=q?matchFiles(all):all;
   if(!all.some(c=>c.key===d.active)){d.active=all[0]?.key||'';d.picked=false;}
-  if(q&&rows.length&&!rows.some(c=>c.key===d.active))d.active=rows[0].key;
-  const card=rows.find(c=>c.key===d.active),shown=visible&&d.tab==='files';
-  view.querySelectorAll('.art-open[data-artifact]').forEach(b=>b.setAttribute('aria-expanded',String(shown&&Number(b.dataset.turn)===card?.turn)));
-  const body=el.querySelector('[data-pane=files]'),page=body.querySelector('.dock-page');
-  if(!visible){page.replaceChildren();delete page.dataset.content;return;}
-  el.querySelector('[data-tab=files] .num').textContent=q?all.length?rows.length:'':all.length||'';
-  el.querySelector('.dock-all').hidden=d.tab!=='files'||all.length<2;
-  if(!shown)return;
-  body.classList.toggle('is-empty',!rows.length);
+  const shown=dockShown(),open=visible&&shown.view&&d.tab==='files',card=all.find(c=>c.key===d.active);
+  view.querySelectorAll('.art-open[data-artifact]').forEach(b=>b.setAttribute('aria-expanded',String(open&&Number(b.dataset.turn)===card?.turn)));
+  const page=el.querySelector('[data-pane=files] .dock-page');
+  if(visible&&d.list==='files')paintFileList(el.querySelector('[data-list=files]'),rows,q,open);
+  if(!open||!card){page.replaceChildren();delete page.dataset.content;return;}
+  paintFilePage(page,card,q);
+}
+function paintFileList(list,rows,q,open){
+  const d=threadDock,none=list.querySelector('.dock-empty');
+  none.hidden=!!rows.length;
+  if(!rows.length)none.innerHTML=q&&!fileHits.done?'<p>正在搜索文件内容</p>':q?'<p>未找到「'+esc(d.query.trim())+'」</p>'+otherHits('steps'):convOf().some(m=>m._live)?'<p>正在执行，产出文件将在完成后列出</p>':'<p>当前对话暂无产出文件</p>';
   // 列表内容没变就只改选中的那一行，焦点和滚动位置都不动。
-  const list=body.querySelector('.dock-list'),ul=list.querySelector('ul'),stamp=JSON.stringify([d.session,q,rows.map(c=>[c.key,c.name,c.at,q&&fileHits.lines.get(c.key)])]);
+  const ul=list.querySelector('ul'),stamp=JSON.stringify([d.session,q,rows.map(c=>[c.key,c.name,c.at,q&&fileHits.lines.get(c.key)])]);
   if(ul.dataset.stamp!==stamp){
     const focused=ul.contains(document.activeElement)&&document.activeElement.dataset.row;
     if(!ul.dataset.stamp?.startsWith('['+JSON.stringify(d.session)+','))list.scrollTop=0;
@@ -228,10 +326,12 @@ function paintFiles(el,visible){
       '<span class="dock-name">'+markText(c.name,d.query)+'</span>'+(line?'<span class="dock-hit">'+line+'</span>':'<span class="dock-type">'+cardType(c)+'</span><time title="'+esc(c.at||'')+'">'+esc(dockTime(c.at))+'</time>')+'</button><button type="button" class="dock-get" data-get="'+esc(c.key)+'" aria-label="下载 '+esc(c.name)+'" data-tooltip="下载">'+artifactDown+'</button></li>';}).join('');
     if(focused)[...ul.querySelectorAll('.dock-row')].find(b=>b.dataset.row===focused)?.focus({preventScroll:true});
   }
-  pickRow(list,'.dock-row',b=>b.dataset.row===d.active,list.firstElementChild.offsetHeight);
+  pickRow(list,'.dock-row',b=>open&&b.dataset.row===d.active,0);
+}
+function paintFilePage(page,card,q){
+  const d=threadDock;
   const previousKey=page.dataset.content,scroll=page.scrollTop;
-  page.dataset.content=d.session+'/'+d.active+(card?'':'/none');
-  if(!card){page.innerHTML='<div class="dock-empty">'+(q&&!fileHits.done?'<p>正在搜索文件内容</p>':q?'<p>产出文件中未找到「'+esc(d.query.trim())+'」</p>'+otherHits('steps'):'<p>当前对话暂无产出文件</p>')+'</div>';paintHits();return;}
+  page.dataset.content=d.session+'/'+d.active;
   // 同一份文件已经打开时原样保留：对话刷新、输入搜索词都不该打断翻页、选区和焦点。
   const same=previousKey===page.dataset.content,source=card.node||card.file?.d?.pages?.()||card.file?.id;
   if(same&&page._source===source&&page.querySelector('.dock-file-head')&&(!card.node||page.contains(card.node))){
@@ -244,7 +344,7 @@ function paintFiles(el,visible){
   let box=null;const copy=cardCopy(card,()=>box);
   const plot=window.chartFromFile?.(card);if(plot)header.append(plot);
   if(copy)header.append(dockCopy('复制 '+card.name,copy,()=>box));
-  header.append(dockDownloadButton(card));page.append(header);
+  header.append(dockDownloadButton(card),dockViewTools());page.append(header);
   if(card.node){
     box=document.createElement('div');box.append(card.node);page.append(box);paintHits(!same);
   }else{
@@ -282,7 +382,7 @@ function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
 }
-// 把一段对话里的图表、代码和写出的文件整理成一份文件清单，对话里只留一行入口；数据库用同一份清单，两处不会对不上。
+// 把一段对话里的图表、代码和写出的文件整理成一份文件清单，对话里只留一行入口；资料库用同一份清单，两处不会对不上。
 function collectThreadCards(root,files){
   const cards=[],replies=convOf().filter(m=>m.role==='ai'),opened=SESSIONS.find(s=>s.id===S.sid)?.at||'',taken=new Set(files.map(f=>f.name));
   // 同一段对话里不出现两个同名文件，第二个起加序号。
@@ -359,9 +459,9 @@ function collectThreadCards(root,files){
 }
 function syncThreadDock(){
   const d=threadDock;
-  if(S.route!=='chat'){d.session=null;d.open=false;d.full=false;paintThreadDock();return;}
+  if(S.route!=='chat'){d.session=null;clearList();d.view=false;d.full=false;d.last=null;paintThreadDock();return;}
   const session=S.sid||'new';
-  if(d.session!==session){Object.assign(d,{session,open:false,full:false,active:'',picked:false,tab:'',step:'',stepPicked:false,query:'',failed:false});}
+  if(d.session!==session){Object.assign(d,{session,list:'',view:false,full:false,front:'view',last:null,active:'',picked:false,tab:'files',step:'',stepPicked:false,query:'',failed:false});}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开分栏';}

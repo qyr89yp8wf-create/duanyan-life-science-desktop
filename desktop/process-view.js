@@ -21,9 +21,9 @@ function stepObject(x){
 }
 const stepIcons={
  read:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5M9 13h6m-6 3.5h4"/>',
- search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ search:'<path d="M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7"/>',
  run:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5m5.5 0h3.5"/>',
- tool:'<path d="M14.6 6.3a4.2 4.2 0 0 0 5.2 5.2l-8 8a2.3 2.3 0 0 1-3.3-3.3l8-8M14.6 6.3l2.7-2.7a4.6 4.6 0 0 1 3.1 3.1l-2.7 2.7"/>',
+ tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
  write:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l3 3M13 20h7"/>',
  check:'<path d="M10 6.5h10M10 12h10M10 17.5h10M3.5 6.5l1.3 1.3L7.3 5M3.5 12l1.3 1.3 2.5-2.8M3.5 17.5l1.3 1.3 2.5-2.8"/>',
  think:'<path d="M9.5 18h5m-4 3h3M8.8 14.8A6 6 0 1 1 15.2 14.8c-.7.6-1 1.2-1 2H9.8c0-.8-.3-1.4-1-2z"/>'
@@ -152,44 +152,47 @@ function stepCards(s){
 const stepWords=s=>{const x=s.x,d=stepDet(x);return [stepName(x),stepParts(x)[0],x.d,...(x.io||[]).map(p=>Array.isArray(p)?p.join(' '):''),d.think,d.args,d.path,d.code,d.diff,d.out,d.err].filter(Boolean).map(stepText).join('\n');};
 
 function paintSteps(){
- const d=threadDock,el=document.getElementById('threadDock'),body=el.querySelector('[data-pane=steps]');
- const groups=stepGroups(),all=groups.flatMap(g=>g.steps),failed=all.filter(s=>s.x.st==='err').length,q=foldText(d.query);
+ const d=threadDock,el=document.getElementById('threadDock');if(!el)return;
+ const groups=stepGroups(),all=groups.flatMap(g=>g.steps),failed=all.filter(s=>s.x.st==='err').length;
  if(!failed)d.failed=false;
- const hits=all.filter(s=>(!d.failed||s.x.st==='err')&&(!q||foldText(stepWords(s)).includes(q)));
- el.querySelector('[data-tab=steps] .num').textContent=(q||d.failed?hits.length:all.length)||(q&&all.length?'0':'');
- const only=el.querySelector('.dock-failed');only.hidden=d.tab!=='steps'||!failed;only.setAttribute('aria-pressed',String(!!d.failed));only.querySelector('.num').textContent=failed;
+ const mine=d.list==='steps',q=mine?foldText(d.query):'',hits=dockItems('steps');
+ const only=el.querySelector('.dock-failed');only.hidden=!mine||!failed;only.setAttribute('aria-pressed',String(!!d.failed));only.querySelector('.num').textContent=failed;
  // 没有手动选过：正在执行的跟着最新一步；否则停在最近一轮，先看失败的那步。
  if(!all.some(s=>s.key===d.step)){d.step='';d.stepPicked=false;}
  const last=groups.at(-1);
  if(!d.stepPicked&&last&&(last.live||!d.step))d.step=(last.live?last.steps.at(-1):last.steps.find(s=>s.x.st==='err')||last.steps[0]).key;
- let step=hits.find(s=>s.key===d.step);
- if(!step&&(q||d.failed)&&hits.length){step=hits[0];d.step=step.key;}
- const visible=d.open&&S.route==='chat'&&d.tab==='steps';
- view.querySelectorAll('.cot-r').forEach(b=>{const on=visible&&b.dataset.step===step?.key;if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
- if(!visible)return;
- body.classList.toggle('is-empty',!hits.length);
- const list=body.querySelector('.dock-list'),page=body.querySelector('.dock-page');
- const stamp=JSON.stringify([d.session,q,d.failed,groups.map(g=>[g.ask,g.steps.filter(s=>hits.includes(s)).map(s=>[s.key,s.now,s.x.n,s.x.st,s.x.ms])])]);
+ const step=all.find(s=>s.key===d.step),visible=d.open&&S.route==='chat',open=visible&&dockShown().view&&d.tab==='steps';
+ view.querySelectorAll('.cot-r').forEach(b=>{const on=open&&b.dataset.step===step?.key;if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+ if(visible&&mine)paintStepList(el.querySelector('[data-list=steps]'),groups,hits,q,open&&step);
+ if(open&&step)paintStepPage(el.querySelector('[data-pane=steps] .dock-page'),step,q);
+}
+function paintStepList(list,groups,hits,q,step){
+ const d=threadDock,keys=new Set(hits.map(s=>s.key));
+ const stamp=JSON.stringify([d.session,q,d.failed,groups.map(g=>[g.ask,g.steps.filter(s=>keys.has(s.key)).map(s=>[s.key,s.now,s.x.n,s.x.st,s.x.ms])])]);
  if(list._stamp!==stamp){
   const focus=list.contains(document.activeElement)&&document.activeElement.dataset.step,fresh=list._session!==d.session;
   list._stamp=stamp;list._session=d.session;if(fresh)list.scrollTop=0;
-  list.innerHTML=groups.map(g=>{const rows=g.steps.filter(s=>hits.includes(s));return rows.length?'<section class="step-group"><ol>'+rows.map(s=>
+  list.innerHTML=groups.map(g=>{const rows=g.steps.filter(s=>keys.has(s.key));return rows.length?'<section class="step-group"><ol>'+rows.map(s=>
    '<li><button type="button" class="step-row'+(s.x.st==='err'?' is-err':s.x.st==='skip'?' is-skip':'')+'" data-step="'+s.key+'">'+(s.now?cotIcon('step-ic is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):stepIcon(s.x))+
    '<span class="step-n">'+markText(stepName(s.x),d.query)+'</span><span class="step-e">'+(s.now?'执行中':stepEnd(s.x))+'</span>'+
    (o=>o?'<span class="step-o">'+o+'</span>':'')(q?hitLine(stepWords(s),d.query,stepName(s.x)):esc(stepObject(s.x).text))+'</button></li>').join('')+'</ol></section>':'';}).join('');
+  if(!hits.length)list.innerHTML='<div class="dock-empty">'+(q?'<p>未找到「'+esc(d.query.trim())+'」</p>'+otherHits('files'):'<p>当前对话暂无执行过程</p>')+'</div>';
   if(focus)list.querySelector('[data-step="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
  }
  pickRow(list,'.step-row',b=>b.dataset.step===step?.key,0);
- if(!step){page._stamp='';page.innerHTML='<div class="dock-empty">'+(q?'<p>执行过程中未找到「'+esc(d.query.trim())+'」</p>'+otherHits('files'):all.length?'':'<p>此对话没有执行过程</p>')+'</div>';paintHits();return;}
+}
+function paintStepPage(page,step,q){
+ const d=threadDock;
  const stampOne=JSON.stringify([step.key,step.now,step.x,d.cards.map(c=>c.key)]);
  if(page._stamp===stampOne){if(page._query!==q){page._query=q;paintHits(true);}return;}
  const same=page._key===step.key;page._stamp=stampOne;page._query=q;page._key=step.key;
  const x=step.x,tool=x.k==='tool'&&stepParts(x)[0]||(stepDet(x).code?isShell(stepDet(x).code)?'Shell':'Python':''),state=step.now?'进行中':x.st==='err'?'失败':x.st==='skip'?'已跳过':'已完成';
  const cards=stepCards(step),took=spanOf(+x.ms||+x.dur||0),scroll=page.scrollTop;
- page.innerHTML='<header class="step-head"><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></header>'+
+ page.innerHTML='<header class="step-head"><div><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></div></header>'+
   (x.d?'<p class="step-say">'+esc(x.d)+'</p>':'')+(stepDet(x).think?'<section class="step-think"><h3>思考</h3><p>'+esc(stepDet(x).think)+'</p></section>':'')+
   cards.map((c,i)=>'<section class="io-card" data-io="'+i+'"><header><h3>'+c.side+'</h3>'+(c.label?'<span>'+esc(c.label)+'</span>':'')+'<div>'+(c.raw?'<button type="button" class="io-raw" data-io-raw aria-pressed="false">原文</button>':'')+'</div></header><div class="io-body">'+(c.wait?'<p class="io-wait">'+c.wait+'</p>':c.html)+'</div></section>').join('')+
   (cards.length||x.d||stepDet(x).think?'':'<p class="step-say is-none">此步骤未记录输入和输出</p>');
+ page.querySelector('.step-head').append(dockViewTools());
  cards.forEach((c,i)=>{
   if(c.wait||c.nocopy)return;
   const box=page.querySelector('[data-io="'+i+'"]'),bar=box.querySelector('header>div'),main=box.querySelector('.io-body'),raw=bar.querySelector('[data-io-raw]');
@@ -202,11 +205,13 @@ function paintSteps(){
 }
 // 打开面板并选中一步。conversation 里折叠着的过程一并展开，那一行不在视野里才滚动。
 function openSteps(key){
- const d=threadDock;d.tab='steps';d.open=true;
- if(key){d.step=key;d.stepPicked=true;}
+ const d=threadDock;
+ // 正在预览这一步时再点一次，关掉预览。
+ if(key&&dockShown().view&&d.tab==='steps'&&d.step===key)return shutView();
  // 正在搜索时点了没命中的一步：以用户点的为准，清空搜索。
- if(key&&(d.query||d.failed)){const s=stepGroups().flatMap(g=>g.steps).find(s=>s.key===key);if(s&&(d.failed&&s.x.st!=='err'||!foldText(stepWords(s)).includes(foldText(d.query)))){d.query='';d.failed=false;}}
- paintThreadDock();
+ if(key&&d.list==='steps'&&(d.query||d.failed)&&!dockItems('steps').some(s=>s.key===key)){d.query='';d.failed=false;}
+ if(key)return showInDock('steps',key);
+ d.tab='steps';d.view=true;d.front='view';paintThreadDock();
 }
 function revealStep(key){
  const row=view.querySelector('.cot-r[data-step="'+CSS.escape(key)+'"]'),cot=row?.closest('.cot');if(!row)return;
@@ -236,11 +241,11 @@ function hitLine(text,q,title){
  }
  return '';
 }
-const otherHits=tab=>{const n=Number(document.querySelector('#threadDock [data-tab='+tab+'] .num')?.textContent)||0;return n?'<button type="button" class="dock-link" data-tab-go="'+tab+'">'+(tab==='files'?'产出文件':'执行过程')+'中有 '+n+' 处</button>':'';};
+const otherHits=tab=>{const q=foldText(threadDock.query),n=tab==='steps'?stepGroups().flatMap(g=>g.steps).filter(s=>foldText(stepWords(s)).includes(q)).length:matchFiles(threadDock.cards).length;return n?'<button type="button" class="dock-link" data-tab-go="'+tab+'">'+(tab==='files'?'产出文件':'执行过程')+'中有 '+n+' 项</button>':'';};
 // 正文里的命中用浏览器的高亮接口标出来，不改动内容本身。
 let hitList=[],hitAt=0;
 function paintHits(jump){
- const el=document.getElementById('threadDock'),nav=el.querySelector('.dock-nav'),page=el.querySelector('[data-pane='+threadDock.tab+'] .dock-page'),q=foldText(threadDock.query);
+ const el=document.getElementById('threadDock'),nav=el.querySelector('.dock-nav'),page=el.querySelector('[data-pane='+threadDock.tab+'] .dock-page'),q=threadDock.list===threadDock.tab?foldText(threadDock.query):'';
  hitList=[];
  if(q&&window.Highlight){
   let flat='',home=null;const map=[],walk=document.createTreeWalker(page,NodeFilter.SHOW_TEXT);
@@ -268,7 +273,7 @@ function showHit(scroll){
  if(!scroll)return;
  const own=range.startContainer.parentElement;own.closest('.is-fold')?.classList.remove('is-fold');
  const page=own.closest('.dock-page'),r=range.getBoundingClientRect(),v=page.getBoundingClientRect();
- if(r.top<v.top+20||r.bottom>v.bottom-20)page.scrollTop+=r.top-v.top-v.height/3;
+ if(r.top<v.top+84||r.bottom>v.bottom-20)page.scrollTop+=r.top-v.top-v.height/3;
  for(let box=own;box!==page;box=box.parentElement)if(box.scrollWidth>box.clientWidth+1&&/auto|scroll/.test(getComputedStyle(box).overflowX)){const b=box.getBoundingClientRect(),n=range.getBoundingClientRect();if(n.left<b.left+30||n.right>b.right-10)box.scrollLeft+=n.left-b.left-b.width/3;}
 }
 // 这一项看完了就接着看列表里的下一项。
@@ -276,7 +281,7 @@ function stepHit(dir){
  if(!hitList.length&&!foldText(threadDock.query))return;
  const next=hitAt+dir;
  if(next>=0&&next<hitList.length){hitAt=next;return showHit(true);}
- const el=document.getElementById('threadDock'),rows=[...el.querySelectorAll('[data-pane='+threadDock.tab+'] :is(.step-row,.dock-row)')],i=rows.findIndex(b=>b.getAttribute('aria-current')==='true');
+ const el=document.getElementById('threadDock'),rows=[...el.querySelectorAll('.dock-list:not([hidden]) :is(.step-row,.dock-row)')],i=rows.findIndex(b=>b.getAttribute('aria-current')==='true');
  const row=rows[(i+dir+rows.length)%rows.length];
  if(row&&row!==rows[i])row.click();
  hitAt=dir<0?Math.max(0,hitList.length-1):0;showHit(true);

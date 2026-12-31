@@ -45,8 +45,9 @@ module.exports=async(win,dir)=>{
   await js("let a=document.querySelector('#ask');a.value='检查文件质量';a.dispatchEvent(new Event('input',{bubbles:true}));agentSend();keepNow()");
   await wait("document.querySelector('#view .art-open')?.innerText.includes('产出 1 个文件') && document.querySelector('#view .sent-files')?.innerText.includes('sample.csv') && /\\d+ 行，\\d+ 列/.test(document.querySelector('#view .turn-ai').innerText)");
   await click('#view .art-open');
+  await click('#threadDock .dock-tool[data-tab=files]');
   await wait("document.querySelector('#threadDock .dock-row[title=\"文件质量检查.csv\"][aria-current]')");
-  await click('#threadDock .dock-close');
+  await click('#threadDock .dock-fold');
   assert.equal(await js("document.querySelectorAll('[data-thread-ui=share]').length"),0);
   await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'s',ctrlKey:true,metaKey:true}))");
   await wait("!document.getElementById('desk-note').hidden");
@@ -59,7 +60,7 @@ module.exports=async(win,dir)=>{
  }
  // 发送的消息必须进入对话，不能弹窗拦下，也不能离开对话页。
  if(restart){
-  const sentences=['批量检查这些文件','批量分析这 20 条蛋白序列','批量设计连接肽','批量评分这些窗口','检查数据质量','每周一汇总新论文','新建项目','>A\nGGGGSGGGGSGS','GGGGSGGGGSGSAAKL','ACGTTCAGGTCA','解读 P69905 的功能','从数据库引用一份数据'];
+  const sentences=['批量检查这些文件','批量分析这 20 条蛋白序列','批量设计连接肽','批量评分这些窗口','检查数据质量','每周一汇总新论文','新建项目','>A\nGGGGSGGGGSGS','GGGGSGGGGSGSAAKL','ACGTTCAGGTCA','解读 P69905 的功能','从资料库引用一份数据'];
   const failed=await js('(async list=>{const bad=[];document.querySelectorAll("dialog[open]").forEach(d=>d.close());for(const text of list){newChat();go("chat");render();const ask=document.querySelector("#ask");ask.value=text;ask.dispatchEvent(new Event("input",{bubbles:true}));document.querySelector(".desk-send").click();await new Promise(r=>setTimeout(r,120));const dialog=document.querySelector("dialog[open]");if(dialog||S.route!=="chat"||!convOf().some(m=>m.role==="me")||!convOf().some(m=>m.role==="ai"))bad.push(text);dialog?.close();}return bad})('+JSON.stringify(sentences)+')');
   assert.deepEqual(failed,[],'发送后没有进入对话：'+failed.join('、'));
   console.log('PASS every message enters the conversation');
@@ -72,12 +73,12 @@ module.exports=async(win,dir)=>{
    const tick=t=>new Promise(r=>setTimeout(r,t||250)),open=id=>openSession(SESSIONS.find(s=>s.id==='example-'+id)),q=s=>document.querySelector(s),out={};
    open('seekbrain-turn');await tick();out.figures=document.querySelectorAll('#view .turn-ai :is(figure,canvas)').length;
    open('seq-read');await tick();const card=()=>q('#view .art-open');out.closed=!threadDock.open;
-   card().click();await tick(400);out.list=document.querySelectorAll('#threadDock .dock-row').length;
+   card().click();await tick(400);q('#threadDock .dock-tool[data-tab=files]').click();await tick();out.list=document.querySelectorAll('#threadDock .dock-row').length;
    [...document.querySelectorAll('#threadDock .dock-row')].find(r=>r.title.endsWith('.pdf')).click();
    await tick(700);const box=q('#threadDock .pdf-view'),pages=box.querySelector('.pdf-pages'),wide=pages.offsetWidth;
    box.querySelector('[data-pdf=next]').click();await tick(900);out.page=box.querySelector('input').value;
    box.querySelector('[data-pdf=in]').click();out.zoomed=pages.offsetWidth>wide*1.2;box.querySelector('[data-pdf=fit]').click();out.fit=pages.offsetWidth===wide;
-   card().click();await tick();out.toggled=!threadDock.open;return out})()`);
+   card().click();await tick();out.toggled=!threadDock.view;return out})()`);
   assert.deepEqual(files,{figures:0,closed:true,list:4,page:'2',zoomed:true,fit:true,toggled:true});
   console.log('PASS output list and PDF preview');
   assert.deepEqual(await js(`Promise.all(['clipboard-write','clipboard-read','geolocation','notifications'].map(async name=>(await navigator.permissions.query({name})).state))`),['granted','denied','denied','denied']);
@@ -88,7 +89,7 @@ module.exports=async(win,dir)=>{
    for(const x of SESSIONS){openSession(x);await new Promise(r=>setTimeout(r,40));out.blocks+=document.querySelectorAll('#view .turn-ai .turn-p pre').length}
    openSession(SESSIONS.find(s=>s.id==='example-linker'));await tick();
    const f=threadDock.cards.find(c=>c.name==='模拟蛋白质序列.fasta').file;out.fasta=(await f.d.make()).split('\\n')[1].length;
-   document.querySelector('#view .art-open').click();await tick();
+   document.querySelector('#view .art-open').click();document.querySelector('#threadDock .dock-tool[data-tab=files]').click();await tick();
    [...document.querySelectorAll('#threadDock .dock-row')].find(r=>r.title==='模拟蛋白质序列.fasta').click();await tick();
    out.copy=document.querySelectorAll('#threadDock .seq-view .dock-copy').length;return out})()`);
   assert.deepEqual(code,{blocks:0,fasta:72,copy:1});
@@ -99,7 +100,7 @@ module.exports=async(win,dir)=>{
    for(const id of ['score','read','variant','continue']){
     openSession(SESSIONS.find(s=>s.id==='example-seq-'+id));await tick();
     out.inline=(out.inline||0)+document.querySelectorAll('#view seq-view').length;
-    document.querySelector('#view .art-open').click();await tick();
+    document.querySelector('#view .art-open').click();document.querySelector('#threadDock .dock-tool[data-tab=files]').click();await tick();
     for(const key of threadDock.cards.filter(c=>c.node?.querySelector('seq-view')).map(c=>c.key)){
      document.querySelector('#threadDock .dock-row[data-row="'+key+'"]').click();await tick();const v=document.querySelector('#threadDock .dock-page seq-view');
      const q=s=>v.shadowRoot.querySelector(s),heights=new Set([v.offsetHeight]),log=[v.offsetWidth,v.offsetHeight];

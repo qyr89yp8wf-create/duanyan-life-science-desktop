@@ -14,7 +14,7 @@
       trigger.setAttribute('aria-haspopup','dialog');
       input.before(trigger);
       const paint=()=>{
-        trigger.textContent=input.value||(input.type==='date'?'选择日期':'选择时间');
+        trigger.textContent=input.value||input.dataset.empty||(input.type==='date'?'选择日期':'选择时间');
         trigger.setAttribute('aria-label',label+' '+trigger.textContent);
         trigger.disabled=input.disabled||input.readOnly;
       };
@@ -56,7 +56,7 @@
           b.setAttribute('aria-label',value);b.setAttribute('aria-pressed',String(value===input.value));
           b.disabled=Boolean(input.min&&value<input.min||input.max&&value>input.max);
         }
-        if(!input.required)button('清除日期',()=>pick(''),box);
+        if(!input.required)button(input.dataset.empty||'清除日期',()=>pick(''),box);
       }
       const headFocus=n=>box.querySelector(n<0?'header button:first-child':'header button:last-child')?.focus();
       calendar();

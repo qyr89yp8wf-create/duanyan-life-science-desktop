@@ -247,7 +247,7 @@ function cellField(first='page'){
  document.addEventListener('close',wake,true);still.addEventListener('change',wake);document.addEventListener('visibilitychange',wake);
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
  canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
- canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();wake();};
+ canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();if(still.matches){now=[...goal];speed.fill(0);paint();}else wake();};
  // 启动界面用：换成指定形态；从一点荡开一圈；把这一刻的姿态交给另一块点阵接着画，两块画面对得上。
  canvas.become=(next,now)=>{const f=CELL_FORMS[next];if(f===undefined||f===to)return;become(f);if(now){from=f;part=1;}wake();};
  canvas.ripple=(x,y,open=false)=>{if(still.matches)return;Object.assign(wave,{x,y,open,age:0,r:0,a:0,reach:Math.hypot(canvas.clientWidth,canvas.clientHeight)*.9});wake();};

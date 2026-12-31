@@ -267,7 +267,7 @@ document.addEventListener('click',async event=>{
 // 产出文件里的表格可以直接带回输入框画图。
 window.chartFromFile=card=>{
  if(!/^(csv|tsv)$/.test(artifactExt(card.name))||card.file?.d?.chart||!chartTools.some(t=>pluginEnabled(t.key)))return null;
- const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-volcano')+'<span>绘制图表</span>';button.title='将此表格添加到输入框';
+ const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-any')+'<span>绘制图表</span>';button.title='将此表格添加到输入框';
  button.onclick=async()=>{
   const thread=sid(),refs=runState.refs[thread]||=[];
   if(!refs.some(r=>r.source==='output:'+card.name)){

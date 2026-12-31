@@ -2,6 +2,7 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
 // 旧版本或没写完整的存档可能缺字段。读进来时统一补全，页面就不用各自防着，也不会把 undefined 摆给用户看。
 (function tidyStore(){
   const text=(v,d='')=>typeof v==='string'&&v.trim()?v:typeof v==='number'?String(v):d,list=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+  const modelRef=v=>v&&typeof v==='object'&&text(v.provider)&&text(v.model)?{provider:text(v.provider),model:text(v.model)}:undefined;
   const time=v=>Number.isFinite(+v)&&+v>0?+v:0;
   for(const k of ['drafts','refs','plans'])if(!runState[k]||typeof runState[k]!=='object'||Array.isArray(runState[k]))runState[k]={};
   runState.runs=list(runState.runs).filter(r=>text(r.id));
@@ -14,7 +15,7 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
     for(const k of Object.keys(r))if(r[k]===null)delete r[k];
     const failed=r.entries.filter(e=>e.status==='失败').length,done=r.entries.filter(e=>e.status==='完成').length;
     r.state=text(r.state,failed?done?'部分成功':'失败':done?'已完成':'已停止');
-    if(r.snapshot)r.snapshot={name:text(r.snapshot.name,r.name),scope:text(r.snapshot.scope,r.scope),content:text(r.snapshot.content)};
+    if(r.snapshot)r.snapshot={name:text(r.snapshot.name,r.name),scope:text(r.snapshot.scope),content:text(r.snapshot.content),model:modelRef(r.snapshot.model)||null,modelName:text(r.snapshot.modelName),tool:text(r.snapshot.tool),refs:Array.isArray(r.snapshot.refs)?r.snapshot.refs.map(x=>text(x)).filter(Boolean):[]};
     if(r.watchReport)r.watchReport=(Array.isArray(r.watchReport)?r.watchReport:[]).filter(x=>Array.isArray(x)&&x[0]).map(([h,t])=>[text(h),text(t)]);
     if(!r.watchReport?.length)delete r.watchReport;
     if(r.artifact&&!(text(r.artifact.file)&&typeof r.artifact.body==='string'))delete r.artifact;
@@ -22,8 +23,9 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
   }
   for(const [id,p] of Object.entries(runState.plans)){
     if(!p||typeof p!=='object'){delete runState.plans[id];continue;}
-    p.id=text(p.id,id);p.name=text(p.name,'未命名计划');p.content=text(p.content,text(p.scope));p.scope=text(p.scope,p.content||'没有填写');p.session=text(p.session);
-    p.period=text(p.period,'weekly');p.weekday=p.weekday??1;p.time=text(p.time,'09:00');p.zone=text(p.zone,'Asia/Shanghai');p.enabled=!!p.enabled;p.next=time(p.next)||undefined;p.until=text(p.until)||undefined;
+    p.id=text(p.id,id);p.name=text(p.name,'未命名计划');p.content=text(p.content,text(p.scope));p.scope=text(p.scope);p.session=text(p.session);
+    p.period=text(p.period,'weekly');p.weekday=p.weekday??1;p.time=text(p.time,'09:00');p.zone=text(p.zone,'Asia/Shanghai');p.enabled=!!p.enabled;p.next=time(p.next)||undefined;p.until=text(p.until)||undefined;p.model=modelRef(p.model);
+    p.tool=text(p.tool)||undefined;p.toolName=text(p.toolName)||undefined;p.refs=Array.isArray(p.refs)?p.refs.filter(x=>x&&text(x.id)&&text(x.name)):[];
   }
 })();
 function savedView(){
@@ -199,7 +201,7 @@ window.restoreNewDraft=function restoreNewDraft(withRefs){
 }
 // 一条消息最多引用多少个文件。所有入口共用这个数，要改只改这里。
 const REF_LIMIT=10;
-// 文件从数据库删掉后，草稿里的引用不再算数：不占名额，也不会被发出去。
+// 文件从资料库删掉后，草稿里的引用不再算数：不占名额，也不会被发出去。
 const refGone=id=>Object.values(runState.removedFiles||{}).some(list=>Array.isArray(list)&&list.includes(id));
 function liveRefs(key=sid()){
   const list=runState.refs[key]||[];
@@ -217,18 +219,23 @@ window.dropDeadRefs=function dropDeadRefs(){
   if(n)save();
   return n;
 };
-const refRoom=()=>Math.max(0,REF_LIMIT-liveRefs().length);
+// 引用默认放进当前对话；定时任务的弹窗打开时，放进弹窗里的这份草稿。
+let refTarget=null;
+window.setRefTarget=target=>{refTarget=target;};
+window.refTargetNow=()=>refTarget;
+const heldRefs=()=>refTarget?refTarget.refs:runState.refs[sid()]||[];
+const refRoom=()=>Math.max(0,REF_LIMIT-(refTarget?refTarget.refs:liveRefs()).length);
 const refsLeft=n=>'最多引用 '+REF_LIMIT+' 个文件，有 '+n+' 个未添加';
 function putRefs(list){
-  liveRefs();const refs=runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
+  liveRefs();const refs=refTarget?refTarget.refs:runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
   const taken=fresh.slice(0,refRoom());
-  refs.push(...taken);
+  refs.push(...taken);refTarget?.paint();
   if(taken.length<fresh.length)toast(refsLeft(fresh.length-taken.length));
 }
 // 选择文件时的计数：已选数 / 这次还能选的数。
 function refPickText(n,room){
   const held=REF_LIMIT-room;
-  if(!room)return (n?'已选 '+n+' 个，':'')+'对话中已有 '+held+' 个文件，无法继续引用';
+  if(!room)return (n?'已选 '+n+' 个，':'')+(refTarget?'任务':'对话')+'中已有 '+held+' 个文件，无法继续引用';
   return '已选 '+n+'/'+room+(held>0?'，对话中另有 '+held+' 个':n>room?'，最多引用 '+room+' 个':'');
 }
 function addRef(ref,thread){

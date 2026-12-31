@@ -32,13 +32,13 @@ V.runview=()=>{
     (r.state==='已完成'?virtualOutput(r):hint('任务执行中')));
 };
 const previousVirtualUser=userMessageBody;
-userMessageBody=m=>m.virtualInput?btn(virtualRef.name+' · 数据库 · v1','tcellOpen','','link')+'<p>'+esc(m.text)+'</p>':previousVirtualUser(m);
+userMessageBody=m=>m.virtualInput?btn(virtualRef.name+' · 资料库 · v1','tcellOpen','','link')+'<p>'+esc(m.text)+'</p>':previousVirtualUser(m);
 function virtualRun(session,finished){
   const r=record({name:virtualName,source:'对话分析',session,state:finished?'已完成':'运行中',scope:virtualRef.name,entries:[{name:virtualRef.name,version:'v1',status:finished?'完成':'等待'}]});
   r.virtualCell=true;return r;
 }
 function virtualReply(r){
-  return {role:'ai',text:'我已引用数据库中的 T 细胞对照样本，提交虚拟细胞任务，模拟药物 A1 扰动后的表达变化。',usedTools:['虚拟细胞'],cards:[{t:'virtualCell',id:uid('card'),run:r.id}]};
+  return {role:'ai',text:'我已引用资料库中的 T 细胞对照样本，提交虚拟细胞任务，模拟药物 A1 扰动后的表达变化。',usedTools:['虚拟细胞'],cards:[{t:'virtualCell',id:uid('card'),run:r.id}]};
 }
 if(!runState.virtualCellExample){
   const old='example-batch-extend',idx=SESSIONS.findIndex(s=>s.id===old);

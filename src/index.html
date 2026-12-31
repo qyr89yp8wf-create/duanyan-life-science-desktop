@@ -2156,12 +2156,12 @@ const NAV=[
        需求方说提点靠专业 skills/tools 而不是领域智能体；NexoMiner 那份材料里
        能力也全部来自工具（NexoMiner、Viracle、ViraHinter、ViraForge + AF3、Boltz-2）。
        能力的来源不该排在「资源」里当第三梯队。 */
-    ['shelf','科研工具',"M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM16.5 13.5v6M13.5 16.5h6",'工具市场与我创建的工具'],
+    ['shelf','科研工具',"M6 8.5h12a2.5 2.5 0 0 1 2.5 2.5v6.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5V11A2.5 2.5 0 0 1 6 8.5zM8.5 8.5V6.500a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3.5 13.5h6.500M14 13.5h6.500M10 12h4v3.500h-4z",'工具市场与我创建的工具'],
   ]],
   ['B','实验',[
     ['lab','实验管理',"M9.5 3.5v5.6L4.7 17.6A2.2 2.2 0 0 0 6.6 21h10.8a2.2 2.2 0 0 0 1.9-3.4L14.5 9.1V3.5M8 3.5h8M7.3 14.5h9.4",'查看实验环节进度、异常与结论，并管理设备']]],
   ['C','资源',[
-    ['data','数据库',"M5 7c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",'数据库市场与我创建的数据库']]],
+    ['data','资料库',"M5 7c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3",'产出文件和上传文件']]],
 ];
 
 /* 主导航只建一次。原先每次 render 都把按钮连同里面的 SVG 删了重建，
@@ -4338,7 +4338,7 @@ const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'�
   task:'任务详情',results:'结果',round:'本轮',hypo:'假设',loop:'下一轮',
   wetlab:'送检跟踪',wet:'实验验证',viewer:'结构',config:'任务配置',
   intake:'新建任务',chats:'全部对话',files:'文件管理',shelf:'科研工具',
-  data:'数据库',projects:'项目管理',models:'结构预测',design:'蛋白质设计',
+  data:'资料库',projects:'项目管理',models:'结构预测',design:'蛋白质设计',
   library:'序列检索',inbox:'通知',account:'账户',admin:'成员与权限',chats:'全部对话',
   dsnew:'新建数据集',trainnew:'新建训练任务',labdet:'实验详情',
   tool:'工具详情',dataset:'数据源'};
@@ -4726,7 +4726,7 @@ function act(a,el){
   if(a==='capclear'){S.capPick=null;S.ask='';render();return}
   if(a==='askfile'){
     const html='<button class="menu-i is-go" type="button" data-go="__up"><span class="ck"></span><span><span class="nm">上传文件</span><span class="sb">从本机选择</span></span></button>'
-      +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+('从数据库引用')+'</span><span class="sb">'+('个人收藏、任务结果和导入文件')+'</span></span></button>';
+      +'<button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+('从资料库引用')+'</span><span class="sb">'+('个人收藏、任务结果和导入文件')+'</span></span></button>';
     menu(el,html,v=>{
       if(v==='__up'){const f=document.getElementById('askfile');if(f)f.click();return}
       if(v==='__mat')ceMaterialsMenu(el);

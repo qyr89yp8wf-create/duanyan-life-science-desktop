@@ -996,7 +996,6 @@ html[data-mvp-skin] dialog.rw-dialog{
   width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);
   max-height:calc(100dvh - 32px);box-sizing:border-box;padding:0;overflow:hidden
 }
-html[data-mvp-skin] dialog.rw-dialog.watch-create-dialog{width:min(840px,calc(100vw - 32px))}
 html[data-mvp-skin] .rw-dialog>form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px);gap:0;margin:0}
 html[data-mvp-skin] .rw-dialog>form>h2,
 html[data-mvp-skin] .rw-dialog .rw-dialog-actions{flex:none;margin:0;padding:16px var(--dialog-pad)}
@@ -1007,10 +1006,6 @@ html[data-mvp-skin] .rw-dialog>form>.rw-dialog-body{
 .rw-dialog-body>:first-child{margin-top:0}
 .rw-dialog-body>:last-child{margin-bottom:0}
 .rw-dialog-body :is(input,textarea,select,fieldset){min-width:0;max-width:100%;box-sizing:border-box}
-html[data-mvp-skin] .watch-create-dialog .rw-dialog-body{display:grid;gap:16px}
-.watch-create-dialog .wc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
-.watch-create-dialog .wc-controls label{min-width:0;white-space:nowrap}
-.watch-create-dialog .wc-controls input[type=time]{min-width:104px}
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn{
   display:inline-flex;align-items:center;justify-content:center;min-height:28px;
   padding:3px 10px!important;background:#394f91!important;color:white!important;

@@ -54,7 +54,7 @@ const pages={
  '执行-失败':()=>{const r=auditRuns(r=>r.snapshot&&r.state==='失败')[0];if(!r)return false;auditGo('run',r.id)},'执行-跳过':()=>{const r=auditRuns(r=>r.state==='已跳过')[0];if(!r)return false;auditGo('run',r.id)},
  '旧定时记录':()=>{const r=auditRuns(r=>r.source==='定时执行'&&!r.watchReport&&!r.snapshot)[0];if(!r)return false;auditGo('run',r.id)},
  '批次详情':()=>{const r=auditRuns(r=>r.batch&&r.entries.length>5)[0];if(!r)return false;auditGo('batch',r.batch)},'批量条目':()=>{const r=auditRuns(r=>r.batch&&!r.parent&&r.state==='部分成功')[0];if(!r)return false;auditGo('run',r.id)},
- '数据库':()=>go('data'),'专家':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='专家').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
+ '资料库':()=>go('data'),'专家':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='专家').click()},'插件':()=>{go('shelf');[...document.querySelectorAll('.skill-tabs button')].find(b=>b.innerText.trim()==='插件').click()},'技能':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='技能')?.click()},'连接器':()=>{go('tools');[...document.querySelectorAll('#view button,#view [role=tab]')].find(b=>b.innerText.trim()==='连接器')?.click()},
  ...Object.fromEntries(['protein','darkvirome','vcell','sleep','resist','lit'].map(k=>['专家详情-'+k,new Function("go('shelf');auditGo('expertDetail','"+k+"')")])),
  '工作台-搜索':()=>{go('researchdesk');if(!document.querySelector('[data-desk-query]'))auditGo('deskFind')},'批量任务-更多菜单':()=>{go('tasklist');auditGo('tab','批量任务');const b=document.querySelector('.task-more-btn');if(!b)return false;b.click()},
  ...Object.fromEntries(['有更新','进行中','已完成','待处理'].map(k=>['工作台-'+k,new Function("go('researchdesk');auditGo('deskGroup','"+k+"')")])),
@@ -70,7 +70,7 @@ const pages={
  ...Object.fromEntries(['nexominer-mine','seekbrain-turn','virtual-cell-drug','hemoglobin','completed-fasta','seq-continue','seq-read','weekly-literature'].map(k=>['右侧过程-'+k,new Function("const s=SESSIONS.find(s=>s.id==='example-"+k+"');if(!s)return false;openSession(s);document.querySelector('.cot-t')?.click();document.querySelectorAll('.cot-r')[1]?.click()")]))
 };
 // 先确认真的到了这一页再检查，否则查的是别的页面，等于没查
-const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'逐条执行明细','数据库':'我的文件','专家':'搜索专家或领域','专家详情':'适用工作','工作台-':'待处理','插件':'搜索图表或数据类型','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'确定','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','右侧文件':'产出文件','右侧过程':'执行过程','画图-':'重新选择列'};
+const arrived={'首页':'今天想研究','工作台':'工作台','批量任务':'搜索名称或编号','定时任务':'新建定时任务','执行记录':'搜索计划名称或时间','计划详情':'执行计划','执行结果':'触发方式','执行-':'触发方式','旧定时记录':'返回','批次详情':'执行记录','批量条目':'逐条执行明细','资料库':'我的文件','专家':'搜索专家或领域','专家详情':'适用工作','工作台-':'待处理','插件':'搜索图表或数据类型','技能':'技能目录','连接器':'连接器','插件详情':'介绍','系统设置':'关于','搜索':'@弹层','新建定时任务':'截止日期','项目菜单':'新建项目','模型菜单':'管理模型接入','添加文件菜单':'@弹层','工具菜单':'@弹层','状态筛选':'已跳过','编辑计划':'保存','删除计划':'取消','账户页':'退出登录','项目操作菜单':'@弹层','对话-':'执行过程','右侧文件':'@预览','右侧过程':'@预览','画图-':'重新选择列'};
 const mark=name=>arrived[Object.keys(arrived).filter(k=>name.startsWith(k)).sort((a,b)=>b.length-a.length)[0]]??'';
 // 数据驱动的页面全查；内容固定的只在新数据上查
 const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技能|连接器|系统设置|对话-|右侧|画图|新建)/;
@@ -93,7 +93,7 @@ const fixed=/^(专家|模型菜单|工具菜单|添加文件|账户|插件|技�
    try{
     if(await page.evaluate('(('+open+')())')===false)continue;
     await page.waitForTimeout(name.startsWith('右侧')?420:140);count++;
-    const text=mark(name),there=await page.evaluate(t=>!t||t==='@弹层'&&[...document.querySelectorAll('dialog[open]:not(#desktop-login),#menu:not([hidden]),:popover-open')].some(m=>m.offsetHeight>20)||(document.body.innerText+[...document.querySelectorAll('input')].map(i=>i.placeholder).join()).includes(t),text);
+    const text=mark(name),there=await page.evaluate(t=>!t||t==='@预览'&&!!document.querySelector('#threadDock .dock-body:not([hidden]) .dock-page')?.offsetHeight||t==='@弹层'&&[...document.querySelectorAll('dialog[open]:not(#desktop-login),#menu:not([hidden]),:popover-open')].some(m=>m.offsetHeight>20)||(document.body.innerText+[...document.querySelectorAll('input')].map(i=>i.placeholder).join()).includes(t),text);
     if(!there){bad.push([d,w,name,'没有到达这一页｜应出现「'+text+'」']);if(shots)await page.screenshot({path:path.join(shots,'没到_'+d+'_'+w+'_'+name+'.png')});continue}
     for(const x of await page.evaluate(()=>auditLayout()))if(!(/^(fuzz|empty)/.test(d)&&x.startsWith('整列都是空的')))bad.push([d,w,name,x]);
     if(shots)await page.screenshot({path:path.join(shots,d+'_'+w+'_'+name.replace(/\W/g,m=>/[\u4e00-\u9fff]/.test(m)?m:'-')+'.png')});

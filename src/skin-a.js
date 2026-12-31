@@ -172,7 +172,7 @@ if(typeof startGuide==='function'){
 }
 
 DBT.tab='mine';
-V.data=()=>page(title('数据库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
+V.data=()=>page(title('资料库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
 
 /* ── 7 删除对话的弹窗：不要两个标题 ──────────────────────────
    原来标题是「删除对话」，正文第一行又放了一个 <strong> 写对话名，
@@ -188,7 +188,7 @@ if(typeof sessDel==='function'){
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，该对话将从列表中移除，且无法恢复。'+
-      '对话中生成的文件将一并从数据库移除。'+kept+'</p>','删除',()=>{
+      '对话中生成的文件将一并从资料库移除。'+kept+'</p>','删除',()=>{
       forgetThread(x.id);
       setTimeout(render,0);toast('已删除');
     });

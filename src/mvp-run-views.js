@@ -169,7 +169,7 @@ function taskContent(){
   // 任务很多时先列 50 条，其余点开再看
   const limit=ui.recordLimit||50;
   if(batches.length)return batchTaskTable(batches.slice(0,limit))+(batches.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,batches.length-limit)+' 条，共 '+batches.length+' 条','watchMore','','link')+'</div>':'');
-  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话中提交多个文件后，任务将显示在此处。'))+'</div>';
+  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。'))+'</div>';
 }
 const statusLabel=list=>list[0]||'全部状态';
 function taskPage(){

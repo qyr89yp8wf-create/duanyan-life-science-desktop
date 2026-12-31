@@ -58,9 +58,9 @@ composer=function(){
  const attach=q('[data-act=askfile]'),location=q('[data-desk=project]');
  if(location){
   const group=currentGroup();
-  location.title=location.ariaLabel=group?'切换项目 · '+group.name:'选择项目';
+  location.title=location.ariaLabel='切换项目 · '+(group?.name||defaultProject);
   location.setAttribute('aria-haspopup','menu');
-  if(group)location.insertAdjacentHTML('beforeend',svg('M6 9l6 6 6-6',12));
+  location.insertAdjacentHTML('beforeend',svg('M6 9l6 6 6-6',12));
  }
  if(attach){
   attach.innerHTML=clipIcon;
@@ -409,8 +409,6 @@ render=function(){
  if(!folded())lastTop=messages()?.scrollTop||0;
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
- const toggle=host.querySelector('[data-thread-ui="files"]');
- if(toggle)toggle.title=toggle.ariaLabel='打开分栏';
  const title=host.querySelector('.rw-chat-title strong');
  if(title)title.title=title.textContent;
  if(S.route==='chat'&&host.querySelector('.rw-chat-title')&&!host.querySelector('.rw-chat-title .v2-context'))host.querySelector('.rw-chat-title').insertAdjacentHTML('afterbegin',heading());

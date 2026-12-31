@@ -1,7 +1,7 @@
 {
 // Use the same catalog for the shelf, the picker and chat. No plugin keys are reused.
 const systemSkills=[
- {key:'sys:unique',name:'清单去重',summary:'按行去除空白和重复项，保留首次出现的顺序。',body:'粘贴每行一项的清单。按完整文本区分大小写，不修改原始文件。',icon:'database',
+ {key:'sys:unique',name:'清单去重',summary:'按行去除空白和重复项，保留首次出现的顺序。',body:'粘贴每行一项的清单。按完整文本区分大小写，不修改原始文件。',icon:'skill-unique',
  run:lines=>{const unique=[...new Set(lines)];return '共 '+unique.length+' 项，移除 '+(lines.length-unique.length)+' 个重复项。\n\n'+unique.map(x=>'• '+x).join('\n')}},
  {key:'sys:checklist',name:'待办清单',summary:'将多行工作记录整理成逐项核对的清单。',body:'每行输入一项工作。保留原有顺序，统一编号和复选框格式。',icon:'skill-check',
  run:lines=>lines.map(line=>'- [ ] '+line.replace(/^(?:[-•*]|\d+[.、])\s+(\[.\]\s*)?/,'')).join('\n')},
@@ -59,10 +59,10 @@ function skillRow(s){
 function skillBody(){
  const list=all().filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
  return '<section class="skill-section"><header><h2>全部技能</h2><span>'+list.length+'</span><div class="skill-actions">'+
-  action('directory',ic('folder')+'技能目录',null,'skill-folder')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
+  action('directory',ic('folder')+'技能目录',null,'skill-folder').replace('<button','<button title="将技能文件夹放入此目录后点击「更新」"')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
  (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(query?'暂无匹配的技能':'暂无技能')+'</div>')+
  (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
- '<p class="skill-note">将含有 SKILL.md 的文件夹放入技能目录，点击「更新」后自动检查并安装。</p></section>';
+ '</section>';
 }
 // 专家：按领域分的子 Agent，能力、启用开关都在这里；点开看能交给它什么，或直接开始对话。
 let expertQuery='';
@@ -109,7 +109,7 @@ V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
  if(tab==='experts')return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索专家或领域" aria-label="搜索专家"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+(plugins?'':'<p class="rw-hint skill-local-note">技能目录中的本地技能需在桌面客户端管理，网页端仅可查看。</p>')+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');
@@ -383,4 +383,5 @@ agentSend=function(){
   if(thread===sid()&&S.route==='chat'){render();scrollEnd()}
  });
 };
+/* TASK_COMPOSER */
 }
