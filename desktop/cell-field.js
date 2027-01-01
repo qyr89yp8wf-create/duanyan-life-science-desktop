@@ -97,19 +97,23 @@ function cellField(first='page'){
   float calm=f.w,swell=.5+.5*sin(c.x*.0052+c.y*.0041+T*.22)*sin(c.y*.0068-c.x*.0023-T*.15);
   vec2 away=c-M.xy;
   // 鼠标附近只比底纹大一点、深一点；到了标题和控件旁边就让开。
+  // 内容页没有形体，右上角留一片慢慢走过的波：点略大、略深，越往左下越平。
+  vec2 w=vec2(c.x/R.x,c.y/R.y);float far=(1.-H)*calm*smoothstep(.30,1.05,w.x)*(1.-smoothstep(.02,.62,w.y));
+  float tide=far*pow(.5+.5*sin(c.x*.0105-c.y*.0165+T*.34+1.7*sin(c.y*.0085+c.x*.003+T*.17)),2.2);
   float near=M.z*calm*exp(-dot(away,away)/12000.);
   float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I)*H;
   // 开场：形体跟着涟漪走到哪里亮到哪里。
   if(J>0.)tone*=smoothstep(-20.,150.,Z.z-length(c-Z.xy));
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
   float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*.45);
+  r+=tide*2.1;
   // 一圈涟漪从一点往外走，经过的底纹点变大一点、深一点。
   float ring=Z.w*calm*exp(-pow((length(c-Z.xy)-Z.z)/46.,2.));r+=ring*(1.35-min(r,1.35)*.5);
   float lit=smoothstep(.62,.96,light)*step(.02,f.z);
   vec3 col=mix(A,B,max(lit,(1.-I)*.75));
   float body=smoothstep(.015,.08,tone),k=smoothstep(r+.55/D,r-.55/D,length(s-c));
-  col=mix(mix(E,col,body),B,max(near*.4,ring*.75*(1.-body)));
-  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+(near*.06+ring*.5)*(1.-body);
+  col=mix(mix(E,col,body),B,max(max(near*.4,tide*.55*(1.-body)),ring*.75*(1.-body)));
+  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+(near*.06+ring*.5+tide*.10)*(1.-body);
   k=min(k,1.);gl_FragColor=vec4(col*k,k);}`;
  function program(fragment){
   const p=gl.createProgram();
@@ -142,7 +146,8 @@ function cellField(first='page'){
  let step=0,from=CELL_FORMS[CELL_SCENES[name].cycle[0]],to=from,part=1,held=0;
  if(CELL_SCENES[name].start){step=1;to=CELL_FORMS[CELL_SCENES[name].cycle[1]];part=CELL_SCENES[name].start;}
  // 登录页盖在上面时，底下这块不用动。
- const covered=()=>{const l=document.getElementById('desktop-login');return !!l?.open&&!l.contains(canvas);};
+ // 弹窗打开时背景是虚化的，点阵再动也看不见，还要每帧重算虚化，先停住，关掉再接着走。
+ const covered=()=>[...document.querySelectorAll('dialog[open]')].some(d=>!d.contains(canvas)&&d.matches(':modal'));
  const plain=()=>CELL_SCENES[name].form===0;
  const live=()=>!plain()&&!still.matches;
  const params=scene=>{const s=CELL_SCENES[scene],a=canvas.clientWidth/(canvas.clientHeight||1);return [a-s.at[0]*Math.min(1,a/1.5),s.at[1],s.size*Math.min(1,a/1.35),s.tilt,s.ink,s.reach,s.form??1];};

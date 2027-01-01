@@ -4,7 +4,8 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong>'+(window.threadPlanned?.(sid())?'<em class="conv-tag">定时</em>':'')+'<div class="thread-controls">'+dockTools()+'</div></header>';
+  const from=window.placeBackTo?.();
+  return '<header class="rw-chat-title">'+(from&&from.route!=='chat'?'<button type="button" class="chat-back" data-rw="back" aria-label="返回'+from.name+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>返回'+from.name+'</span></button>':'')+'<strong>'+esc(name)+'</strong>'+(window.threadPlanned?.(sid())?'<em class="conv-tag">定时</em>':'')+'<div class="thread-controls">'+dockTools()+'</div></header>';
 
 };
 const previousSnap=keepSnap;

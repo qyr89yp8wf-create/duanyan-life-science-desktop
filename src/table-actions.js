@@ -63,6 +63,18 @@
     cells.forEach(enhanceCell);
     const rows=cells.map(c=>layouts.get(c)).filter(Boolean);
     if(!rows.length)return;
+    // 我的文件的操作固定为「引用到对话、下载、更多」，不用逐行量宽度，也不动已经排好的行。
+    if(table.closest('[data-dataset-body]')&&innerWidth>600){
+      table.style.setProperty('--row-action-width','188px');
+      for(const r of rows){
+        if(r.fixed)continue;
+        r.fixed=true;
+        for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
+        r.more.hidden=r.items.length<3;r.menu.append(...r.items.slice(2));
+      }
+      return;
+    }
+    for(const r of rows)r.fixed=false;
     if(openMenu&&table.contains(openMenu.menu))closeMenu();
     let desired=68;
     for(const r of rows){
@@ -101,8 +113,9 @@
   let frame=0;
   function schedule(table){
     pending.add(table);
-    if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const t of pending)if(t.isConnected)layout(t);pending.clear()});
+    if(!frame)frame=requestAnimationFrame(flush);
   }
+  function flush(){cancelAnimationFrame(frame);frame=0;const all=[...pending];pending.clear();for(const t of all)if(t.isConnected)layout(t);}
   const resize=new ResizeObserver(entries=>{
     for(const entry of entries){
       const w=entry.contentRect.width,el=entry.target;
@@ -125,6 +138,7 @@
   }
   new MutationObserver(changes=>{
     for(const {addedNodes} of changes)for(const node of addedNodes)if(node.isConnected)inspect(node);
+    if(pending.size)flush(); // 画出来之前就排好，行高不会先高后矮地跳一下
     if(openMenu&&!openMenu.more.isConnected)closeMenu();
   }).observe(document.body,{childList:true,subtree:true});
   inspect(document.body);

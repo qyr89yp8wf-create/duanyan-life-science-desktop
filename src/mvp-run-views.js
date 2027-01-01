@@ -127,10 +127,47 @@ function batchPage(){
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 // 没有来处可回时，定时任务的结果回到定时任务，其余回工作台。
-const backRoute=()=>ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
+const backRoute=()=>S.route==='watchdetail'?'tasklist':ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
+// 来处：从页面里点进别的页面或对话时记一笔，返回时回到那一页、那一条和当时的滚动位置。
+// 从侧栏切换不算「点进去」，来处清空；同一段对话里发消息、翻上一次下一次也不算。
+const trail=()=>ui.trail||=[];
+const placeNow=()=>({route:S.route,sid:S.sid,run:ui.run,watch:ui.watchId,batch:ui.batch});
+const placeKey=p=>[p.route,p.route==='chat'?p.sid:p.route==='watchdetail'?p.watch:p.route==='batchdetail'?p.batch:''].join('|');
+const placeNames={tasklist:'定时任务',chat:'对话',data:'资料库',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'任务详情',runview:'任务详情',shelf:'工具',expertdetail:'工具详情',tooldetail:'插件详情',skilldetail:'技能详情',connectordetail:'连接器详情',settings:'系统设置',set:'系统设置'};
+let placeWas=null,placeBack=false,placeSide=false;
+window.addEventListener('click',e=>{placeSide=!!e.target.closest?.('#side,#menu,#gs-dlg,#historySearchDialog');},true);
+const placeRender=render;
+render=function(){
+  const now=placeNow(),was=placeWas;
+  if(was&&placeKey(was)!==placeKey(now)){
+    if(placeBack);
+    else if(placeSide)ui.trail=[];
+    else if(was.route!==now.route&&V[was.route]&&!(was.route==='chat'&&!CONV[was.sid]?.length)){
+      // 又走回上一处，就当作返回，不越叠越长。
+      if(trail().length&&placeKey(trail().at(-1))===placeKey(now))trail().pop();
+      else{trail().push({...was,top:view.scrollTop});if(trail().length>12)trail().shift();}
+    }
+  }
+  placeWas=now;
+  return placeRender.apply(this,arguments);
+};
+window.placeBackTo=()=>{const p=trail().at(-1);return p?{route:p.route,name:placeNames[p.route]||NAVNAME[p.route]||'上一页'}:null;};
+// 按来处返回；没有来处时回 false，由各页自己的上一级接手。
+function placeReturn(){
+  const p=trail().pop();if(!p)return false;
+  placeBack=true;
+  Object.assign(ui,{run:p.run,watchId:p.watch,batch:p.batch});remember();
+  if(p.route==='data')DBT.tab='mine';
+  if(p.route==='chat'){if(liveThread(p.sid)||CONV[p.sid]?.length)selectThread(p.sid);else go('researchdesk');}else go(p.route);
+  placeWas=placeNow();placeBack=false;
+  if(p.top)window.datasetFill?.();
+  view.scrollTop=p.top||0;requestAnimationFrame(()=>{view.scrollTop=p.top||0;});
+  return true;
+}
+window.backLabel=()=>runBackLabel();
 function runBackLabel(){
-  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'任务详情'};
-  return '← 返回'+(names[backRoute()]||NAVNAME[backRoute()]||'工作台');
+  const to=placeBackTo()?.route||backRoute();
+  return '← 返回'+(placeNames[to]||NAVNAME[to]||'工作台');
 }
 function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn(runBackLabel(),'back')+hint('该运行在当前浏览器中不可用。'));

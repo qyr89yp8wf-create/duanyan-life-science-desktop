@@ -60,7 +60,7 @@ const actions={
   teachingInterpret:id=>{acceptMessage('解读此候选：LNK-01 · v1');teachingConfirm('interpretation',id);},
   readNotices:()=>{noticeRuns().forEach(markNoticeRead);save();render();},
   list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
-  back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
+  back:()=>{if(placeReturn())return;const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
   createBatch:()=>batchWizard(),
   newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
   retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){if(S.route==='chat')render();else showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},

@@ -512,7 +512,7 @@ function collectThreadCards(root,files){
     const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;c.at=replies[ti]?.at||opened;});
     // 只有任务结果这一个文件时，卡片上的「查看结果」就是入口，不再重复列一行。
     const sole=mine.length===1&&taskOfFile(mine[0]);
-    if(mine.length&&!(sole&&turn.querySelector('[data-task-card="'+CSS.escape(sole)+'"]')))slot.innerHTML=artifactEntry(mine);else slot.remove();
+    if(mine.length&&!(sole&&turn.querySelector('[data-task-card="'+CSS.escape(sole)+'"] [data-rw=taskResult]')))slot.innerHTML=artifactEntry(mine);else slot.remove();
   });
   return {cards};
 }

@@ -74,7 +74,7 @@ const isOldWatch=r=>!r.snapshot&&!r.watchReport;
 const isWatchRun=r=>!!r&&!!r.plan&&r.source==='定时执行'&&!r.batch&&(!isOldWatch(r)||!!r.artifact||count(r,'完成')+count(r,'失败')>0);
 const watchRuns=p=>runs().filter(r=>r.plan===p.id&&isWatchRun(r)).sort((a,b)=>b.at-a.at);
 const watchActive=p=>watchRuns(p).find(r=>r.state==='运行中');
-// 有新内容的结果和失败的执行要提醒；没有新内容、跳过和停止的只留记录。
+// 跑完和失败都要提醒，看过后消失；跳过和用户自己停止的只留记录。
 const watchUnread=r=>isWatchRun(r)&&!!r.snapshot&&(r.state==='已完成'&&r.fresh||r.state==='失败')&&!noticeIsRead(r);
 const planExpired=p=>!!p.until&&watchDate(Date.now())>p.until;
 // 截止日之后不再有下一次：越过有效期就没有时间可给
@@ -150,7 +150,7 @@ function watchAdvance(r){
 }
 function watchFinish(r,p,ended=Date.now()){
   const {report,example,known,window}=watchReportOf(r,p);
-  Object.assign(r,{state:'已完成',ended,step:r.steps.length,watchReport:report,fresh:example&&!known,
+  Object.assign(r,{state:'已完成',ended,step:r.steps.length,watchReport:report,fresh:true,
     summary:example?(known?'无新增内容，历史周报已收录 1 条':'补充发现 1 条'):'已记录执行，暂不生成分析结果'});
   if(example)r.paperId='34450029';
   r.entries=[{name:example?'周报预览':'执行记录',status:'完成',version:'v1'}];
@@ -263,15 +263,15 @@ for(const message of CONV[watchSession]||[]){
 const chatStage=x=>'<span class="watch-step">'+(x.total?'第 '+x.step+' / '+x.total+' 步 · ':'')+esc(x.stage)+'</span>'+
   '<span class="run-bar" role="progressbar" aria-label="执行进度" aria-valuemin="0" aria-valuemax="'+(x.total||1)+'" aria-valuenow="'+(x.total?x.step:1)+'"><i style="width:'+(x.total?Math.round(100*x.step/x.total):100)+'%"></i></span>';
 function planCard(p){
-  const latest=watchRuns(p)[0];
-  const unread=watchRuns(p).filter(watchUnread).length;
+  const own=watchRuns(p),latest=own[0],live=watchActive(p),item=planItems().find(x=>x.plan===p);
   const toggle='<button type="button" class="task-switch" role="switch" aria-label="'+esc(p.name)+'启停" aria-checked="'+p.enabled+'" data-rw="watchToggle" data-id="'+esc(p.id)+'"></button>';
   return '<article class="task-card rd-plan"><header class="rd-card-head">'+rhIcon('clock')+
-    btn(p.name,'watchOpen',p.id,'rd-title')+(unread?'<span class="rd-unread">'+unread+' 条未读</span>':'')+toggle+'</header><p class="rd-scope">'+esc(planText(p))+'</p>'+
+    btn(p.name,'watchOpen',p.id,'rd-title')+(item?planDot(item):'')+toggle+'</header><p class="rd-scope">'+esc(planText(p))+'</p>'+
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div>'+(p.until?'<div><dt>截止日期</dt><dd>'+esc(p.until)+'</dd></div>':'')+'</dl>'+
-    '<footer class="rd-card-foot">'+(latest?btn('最近 '+stamp(latest.at),'run',latest.id,'link'):'<span>尚未执行</span>')+
-    (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchOpen',p.id,'link'):'')+
+    '<footer class="rd-card-foot">'+(latest?'<span class="rd-when">'+(live?'本次开始':'上次执行')+' '+stamp(latest.at)+'</span>'+tag(latest.state)+
+      (live?'<span class="rd-say" data-watch-say="'+esc(latest.id)+'">'+planStage(latest)+'</span>':'<span class="rd-say">'+esc(stateGroup(latest.state)==='待处理'?watchWhy(latest):watchLine(latest))+'</span>')+
+      btn(live?'查看进度':'查看结果','run',latest.id,'link'):'<span class="rd-when">尚未执行</span>')+
     (liveThread(p.session)?btn('查看对话','thread',p.session,'link task-source'):'')+'</footer></article>';
 }
 function planCards(items,empty='暂无定时任务。'){
@@ -295,7 +295,7 @@ actions.chatReadAll=()=>{
 };
 const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='待处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
 const watchName=r=>r.snapshot?.name||r.name;
-const unreadDot=r=>watchUnread(r)?'<span class="desk-chat-dot" role="img" aria-label="未读"></span>':'';
+const unreadDot=r=>watchUnread(r)?historyMark(r.state==='失败'?'need':'new',r.state==='失败'?'fail':'',r.state==='失败'?'执行失败，未查看':'有新结果，未查看'):'';
 actions.watchMore=()=>{ui.recordLimit=(ui.recordLimit||50)+50;remember();watchRefresh();};
 // 新建和编辑用同一个弹窗：任务名称、任务描述必填，执行时间三项排成一行。
 // 「每天」和「每周几」合在一个下拉框里，选哪种都是三格，不会忽多忽少。
@@ -381,14 +381,14 @@ V.watchdetail=()=>{
   const resume=planExpired(p)?btn('修改截止日期','watchEdit',p.id):btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+resume+
     (live?btn('停止本次','watchStop',live.id,'primary'):btn('立即运行','watchNow',p.id,'primary'));
-  return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(planState(p)))+
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),p.name,'定时任务',actions,tag(planState(p)))+
     (live?'<section class="detail-summary watch-running"><h2>正在执行</h2>'+watchLive(live)+hint(live.trigger+' · 开始于 '+stamp(live.at))+'</section>':'')+
     '<section class="detail-summary detail-columns"><div><h2>任务描述</h2>'+planSay(planText(p))+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
     '<div><h2>执行计划</h2><dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd>'+
     (p.until?'<dt>截止日期</dt><dd>'+esc(p.until)+'</dd>':'')+'<dt>模型</dt><dd>'+esc(planModelName(p))+'</dd>'+(p.tool?'<dt>工具</dt><dd>'+esc(p.toolName||p.tool)+'</dd>':'')+(p.refs?.length?'<dt>引用文件</dt><dd>'+esc(p.refs.map(x=>x.name).join('、'))+'</dd>':'')+(window.taskGroupName?.(p.session)?'<dt>所属项目</dt><dd>'+esc(taskGroupName(p.session))+'</dd>':'')+'</dl></div></section>'+
     '<section><header class="rd-heading"><h2>'+rhIcon('clock')+'执行记录 <small>'+records.length+'</small></h2>'+
-    (unread?'<span class="rd-unread">'+unread+' 条未读</span>'+btn('全部标为已读','watchReadAll',p.id,'link'):'')+'</header>'+
+    (unread?'<span class="rd-unread">'+historyMark('new','',unread+' 条未读')+unread+' 条未读</span>'+btn('全部标为已读','watchReadAll',p.id,'link'):'')+'</header>'+
     (records.length?'<div class="rd-records">'+records.slice(0,limit).map(r=>'<article'+(watchUnread(r)?' class="is-unread"':'')+'><div><strong>'+
       unreadDot(r)+btn(r.artifact?.file||(r.state==='已跳过'?'未执行':'执行记录')+' · '+stamp(r.at),'run',r.id,'rd-title')+'</strong>'+
       '<small>'+esc(r.trigger||'定时触发')+' · '+stamp(r.at)+(r.state==='运行中'?'':' · 用时 '+watchTook(r))+'</small>'+
@@ -431,7 +431,7 @@ const waitingCards={
   choosePurpose:()=>({name:'选择处理方式',why:'续写或评分'}),
   teachingConfirm:c=>runs().some(r=>r.confirmation===c.id)?null:{name:teachingCases[c.key]?.name||'核对输入',why:'核对输入后开始'},
   missingProtein:()=>({name:'补充蛋白质输入',why:'填写编号或粘贴序列'}),
-  reviewRun:c=>{const r=getRun(c.run);return r?.state==='待补充'?{name:r.name,why:r.need||'补充输入文件后继续'}:null;}
+  reviewRun:c=>{const r=getRun(c.run);return r?.state==='待补充'?{name:r.name,why:(r.need||'补充输入文件后继续').replace(/[。.]$/,''),state:'待补充'}:null;}
 };
 // 只认最后一条回答：用户接着往下问了，前面的确认就不再等。
 function waitingOf(id){
@@ -487,23 +487,35 @@ function threadWork(){
 }
 const subRank=s=>s.group==='待处理'?1:s.fresh?2:s.group==='进行中'?3:4;
 // 圆点的说明：等确认排在最前，其余按新回复、任务、定时任务写。
+const busyWhy=(w,plans)=>{const run=[...w.subs,...(plans?w.plans:[])].filter(s=>s.group==='进行中');return run.length===1?'正在执行：'+run[0].name:run.length?run.length+' 个任务正在执行':w.live?'正在回答':'';};
 function markWhy(w,plans=true){
   const done=w.subs.filter(s=>s.fresh&&s.group!=='待处理'),late=plans?w.plans.filter(p=>p.fresh):[];
   const bad=w.subs.filter(s=>s.group==='待处理');
-  return [w.wait&&'待确认：'+w.wait.name,!w.wait&&bad.length&&'任务执行失败：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果')].filter(Boolean).join('，');
+  return [w.wait&&(w.wait.state||'待确认')+'：'+w.wait.name,!w.wait&&bad.length&&'任务'+stateName(bad[0].r.state)+'：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果'),busyWhy(w,plans)].filter(Boolean).join('，');
 }
 // 侧栏、项目行和工作台共用的一列圆点。三种，按要紧程度取第一个：
-//   need 琥珀实心 要你动手（等你确认、有失败要处理），处理完才消失，看一眼不消失
-//   new  青实心   有更新（新回复、任务跑完），看过就消失
-//   live 青空心   正在执行，跑完自己会变成 new
+//   need 黄（失败为红） 要你动手（等你确认、有失败要处理），处理完才消失，看一眼不消失
+//   new  绿   有更新（新回复、任务跑完），看过就消失
+//   live 蓝   正在回答、排队或执行，跑完自己会变成 new
 const markDot=w=>{
-  const has=new Set([...w.subs,...w.plans].map(s=>s.group));
-  return w.wait||has.has('待处理')?'need':w.fresh||w.plans.some(p=>p.fresh)?'new':w.live?'live':'';
+  const bad=w.subs.some(s=>s.group==='待处理')||w.plans.some(planNeeds),busy=[...w.subs,...w.plans].some(s=>s.group==='进行中');
+  return w.wait||bad?'need':w.fresh||w.plans.some(p=>p.fresh)?'new':w.live||busy?'live':'';
 };
 const dotWhy={need:'待处理',new:'有更新',live:'正在执行'};
+// 颜色和状态标签一致：只有整个任务失败才是红色；待确认、待补充和部分失败都是黄色。
+const markFail=w=>(w.subs.some(s=>s.r.state==='失败')||w.plans.some(p=>planNeeds(p)&&p.r.state==='失败'));
+// 一个定时任务的圆点，只看最近一次执行。侧栏的「定时任务」、定时任务页和工作台都用它。
+const planMark=p=>{const dot=planNeeds(p)?'need':p.fresh?'new':p.group==='进行中'?'live':'';return {dot,kind:dot==='need'?(p.r.state==='失败'?'fail':'wait'):'',why:{need:'执行失败，待处理',new:'有新结果，未查看',live:'正在执行'}[dot]||''};};
+const planDot=p=>{const m=planMark(p);return m.dot?historyMark(m.dot,m.kind,m.why):'';};
+window.planNavMark=()=>{
+  const all=planItems().map(p=>({...planMark(p),p})).filter(m=>m.dot),rank=m=>m.kind==='fail'?0:{need:1,new:2,live:3}[m.dot],top=all.sort((a,b)=>rank(a)-rank(b))[0];
+  if(!top)return '';
+  const n=k=>all.filter(m=>m.dot===k).length,say=[n('need')&&n('need')+' 个执行失败',n('new')&&n('new')+' 个有新结果',n('live')&&n('live')+' 个正在执行'].filter(Boolean).join('，');
+  return historyMark(top.dot,top.kind,say);
+};
 window.threadMarks=()=>Object.fromEntries(threadWork().filter(w=>w.id).map(w=>{
   const dot=markDot(w);
-  return [w.id,{dot,kind:dot!=='need'?'':w.wait?'wait':'fail',why:markWhy(w)||dotWhy[dot]||''}];
+  return [w.id,{dot,kind:dot!=='need'?'':markFail(w)?'fail':'wait',why:markWhy(w)||dotWhy[dot]||''}];
 }).filter(([,m])=>m.dot));
 window.threadTasks=id=>{const w=threadWork().find(w=>w.id===id);return w?[...w.subs,...w.plans]:[];};
 const atMs=at=>{const t=Date.parse(String(at||'').replace(' ','T'));return Number.isFinite(t)?t:0;};
@@ -645,7 +657,7 @@ function wbItem(w,rw,id,name,say,state,mark=''){
 // 对话卡片：一段对话一张，里面是它的任务卡片。点对话到最下方，点任务到那张任务卡片。
 function wbConv(w){
   const g=desk.group,items=[],extra=desk.more[w.id]||0;
-  if(w.wait&&['全部','待处理'].includes(g))items.push(wbItem(w,'deskConfirm',w.id,w.wait.name,saySpan(w.wait.why||'核对后继续'),'待确认'));
+  if(w.wait&&['全部','待处理'].includes(g))items.push(wbItem(w,'deskConfirm',w.id,w.wait.name,saySpan(w.wait.why||'核对后继续'),w.wait.state||'待确认'));
   if(w.live&&['全部','进行中'].includes(g))items.push(wbItem(w,'thread',w.id,'正在回答','<span class="wb-live" data-chat-live="'+attr(w.id)+'">'+deskStage(w.live)+'</span>','运行中'));
   const room=Math.max(0,deskFirst-items.length)+extra,shown=w.shown.slice(0,room),left=w.shown.length-shown.length;
   for(const s of shown)items.push(wbItem(w,'deskTask',s.r.id,nameOf(s,w),saySpan(taskSayText(s.r)),s.r.state,s.fresh&&s.group==='已完成'?'<em class="wb-new">刚完成</em>':''));
@@ -676,10 +688,10 @@ function wbPlan(p){
   const next=p.plan?.enabled&&p.plan.next?'\n下次执行 '+stamp(p.plan.next)+'，'+stPlan(p.plan):'';
   const say=!r?saySpan('尚未执行'):r.state==='运行中'?'<span class="wb-live" data-watch-say="'+attr(r.id)+'">'+planStage(r)+'</span>':
     saySpan(stateGroup(r.state)==='待处理'?watchWhy(r)||'没有记录失败原因':(p.plan?'':'计划已删除，')+(watchLine(r)||stateName(r.state)));
-  const when=!r?(p.plan.next?planNextText(p.plan)+' 首次执行':'无下次执行'):r.state==='运行中'?shortTime(r.at)+' 开始执行':'上次执行 '+shortTime(p.at);
+  const when=!r?(p.plan.next?planNextText(p.plan)+' 首次执行':'无下次执行'):r.state==='运行中'?shortTime(r.at)+' 开始执行':'上次执行 '+stamp(p.at);
   return '<li class="wb-plan'+(p.fresh?' is-fresh':'')+'" data-plan="'+attr(p.plan?.id||r.plan)+'" data-rw="'+main[0]+'" data-id="'+attr(main[1])+'"><span class="wb-tile">'+rhIcon('clock')+'</span>'+
-    '<div class="wb-text"><div class="wb-line">'+wbName('wb-name',p.name,main[0],main[1],p.name+next)+'<span class="wb-state">'+(r?tag(r.state):'<span class="rw-status" data-tone="neutral">未执行</span>')+'</span></div>'+
-    '<div class="wb-say">'+(p.fresh&&!planNeeds(p)?'<em class="wb-new">新结果</em>':'')+say+'</div><time class="wb-when">'+esc(when)+'</time></div></li>';
+    '<div class="wb-text"><div class="wb-line">'+wbName('wb-name',p.name,main[0],main[1],p.name+next)+planDot(p)+'<span class="wb-state">'+(r?tag(r.state):'<span class="rw-status" data-tone="neutral">未执行</span>')+'</span></div>'+
+    '<div class="wb-say">'+say+'</div><time class="wb-when">'+esc(when)+'</time></div></li>';
 }
 const planShow=6;
 function deskPlanCard(){

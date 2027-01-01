@@ -40,10 +40,10 @@ function cellExplorer(key){
     '<div class="cell-controls">'+cellSelect('每页行数','size',[8,16,32,64,256],s.size)+'<button data-cell-step="-1" '+(s.page===0?'disabled':'')+'>上一页</button><span>第 '+(s.page+1)+' / '+pageMax+' 页 · 共 '+ids.length+' 条</span><button data-cell-step="1" '+(s.page+1>=pageMax?'disabled':'')+'>下一页</button></div>'+
     '<details><summary>细胞注释 obs</summary>'+table(['细胞','分组','细胞类型','供体','样本','批次','总计数'],obs)+'</details><details><summary>基因注释 var</summary>'+table(['基因符号','特征类型'],d.genes.map(g=>tr([g,'Gene Expression'])))+'</details></div>';
 }
-function tcellPreview(){return page(btn('‹ 返回我的文件','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
+function tcellPreview(){return page(btn(window.placeBackTo?.()?backLabel():'← 返回资料库','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
 V.tcellpreview=tcellPreview;NAV_PARENT.tcellpreview='data';NAVNAME.tcellpreview='H5AD 预览';NAV_ROUTE.tcellpreview=1;
 actions.tcellOpen=()=>go('tcellpreview');
-actions.tcellBack=()=>{DBT.tab='mine';DBT.section='all';go('data');};
+actions.tcellBack=()=>{if(placeReturn())return;DBT.tab='mine';DBT.section='all';go('data');};
 function updateCellExplorer(el){
   const view=el.closest('[data-cell-view]'),key=view.dataset.cellView,s=cellState(key);
   if(el.dataset.cellStep)s.page+=Number(el.dataset.cellStep);

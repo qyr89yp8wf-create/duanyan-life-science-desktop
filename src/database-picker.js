@@ -23,6 +23,7 @@ function databaseReferenceRows(){
     if(!r.artifact&&!count(r,'完成'))continue;
     const id=outputId(r),chat=r.source==='对话分析'||(!!r.session&&!r.batch&&!r.plan&&!r.parent);
     if(hidden.results?.includes(id)||hidden.chat?.includes(id))continue;
+    if(/^RUN-EXAMPLE-/.test(r.id)&&!SESSIONS.some(s=>s.id===r.session))continue; // 示例对话已经撤下的，文件也不留
     const session=r.session||(chat?SESSIONS.find(s=>CONV[s.id]?.some(m=>m.cards?.some(c=>c.run===r.id)))?.id:null);
     rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+stateName(r.state),
       ref:{id,name:outputName(r),version:'v1',body:r.artifact?.body,run:r.id}});

@@ -8,6 +8,8 @@ function setHistoryUpdate(id,unread){
 }
 function researchHistoryList(){
   const host=document.querySelector('.history-list');if(!host)return;
+  const nav=document.querySelector('#side [data-navid=tasklist]'),navDot=window.planNavMark?.()||'';
+  if(nav&&(nav.querySelector('.history-update-dot')?.outerHTML||'')!==navDot){nav.querySelector('.history-update-dot')?.remove();nav.insertAdjacentHTML('beforeend',navDot);}
   const scroll=host.scrollTop;
   const sessions=SESSIONS.filter(x=>!x.arch);
   const today=nowStamp().slice(0,10), yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
@@ -33,10 +35,9 @@ function researchHistoryList(){
   host.scrollTop=scroll;
   bindHistoryRows(host);
 }
-// 四种状态：待确认、执行失败、已更新、正在执行。侧栏的对话和项目行共用。
+// 四种状态：待确认、执行失败、已更新、正在执行，用纯色圆点的颜色区分，悬停看原因。侧栏的对话和项目行共用。
 function historyMark(dot,kind,why,cls=''){
-  const icon=kind?'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/>'+(kind==='wait'?'<path d="M8 4.900v3.6M8 10.900v.1"/>':'<path d="m5.900 5.900 4.200 4.200m0-4.200-4.200 4.200"/>')+'</svg>':'';
-  return '<span class="history-update-dot'+cls+'" data-mark="'+dot+'"'+(kind?' data-kind="'+kind+'"':'')+' role="img" aria-label="'+esc(why).replace(/"/g,'&quot;')+'" title="'+esc(why).replace(/"/g,'&quot;')+'">'+icon+'</span>';
+  return '<span class="history-update-dot'+cls+'" data-mark="'+dot+'"'+(kind?' data-kind="'+kind+'"':'')+' role="img" aria-label="'+esc(why).replace(/"/g,'&quot;')+'" title="'+esc(why).replace(/"/g,'&quot;')+'"></span>';
 }
 function bindHistoryRows(host){
   host.querySelectorAll('[data-history-open]').forEach(b=>b.onclick=()=>{

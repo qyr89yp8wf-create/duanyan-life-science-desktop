@@ -175,14 +175,28 @@ for(const [id,tool,project,title,ask,scope,call] of [
  r.session=thread;
 }
 // 待确认和执行失败的示例各一段，只补一次。
+{
+const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
 if(!runState.stateExamples){
  runState.stateExamples=true;
- const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
  put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
  const at=Date.now()-54e5,entries=['PRM-01','PRM-02','PRM-03','PRM-04'].map(name=>({name,version:'v1',status:'失败',reason:'打分服务响应超时',records:null}));
  const r=record({id:'RUN-promoter',name:'启动子候选评分',source:'批量执行',batch:'b6',session:'example-task-failed',state:'失败',at,scope:'启动子候选清单 v1，4 条',entries});
  Object.assign(r,{started:at,ended:at+31e3});noticeReads[r.id]='失败';
  put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交任务，共 4 条，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交任务',d:'候选评分，共 4 条。',k:'out',det:{out:'任务编号  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
+}
+// 已停止和待补充的示例各一段，只补一次。
+if(!runState.moreStates){
+ runState.moreStates=true;
+ const said='已提交任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',step=(from,n,name,no,state)=>[{n:'读取输入清单',d:from,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+n}},{n:'提交任务',d:name+'，共 '+n+' 条。',k:'out',det:{out:'任务编号  '+no+'\n条数  '+n+'\n状态  '+state}}];
+ const at=Date.now()-72e5,stop=record({id:'RUN-soluble',name:'突变体溶解度预测',source:'批量执行',batch:'b7',session:'example-task-stopped',state:'已停止',at,scope:'突变体清单，60 条',
+  entries:Array.from({length:60},(_,i)=>({name:'MUT-'+String(i+1).padStart(2,'0'),version:'v1',status:i<22?'完成':'已停止',reason:'',records:null,...(i<22?{score:(.38+(i*37%50)/100).toFixed(2)}:{})}))});
+ Object.assign(stop,{about:'预测 60 条突变体序列的溶解度',metric:'溶解度评分',started:at,ended:at+26e4});noticeReads[stop.id]='已停止';
+ put('example-task-stopped','protein','蛋白质序列研究','突变体的溶解度筛选','请预测这 60 条突变体的溶解度。',{text:said,steps:step('突变体清单，60 条。',60,'溶解度预测',batchCode('b7'),'已停止'),cards:[card('reviewRun',{run:stop.id})]});
+ const need=record({id:'RUN-matrix',name:'表达矩阵差异比较',source:'对话分析',session:'example-task-need',state:'待补充',at:Date.now()-18e5,scope:'对照组_matrix.csv',entries:[{name:'对照组_matrix.csv',version:'v1',status:'完成',records:null}]});
+ Object.assign(need,{about:'比较两组细胞的基因表达矩阵，找出差异基因',need:'需要两份矩阵文件，目前已引用 1 份。'});noticeReads[need.id]='待补充';
+ put('example-task-need','vcell','虚拟细胞','两组表达矩阵的差异','请比较这两组表达矩阵，找出差异基因。',{text:'目前只引用了一份矩阵文件，补充另一份后即可开始比较。',steps:[{n:'读取输入文件',d:'对照组_matrix.csv，1 份。',k:'ctx',det:{args:'来源  本地输入快照\n文件数  1'}}],cards:[card('reviewRun',{run:need.id})]});
+}
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);

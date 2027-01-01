@@ -172,7 +172,7 @@ if(typeof startGuide==='function'){
 }
 
 DBT.tab='mine';
-V.data=()=>page(title('资料库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
+V.data=()=>page(title('资料库')+datasetWorkspace());
 
 /* ── 7 删除对话的弹窗：不要两个标题 ──────────────────────────
    原来标题是「删除对话」，正文第一行又放了一个 <strong> 写对话名，

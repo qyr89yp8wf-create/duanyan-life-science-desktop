@@ -345,21 +345,13 @@ function syncToggle(){
  const b=side.querySelector('.side-toggle'),txt=S.collapsed?'显示侧边栏':'隐藏侧边栏';
  b.title=txt;b.ariaLabel=txt;b.setAttribute('aria-expanded',String(!S.collapsed));b.dataset.st=String(S.collapsed);
 }
-// 界面动效：只在换页、收起侧栏、换一批问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
+// 换页直接到位，不做位移：点下去就看到新页面。界面动效只在收起侧栏、换一批问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const glide='cubic-bezier(.22,.8,.24,1)';
 const appear=(nodes,from,duration=260,step=0)=>{
  if(calmMotion.matches)return;
  [...nodes].forEach((node,i)=>node.animate([from,{}],{duration,delay:i*step,easing:glide,fill:'backwards'}));
 };
-let shownRoute=document.body.dataset.route;
-new MutationObserver(()=>{
- const route=document.body.dataset.route;
- if(route===shownRoute)return;
- shownRoute=route;
- // 只移动、不改透明度：整页变透明会让卡片的磨砂效果闪一下。
- appear(document.querySelectorAll('#view>.page'),{transform:'translateY(10px)'},340);
-}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
 side.addEventListener('click',event=>{
  if(event.target.closest('.side-toggle')){
   appear(side.querySelectorAll('.nav-tx,.brand-home>:not(.brand-mark),#mvSidebarHistory,.acct-b>:not(:first-child)'),{opacity:0},300);

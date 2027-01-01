@@ -13,12 +13,12 @@ function datasetRows(key){
     if(filter!=='all'&&filter!==kind&&filter!==group)continue;
     const r=ref.run?getRun(ref.run):null;
     const title=SESSIONS.find(s=>s.id===session)?.title;
-    const source=datasetSource(session)||'-';
+    const source=datasetSource(session)||(kind==='upload'?'本地上传':'对话已删除');
     const task=kind==='results'&&r?btn(r.name||'未命名任务','run',r.id,'link'):'-';
     const extra=kind!=='results'&&/\.(fa|faa|fna|fasta)$/i.test(ref.name)?btn('定位序列','openSequenceFile',kind+':'+ref.id,'link'):'';
     rows.push({id:ref.id,ref,doc,r,name:ref.name,source,session,kind,
       tools:btn('引用到对话','datasetRef',ref.id,'link')+btn('下载','datasetDownload',ref.id,'link')+extra,
-      cells:[esc(ref.name),esc(datasetTabs[group]),esc(skinExt(ref.name)),skin1l(source),skin1l(task)],
+      cells:[skin1l(esc(ref.name)),esc(datasetTabs[group]),esc(skinExt(ref.name)),skin1l(source),skin1l(task)],
       search:[ref.id,ref.name,detail,r?.name,title,category].join(' ').toLowerCase()});
   }
   return rows;
@@ -37,6 +37,17 @@ function skinExt(name){
   if(/\.(fastq|fq)\.gz$/i.test(n))return 'FASTQ.GZ';
   return n.includes('.')?n.split('.').pop().toUpperCase():'—';
 }
+const DATASET_FIRST=24;
+let datasetRest=[];
+function datasetAppend(n){
+  const body=document.querySelector('[data-dataset-body] tbody');
+  if(!body){datasetRest=[];return false;}
+  body.insertAdjacentHTML('beforeend',datasetRest.splice(0,n).join(''));
+  return !!datasetRest.length;
+}
+function datasetMore(){if(datasetRest.length&&datasetAppend(16))setTimeout(datasetMore,16);}
+// 全选、返回原位置之前，把还没补上的一次补齐。
+window.datasetFill=()=>{if(datasetRest.length)datasetAppend(Infinity);};
 function datasetTable(){
     const view=datasetViews.all,rows=datasetRows('all');
     const q=view.query.trim().toLowerCase();
@@ -55,11 +66,14 @@ function datasetTable(){
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(pickedOff(a,view.ids.size)?'disabled':'')+'>'+l+'</button>').join('')+
       '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'暂无文件。添加后保存于此，可在对话中引用。':'暂无文件。对话和任务生成的文件将显示于此。')+(fileKind==='upload'?btn('添加文件','pickUpload','','primary'):'')+'</div>';
-    return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
-      visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
+    const lines=visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
         '<span class="favorite-actions">'+r.tools+
-        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none)+bulk;
+        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']));
+    // 先出看得见的一屏，其余的在画完之后分批补上：文件再多，点开也是马上出来。
+    datasetRest=lines.splice(DATASET_FIRST);
+    if(datasetRest.length)requestAnimationFrame(()=>setTimeout(datasetMore,0));
+    return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],lines):none)+bulk;
 }
 function selectFileKind(k){
   fileKind=k;
@@ -101,6 +115,7 @@ function pickedText(total,hidden){const room=pickedRoom();return refPickText(tot
 const pickedOff=(action,total)=>!total||action==='datasetRefs'&&total>pickedRoom();
 const datasetBoxes=()=>[...document.querySelectorAll('[data-dataset-id]:not(:disabled)')];
 function paintDatasetSelection(){
+  datasetFill();
   const ids=datasetViews[DBT.section].ids,boxes=datasetBoxes(),all=document.querySelector('[data-dataset-all]'),bulk=document.querySelector('[data-dataset-body] .rw-bulk');
   for(const box of boxes){box.checked=ids.has(box.dataset.datasetId);box.closest('tr').setAttribute('aria-selected',String(box.checked));}
   const picked=boxes.filter(box=>box.checked).length;
@@ -123,6 +138,7 @@ actions.datasetClear=()=>{
 document.addEventListener('change',e=>{
   if(!e.target.matches('[data-dataset-id],[data-dataset-all]'))return;
   if(e.target.hasAttribute('data-dataset-all')){
+    datasetFill();
     const ids=datasetViews[DBT.section].ids;
     for(const box of datasetBoxes())ids[e.target.checked?'add':'delete'](box.dataset.datasetId);
     paintDatasetSelection();
