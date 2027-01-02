@@ -11,7 +11,7 @@ const side=document.getElementById('side');
 const quickSearch=side.querySelector('.gs-trigger');
 quickSearch.replaceChildren(quickSearch.querySelector('svg'));
 quickSearch.classList.add('rail-action');
-quickSearch.dataset.tooltip='搜索（Ctrl+K）';
+quickSearch.dataset.tooltip=quickSearch.title;
 side.querySelector('.brand').append(quickSearch);
 side.querySelector('.acct-b').dataset.tooltip='系统设置';
 const skip=document.querySelector('.skip-link');

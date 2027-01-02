@@ -1589,7 +1589,11 @@ body[data-route="toolnew"] #view,body[data-route="databasenew"] #view,body[data-
 <script>
 "use strict";
 /* ---------------- store ---------------- */
-const LS={get(k,d){try{const v=localStorage.getItem('dy_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+/* 存档的类型和默认值对不上就用默认值：要列表却读到别的、要对象却读到别的。 */
+const LS={get(k,d){try{const v=localStorage.getItem('dy_'+k);if(v==null)return d;const x=JSON.parse(v);
+            if(Array.isArray(d))return Array.isArray(x)?x.filter(y=>y!=null):d;
+            if(d&&typeof d==='object'&&(!x||typeof x!=='object'||Array.isArray(x)))return d;
+            return x}catch(e){return d}},
           set(k,v){try{localStorage.setItem('dy_'+k,JSON.stringify(v));return true}catch(e){return false}}};
 
 /* 动态和课题的「最近更新」按「离现在多久」给时刻。写死 14:21 这种时间，
@@ -2395,12 +2399,9 @@ function bindCopy(){
   });
 }
 function toast(m){
-  const dlg=document.getElementById('dlg');
-  let h=document.getElementById('toasts');
-  if(dlg&&dlg.open){
-    h=dlg.querySelector('.toast-host')
-      ||dlg.appendChild(Object.assign(document.createElement('div'),{className:'toast-host'}));
-  }
+  /* 放进顶层并重新置顶：不论开着哪个弹窗，提示都在最上面，弹窗关了也还在。 */
+  const h=document.getElementById('toasts');
+  if(h.showPopover){h.popover='manual';if(h.matches(':popover-open'))h.hidePopover();h.showPopover();}
   const d=document.createElement('div');
   d.className='toast';d.textContent=m;d.setAttribute('role','status');
   /* 一次只留一条：连点三个开关叠出三条，后两条把第一条的话顶走之前谁也读不完。
@@ -2715,7 +2716,7 @@ function playCardIn(root){
 }
 let userMessageBody=m=>esc(m.text);
 let userMessageFiles=()=>'';
-let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>');
+let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>').split(/\n{2,}/).filter(Boolean).map((p,i,all)=>all.length<2||p.startsWith('<pre')?p:'<p>'+p+'</p>').join('');
 // 卡片末尾的按钮收进同一行，主按钮排最前。各种卡片都从这里出，间距只写一处。
 const cardActions=html=>html.replace(/(?:<button type="button" class="rw-btn[^>]*>[^<]*<\/button>)+(?=<\/section>$)/,row=>{
   const list=row.match(/<button.*?<\/button>/g),main=list.filter(b=>/class="rw-btn [^"]*primary/.test(b));
@@ -3988,7 +3989,7 @@ const MS_SEED=[
   {id:'seed-qwen',prov:'qwen',label:'个人试用',base:'https://openrouter.ai/api/v1',st:'untested',at:'2026-11-15 09:41',
    models:[{name:'qwen3-8b',st:'untested'}]}];
 function MSERIES(){const raw=LS.get('mseries',null);
-  const list=Array.isArray(raw)?raw:((raw===null&&MOCK())?MS_SEED:[]);
+  const list=Array.isArray(raw)?raw.filter(x=>x&&typeof x==='object'&&x.id).map(x=>Array.isArray(x.models)?x:{...x,models:[]}):((raw===null&&MOCK())?MS_SEED:[]);
   return [msProxy()].concat(list)}
 function msSave(list){LS.set('mseries',list.filter(x=>!x.builtin))}
 function msFind(id){
@@ -4837,7 +4838,7 @@ function keepMerge(mine){
   /* 顺序按本页的来，别的页新加的排在后面：列表不会因为别人写了一次就重新洗牌。 */
   const order=(mine.sessions||[]).map(x=>x.id);
   for(const x of (Array.isArray(old.sessions)?old.sessions:[]))if(!order.includes(x.id))order.push(x.id);
-  const sessions=order.map(id=>seen.get(id)).filter(Boolean).slice(0,KEEP.maxSess);
+  const sessions=order.map(id=>seen.get(id)).filter(Boolean); // 对话一段都不截，放不下时由 keepNow 提示
   const keep=new Set(sessions.map(x=>x.id).concat('new',DB.projects.map(x=>pjSid(x.id))));
   for(const id of Object.keys(conv))if(!keep.has(id)||gone.has(id))delete conv[id];
   const pj=new Map();

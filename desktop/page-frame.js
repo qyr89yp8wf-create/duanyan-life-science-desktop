@@ -32,8 +32,6 @@ let wanted=0,read=0; // 代码最后一次要求的滚动位置；读出来又�
 for(const name of Object.keys(own))Object.defineProperty(view,name,{configurable:true,
  get(){const value=own[name].get.call(scroller());if(name==='scrollTop')read=value;return value;},
  set(value){if(name==='scrollTop'&&value!==read)wanted=value;own[name].set?.call(scroller(),value);}});
-// 定位入口统一走这里：只滚内容区，平滑移动。
-window.revealSection=el=>el?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 
 // 报错后带到要改的那一栏：已经看得见就不滚，看不见才平滑移过去。
 window.revealField=el=>{if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});};

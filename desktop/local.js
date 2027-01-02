@@ -103,7 +103,7 @@ async function changeStorage(){
  if(result){workspace=result;updateStorage();onStorageChanged()}
 }
 const snapshot=LS.get('desk_sidebar',null);
-if(snapshot)chatGroups.splice(0,chatGroups.length,...snapshot);
+if(Array.isArray(snapshot))chatGroups.splice(0,chatGroups.length,...snapshot.filter(g=>g&&Array.isArray(g.members)));
 else {
  const roots=LS.get('desk_known',{});
  const last=LS.get('desk_project',null);
@@ -230,7 +230,8 @@ window.deskProjects={
  remove:async g=>{
   try{
    if(g.root)await call('forget',g.root.id);
-   chatGroups.splice(chatGroups.indexOf(g),1);
+   const at=chatGroups.indexOf(g);if(at<0)return;
+   chatGroups.splice(at,1);
    saveChatGroups();refresh();
   }catch(e){problem(e)}
  }
@@ -524,7 +525,8 @@ for(const type of ['dragover','drop'])window.addEventListener(type,e=>{
  e.preventDefault();e.stopImmediatePropagation();
  if(type==='drop'){
   const indicator=document.getElementById('v2-drop');if(indicator)indicator.hidden=true;
-  if(document.querySelector('#project-editor[open]'))return;
+  // 弹窗或登录页开着时不收文件；能引用文件的任务弹窗除外。
+  if([...document.querySelectorAll('dialog[open]')].some(d=>d.id!=='desk'&&!d.querySelector('.task-composer')))return;
   if([...e.dataTransfer.items].some(x=>x.webkitGetAsEntry?.()?.isDirectory))return problem(Error('请在新建或编辑项目时选择文件夹。'));
   importFiles(e.dataTransfer.files);
  }

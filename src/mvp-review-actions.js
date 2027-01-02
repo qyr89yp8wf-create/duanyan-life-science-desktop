@@ -64,7 +64,7 @@ const actions={
   createBatch:()=>batchWizard(),
   newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
   retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){if(S.route==='chat')render();else showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
-  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>['等待','运行中'].includes(e.status)).forEach(e=>e.status='已停止');r.state='已停止';r.ended=Date.now();save();render();}),
+  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);if(!r)return;if(!r.entries.some(e=>['等待','运行中'].includes(e.status))&&['已完成','部分成功','失败'].includes(r.state)){render();toast('任务已结束，无需停止');return;}r.entries.filter(e=>['等待','运行中'].includes(e.status)).forEach(e=>e.status='已停止');r.state='已停止';r.ended=Date.now();save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
   start:id=>{const r=getRun(id);r.state='运行中';r.started=Date.now();save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';r.ended=Date.now();save();render();},
   moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(batchNow(getRun(id))),output:id=>openOutput(getRun(id)),thread:selectThread,

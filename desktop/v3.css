@@ -2289,3 +2289,86 @@ html body :is(#side#side#side,#view#view#view#view) .history-update-dot{width:6p
 #side#side#side .history-item:has(.history-update-dot) .thread-time{visibility:hidden;}
 #side#side#side :is(.history-item,.group-row):is(:hover,:focus-within) .history-update-dot{visibility:hidden;}
 html body #app #side#side#side #chatGroups#chatGroups .group-row>:is([data-group-chat],[data-group-menu]){top:calc(50% - 19px);}
+
+/* ---------- 2027-01-02 逐页细节 ---------- */
+/* 侧栏：导航的提醒圆点和项目、对话的圆点落在同一列 */
+#side#side#side#side:not([data-collapsed="1"]) .nav>.history-update-dot{right:6px;}
+/* 工作台：圆点紧跟任务名，状态靠右；图标和左边的卡片一样对齐首行 */
+#view#view#view#view .wb-plan{align-items:flex-start;}
+#view#view#view#view .wb-plan .wb-line>:first-child{flex:0 1 auto;}
+#view#view#view#view .wb-plan .wb-line .wb-state{margin-left:auto;}
+/* 定时任务：同一行的控件同高、同字号 */
+#view#view#view#view#view .task-state-filter summary{height:36px;min-height:36px;font:400 14px/20px var(--sans);}
+#view#view#view#view#view .task-state-filter :is(label,button,[role=option],[role=menuitemradio]){font-size:14px;}
+#view#view#view#view#view .rd-card-foot .rw-btn.link{height:28px;min-height:28px;padding:0 4px;font:400 13px/20px var(--sans);}
+/* 详情页的状态和列表里用同一种标签 */
+#view#view#view#view :is(.detail-name,.rd-records article) >.rw-status{height:22px;padding:0 8px;border-radius:11px;background:var(--v3-bg-selected);font:500 12px/22px var(--sans);}
+#view#view#view#view :is(.detail-name,.rd-records article) >.rw-status[data-tone=ok]{background:var(--v3-status-success-bg);}
+#view#view#view#view :is(.detail-name,.rd-records article) >.rw-status[data-tone=warn]{background:var(--v3-status-warning-bg);}
+#view#view#view#view :is(.detail-name,.rd-records article) >.rw-status[data-tone=error]{background:var(--v3-status-danger-bg);}
+#view#view#view#view :is(.detail-name,.rd-records article) >.rw-status[data-tone=run]{background:var(--v3-mark-live-bg);}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a#a#a)>header>.rw-status{height:22px;min-height:22px;padding:0 8px;border-radius:11px;font:500 12px/22px var(--sans);}
+/* 任务描述：收起时只看正文，链接之间留出间隔 */
+#view#view#view .plan-say>.plan-cut~p,#view#view#view .plan-say.is-open>.plan-cut{display:none;}
+#view#view#view .plan-say.is-open>.plan-cut~p{display:block;}
+#view#view#view#view .plan-say+.rw-btn.link{display:block;margin-top:8px;}
+#view#view#view#view .watch-facts :is(dt,dd){font:400 14px/22px var(--sans);}
+/* 报告正文不拉满整张卡片，一行不超过五十多个字 */
+#view#view#view#view .watch-report :is(p,li){max-width:820px;}
+/* 删除放在最左，平时不抢眼，悬停才变红 */
+#view#view#view#view#view .detail-actions .rw-btn.is-danger{background:transparent;box-shadow:none;color:var(--v3-text-secondary);}
+@media(hover:hover){#view#view#view#view#view .detail-actions .rw-btn.is-danger:hover{background:var(--v3-status-danger-bg);color:var(--v3-status-danger);}}
+/* 失败原因用浅红底，和任务卡片一致 */
+#view#view#view#view .why-list{background:var(--v3-status-danger-bg);}
+/* 资料库：有没有来源任务，行高都一样 */
+#view#view#view#view .has-row-actions tbody td{height:50px;padding-block:7px;}
+#view#view#view#view .has-row-actions tbody td .rw-btn{min-height:32px;}
+/* 正文里的列表和段落同字号 */
+#view#view#view#view .chat-flow .turn-ai .turn-p :is(li,li p){font:var(--v3-type-reading);}
+#view#view#view#view .chat-flow .turn-p :is(strong,b),#view#view#view#view .desk-config strong{font-weight:600;}
+#view#view#view#view .desk-config small:empty{display:none;}
+/* 图表选项：两列排开，不在窄栏里竖着摞 */
+#threadDock#threadDock#threadDock :is(.chart-set,.cell-controls){display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));align-items:end;gap:10px 12px;}
+#threadDock#threadDock#threadDock :is(.chart-set,.cell-controls) :is(label,.ctl-dd,select){width:100%;min-width:0;max-width:none;}
+#threadDock#threadDock#threadDock .chart-cols{justify-self:start;}
+#threadDock#threadDock#threadDock .cell-comparison svg text{font:400 11px/1 var(--sans);}
+/* 工具菜单的选中和键盘焦点用和其他菜单一样的圆角 */
+html body .plugin-options.plugin-options button:not(#a#a#a){border-radius:var(--v3-radius-small);}
+/* 弹窗：两个按钮同高，左右留白和表单弹窗一致 */
+html body dialog:not(#a#a#a) .card-h{padding-inline:28px;gap:12px;}
+html body dialog:not(#a#a#a) .card-b{padding-inline:28px;}
+html body dialog:not(#a#a#a) .card-h>.btn:not(.icon,[aria-label=关闭]){height:36px;min-height:36px;padding-inline:16px;}
+html body dialog:not(#a#a#a) .wc-when :is(.ctl-dd,.ui-temporal-trigger,input){font:400 14px/20px var(--sans);}
+html body dialog:not(#a#a#a) .wc-when .ctl-dd *{font-weight:400;}
+html body dialog:not(#a#a#a) .tc-bar .ctl-dd .dd-ic{margin:0;}
+/* 任务名后面不再为隐藏的箭头留位，圆点紧跟名称 */
+#view#view#view#view .wb-plan .wb-name{gap:0;}
+#view#view#view#view .wb-plan .wb-name svg{display:none;}
+/* 序列逐位对齐，用等宽字体 */
+#view#view#view#view .batch-plan textarea{font:400 13px/20px ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;}
+#view#view#view#view .batch-plan .ctl-dd.as-input{height:36px;min-height:36px;}
+#view#view#view#view .batch-plan :is(.btn,.rw-btn):not(.link){min-width:72px;}
+/* 插件卡片每一排同高 */
+#view#view#view#view .chart-grid{grid-auto-rows:1fr;}
+/* 搜索打开时和页签分开 */
+#view#view#view#view .wb-head:has(input[type=search]) .wb-tabs{margin-right:16px;}
+/* 账号头像和侧栏一致 */
+#view#view#view#view .me-av{background:var(--v3-action-primary);color:var(--v3-text-inverse);}
+/* 「定时」标签在浅底上也看得清 */
+html body #app :is(#side#side#side,#view#view#view) .conv-tag{background:#14294A14;color:var(--v3-text-secondary);}
+/* 提示条在最顶层显示，去掉浏览器给顶层元素的默认外框 */
+#toasts.toast-host{top:auto;right:auto;width:max-content;height:auto;margin:0;padding:0;border:0;background:transparent;overflow:visible;}
+/* 能点的文字标题和来源，悬停时给出反馈 */
+@media(hover:hover){
+#view#view#view#view :is(.rd-records .rd-title,.task-card .task-name:is(button),[class^=ds-] td button:not(.rw-btn,.row-action-more),.about-legal :is(a,button)):hover,html body #app .task-card .task-name:is(button):not(#a#a#a):hover{color:var(--v3-text-link);}
+}
+/* 小屏打开任务结果：列表收窄，标题独占一行，不被右边的按钮挤没 */
+@media(max-width:1439px){#threadDock#threadDock#threadDock[data-list=tasks]:not(.no-view) .dock-main{grid-template-columns:264px minmax(0,1fr);}}
+#threadDock#threadDock#threadDock .dock-body{container-type:inline-size;}
+@container(max-width:379px){
+#threadDock#threadDock#threadDock#threadDock:not(.art-stage) .dock-file-head:has(.dock-turn:not([hidden]),.dock-plot){flex-wrap:wrap;align-content:center;height:88px;row-gap:2px;}
+#threadDock#threadDock#threadDock .dock-file-head:has(.dock-turn:not([hidden]),.dock-plot)>h2{flex:1 0 100%;margin:0;}
+#threadDock#threadDock#threadDock .dock-file-head:has(.dock-turn:not([hidden]),.dock-plot)>:not(h2){margin:0;flex:none;}
+#threadDock#threadDock#threadDock .dock-file-head:has(.dock-turn:not([hidden]),.dock-plot)>h2+*{margin-left:-8px;}
+#threadDock#threadDock#threadDock .dock-file-head:has(.dock-turn:not([hidden]),.dock-plot)>.dock-view{margin-left:auto;}
+}

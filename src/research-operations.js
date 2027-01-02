@@ -96,7 +96,7 @@ const watchPace=1100;
 const planText=p=>[p.scope!==p.content&&!/^没有(填写|记录)$/.test(p.scope||'')&&p.scope,p.content].filter(Boolean).join('\n\n');
 const isLiteraturePlan=p=>p.id===watchId&&planText(p)===watchScope+'\n\n'+literatureBrief;
 // 长描述先收成四行，点「展开全文」看完整内容。
-const planSay=text=>'<div class="plan-say"><p>'+esc(text)+'</p>'+(text.length>140||text.split('\n').length>4?'<button type="button" class="rw-btn link" data-plan-more aria-expanded="false">展开全文</button>':'')+'</div>';
+const planSay=text=>'<div class="plan-say">'+(text.length>140||text.split('\n').length>4?'<p class="plan-cut">'+esc(text.replace(/\n\s*\n/g,'\n'))+'</p>':'')+'<p>'+esc(text)+'</p>'+(text.length>140||text.split('\n').length>4?'<button type="button" class="rw-btn link" data-plan-more aria-expanded="false">展开全文</button>':'')+'</div>';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-plan-more]');if(!b)return;const on=b.parentElement.classList.toggle('is-open');b.setAttribute('aria-expanded',String(on));b.textContent=on?'收起':'展开全文';});
 const watchStepNames=example=>example?['确认检索范围','检索本地文献快照','核对历史记录','写出周报']:['读取任务描述','记录本次执行'];
 function watchReportOf(r,p){
@@ -381,7 +381,7 @@ V.watchdetail=()=>{
   const resume=planExpired(p)?btn('修改截止日期','watchEdit',p.id):btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+resume+
     (live?btn('停止本次','watchStop',live.id,'primary'):btn('立即运行','watchNow',p.id,'primary'));
-  return page(detailHeader(btn(runBackLabel(),'back','','back'),p.name,'定时任务',actions,tag(planState(p)))+
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),p.name,'',actions,tag(planState(p)))+
     (live?'<section class="detail-summary watch-running"><h2>正在执行</h2>'+watchLive(live)+hint(live.trigger+' · 开始于 '+stamp(live.at))+'</section>':'')+
     '<section class="detail-summary detail-columns"><div><h2>任务描述</h2>'+planSay(planText(p))+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+

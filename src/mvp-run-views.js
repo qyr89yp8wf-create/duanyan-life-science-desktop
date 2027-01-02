@@ -191,6 +191,8 @@ function batchRunDetail(r){
   if(r.largeFasta)fastaProgress(r);
   const failed=count(r,'失败'),done=count(r,'完成'),waiting=count(r,'等待');
   const terminal=r.entries.length-waiting-count(r,'运行中');
+  // 停下来没做的不算进条里，条的长度就是做过的部分。
+  const tried=terminal-count(r,'已停止');
   const history=related('batch',r.batch);
   const plan=getPlan(r.plan);
   const child=history.find(x=>x.parent===r.id);
@@ -204,7 +206,7 @@ function batchRunDetail(r){
     '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>任务描述</dt><dd>'+esc(taskAbout(r))+'</dd><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+(liveThread(r.session)?'对话「'+btn(threadTitleOf(r.session),'thread',r.session,'link')+'」':r.session?'来源对话已删除':'无来源对话')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
-    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%'+(r.state==='失败'?'':';--bad:#D39A3A')+'"></progress>'+
+    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+tried+'" style="--failed:'+(tried?Math.round(failed/tried*100):0)+'%'+(r.state==='失败'?'':';--bad:#D39A3A')+'"></progress>'+
     hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+'</div></div>'+
     '<details><summary>运行信息</summary><dl><dt>运行编号</dt><dd>'+esc(r.id)+'</dd><dt>提交时间</dt><dd>'+stamp(r.at)+'</dd>'+
     (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+

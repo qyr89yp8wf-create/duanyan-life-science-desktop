@@ -47,7 +47,7 @@ const save = () => {
   // 写不下时先丢掉最老的执行记录保住最近的，再写不下才说一声，不让任务记录悄悄丢
   const body={...runState,active,drafts:persisted(runState.drafts),refs:persisted(runState.refs)};
   if(!LS.set('research_runs_v1',body)){
-    const kept=(body.runs||[]).slice(-200);
+    const recent=new Set([...(body.runs||[])].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,200)),kept=(body.runs||[]).filter(r=>recent.has(r));
     if(kept.length<(body.runs||[]).length&&LS.set('research_runs_v1',{...body,runs:kept})){
       runState.runs=kept;
       if(!save.trimmed){save.trimmed=true;toast('存储空间即将用尽，仅保留最近 200 条执行记录');}

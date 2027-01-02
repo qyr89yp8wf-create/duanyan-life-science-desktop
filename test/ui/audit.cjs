@@ -1,5 +1,5 @@
 // 界面排版检查：每个页面 × 多种宽度 × 多份数据（全新、旧版本存档、边界数据）。
-// 用法：node test/ui/audit.cjs [--app=目录] [--data=new,v1.1,edge] [--width=840,1440] [--page=定时任务] [--shots=目录]
+// 用法：node test/ui/audit.cjs [--app=目录] [--data=new,v1.1,edge] [--width=840,1440] [--height=720] [--page=定时任务] [--shots=目录]
 const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),{pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const arg=(k,d)=>(process.argv.find(a=>a.startsWith('--'+k+'='))||'').split('=').slice(1).join('=')||d;
@@ -79,7 +79,7 @@ const fixed=/^(工具|模型菜单|工具菜单|添加文件|账户|插件|技�
  const browser=await chromium.launch({channel:'chrome'}),bad=[];let count=0;
  const jobs=[];for(const d of datas)for(const w of widths)jobs.push([d,w]);
  async function run([d,w]){
-  const ctx=await browser.newContext({viewport:{width:w,height:w<900?760:900},reducedMotion:'reduce'}),base="window.open=()=>null;localStorage.dy_keepTest='1';localStorage.dy_desktop_login_v1='true';window.auditGo="+auditGo+";window.auditRuns="+runsOf+";";
+  const ctx=await browser.newContext({viewport:{width:w,height:+arg('height','')||(w<900?760:900)},reducedMotion:'reduce',bypassCSP:d!=='new'}),base="window.open=()=>null;localStorage.dy_keepTest='1';localStorage.dy_desktop_login_v1='true';window.auditGo="+auditGo+";window.auditRuns="+runsOf+";";
   await ctx.addInitScript(base+(olds.includes(d)?"if(!sessionStorage.x){sessionStorage.x=1;Object.assign(localStorage,"+JSON.stringify(archive(d))+")}":''));
   await ctx.addInitScript(fs.readFileSync(path.join(__dirname,'rules.js'),'utf8'));
   const page=await ctx.newPage();let now='打开';page.setDefaultTimeout(8000);

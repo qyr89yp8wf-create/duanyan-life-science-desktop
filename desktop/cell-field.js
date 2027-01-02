@@ -243,13 +243,16 @@ function cellField(first='page'){
  };
  const leave=()=>{clearTimeout(rest);pointer.on=0;wake();};
  // 内容滚动时，让位的区域跟着走。
+ const off=new AbortController(),on={signal:off.signal};
  let scrolling=0;
- addEventListener('scroll',()=>{if(!scrolling)scrolling=requestAnimationFrame(()=>{scrolling=0;canvas.repaint();});},{capture:true,passive:true});
- addEventListener('pointermove',e=>{if(canvas.isConnected)move(e);},{passive:true});
- document.documentElement.addEventListener('pointerleave',leave);addEventListener('blur',leave);
- new ResizeObserver(size).observe(canvas);
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake();}).observe(canvas);
- document.addEventListener('close',wake,true);still.addEventListener('change',wake);document.addEventListener('visibilitychange',wake);
+ addEventListener('scroll',()=>{if(!scrolling)scrolling=requestAnimationFrame(()=>{scrolling=0;canvas.repaint();});},{capture:true,passive:true,...on});
+ addEventListener('pointermove',e=>{if(canvas.isConnected)move(e);},{passive:true,...on});
+ document.documentElement.addEventListener('pointerleave',leave,on);addEventListener('blur',leave,on);
+ const sizes=new ResizeObserver(size);sizes.observe(canvas);
+ const sight=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake();});sight.observe(canvas);
+ document.addEventListener('close',wake,{capture:true,...on});still.addEventListener('change',wake,on);document.addEventListener('visibilitychange',wake,on);
+ // 用完就拆掉：浏览器同时只保留有限个画布，登录页反复打开会挤掉首页的。
+ canvas.destroy=()=>{off.abort();sizes.disconnect();sight.disconnect();clearTimeout(rest);lost=true;gl.getExtension('WEBGL_lose_context')?.loseContext();};
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
  canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
  canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();if(still.matches){now=[...goal];speed.fill(0);paint();}else wake();};

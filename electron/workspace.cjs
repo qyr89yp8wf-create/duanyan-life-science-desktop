@@ -1,7 +1,12 @@
 const fs=require('node:fs/promises'),path=require('node:path');
 const {app,dialog,shell}=require('electron');
 const config=path.join(app.getPath('userData'),'storage.json');
-const initial=require('node:fs').existsSync(config)?JSON.parse(require('node:fs').readFileSync(config,'utf8')).storage:path.join(app.getPath('userData'),'Workspace');
+// 记录损坏或缺少路径时回到默认位置，不影响启动。
+function savedStorage(){
+ try{const dir=JSON.parse(require('node:fs').readFileSync(config,'utf8')).storage;if(typeof dir==='string'&&path.isAbsolute(dir))return dir}catch{}
+ return path.join(app.getPath('userData'),'Workspace');
+}
+const initial=savedStorage();
 let storage=initial;
 app.commandLine.appendSwitch('disk-cache-dir',path.join(storage,'.duanyan','Cache'));
 async function folder(base,name){
@@ -27,7 +32,8 @@ async function manage(win,action,id,text){
   const dest=(await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory']})).filePaths[0];
   if(!dest)return null;
   const info=await setup(await fs.realpath(dest));
-  await fs.writeFile(config,JSON.stringify(info));
+  await fs.writeFile(config+'.tmp',JSON.stringify(info));
+  await fs.rename(config+'.tmp',config);
   storage=info.storage;return info;
  }
  const root=await folder(storage,'Skills');
@@ -46,10 +52,11 @@ async function manage(win,action,id,text){
   if(!src)throw Error('已取消');
   id=path.basename(src);
   if(!valid(id))throw Error('文件夹名称不可用');
-  const body=await read(src),dest=path.join(root,id);
+  const body=await read(src).catch(e=>{throw e.code==='ENOENT'?Error('所选文件夹中缺少 SKILL.md'):e}),dest=path.join(root,id);
   if(await fs.realpath(src)===dest)return id;
-  await fs.mkdir(dest);
-  await fs.writeFile(path.join(dest,'SKILL.md'),body,{flag:'wx'});
+  await fs.mkdir(dest).catch(e=>{throw e.code==='EEXIST'?Error('已有同名技能「'+id+'」，请先卸载'):e});
+  try{await fs.writeFile(path.join(dest,'SKILL.md'),body,{flag:'wx'})}
+  catch(e){await fs.rm(path.join(dest,'SKILL.md'),{force:true}).catch(()=>{});await fs.rmdir(dest).catch(()=>{});throw e}
   return id;
  }
  if(id&&!valid(id))throw Error('无效的技能名称');

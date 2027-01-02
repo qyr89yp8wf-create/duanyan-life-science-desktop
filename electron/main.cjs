@@ -15,7 +15,7 @@ else if(!app.commandLine.hasSwitch('user-data-dir'))app.setPath('userData',path.
 protocol.registerSchemesAsPrivileged([{scheme:'duanyan',privileges:{secure:true,standard:true,supportFetchAPI:true}}]);
 const {manage}=require('./workspace.cjs');
 const {openLaunch}=require('./launch.cjs');
-let win,db,lastSaved='',busy=false,opening=false,loginWaiting=false;
+let win,db,lastSaved='',busy=false,opening=false,loginWaiting=false,ready=false;
 function saved(file){
   lastSaved=file;
   if(win&&!win.isDestroyed())win.webContents.send('saved',path.basename(file));
@@ -27,7 +27,7 @@ function returnFromLogin(url){
   if(!isLogin(url))return;
   focusWindow();
   // 还在启动时先记下，主界面出来后再带到确认账号这一步。
-  if(opening){loginWaiting=true;return}
+  if(opening||!win){loginWaiting=true;if(!opening&&ready)openWindow();return}
   if(win&&!win.isDestroyed())win.webContents.send('login');
 }
 function isApp(url){return url.split('#')[0]===home}
@@ -122,7 +122,7 @@ async function openWindow(){
     }
     return {action:'deny'};
   });
-  win.on('closed',()=>{win=null});
+  win.on('closed',()=>{win=null;opening=false});
   const main=win.webContents,launch=await openLaunch(win,kind).catch(err=>{console.error(err);return null});
   if(win?.webContents!==main)return;
   if(!testing)win.show();
@@ -164,7 +164,8 @@ else{
   app.whenReady().then(async()=>{
     if(isMac&&!app.isPackaged)app.dock?.setIcon(path.join(__dirname,'../desktop/logo.png')); // 从源码运行时也用端砚图标
     configure();
+    ready=true;
     await openWindow();
-    app.on('activate',()=>{if(!win)openWindow()});
+    app.on('activate',()=>{if(!win&&!opening)openWindow()});
   }).catch(err=>{console.error(err);if(!testing)dialog.showErrorBox('端砚启动失败',err.message);app.exit(1)});
 }

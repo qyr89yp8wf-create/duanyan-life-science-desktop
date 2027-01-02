@@ -54,7 +54,6 @@ function buildChart(kind,table,at){
 }
 
 /* ---- 卡片和文件 ---- */
-const chartBase=card=>card.base+'.png';
 function newChart(kind,ref,table,at){
  const built=buildChart(kind,table,at);if(built.error)return built;
  const stem=ref.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|\s]+/g,'_').replace(new RegExp('_?'+chartTool(kind).zh+'$'),'')+'_'+chartTool(kind).zh,used=new Set(convOf().flatMap(m=>m.cards||[]).filter(c=>c.t==='chart').map(c=>c.base));
@@ -175,7 +174,7 @@ function deliverReply(thread,reply){
  push(reply);save();keepNow();playReply(convOf().at(-1));if(!convOf().at(-1)._live)render();
 }
 async function runChartSample(kind){
- const spec=chartKinds[kind],body=spec.sample(),name='示例_'+chartTool(kind).zh+(body.startsWith('>')?'.fasta':'.csv'),id=uid('upload');
+ const spec=chartKinds[kind],body=spec.sample(),name='示例_'+chartTool(kind).zh+(body.startsWith('>')?'.fasta':'.csv'),id='sample:'+name;
  await window.desktopUploads.put(id,new Blob([body]));
  const ref={id,name,local:true,source:'sample:'+name,version:'示例 · '+body.length+' B',at:Date.now(),session:sid()};
  runState.refs[sid()]=[ref];
@@ -233,17 +232,18 @@ document.addEventListener('change',event=>{
  form.innerHTML=columnForm(c);form.style.marginBottom=Math.max(0,was-form.offsetHeight)+'px'; // 表单变矮时补上差的高度，正在操作的下拉框不会移动
  form.querySelector(focus)?.focus({preventScroll:true});keepSoon();
 });
+const drawing=new Set(); // 正在读文件的卡片；不写进存档，刷新后可以重新点
 document.addEventListener('click',async event=>{
  const show=event.target.closest('[data-chart-show]');
  if(show){const file=threadDock.cards.find(c=>c.file?.id===show.dataset.chartShow+':.png');if(file)holdPlace('[data-chart-show="'+show.dataset.chartShow+'"]',()=>openThreadWorkspace(file.key));return;}
  const start=event.target.closest('[data-chart-draw]'),again=event.target.closest('[data-chart-cols]');
  if(start){
-  const c=askCard(start.dataset.chartDraw),thread=sid();if(!c||c.done||c.busy)return;
+  const c=askCard(start.dataset.chartDraw),thread=sid();if(!c||c.done||drawing.has(c.id))return;
   // 画不出来的原因留在表单里，改了列才消失。
   const stay=why=>{c.why=why;const form=document.querySelector('.chart-ask[data-ask="'+c.id+'"]');if(form){form.innerHTML=columnForm(c);form.querySelector('[data-chart-draw]').focus({preventScroll:true});}keepSoon();};
   if(!pluginEnabled(c.kind)){stay('「'+chartTool(c.kind).zh+'」插件已停用，请先启用');return;}
-  c.busy=true;start.disabled=true;
-  const ref={id:c.ref,name:c.file,source:c.source,local:true},{table,reason}=await readChartFile(ref);delete c.busy;start.disabled=false;
+  drawing.add(c.id);start.disabled=true;
+  const ref={id:c.ref,name:c.file,source:c.source,local:true},{table,reason}=await readChartFile(ref);drawing.delete(c.id);start.disabled=false;
   if(!table){stay(reason==='文件读取失败，请重新添加'?'原文件已删除，请重新添加后再绘制':reason);return;}
   const made=newChart(c.kind,ref,table,c.at);
   if(made.error){stay(made.error);return;}
@@ -253,7 +253,8 @@ document.addEventListener('click',async event=>{
  if(again){
   const card=chartCards().find(c=>c.id===again.dataset.chartCols),last=convOf().at(-1);if(!card)return;
   if(last?.cards?.some(c=>c.t==='chartColumns'&&!c.done)||last?._live){toast(last._live?'请等待当前回答结束':'对话中已有一项未完成的列选择');return;}
-  again.disabled=true;const ref={id:card.ref,name:card.file,source:card.sample?'sample:'+card.file:'',local:true},{table}=await readChartFile(ref);again.disabled=false;
+  again.disabled=true;const thread=sid(),ref={id:card.ref,name:card.file,source:card.sample?'sample:'+card.file:'',local:true},{table}=await readChartFile(ref);again.disabled=false;
+  if(sid()!==thread)return;
   if(!table){toast('原文件已删除，无法重新选择列');return;}
   const at=Object.fromEntries(Object.entries(card.cols).map(([k,n])=>[k,table.cols.find(c=>c.name===n)?.i]).filter(p=>p[1]!==undefined));
   push({role:'ai',text:'请重新选择列。原图表将保留。',cards:[columnAsk(card.kind,ref,table,at,'')]});save();keepNow();render();scrollEnd();

@@ -4,7 +4,7 @@ const virtualName='T 细胞药物扰动预测';
 const virtualRef=tcellReference();
 function virtualSummary(){
   const title='IL7R · CD4 记忆 T 细胞';
-  const metrics=[['对照平均表达','1.5'],['扰动后预测平均表达','2.7'],['预测差值','+1.2']];
+  const metrics=[['对照平均表达','1.5'],['预测平均表达','2.7'],['预测差值','+1.2']];
   const note='示意数值，两组采用相同的归一化尺度。';
   if(S.route==='chat'){
     const values=metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('');

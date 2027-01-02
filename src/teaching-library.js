@@ -155,7 +155,7 @@ function planCheck(c){
 }
 const findBatchPlan=id=>{for(const m of convOf()){const i=(m.cards||[]).findIndex(c=>c.id===id);if(i>=0)return {m,i,c:m.cards[i]};}return null;};
 CARD.batchPlan=c=>{
-  const allowed=k=>k==='quality'||k===c.method||pluginEnabled(['extend','score'].includes(k)?'resist':'protein');
+  const allowed=k=>k===c.method||k!=='quality'&&pluginEnabled(['extend','score'].includes(k)?'resist':'protein');
   const submit=btn('提交','planSubmit',c.id,'primary');
   return '<section class="rw-run-card batch-plan" data-plan="'+esc(c.id)+'"><h3>核对输入</h3>'+
     field('处理方式','<select data-plan-method>'+Object.entries(planLabels).filter(([k])=>allowed(k)).map(([k,v])=>'<option value="'+k+'" '+(k===c.method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
@@ -182,9 +182,9 @@ document.addEventListener('change',e=>{
 actions.planSubmit=id=>{
   const found=findBatchPlan(id);if(found?.c.t!=='batchPlan')return;
   const {m,i,c}=found,rows=planRows(c),valid=rows.filter(e=>!e.reason);if(!valid.length)return;
-  const r=c.method==='quality'?
-    record({name:'文件质量检查',source:'批量执行',batch:uid('BATCH'),session:sid(),entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'}):
-    makeTeachingBatch(c.method,readSequenceRows(c.records),sid());
+  // 只有文件名查不了内容：改为请用户添加文件，不建一条跑不动的任务。
+  if(c.method==='quality'){m.text='检查或汇总前需添加文件。支持 CSV、TSV 和 TXT。';m.needFile=true;m.cards.splice(i,1);save();keepNow();render();return;}
+  const r=makeTeachingBatch(c.method,readSequenceRows(c.records).filter((_,n)=>!rows[n]?.reason),sid());
   r.tool=planLabels[c.method];
   m.text='已提交 '+valid.length+' 项'+(rows.length>valid.length?'，'+(rows.length-valid.length)+' 项无效未运行':'')+'。';
   m.cards[i]={t:'reviewRun',id:c.id,run:r.id};
@@ -232,8 +232,11 @@ setInterval(()=>{
   const active=runs().filter(r=>r.teachingMethod&&r.state==='运行中');if(!active.length)return;
   const before=active.map(r=>r.entries.map(e=>e.status).join()).join('|');
   active.forEach(advanceTeaching);
-  if(active.map(r=>r.entries.map(e=>e.status).join()).join('|')!==before){save();if(!document.querySelector('dialog[open]'))render();}
+  if(active.map(r=>r.entries.map(e=>e.status).join()).join('|')!==before){save();if(document.querySelector('dialog[open]'))paintLater=true;else render();}
 },1200);
+// 弹窗开着时不重画，关掉后补一次。
+let paintLater=false;
+document.addEventListener('close',()=>{if(paintLater&&!document.querySelector('dialog[open]')){paintLater=false;render();}},true);
 
 const proteinSnapshot='MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLLSHCLLVTLAAHLPAEFTPAVHASLDKFLASVSTVLTSKYR';
 const uniprotSource='https://www.uniprot.org/uniprotkb/P69905/entry';

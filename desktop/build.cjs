@@ -11,7 +11,7 @@ function replace(target,value){
 replace(read('src/chat-groups.js'),read('desktop/projects.js'));
 replace("row('group','移至分组')","row('group','移至项目')");
 replace("lbl.textContent='未分组'","lbl.textContent='对话'");
-replace('<head>',"<head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">");
+replace('<head>',"<head><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\">");
 replace('data-act="acctna">退出登录','data-service="logout">退出登录');
 replace('<body>','<body><script src="./assets/vendor/markdown-it/markdown-it.min.js"></script><script src="./assets/cases/virome.js"></script><script>window.DY_MVP=1</script><link rel="stylesheet" href="desktop.css">');
 src=src.replace(/<link rel="stylesheet" href="https:\/\/fonts.googleapis.com[^>]+>/g,'');

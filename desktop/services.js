@@ -22,6 +22,7 @@
  window.legalLinks=()=>legalLinks;
  let returned=()=>{};
  window.desktopAPI?.onLogin?.(()=>returned());
+ function closeLogin(dialog){dialog.querySelector('canvas')?.destroy?.();dialog.remove();}
  function signIn(){
    // 直接打开某一页时先登录，登录完回到那一页，不要一律丢到新对话
    const wanted=(location.hash.slice(1)||'').replace(/[^\w-]/g,'');
@@ -45,19 +46,24 @@
      main.focus({preventScroll:true});
    }
    // 授权在下载页完成：客户端打开网页并等待，网页授权后用 duanyan://login 唤起客户端，再由用户确认账号。
-   const openSite=()=>window.desktopAPI?.request?window.desktopAPI.request('login','','',''):window.open(loginPage,'_blank','noopener');
+   const openSite=async()=>{
+     if(!window.desktopAPI?.request){window.open(loginPage,'_blank','noopener');return;}
+     const result=await window.desktopAPI.request('login','','','').catch(()=>({error:true})),tip=main.querySelector('.login-tip');
+     if(tip)tip.textContent=result?.error?'登录页未能打开，请检查默认浏览器设置后点击「重新打开登录页」。':openedTip;
+   };
+   const openedTip='登录页已在浏览器中打开。授权后将自动返回此处；如未跳转，请点击「我已完成授权」。';
    function authorize(){
-     openSite();
-     main.innerHTML=head+'<h1 class="login-auth">在浏览器中完成登录</h1><p class="login-tip">登录页已在浏览器中打开。授权后将自动返回此处；如未跳转，请点击「我已完成授权」。</p><button class="primary">我已完成授权'+arrow+'</button><div class="login-links"><button class="login-back" data-reopen>重新打开登录页</button><button class="login-back" data-back>返回</button></div>';
+     main.innerHTML=head+'<h1 class="login-auth">在浏览器中完成登录</h1><p class="login-tip">'+openedTip+'</p><button class="primary">我已完成授权'+arrow+'</button><div class="login-links"><button class="login-back" data-reopen>重新打开登录页</button><button class="login-back" data-back>返回</button></div>';
      main.querySelector('.primary').onclick=confirm;
      main.querySelector('[data-reopen]').onclick=openSite;
      main.querySelector('[data-back]').onclick=start;
+     openSite();
      main.querySelector('.primary').focus();
    }
    function confirm(){
      main.innerHTML=head+'<h1 class="login-auth">确认登录</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">进入端砚'+arrow+'</button><div class="login-links"><button class="login-back">切换账号</button></div>';
      main.querySelector('.primary').onclick=()=>{
-       LS.set(authKey,true);dialog.close();dialog.remove();
+       LS.set(authKey,true);dialog.close();closeLogin(dialog);
        go(wanted&&wanted!=='login'&&typeof V[wanted]==='function'?wanted:'chat');
      };
      main.querySelector('.login-back').onclick=authorize;
@@ -75,6 +81,6 @@
    if(e.key!=='dy_'+authKey)return;
    const on=e.newValue==='true';
    if(!on&&!document.getElementById('desktop-login'))signIn();
-   if(on)document.getElementById('desktop-login')?.remove();
+   const shown=document.getElementById('desktop-login');if(on&&shown)closeLogin(shown);
  });
 }

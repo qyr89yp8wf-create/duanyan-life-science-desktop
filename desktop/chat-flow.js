@@ -49,7 +49,7 @@ function tickReply(m){
   const size=m._size||(m.text||'').length,span=Math.min(1900,Math.max(420,size*5));
   m._shown=Math.ceil(size*Math.min(1,(gone-lead)/span));
   // 正在用输入法选字时不重画输入框，等选完再收尾。
-  if(m._size!=null&&gone-lead>=span&&!(composing&&onScreen(m)))return endReply(m);
+  if((m._size!=null||!onScreen(m))&&gone-lead>=span&&!(composing&&onScreen(m)))return endReply(m);
  }
  if(onScreen(m)){paintReply(m);scrollEnd();}
  setTimeout(()=>tickReply(m),33);
@@ -93,7 +93,6 @@ window.liveReplies=()=>[...inFlight].filter(m=>threadOf(m)).map(m=>{
 // 右侧面板用：这段过程是不是正在执行、执行到第几步。
 window.liveCot=id=>{const m=[...inFlight].find(x=>x.cot?.id===id);return m?{at:m._at,writing:m._at>=stepCount(m)}:null;};
 window.keepCotOpen=id=>{const m=[...inFlight].find(x=>x.cot?.id===id);if(m)m._open=true;};
-window.stopReply=id=>{const m=[...inFlight].find(x=>threadOf(x)===id);if(!m)return false;const ok=haltReply(m);if(ok){save();keepNow();}return ok;};
 const finishNow=()=>{for(const m of inFlight)if(onScreen(m))endReply(m);};
 function dropRuns(m){
  const ids=(m.cards||[]).map(c=>c.run).filter(Boolean),list=runs();
@@ -174,7 +173,7 @@ const sampleFiles={
 async function checkSamples(){
  const refs=[];
  for(const [name,body] of Object.entries(sampleFiles)){
-  const id=uid('upload'),blob=new Blob([body]);await window.desktopUploads.put(id,blob);
+  const id='sample:'+name,blob=new Blob([body]);await window.desktopUploads.put(id,blob);
   refs.push({id,name,local:true,source:'sample:'+name,version:'示例 · '+blob.size+' B',at:Date.now(),session:sid()});
  }
  runState.refs[sid()]=refs;
@@ -250,28 +249,39 @@ agentSend=function(){
  return result;
 };
 // 重新生成只对最后一条回答开放：撤回这一问一答，用原来的问题和文件再发一次，输入框里没发出的草稿不动。
+// 删掉的文件不再放回输入框。
+const keptRefs=refs=>{const kept=(refs||[]).filter(r=>!refGone(r.id));if(kept.length<(refs||[]).length)toast('部分原文件已删除，未重新引用');return kept;};
+function sendAside(refs,files,run){
+ const key=sid(),held=runState.refs[key]||[],waiting=S.askFiles||[];
+ runState.refs[key]=refs;S.askFiles=files;
+ run();
+ runState.refs[key]=held;S.askFiles=waiting;save();
+ return held.length||waiting.length;
+}
 function askAgain(index){
  const list=convOf(),mine=list[index-1];if(mine?.role!=='me'||index!==list.length-1)return;
- const draft=document.getElementById('ask')?.value||'',held=runState.refs[sid()]||[],files=S.askFiles||[];
+ const draft=document.getElementById('ask')?.value||'';
  dropRuns(list[index]);list.splice(index-1);
- const key=sid();runState.refs[key]=[...(mine.refs||[])];S.askFiles=[...(mine.files||[])];
  S.ask=mine.asked||mine.text;const box=document.getElementById('ask');if(box)box.value=S.ask;
  if(mine.tool)S.useTools=[mine.tool];
- agentSend();
- runState.refs[key]=held;S.askFiles=files;setDraft(draft);save();
- if(draft||held.length||files.length)render();
+ const held=sendAside(keptRefs(mine.refs),[...(mine.files||[])],()=>agentSend());
+ setDraft(draft);
+ if(draft||held)render();
 }
 document.addEventListener('click',event=>{
  const go=event.target.closest('[data-try]');
  if(go){
   finishNow();S.ask=promptFor(go.dataset.try)[1];
   const box=document.getElementById('ask'),draft=box?.value||'';if(box)box.value=S.ask;
-  agentSend();if(draft){setDraft(draft);const now=document.getElementById('ask');if(now)now.value=draft;}
+  const held=sendAside([],[],()=>agentSend());
+  if(draft)setDraft(draft);
+  if(draft||held)render();
   return;
  }
  const need=event.target.closest('[data-need]');
  if(need){
-  if(need.dataset.need==='sample'){const kind=convOf().at(-1)?.chart;kind?runChartSample(kind):checkSamples();return;}
+  if(need.disabled)return;
+  if(need.dataset.need==='sample'){need.disabled=true;const kind=convOf().at(-1)?.chart;kind?runChartSample(kind):checkSamples();return;}
   event.stopPropagation();document.querySelector('.chat-ask [data-act=askfile]')?.click();return;
  }
  const again=event.target.closest('[data-again]');if(again){askAgain(+again.dataset.again);return;}
@@ -279,8 +289,9 @@ document.addEventListener('click',event=>{
  if(edit){
   const m=convOf()[+edit.dataset.userEdit],box=document.getElementById('ask');if(!m||!box)return;
   const text=m.asked||m.text;
-  if(box.value.trim()&&box.value!==text){toast('输入框中有未发送的内容，请先发送或清空');box.focus();return;}
-  if(m.refs?.length){runState.refs[sid()]=[...m.refs];save();}
+  const waiting=(runState.refs[sid()]||[]).some(r=>!m.refs?.some(x=>x.id===r.id))||S.askFiles?.length;
+  if((box.value.trim()&&box.value!==text)||waiting){toast('输入框中有未发送的内容，请先发送或清空');box.focus();return;}
+  if(m.refs?.length){runState.refs[sid()]=keptRefs(m.refs);save();}
   setDraft(text);render();
   const now=document.getElementById('ask');now.value=text;now.dispatchEvent(new Event('input',{bubbles:true}));now.focus();now.setSelectionRange(text.length,text.length);
   return;

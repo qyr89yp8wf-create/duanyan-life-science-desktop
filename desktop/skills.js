@@ -395,23 +395,25 @@ async function runSelected(s,text){
   return String(result.text||'').trim()||'模型未返回内容。';
  }catch(e){return '已读取「'+s.name+'」的技能说明。'+modelErr(e)}
 }
+// 上次退出时没做完的，写明未完成。
+for(const list of Object.values(CONV))for(const m of Array.isArray(list)?list:[])if(m?.pending){m.text='操作未完成，请重新发送。';delete m.pending;}
 const baseSend=agentSend;
 agentSend=function(){
  const text=(document.getElementById('ask')?.value||S.ask||'').trim();
- const cmd=request(text),key=picked(),s=get(key);
+ const key=picked(),cmd=key?null:request(text),s=get(key);
  if(!text||(!cmd&&!key))return baseSend(...arguments);
  const thread=sid(),refs=runState.refs[thread]||[];
  // 带着附件也照常发送，回复里说明附件没有读取。
  const unread=refs.length||S.askFiles?.length?'附件未读取：技能目前仅处理文字。\n\n':'';
  acceptMessage(text);S.useTools=[];S.askFiles=[];
- const reply={role:'ai',at:nowStamp(),text:cmd?'正在核对本地技能…':'正在使用「'+(s?.name||'技能')+'」…'};
+ const reply={role:'ai',at:nowStamp(),text:cmd?'正在核对本地技能…':'正在使用「'+(s?.name||'技能')+'」…',pending:true};
  if(!cmd&&s){reply.usedTools=[s.name];reply.usedSkills=[s.name]}
  const history=convOf(thread);history.push(reply);
  save();render();scrollEnd();
  const result=cmd?manage(cmd):runSelected(s,text);
  return result.catch(e=>e.message||'技能操作失败，请重试。').then(message=>{
   if(!history.includes(reply))return;
-  reply.text=unread+message;save();keepNow();
+  reply.text=unread+message;delete reply.pending;save();keepNow();
   if(thread===sid()&&S.route==='chat'){render();scrollEnd()}
  });
 };

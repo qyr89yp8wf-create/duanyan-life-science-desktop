@@ -16,10 +16,11 @@ actions.openSequenceFile=async id=>{
     const asset=await datasetFile(row);
     const records=parseSequenceRecords(await asset.blob.text());
     if(!records.length){toast('文件中没有可预览的 FASTA 记录');return;}
-    sequenceFile={name:row.name,id,records,index:0,start:1,focus:0};
+    sequenceFile={name:row.name,blob:asset.blob,id,records,index:0,start:1,focus:0};
     go('sequencefile');
   }catch{toast('未能读取 FASTA 文件');}
 };
+actions.sequenceDownload=()=>{if(sequenceFile)downloadDatasetBlob(sequenceFile.blob,sequenceFile.name);};
 function sequenceWindow(seq,start,end,focus){
   if(focus<start||focus>end)return esc(seq.slice(start-1,end));
   return esc(seq.slice(start-1,focus-1))+'<mark>'+esc(seq[focus-1])+'</mark>'+esc(seq.slice(focus,end));
@@ -43,8 +44,8 @@ function fastaFileView(){
     }
   }
   const selector=f.records.length>1?'<label>记录 <select data-seq-record>'+f.records.map((r,i)=>'<option value="'+i+'" '+(i===f.index?'selected':'')+'>'+esc(r.name.split(/\s/)[0])+'</option>').join('')+'</select></label>':'';
-  return page(back+title(esc(f.name),esc(record.name))+
-    '<section class="sf-panel"><header><div><h2>'+kind+'序列</h2><p>长度 <b>'+seq.length.toLocaleString()+' '+unit+'</b>　记录 <b>'+(f.index+1)+' / '+f.records.length+'</b></p></div>'+btn('下载 FASTA','datasetDownload',f.id,'link')+'</header>'+
+  return page(back+title(f.name,record.name)+
+    '<section class="sf-panel"><header><div><h2>'+kind+'序列</h2><p>长度 <b>'+seq.length.toLocaleString()+' '+unit+'</b>　记录 <b>'+(f.index+1)+' / '+f.records.length+'</b></p></div>'+btn('下载 FASTA','sequenceDownload','','link')+'</header>'+
     '<div class="sf-controls">'+selector+'<form data-seq-jump><label>定位到 <input name="position" type="number" min="1" max="'+seq.length+'" required placeholder="位置"></label> <button>定位</button></form></div>'+
     '<div class="'+(dna?'sf-dna':'sf-protein')+'">'+lines+'</div><footer><span>序列内坐标　'+f.start+' – '+end+' '+unit+'</span>'+
     (seq.length>600?'<div><button data-rw="seqPrev" '+(f.start===1?'disabled':'')+'>上一段</button> <button data-rw="seqNext" '+(end===seq.length?'disabled':'')+'>下一段</button></div>':'')+'</footer></section>');
